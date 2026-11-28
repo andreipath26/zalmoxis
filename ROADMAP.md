@@ -2322,3 +2322,16 @@ Reference: https://github.com/deadinternetstudios/100x-engineer-skill — audit 
 - [ ] Use isolated parallel workstreams, incremental verification/caching, resource-aware local reviewers where suitable, and reproducible release reports. Evaluate SMT/TLA+ only where justified.
 - [ ] Project-specific scope: Verify MCP permissions, agent execution, local data isolation, voice turn-taking, Android lifecycle and UI; require GitHub-built APK plus device evidence. Keep local-first and avoid bundling developer tooling in APK.
 - [ ] Acceptance: demonstrate that intentional defects and stale/missing evidence block completion, independent findings are resolved, and all existing project acceptance gates pass. Record exact commit, environment, test results and limitations; no unsupported readiness claims.
+
+
+## P1 — PentAGI architectural reference and evaluation
+
+**Priority: P1. Status: planned research; not implemented or validated.**
+
+Reference: https://github.com/vxcontrol/pentagi
+
+- [ ] Review upstream source, architecture, licensing (including NOTICE and separately licensed components), dependency footprint and security claims; document reproducible findings and adoption/rejection decisions.
+- [ ] Project-specific scope: Evaluate general-purpose agent supervision, permission-scoped delegation, local-first memory, provider abstraction and failover, traceability and human approval. Benchmark mobile resource cost; avoid mandatory Docker, graph database or cloud dependencies.
+- [ ] Evaluate least-privilege access, explicit approval, isolation, data retention and redaction, and auditable failure handling wherever applicable. Use synthetic or authorized test data only.
+- [ ] Compare lightweight native alternatives against upstream design; measure resource cost and reliability before adoption. Do not blindly fork the stack.
+- [ ] Apply the existing 100x Engineer evidence discipline: source-bound test evidence, independent review, negative tests, stale-evidence invalidation and existing release gates. No unsupported readiness claims.
