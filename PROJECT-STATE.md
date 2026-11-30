@@ -25,6 +25,7 @@
 3. **External Architecture Evaluations Completed:**
    - NectarLink (P0): `docs/decisions/NECTARLINK-LOCAL-TRANSPORT-ASSESSMENT.md` (QUIC/TLS 1.3 encrypted local transport for zero-cloud desktop KILN inference and knowledge sync).
    - XERJ (P1) & RAGFlow (P2): `docs/decisions/KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md` (code search via desktop MCP; deep document intelligence extraction boundaries).
+   - Google Skills (P0): `docs/decisions/GOOGLE-SKILLS-ARCHITECTURE-ASSESSMENT.md` and `core/permissions/contracts/SKILLS_CONTRACT.md` (Agent Skills manifest standard, 4-stage progressive disclosure token ceiling, capability-scoped permission sandboxing, zero cloud reliance). Verified by `core/permissions/tests/test_skills_contract.py`.
 
 ---
 
