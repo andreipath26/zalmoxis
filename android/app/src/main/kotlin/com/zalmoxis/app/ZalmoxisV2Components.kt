@@ -239,7 +239,13 @@ internal fun V2VoicePanel(isListening: Boolean, feedback: String, onToggle: () -
 }
 
 @Composable
-internal fun V2Workspace(onKnowledge: () -> Unit, onModels: () -> Unit, onResearch: () -> Unit, onAgentBridge: () -> Unit) {
+internal fun V2Workspace(
+    onKnowledge: () -> Unit,
+    onModels: () -> Unit,
+    onResearch: () -> Unit,
+    onAgentBridge: () -> Unit,
+    onTaskDashboard: () -> Unit = {},
+) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Workspace", style = MaterialTheme.typography.headlineMedium)
         Text(
@@ -252,14 +258,18 @@ internal fun V2Workspace(onKnowledge: () -> Unit, onModels: () -> Unit, onResear
             Triple("◫", "Analyze information", false),
             Triple("⌕", "Public-source research", true),
             Triple("✎", "Writing assistant", false),
-            Triple("▦", "Plan & organize", false),
+            Triple("▦", "Task & Autonomy", true),
             Triple("◇", "Custom workflows", false),
         )
         tiles.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { (glyph, label, available) ->
                     Surface(
-                        onClick = if (available) onResearch else ({ }),
+                        onClick = when {
+                            label.contains("research", ignoreCase = true) -> onResearch
+                            label.contains("Autonomy", ignoreCase = true) -> onTaskDashboard
+                            else -> ({ })
+                        },
                         enabled = available,
                         modifier = Modifier.weight(1f).height(122.dp),
                         color = ZalmoxisV2.panel,
@@ -284,6 +294,7 @@ internal fun V2Workspace(onKnowledge: () -> Unit, onModels: () -> Unit, onResear
         }
         Text("Available now", style = MaterialTheme.typography.titleMedium)
         V2QuickAction("Knowledge library", "▤", onKnowledge)
+        V2QuickAction("Task & Autonomy Dashboard", "▦", onTaskDashboard)
         V2QuickAction("Manage local AI models", "⬡", onModels)
         V2QuickAction("Research public GitHub sources", "⌕", onResearch)
         V2QuickAction("Agent Bridge · keyless handoff", "◇", onAgentBridge)

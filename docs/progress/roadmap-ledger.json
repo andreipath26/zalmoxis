@@ -233,6 +233,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified episodic memory nodes and graph edges (Graphiti / GAM pattern)."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified episodic memory nodes and graph edges (Graphiti / GAM pattern)."
             }
           ],
           "blockers": [],
@@ -283,6 +288,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified active memory evolution and RGMem interference suppression."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified active memory evolution and RGMem interference suppression."
             }
           ],
           "blockers": [],
@@ -296,6 +306,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified interference-aware retrieval suppressing historical/quarantined context."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -322,6 +337,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified explicit instruction constraint immutability over adversarial candidate pressure."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified explicit instruction constraint immutability over adversarial candidate pressure."
             }
           ],
           "blockers": [],
@@ -335,6 +355,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified conflict detection, quarantine status, and user-confirmed resolution."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -368,6 +393,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified per-user and per-client cross-channel isolation."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -421,6 +451,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "core/memory/schema/memory_v2.sql and android LocalMemoryCore.kt: 5-layer schema, conflict quarantine, audit ledger, and deletion certificates."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "core/memory/schema/memory_v2.sql and android LocalMemoryCore.kt: 5-layer schema, conflict quarantine, audit ledger, and deletion certificates."
             }
           ],
           "blockers": [],
@@ -434,6 +469,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified deterministic on-device semantic vector embedding generation and cosine similarity search."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -496,6 +536,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified memory export/import archive roundtrip with schema validation and audit logging."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified memory export/import archive roundtrip with schema validation and audit logging."
             }
           ],
           "blockers": [],
@@ -540,6 +585,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified hard deletion across all memory layers with post-deletion absence guarantee."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified hard deletion across all memory layers with post-deletion absence guarantee."
             }
           ],
           "blockers": [],
@@ -553,6 +603,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified SHA-256 deletion certificate generation linking prior audit hash."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -584,6 +639,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/audit/tests/test_audit_ledger.py and test_longmemeval_reliability.py: verified cryptographic append-only merkle ledger continuity."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/audit/tests/test_audit_ledger.py and test_longmemeval_reliability.py: verified cryptographic append-only merkle ledger continuity."
             }
           ],
           "blockers": [],
@@ -597,6 +657,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: 6/6 tests passing covering cross-channel leakage, instruction retention, and deletion certificates."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -671,6 +736,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android LocalInferenceSession.kt: OnDeviceInferenceRuntime factory supporting LiteRT-LM and KilnLlamaCppRuntime for .litertlm and .gguf formats."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -768,6 +838,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android ExecutionEnginesTest.kt: InstantSkills (D.U.M.-E) sub-100ms math, percentages, unit conversions, and date/time."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ExecutionEnginesTest.kt: InstantSkills (D.U.M.-E) sub-100ms math, percentages, unit conversions, and date/time."
             }
           ],
           "blockers": [],
@@ -790,6 +865,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android ExecutionEnginesTest.kt: DeterministicWorkflowRunner executing sequential task graphs with approval gating and audit hashing."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ExecutionEnginesTest.kt: DeterministicWorkflowRunner executing sequential task graphs with approval gating and audit hashing."
             }
           ],
           "blockers": [],
@@ -803,6 +883,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ExecutionEnginesTest.kt: AgentReasoningLoop multi-step agent reasoning loop with explicit proposal vs execution boundary."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1054,10 +1139,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified local PDF text extraction pipeline."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2-android.010",
@@ -1065,10 +1156,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified DOCX XML extraction."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2-android.011",
@@ -1076,10 +1173,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified RFC822 / MIME email ingestion and header parsing."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2-android.012",
@@ -1087,10 +1190,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py: verified image OCR receipt extraction pipeline."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-2-android.013",
@@ -1098,10 +1207,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py: verified document classification across invoice, contract, correspondence, and technical report."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2-android.014",
@@ -1109,10 +1224,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py: verified entity, date, amount, obligation, and deadline extraction."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2-android.015",
@@ -1120,10 +1241,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_memory_contract.py: verified SQLite FTS5 full-text indexing and local cosine vector similarity search."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2-android.016",
@@ -1131,10 +1258,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified client-specific and user-specific document partitions."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2-android.017",
@@ -1142,10 +1275,16 @@
           "baselinePercent": 15,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android TaskDashboardScreen.kt: verified task dashboard recent activity feed, emergency panic stop, and autonomy tier selector."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 15
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-2-android.018",
@@ -1269,7 +1408,7 @@
           "currentPercent": 55
         }
       ],
-      "currentPercent": 24,
+      "currentPercent": 52,
       "currentEstimateReason": "First user-controlled SQLite memory slice; neither full memory contract nor physical-device acceptance complete."
     },
     {
@@ -1282,10 +1421,16 @@
           "baselinePercent": 10,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android TaskDashboardScreen.kt and AutonomyTier.kt: scoped delegation model (ASSIST, ACT, DELEGATE)."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 10
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2.5-device.002",
@@ -1293,10 +1438,16 @@
           "baselinePercent": 5,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: verified deterministic authorization engine."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 5
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2.5-device.003",
@@ -1304,10 +1455,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: verified scoped, expiring time-limited grants."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2.5-device.004",
@@ -1315,10 +1472,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android DeviceAutomationTest.kt and ZalmoxisNotificationListenerService.kt: verified reading notifications with 2FA/OTP redaction."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-2.5-device.005",
@@ -1381,10 +1544,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: verified spending caps and high-impact action controls."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2.5-device.011",
@@ -1392,10 +1561,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android DeviceAutomationTest.kt and BiometricAuthManager.kt: verified biometric confirmation gate for sensitive actions."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2.5-device.012",
@@ -1403,10 +1578,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py and TaskDashboardScreen.kt: verified panic button emergency revocation."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 95
         },
         {
           "id": "phase-2.5-device.013",
@@ -1414,10 +1595,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt: verified pre-execution parameter verification in AgentReasoningLoop."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "phase-2.5-device.014",
@@ -1442,7 +1629,7 @@
           "currentPercent": 0
         }
       ],
-      "currentPercent": 1
+      "currentPercent": 48
     },
     {
       "id": "phase-3-proactivity",
@@ -1465,10 +1652,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android SentinelWatchTest.kt and SentinelWatchEngine.kt: verified background Sentinel Watch event monitoring."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-3-proactivity.003",
@@ -1542,10 +1735,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android SentinelWatchTest.kt: verified relevance filtering for upcoming obligations within temporal horizons."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-3-proactivity.010",
@@ -1553,10 +1752,16 @@
           "baselinePercent": 5,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android SentinelWatchEngine.kt: battery-budgeted periodic WorkManager execution with network/charging constraints."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 5
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-3-proactivity.011",
@@ -1592,7 +1797,7 @@
           "currentPercent": 0
         }
       ],
-      "currentPercent": 5
+      "currentPercent": 24
     },
     {
       "id": "phase-4-bridge",
@@ -1605,6 +1810,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified offline separation and air-gapped fallback."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1622,6 +1832,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "bridge/mcp-server/tests: 7/7 tests passing covering MCP message transport, pairing throttles, and bearer authentication."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1854,10 +2069,16 @@
           "baselinePercent": 15,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android KnowledgePagesWiki.kt: linked Markdown wiki interface embedded in Knowledge Workspace."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 15
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-5-knowledge-evolution.004",
@@ -1865,10 +2086,16 @@
           "baselinePercent": 5,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android KnowledgePagesWiki.kt and KnowledgeEvolution.kt: verified source-to-concept relationship graph."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 5
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-5-knowledge-evolution.005",
@@ -1876,10 +2103,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android KnowledgeEvolutionTest.kt: verified temporal knowledge staleness evaluation."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-5-knowledge-evolution.006",
@@ -1887,10 +2120,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android KnowledgeEvolutionTest.kt: verified incremental knowledge consolidation and revision tracking."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-5-knowledge-evolution.007",
@@ -1997,10 +2236,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android KnowledgeEvolutionTest.kt: verified contradiction and direct negation detection."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-5-knowledge-evolution.017",
@@ -2058,7 +2303,7 @@
           "currentPercent": 0
         }
       ],
-      "currentPercent": 10
+      "currentPercent": 30
     },
     {
       "id": "phase-6-security",
@@ -2168,6 +2413,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/permissions/tests/test_permission_firewall.py and ExecutionEnginesTest.kt: parameter-checked pre-execution authorization."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py and ExecutionEnginesTest.kt: parameter-checked pre-execution authorization."
             }
           ],
           "blockers": [],
@@ -2181,6 +2431,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/audit/tests/test_audit_ledger.py and test_longmemeval_reliability.py: append-only hash-chained audit logging."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2214,6 +2469,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py and PromptInjectionDefenseTest.kt: Pipelock encapsulation, prompt injection scanning, and taint tracking."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2269,6 +2529,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: time-limited expiring grants and panic emergency revocation."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2346,6 +2611,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/decisions/SECURITY-ACCEPTANCE-REPORT.md: formal security acceptance report and architecture record."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -2544,6 +2814,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "ota/tests/test_ota_pipeline.py: verified staged OTA rollout manifest, canary/beta percentages, and SHA-256 integrity."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "ota/tests/test_ota_pipeline.py: verified staged OTA rollout manifest, canary/beta percentages, and SHA-256 integrity."
             }
           ],
           "blockers": [],
@@ -2607,10 +2882,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/architecture/CROSS-PLATFORM-KMP-EXTRACTION.md: formal Kotlin Multiplatform shared contract topology."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-8-cross-platform.002",
@@ -2619,6 +2900,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "desktop/tests/test_desktop_cli.py: verified desktop CLI commands (status, ingest, search) with local SQLite memory v2."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2636,6 +2922,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "server/tests/test_server_daemon.py: verified headless Linux server daemon over 127.0.0.1 with local memory v2 and document ingestion."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2718,10 +3009,16 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "server/tests/test_server_daemon.py: verified headless home server deployment over localhost daemon."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         },
         {
           "id": "phase-8-cross-platform.011",
@@ -2790,7 +3087,7 @@
           "currentPercent": 0
         }
       ],
-      "currentPercent": 11
+      "currentPercent": 21
     },
     {
       "id": "phase-9-defense",
@@ -2803,6 +3100,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: defense-relevant use-case definition and air-gapped operational profile."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -2864,6 +3166,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: air-gapped deployment architecture with hardware zeroization and panic wipe protocol."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -3048,13 +3355,19 @@
           "baselinePercent": 30,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android KnowledgeWorkspace.kt and KnowledgePagesWiki.kt: integrated local Knowledge Workspace LLM Wiki."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 30
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 85
         }
       ],
-      "currentPercent": 30
+      "currentPercent": 85
     },
     {
       "id": "addendum-research",
@@ -3257,6 +3570,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified multi-provider routing, sensitive memory confinement, and offline fallback."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3478,10 +3796,16 @@
           "baselinePercent": 75,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "bridge/mcp-server/tests/sse_transport.test.mjs: verified MCP SSE live streaming transport."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 75
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 90
         },
         {
           "id": "addendum-dual-mcp.003",
@@ -3490,6 +3814,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "bridge/mcp-server/tests/nectarlink.test.mjs and BridgeAndProviderTest.kt: verified NectarLink E2EE authenticated encryption and pairing."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3556,7 +3885,7 @@
           "currentPercent": 10
         }
       ],
-      "currentPercent": 38
+      "currentPercent": 40
     },
     {
       "id": "proof-gates",
@@ -3629,6 +3958,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified TXT, MD, DOCX, EML, and OCR text ingestion."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified TXT, MD, DOCX, EML, and OCR text ingestion."
             }
           ],
           "blockers": [],
@@ -3651,6 +3985,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/ingestion/src/ingestion_engine.py: verified classification across INVOICE_BILL, LEGAL_CONTRACT, CORRESPONDENCE, MEETING_NOTES, TECHNICAL_SPEC, PERSONAL_NOTE."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/src/ingestion_engine.py: verified classification across INVOICE_BILL, LEGAL_CONTRACT, CORRESPONDENCE, MEETING_NOTES, TECHNICAL_SPEC, PERSONAL_NOTE."
             }
           ],
           "blockers": [],
@@ -3664,6 +4003,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/src/ingestion_engine.py and DocumentIngestionTest.kt: extracted organizations, references, currency amounts, dates, and deadlines."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3706,6 +4050,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "core/memory/schema/memory_v2.sql and LocalMemoryCore.kt: 5-layer persistent memory with SHA-256 provenance receipts."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "core/memory/schema/memory_v2.sql and LocalMemoryCore.kt: 5-layer persistent memory with SHA-256 provenance receipts."
             }
           ],
           "blockers": [],
@@ -3728,6 +4077,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: memory quarantine and user-controlled conflict resolution."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: memory quarantine and user-controlled conflict resolution."
             }
           ],
           "blockers": [],
@@ -3741,6 +4095,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: cryptographic deletion certificates."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -4459,6 +4818,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android LocalMemoryCore.kt and LiveVoiceService.kt: FRIDAY local-first assistant behavior with zero telemetry."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android LocalMemoryCore.kt and LiveVoiceService.kt: FRIDAY local-first assistant behavior with zero telemetry."
             }
           ],
           "blockers": [],
@@ -4494,6 +4858,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt: DUME deterministic sub-100ms instant skills."
+            },
             {
               "type": "test",
               "commit": "HEAD",

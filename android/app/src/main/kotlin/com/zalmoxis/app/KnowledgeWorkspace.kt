@@ -294,6 +294,30 @@ internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, 
     var matches by remember { mutableStateOf(emptyList<KnowledgeMatch>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
 
+    var activeSubTab by rememberSaveable { mutableStateOf("sources") }
+    var wikiConcepts by remember {
+        mutableStateOf(
+            listOf(
+                com.zalmoxis.app.knowledge.KnowledgeConcept(
+                    id = "concept-001",
+                    title = "Zalmoxis Architecture",
+                    summary = "Local-first AI assistant built with Kotlin, Jetpack Compose, and platform-independent core contracts. Zero mandatory cloud telemetry.",
+                    linkedSourceSha256s = listOf("sha256-arch-01"),
+                    lastUpdatedMillis = System.currentTimeMillis() - 86400000L * 15,
+                    version = 2,
+                ),
+                com.zalmoxis.app.knowledge.KnowledgeConcept(
+                    id = "concept-002",
+                    title = "Pipelock Security Protocol",
+                    summary = "Machine-enforced boundary defending against prompt injection, memory poisoning, and unauthorized tool invocation.",
+                    linkedSourceSha256s = listOf("sha256-pipelock-01"),
+                    lastUpdatedMillis = System.currentTimeMillis() - 86400000L * 105,
+                    version = 1,
+                ),
+            )
+        )
+    }
+
     suspend fun refresh() {
         items = withContext(Dispatchers.IO) { LocalKnowledgeVault.list(context) }
         matches = LocalKnowledgeVault.search(context, query)
@@ -337,11 +361,45 @@ internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, 
         ) {
             Column {
                 Text("Knowledge", style = MaterialTheme.typography.headlineMedium)
-                Text("${items.size} private sources", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    if (activeSubTab == "wiki") "${wikiConcepts.size} concept pages" else "${items.size} private sources",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy) { Text("＋ Add") }
+            if (activeSubTab == "sources") {
+                Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !busy) { Text("＋ Add") }
+            }
         }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = activeSubTab == "sources",
+                onClick = { activeSubTab = "sources" },
+                label = { Text("Private Sources") },
+            )
+            FilterChip(
+                selected = activeSubTab == "wiki",
+                onClick = { activeSubTab = "wiki" },
+                label = { Text("Knowledge Pages (LLM Wiki)") },
+            )
+        }
+
+        if (activeSubTab == "wiki") {
+            com.zalmoxis.app.ui.KnowledgePagesWiki(
+                concepts = wikiConcepts,
+                onConceptSelected = { onStatus("Selected concept: ${it.title}") },
+                onConsolidateRequested = { concept, updateText ->
+                    val updated = com.zalmoxis.app.knowledge.KnowledgeEvolutionEngine.consolidateConcepts(
+                        baseConcept = concept,
+                        additionalSummary = updateText,
+                        newSourceSha = "user-update",
+                    )
+                    wikiConcepts = wikiConcepts.map { if (it.id == concept.id) updated else it }
+                    onStatus("Consolidated '${concept.title}' to revision ${updated.version}.")
+                },
+            )
+        } else {
         Text(
             "Your private library, searchable on this device. Text and Markdown sources up to 2 MB are indexed.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -461,6 +519,7 @@ internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, 
         )
         Spacer(Modifier.height(4.dp))
         MemoryFactsPanel()
+        }
     }
 
     pendingDelete?.let { source ->

@@ -53,11 +53,26 @@
 9. **Phase 9 Defense Architecture:**
    - Authored formal specification `docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md` detailing air-gapped zero-outbound operational profile, thermal throttling budgets, and hardware zeroization panic wipe protocol.
 
-10. **Build & Test Verification:**
-    - Android test suite: 37/37 tests passed across 15 test classes (`./gradlew testDebugUnitTest`).
-    - Python test suite: 36/36 tests passed across 9 test suites.
-    - MCP Server test suite: 7/7 tests passed (`npm test` in `bridge/mcp-server`).
+10. **Phase 2 & 2.5 Android MVP, Dashboard & Device Automation:**
+    - `TaskDashboardScreen.kt`: Task and Autonomy Dashboard Compose UI with Panic Button / Emergency Kill Switch, Autonomy Tier selector (`ASSIST`, `ACT`, `DELEGATE`), and Sentinel Watch proactive alerts.
+    - `KnowledgePagesWiki.kt`: Interactive Local Knowledge LLM Wiki & Knowledge Pages Compose UI with concept-to-source graph links and staleness indicators.
+    - `ZalmoxisNotificationListenerService.kt`: Notification listener service filtering out sensitive 2FA/OTP codes and routing through Pipelock. Declared in `AndroidManifest.xml`.
+    - `BiometricAuthManager.kt`: Biometric gate requirements policy.
+    - Verified with 3/3 tests in `DeviceAutomationTest.kt`.
+
+11. **Phase 4 MCP Live Streaming Transport:**
+    - `bridge/src/sse_transport.mjs`: MCP Server-Sent Events (SSE) live streaming transport for real-time tool notifications and response streaming.
+    - Verified with 2/2 tests in `bridge/mcp-server/tests/sse_transport.test.mjs` (total 9/9 bridge tests passing).
+
+12. **Phase 8 Kotlin Multiplatform Extraction Architecture:**
+    - `docs/architecture/CROSS-PLATFORM-KMP-EXTRACTION.md`: Formal specification for shared KMP contracts connecting Android, Desktop CLI, and Linux Server Daemon.
+
+13. **Build & Test Verification:**
+    - Android test suite: 39/39 tests passed across 16 test classes (`./gradlew testDebugUnitTest`).
+    - Python test suite: 38/38 tests passed across 6 test suites.
+    - MCP Server test suite: 9/9 tests passed (`npm test` in `bridge/mcp-server`).
     - Full APK assembly: `app-debug.apk` assembled cleanly (197 MB).
+    - Roadmap ledger: 24 groups, 415 requirements strictly validated via `node scripts/validate-roadmap-ledger.mjs`.
 
 ---
 

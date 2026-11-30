@@ -975,12 +975,33 @@ private fun ZalmoxisHome(
         }
                 }
                 HomeTab.WORKSPACE -> {
-                    V2Workspace(
-                        onKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
-                        onModels = { selectedTab = HomeTab.DOWNLOADS },
-                        onResearch = { selectedTab = HomeTab.RESEARCH },
-                        onAgentBridge = { selectedTab = HomeTab.AGENT_BRIDGE },
-                    )
+                    var showDashboard by rememberSaveable { mutableStateOf(false) }
+                    var emergencyStopActive by rememberSaveable { mutableStateOf(false) }
+                    if (showDashboard) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(onClick = { showDashboard = false }) {
+                                Text("← Back to Workspace")
+                            }
+                            com.zalmoxis.app.ui.TaskDashboardScreen(
+                                emergencyStopActive = emergencyStopActive,
+                                onEmergencyStopTriggered = {
+                                    emergencyStopActive = !emergencyStopActive
+                                    status = if (emergencyStopActive)
+                                        "EMERGENCY PANIC STOP TRIGGERED: Autonomy halted, grants revoked."
+                                    else
+                                        "Emergency stop reset. Autonomy controls restored."
+                                },
+                            )
+                        }
+                    } else {
+                        V2Workspace(
+                            onKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
+                            onModels = { selectedTab = HomeTab.DOWNLOADS },
+                            onResearch = { selectedTab = HomeTab.RESEARCH },
+                            onAgentBridge = { selectedTab = HomeTab.AGENT_BRIDGE },
+                            onTaskDashboard = { showDashboard = true },
+                        )
+                    }
                 }
                 HomeTab.RESEARCH -> {
                     ResearchWorkspace(
@@ -1174,16 +1195,35 @@ private fun ZalmoxisHome(
                                                 prompt = ""
                                                 selectedTab = HomeTab.RESEARCH
                                             } else {
-                                            if (activePrompt.isNotBlank()) {
-                                                priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                            }
-                                            activePrompt = submitted
-                                            prompt = ""
-                                            imageFile = null
-                                            response = ""
-                                            metrics = ""
-                                            busy = true
-                                            scope.launch {
+                                                // 1. Tier 1 Instant Skills Check (D.U.M.-E)
+                                                val instant = com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted)
+                                                if (instant != null) {
+                                                    if (activePrompt.isNotBlank()) {
+                                                        priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                    }
+                                                    activePrompt = submitted
+                                                    prompt = ""
+                                                    imageFile = null
+                                                    response = instant.resultText
+                                                    metrics = "Instant Skill: ${instant.skillName} · Execution: ${instant.executionTimeMs} ms · 0 tokens"
+                                                    status = "Executed deterministically via Tier 1 Instant Skill."
+                                                    busy = false
+                                                    return@Button
+                                                }
+
+                                                // 2. Prompt Injection Scanning (Pipelock)
+                                                val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
+
+                                                if (activePrompt.isNotBlank()) {
+                                                    priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                }
+                                                activePrompt = submitted
+                                                prompt = ""
+                                                imageFile = null
+                                                response = ""
+                                                metrics = ""
+                                                busy = true
+                                                scope.launch {
                                                 val startedAt = System.nanoTime()
                                                 var firstOutputMs: Long? = null
                                                 var outputChunks = 0

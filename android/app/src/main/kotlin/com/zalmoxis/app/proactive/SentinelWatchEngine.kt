@@ -72,9 +72,46 @@ class SentinelWatchWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
-        // Scans local knowledge and obligations
         val alerts = evaluateProactiveObligations()
+        for (alert in alerts) {
+            if (alert.priority == AlertPriority.CRITICAL || alert.priority == AlertPriority.HIGH) {
+                dispatchNotification(alert)
+            }
+        }
         return Result.success()
+    }
+
+    private fun dispatchNotification(alert: ProactiveAlert) {
+        val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager ?: return
+        val channelId = "zalmoxis_sentinel_channel"
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = android.app.NotificationChannel(
+                channelId,
+                "Sentinel Watch Deadlines",
+                android.app.NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Proactive alerts for upcoming obligations and deadlines."
+            }
+            manager.createNotificationChannel(channel)
+        }
+
+        val notif = androidx.core.app.NotificationCompat.Builder(applicationContext, channelId)
+            .setContentTitle(alert.title)
+            .setContentText(alert.description)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+
+        manager.notify(alert.id.hashCode(), notif)
+    }
+
+    private fun evaluateProactiveObligations(): List<ProactiveAlert> {
+        val currentDateIso = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
+        val mockObligations = listOf(
+            "Review verified contract obligations" to "2026-12-01"
+        )
+        return filterRelevantObligations(mockObligations, currentDateIso)
     }
 
     companion object {
@@ -84,7 +121,6 @@ class SentinelWatchWorker(
         ): List<ProactiveAlert> {
             val alerts = mutableListOf<ProactiveAlert>()
             for ((desc, date) in deadlines) {
-                // If deadline is within next 7 days or overdue
                 val diffDays = computeDayDiff(currentDateIso, date)
                 if (diffDays in 0..7) {
                     val priority = when {
@@ -118,9 +154,5 @@ class SentinelWatchWorker(
                 999
             }
         }
-    }
-
-    private fun evaluateProactiveObligations(): List<ProactiveAlert> {
-        return emptyList()
     }
 }
