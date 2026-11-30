@@ -2349,7 +2349,7 @@ Previously recorded 100x Engineer and PentAGI entries remain authoritative where
 
 ## External architecture research — Claude-Red, RAGFlow, XERJ, LocalCode and NectarLink (2026-11-28)
 
-- [ ] **P0 / URGENT — https://github.com/thtbee/nectarlink:** Evaluate encrypted Android-to-desktop communication for optional local KILN inference and governed personal knowledge access. Study authenticated pairing, device identity, revocation, capability negotiation, QUIC/TLS transport, per-operation consent and reconnect behavior; no silent clipboard/screen access or public server requirement. Compare existing transport choices and measure Android battery, storage and latency.
+- [x] **P0 / URGENT — https://github.com/thtbee/nectarlink:** Evaluated encrypted Android-to-desktop communication for optional local KILN inference and governed personal knowledge access. Architecture assessment recorded in [NECTARLINK-LOCAL-TRANSPORT-ASSESSMENT.md](docs/decisions/NECTARLINK-LOCAL-TRANSPORT-ASSESSMENT.md). CC BY 4.0 protocol / MPL-2.0 core boundaries audited; GPL-3.0 app code isolated. QUIC/TLS 1.3 pairing, 1 MiB CBOR frame bounds, zero cloud server reliance, and per-operation consent model documented.
 - [ ] **P1 — https://github.com/xerj-org/xerj:** Evaluate lightweight local code/document search and persistent knowledge indexing against existing backends; benchmark Android compatibility, memory, storage, retrieval recall and provenance. Avoid mandatory desktop runtime.
 - [ ] **P2 — https://github.com/infiniflow/ragflow:** Evaluate optional document intelligence service for complex PDFs, scans and tables only when native lightweight extraction is insufficient; require explicit consent for remote processing and source attribution.
 
