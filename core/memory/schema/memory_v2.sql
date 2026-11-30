@@ -90,3 +90,24 @@ CREATE TABLE IF NOT EXISTS deletion_certificates (
     purged_layers TEXT NOT NULL, -- JSON array of confirmed zeroed layers
     certificate_sha256 TEXT NOT NULL -- SHA256(certificate_id || target_node_id || completed_at || previous_hash)
 );
+
+-- 5. Episodic Event & Knowledge Graph Edges (Graphiti / GAM)
+CREATE TABLE IF NOT EXISTS memory_edges (
+    id TEXT PRIMARY KEY NOT NULL,
+    source_node_id TEXT NOT NULL REFERENCES memory_nodes(id) ON DELETE CASCADE,
+    target_node_id TEXT NOT NULL REFERENCES memory_nodes(id) ON DELETE CASCADE,
+    relation_type TEXT NOT NULL, -- 'TEMPORAL_NEXT', 'CAUSED_BY', 'REFERS_TO', 'CONTRADICTS'
+    weight REAL NOT NULL DEFAULT 1.0,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_memory_edges_source ON memory_edges (source_node_id);
+CREATE INDEX IF NOT EXISTS idx_memory_edges_target ON memory_edges (target_node_id);
+
+-- 6. Local Semantic Vector Embeddings
+CREATE TABLE IF NOT EXISTS memory_embeddings (
+    node_id TEXT PRIMARY KEY NOT NULL REFERENCES memory_nodes(id) ON DELETE CASCADE,
+    embedding_json TEXT NOT NULL, -- Array of floats representing local vector
+    dimension INTEGER NOT NULL,
+    generated_at INTEGER NOT NULL
+);

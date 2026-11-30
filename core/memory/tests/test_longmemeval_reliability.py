@@ -193,6 +193,43 @@ class TestLongMemEvalReliability(unittest.TestCase):
         self.assertEqual(len(u2_nodes), 2)
         engine2.close()
 
+    def test_semantic_embedding_search(self):
+        n1 = self.engine.insert_node("semantic_fact", "u1", "c1", "User prefers oat milk in iced coffee.")
+        n2 = self.engine.insert_node("semantic_fact", "u1", "c1", "User has a cat named Luna.")
+        self.engine.store_node_embedding(n1.id, n1.content)
+        self.engine.store_node_embedding(n2.id, n2.content)
+
+        # Query about coffee
+        results = self.engine.search_semantic("What do I like in my coffee?", "u1", "c1", top_k=2)
+        self.assertTrue(len(results) >= 1)
+        top_node, score = results[0]
+        self.assertEqual(top_node.id, n1.id)
+        self.assertIn("oat milk", top_node.content)
+
+    def test_episodic_graph_edges(self):
+        e1 = self.engine.insert_node("episodic_event", "u1", "c1", "User boarded flight to Zurich.")
+        e2 = self.engine.insert_node("episodic_event", "u1", "c1", "User checked in at Hotel Alpha.")
+        edge_id = self.engine.add_edge(e1.id, e2.id, "TEMPORAL_NEXT")
+        self.assertTrue(len(edge_id) > 0)
+
+        timeline = self.engine.get_episodic_timeline("u1", "c1")
+        self.assertEqual(len(timeline), 2)
+
+    def test_interference_safe_prompt_context_assembly(self):
+        # 1. Add rule
+        self.engine.insert_node("instruction_constraint", "u1", "c1", "Always respond in English.")
+        # 2. Add identity
+        self.engine.insert_node("identity_profile", "u1", "c1", "Assistant persona is Zalmoxis.")
+        # 3. Add fact
+        f = self.engine.insert_node("semantic_fact", "u1", "c1", "User is reading Neuromancer.")
+        self.engine.store_node_embedding(f.id, f.content)
+
+        context = self.engine.build_interference_safe_prompt_context("u1", "c1", "What book am I reading?")
+        self.assertIn("EXPLICIT INSTRUCTION CONSTRAINTS", context)
+        self.assertIn("Always respond in English", context)
+        self.assertIn("Assistant persona is Zalmoxis", context)
+        self.assertIn("Neuromancer", context)
+
 
 if __name__ == "__main__":
     unittest.main()

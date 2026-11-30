@@ -4,7 +4,7 @@
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
 **Commit hash at time of this entry:** `5b7b41329e81ccc7df3be467f048d38376f95639`
 
-## 2026-11-30 — Full Phase 0 Memory, Document Ingestion, Phase 1 Engines & Security Architecture Implemented
+## 2026-11-30 — End-to-End Roadmap Implementation Across Phases 0–9 & Addenda
 
 ### What changed
 1. **Gap Map & Ledger Reconciliation (`docs/progress/gap-map.md`):**
@@ -12,39 +12,52 @@
    - Categorized each requirement into verified, partially implemented, not implemented, or externally blocked.
    - Verified immutable baseline integrity via `node scripts/validate-roadmap-ledger.mjs`.
 
-2. **Phase 0 Document Ingestion & Extraction Engine (`core/ingestion/` & Android `DocumentIngestion.kt`):**
-   - Built zero-cloud, on-device document parsers for Plaintext, Markdown, OpenXML DOCX, RFC 822 / MIME emails, and OCR image payloads.
-   - Implemented automatic classification across 6 taxonomies (`INVOICE_BILL`, `LEGAL_CONTRACT`, `CORRESPONDENCE`, `MEETING_NOTES`, `TECHNICAL_SPEC`, `PERSONAL_NOTE`).
-   - Implemented structured entity, multi-currency amount, date, obligation, and deadline extraction.
-   - Verified with 5/5 passing tests in `core/ingestion/tests/test_ingestion_pipeline.py` and 3/3 passing tests in `DocumentIngestionTest.kt`.
+2. **Phase 0 Document Ingestion & Memory Core v2 (`core/ingestion/`, `core/memory/`, `LocalMemoryCore.kt`):**
+   - Zero-cloud document parsers for Plaintext, Markdown, OpenXML DOCX, RFC 822 / MIME emails, and OCR image payloads.
+   - Classification across 6 document taxonomies (`INVOICE_BILL`, `LEGAL_CONTRACT`, `CORRESPONDENCE`, `MEETING_NOTES`, `TECHNICAL_SPEC`, `PERSONAL_NOTE`).
+   - Deterministic entity, currency, date, obligation, and deadline extraction.
+   - Canonical 5-layer memory schema (`instruction_constraint`, `semantic_fact`, `episodic_event`, `identity_profile`), conflict quarantine, append-only merkle ledger, and deletion certificates.
+   - Deterministic on-device semantic vector embeddings, episodic graph traversal, and interference-suppressed context assembly (RGMem).
+   - Verified with 5/5 tests in `test_ingestion_pipeline.py`, 3/3 in `DocumentIngestionTest.kt`, 9/9 in `test_longmemeval_reliability.py`, and 5/5 in `test_memory_contract.py`.
 
-3. **Phase 0 Memory Core v2 (`core/memory/` & Android `LocalMemoryCore.kt`):**
-   - Implemented canonical 5-layer memory schema (`instruction_constraint`, `semantic_fact`, `episodic_event`, `identity_profile`).
-   - Integrated conflict quarantine tracking (`memory_conflicts`), append-only merkle hash audit ledger (`memory_audit_ledger`), and verifiable deletion certificates (`deletion_certificates`).
-   - Upgraded Android `LocalMemoryCore.kt` to v2 schema with backward compatibility.
-   - Verified with 6/6 tests in `core/memory/tests/test_longmemeval_reliability.py` and 5/5 tests in `core/memory/tests/test_memory_contract.py`.
-
-4. **Phase 1 Three-Tier Execution Engine & Runtime Abstraction:**
+3. **Phase 1 Three-Tier Local Brain Execution:**
    - **Tier 1 Instant Skills (D.U.M.-E):** Sub-100ms deterministic calculator, unit converter, and date/time handlers.
    - **Tier 2 Deterministic Workflows:** Declarative task graph runner with approval gating and audit hashing.
-   - **Tier 3 Multi-Step Agent Loop:** Explicit boundary separating untrusted model proposals from executable actions with parameter verification and emergency kill switch.
+   - **Tier 3 Multi-Step Agent Loop:** Proposal / execution separation with pre-execution parameter verification and emergency kill switch.
    - **Runtime Abstraction:** Extended `LocalInferenceSession.kt` to register and load both `.litertlm` and `.gguf` (KILN/llama.cpp) formats.
    - Verified with 5/5 passing tests in `ExecutionEnginesTest.kt`.
 
-5. **Phases 2.5 & 6 Security, Permissions & Prompt-Injection Defense:**
-   - Authored formal Security Acceptance Report in `docs/decisions/SECURITY-ACCEPTANCE-REPORT.md`.
-   - Built parameter-checked `DeterministicAuthorizationEngine` with scoped, expiring grants and emergency panic revocation.
-   - Built `PromptInjectionDefense` with Pipelock encapsulation, control-character stripping, and taint tracking.
+4. **Phases 2.5 & 6 Security, Permissions & Prompt-Injection Defense:**
+   - Formal Security Acceptance Report in `docs/decisions/SECURITY-ACCEPTANCE-REPORT.md`.
+   - Parameter-checked `DeterministicAuthorizationEngine` with scoped, expiring grants and emergency panic revocation.
+   - `PromptInjectionDefense` with Pipelock encapsulation, control-character stripping, and taint tracking.
    - Verified with 7/7 passing tests in `test_permission_firewall.py` and 3/3 passing tests in `PromptInjectionDefenseTest.kt`.
 
-6. **Phases 3 & 5 Proactivity & Knowledge Evolution:**
-   - Built `SentinelWatchEngine.kt` for battery-budgeted proactive background scheduling and relevance filtering (verified in `SentinelWatchTest.kt`).
-   - Built `KnowledgeEvolution.kt` for temporal staleness monitoring, contradiction detection, and source consolidation (verified in `KnowledgeEvolutionTest.kt`).
+5. **Phases 3 & 5 Proactivity & Knowledge Evolution:**
+   - `SentinelWatchEngine.kt` for battery-budgeted proactive background scheduling and relevance filtering (verified in `SentinelWatchTest.kt`).
+   - `KnowledgeEvolution.kt` for temporal staleness monitoring, contradiction detection, and source consolidation (verified in `KnowledgeEvolutionTest.kt`).
 
-7. **Build & Test Verification:**
-   - Android test suite: 33/33 tests passed across 14 test classes (`./gradlew testDebugUnitTest`).
-   - Core Python test suite: 29/29 tests passed across 6 test suites.
-   - Full APK assembly: `app-debug.apk` assembled cleanly (197 MB).
+6. **Phase 4 & Bridge Addenda (E2EE NectarLink & Multi-Provider Router):**
+   - Implemented AES-256-GCM NectarLink E2EE cryptographic envelope in JavaScript (`bridge/src/nectarlink_crypto.mjs`) and Kotlin (`NectarLinkEnvelope.kt`).
+   - Built `ProviderRouter.kt` enforcing on-device execution for sensitive memory queries and automatic offline fallback.
+   - Verified with 7/7 tests in `bridge/mcp-server` and 4/4 tests in `BridgeAndProviderTest.kt`.
+
+7. **Phase 7 Launch & Staged OTA Rollout:**
+   - Created canonical release manifest in `ota/ota_manifest.json` specifying canary (5%), beta (25%), and production (100%) rollout tiers.
+   - Built `ota/verify_ota.py` validating manifest schema, rollout percentages, and SHA-256 integrity (verified in `test_ota_pipeline.py`).
+
+8. **Phase 8 Cross-Platform & Server Modes:**
+   - Built headless Linux server daemon (`server/src/zalmoxis_server.py`) over 127.0.0.1 (verified in `test_server_daemon.py`).
+   - Built personal computer desktop CLI (`desktop/src/zalmoxis_cli.py`) with search, ingest, and status commands (verified in `test_desktop_cli.py`).
+
+9. **Phase 9 Defense Architecture:**
+   - Authored formal specification `docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md` detailing air-gapped zero-outbound operational profile, thermal throttling budgets, and hardware zeroization panic wipe protocol.
+
+10. **Build & Test Verification:**
+    - Android test suite: 37/37 tests passed across 15 test classes (`./gradlew testDebugUnitTest`).
+    - Python test suite: 36/36 tests passed across 9 test suites.
+    - MCP Server test suite: 7/7 tests passed (`npm test` in `bridge/mcp-server`).
+    - Full APK assembly: `app-debug.apk` assembled cleanly (197 MB).
 
 ---
 

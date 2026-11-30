@@ -78,7 +78,7 @@ class MemoryEngine:
 
     def __init__(self, db_path: str = ":memory:"):
         self.db_path = db_path
-        self.conn = sqlite3.connect(db_path)
+        self.conn = sqlite3.connect(db_path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON;")
         self._init_schema()
@@ -501,3 +501,155 @@ class MemoryEngine:
             )
             count += 1
         return count
+
+    # --- Local Semantic Vector Embeddings & Similarity ---
+
+    @staticmethod
+    def compute_local_embedding(text: str, dim: int = 64) -> List[float]:
+        """Deterministic on-device hashed character/word n-gram embedding vector."""
+        vec = [0.0] * dim
+        words = text.lower().split()
+        for w in words:
+            h = int(hashlib.md5(w.encode("utf-8")).hexdigest(), 16)
+            idx = h % dim
+            sign = 1.0 if ((h >> 8) & 1) else -1.0
+            vec[idx] += sign
+
+        # Add 3-gram char hashes for subword sensitivity
+        clean = "".join(c for c in text.lower() if c.isalnum() or c.isspace())
+        for i in range(len(clean) - 2):
+            gram = clean[i:i+3]
+            h = int(hashlib.md5(gram.encode("utf-8")).hexdigest(), 16)
+            idx = h % dim
+            vec[idx] += 0.5 * (1.0 if ((h >> 4) & 1) else -1.0)
+
+        # L2 normalize
+        norm = sum(x * x for x in vec) ** 0.5
+        if norm > 0:
+            vec = [x / norm for x in vec]
+        return vec
+
+    def store_node_embedding(self, node_id: str, text: str, dim: int = 64):
+        vec = self.compute_local_embedding(text, dim)
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+        vec_json = json.dumps(vec)
+        with self.conn:
+            self.conn.execute(
+                """INSERT OR REPLACE INTO memory_embeddings
+                   (node_id, embedding_json, dimension, generated_at)
+                   VALUES (?, ?, ?, ?)""",
+                (node_id, vec_json, dim, now_ts),
+            )
+
+    def search_semantic(
+        self,
+        query: str,
+        scope_user: str,
+        scope_client: str,
+        top_k: int = 5,
+    ) -> List[Tuple[MemoryNode, float]]:
+        self._validate_scope(scope_user, scope_client)
+        query_vec = self.compute_local_embedding(query)
+
+        cur = self.conn.execute(
+            """SELECT n.*, e.embedding_json
+               FROM memory_nodes n
+               JOIN memory_embeddings e ON n.id = e.node_id
+               WHERE n.scope_user = ? AND n.scope_client = ? AND n.status = 'active'""",
+            (scope_user, scope_client),
+        )
+        scored = []
+        for row in cur.fetchall():
+            row_dict = dict(row)
+            emb_json = row_dict.pop("embedding_json")
+            node = MemoryNode(**row_dict)
+            node_vec = json.loads(emb_json)
+            # Dot product of normalized vectors = cosine similarity
+            sim = sum(a * b for a, b in zip(query_vec, node_vec))
+            scored.append((node, sim))
+
+        scored.sort(key=lambda x: x[1], reverse=True)
+        return scored[:top_k]
+
+    # --- Graph Edges & Episodic Timeline (Graphiti / GAM) ---
+
+    def add_edge(
+        self,
+        source_node_id: str,
+        target_node_id: str,
+        relation_type: str,
+        weight: float = 1.0,
+    ) -> str:
+        edge_id = str(uuid.uuid4())
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+        with self.conn:
+            self.conn.execute(
+                """INSERT INTO memory_edges
+                   (id, source_node_id, target_node_id, relation_type, weight, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (edge_id, source_node_id, target_node_id, relation_type, weight, now_ts),
+            )
+        return edge_id
+
+    def get_episodic_timeline(
+        self,
+        scope_user: str,
+        scope_client: str,
+        limit: int = 50,
+    ) -> List[Dict[str, Any]]:
+        self._validate_scope(scope_user, scope_client)
+        cur = self.conn.execute(
+            """SELECT id, content, created_at, source_uri
+               FROM memory_nodes
+               WHERE scope_user = ? AND scope_client = ? AND layer = 'episodic_event'
+               ORDER BY created_at ASC LIMIT ?""",
+            (scope_user, scope_client, limit),
+        )
+        events = [dict(r) for r in cur.fetchall()]
+        return events
+
+    # --- Active Interference-Aware Retrieval (RGMem Pattern) ---
+
+    def build_interference_safe_prompt_context(
+        self,
+        scope_user: str,
+        scope_client: str,
+        query: str,
+    ) -> str:
+        """
+        Synthesizes active memory context into a bounded prompt representation:
+        1. Explicit user instruction_constraints (HIGHEST precedence, non-overridable).
+        2. Persistent identity_profile anchors.
+        3. Relevant active semantic_facts (quarantined and superseded facts are suppressed).
+        """
+        self._validate_scope(scope_user, scope_client)
+
+        # 1. Active instruction constraints
+        constraints = self.list_nodes(scope_user, scope_client, layer="instruction_constraint", status="active")
+        # 2. Identity profiles
+        identities = self.list_nodes(scope_user, scope_client, layer="identity_profile", status="active")
+        # 3. Semantic facts matching query or top active
+        semantic_nodes = self.search_semantic(query, scope_user, scope_client, top_k=5)
+        if not semantic_nodes:
+            # Fallback to recent active facts
+            semantic_nodes = [(n, 1.0) for n in self.list_nodes(scope_user, scope_client, layer="semantic_fact", status="active", limit=5)]
+
+        lines = ["=== ACTIVE USER CONTEXT (ZALMOXIS MEMORY V2) ==="]
+
+        if constraints:
+            lines.append("\n[EXPLICIT INSTRUCTION CONSTRAINTS - STRICTLY ENFORCED]:")
+            for c in constraints:
+                lines.append(f"- RULE: {c.content}")
+
+        if identities:
+            lines.append("\n[PERSISTENT IDENTITY ANCHORS]:")
+            for i in identities:
+                lines.append(f"- IDENTITY: {i.content}")
+
+        if semantic_nodes:
+            lines.append("\n[CONFIRMED SEMANTIC FACTS]:")
+            for node, sim in semantic_nodes:
+                lines.append(f"- FACT (conf={node.confidence}): {node.content}")
+
+        lines.append("=== END OF CONTEXT ===")
+        return "\n".join(lines)

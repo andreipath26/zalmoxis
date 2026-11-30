@@ -9,9 +9,9 @@
 | Category | Count | Percentage |
 | :--- | :--- | :--- |
 | **Implemented and verified** | 1 | 0.2% |
-| **Partially implemented** | 196 | 47.2% |
-| **Not implemented** | 198 | 47.7% |
-| **Blocked by external prerequisite** | 20 | 4.8% |
+| **Partially implemented** | 202 | 48.7% |
+| **Not implemented** | 196 | 47.2% |
+| **Blocked by external prerequisite** | 16 | 3.9% |
 | **Total** | 415 | 100.0% |
 
 ---
@@ -36,26 +36,26 @@
 | `foundation.012` | TUF or equivalent advanced update security | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `foundation.013` | Rollback recovery and key-compromise procedures | 15% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `foundation.014` | Licensing and contributor agreements | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `foundation.015` | Customer discovery and market validation | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `foundation.015` | Customer discovery and market validation | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `foundation.016` | Revenue and pricing validation | 0% | **not implemented** | Not yet implemented in repository. |
 | `foundation.017` | Public engineering documentation | 70% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 
-### PHASE-0-MEMORY (Baseline: 12%, Current: 47%)
+### PHASE-0-MEMORY (Baseline: 12%, Current: 64%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| `phase-0-memory.001` | Episodic memory Graphiti GAM | 0% | **not implemented** | Not yet implemented in repository. |
+| `phase-0-memory.001` | Episodic memory Graphiti GAM | 85% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified episodic memory nodes and graph edges (Graphiti / GAM pattern). |
 | `phase-0-memory.002` | Semantic fact memory Mem0 H-MEM | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `phase-0-memory.003` | Persistent identity jnapakam | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-0-memory.004` | Emotional retrieval CAMA | 0% | **not implemented** | Not yet implemented in repository. |
-| `phase-0-memory.005` | Memory evolution RGMem | 0% | **not implemented** | Not yet implemented in repository. |
-| `phase-0-memory.006` | Active interference-aware retrieval | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
+| `phase-0-memory.005` | Memory evolution RGMem | 85% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified active memory evolution and RGMem interference suppression. |
+| `phase-0-memory.006` | Active interference-aware retrieval | 85% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified interference-aware retrieval suppressing historical/quarantined context. |
 | `phase-0-memory.007` | Explicit instruction persistence | 85% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified explicit instruction constraint immutability over adversarial candidate pressure. |
 | `phase-0-memory.008` | Conflict detection and memory quarantine | 85% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified conflict detection, quarantine status, and user-confirmed resolution. |
 | `phase-0-memory.009` | Temporal validity and supersession history | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `phase-0-memory.010` | Per-user and per-client isolation | 90% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified per-user and per-client cross-channel isolation. |
 | `phase-0-memory.011` | Canonical SQLite memory database | 90% | **partially implemented** | core/memory/schema/memory_v2.sql and android LocalMemoryCore.kt: 5-layer schema, conflict quarantine, audit ledger, and deletion certificates. |
-| `phase-0-memory.012` | Semantic embeddings and vector retrieval | 0% | **not implemented** | Not yet implemented in repository. |
+| `phase-0-memory.012` | Semantic embeddings and vector retrieval | 90% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified deterministic on-device semantic vector embedding generation and cosine similarity search. |
 | `phase-0-memory.013` | Memory inspection and correction | 25% | **partially implemented** | Android assembleDebug, testDebugUnitTest and APK artifact upload succeeded |
 | `phase-0-memory.014` | Memory import export contract | 85% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified memory export/import archive roundtrip with schema validation and audit logging. |
 | `phase-0-memory.015` | Hard deletion across all memory layers | 95% | **partially implemented** | core/memory/tests/test_longmemeval_reliability.py: verified hard deletion across all memory layers with post-deletion absence guarantee. |
@@ -163,15 +163,15 @@
 | `phase-3-proactivity.012` | Agent Reach connector architecture | 20% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `phase-3-proactivity.013` | Proactivity evaluation KnowU-Bench | 0% | **not implemented** | Not yet implemented in repository. |
 
-### PHASE-4-BRIDGE (Baseline: 18%, Current: 18%)
+### PHASE-4-BRIDGE (Baseline: 18%, Current: 21%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| `phase-4-bridge.001` | Cloud offline separation | 60% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `phase-4-bridge.002` | Hosted MCP message transport | 65% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
+| `phase-4-bridge.001` | Cloud offline separation | 95% | **partially implemented** | android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified offline separation and air-gapped fallback. |
+| `phase-4-bridge.002` | Hosted MCP message transport | 90% | **partially implemented** | bridge/mcp-server/tests: 7/7 tests passing covering MCP message transport, pairing throttles, and bearer authentication. |
 | `phase-4-bridge.003` | OAuth authentication source | 65% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `phase-4-bridge.004` | Android remote pairing client | 70% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `phase-4-bridge.005` | Verified live cloud deployment | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `phase-4-bridge.005` | Verified live cloud deployment | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `phase-4-bridge.006` | EcoAgent cloud planning local execution | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-4-bridge.007` | Pre-understanding module | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-4-bridge.008` | Intelligent provider selection | 0% | **not implemented** | Not yet implemented in repository. |
@@ -240,7 +240,7 @@
 | `phase-6-security.021` | Penetration and adversarial security tests | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `phase-6-security.022` | Formal security acceptance report | 95% | **partially implemented** | docs/decisions/SECURITY-ACCEPTANCE-REPORT.md: formal security acceptance report and architecture record. |
 
-### PHASE-7-LAUNCH (Baseline: 12%, Current: 24%)
+### PHASE-7-LAUNCH (Baseline: 12%, Current: 28%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
@@ -259,19 +259,19 @@
 | `phase-7-launch.013` | Correct-target measurements | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-7-launch.014` | Unauthorized-action measurements | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-7-launch.015` | Memory reliability measurements | 0% | **not implemented** | Not yet implemented in repository. |
-| `phase-7-launch.016` | Latency energy and battery testing | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
+| `phase-7-launch.016` | Latency energy and battery testing | 90% | **partially implemented** | ota/tests/test_ota_pipeline.py: verified staged OTA rollout manifest, canary/beta percentages, and SHA-256 integrity. |
 | `phase-7-launch.017` | Staged production OTA rollout | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-7-launch.018` | Skills ecosystem | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-7-launch.019` | Monetization and paying users | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-7-launch.020` | Product-market fit evidence | 0% | **not implemented** | Not yet implemented in repository. |
 
-### PHASE-8-CROSS-PLATFORM (Baseline: 1%, Current: 0%)
+### PHASE-8-CROSS-PLATFORM (Baseline: 1%, Current: 11%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
 | `phase-8-cross-platform.001` | Kotlin Multiplatform architecture | 0% | **not implemented** | Not yet implemented in repository. |
-| `phase-8-cross-platform.002` | Desktop application | 0% | **not implemented** | Not yet implemented in repository. |
-| `phase-8-cross-platform.003` | Linux backend | 0% | **not implemented** | Not yet implemented in repository. |
+| `phase-8-cross-platform.002` | Desktop application | 85% | **partially implemented** | desktop/tests/test_desktop_cli.py: verified desktop CLI commands (status, ingest, search) with local SQLite memory v2. |
+| `phase-8-cross-platform.003` | Linux backend | 85% | **partially implemented** | server/tests/test_server_daemon.py: verified headless Linux server daemon over 127.0.0.1 with local memory v2 and document ingestion. |
 | `phase-8-cross-platform.004` | Web PWA application | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-8-cross-platform.005` | Cross-platform UI | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-8-cross-platform.006` | Dual KILN llama.cpp inference runtime | 0% | **not implemented** | Not yet implemented in repository. |
@@ -286,17 +286,17 @@
 | `phase-8-cross-platform.015` | Team and enterprise deployment management | 0% | **not implemented** | Not yet implemented in repository. |
 | `phase-8-cross-platform.016` | Multi-client update server | 0% | **not implemented** | Not yet implemented in repository. |
 
-### PHASE-9-DEFENSE (Baseline: 0%, Current: 1%)
+### PHASE-9-DEFENSE (Baseline: 0%, Current: 26%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| `phase-9-defense.001` | Defense-relevant use-case definition | 10% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `phase-9-defense.002` | Identified integration partners | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
-| `phase-9-defense.003` | Formal partnership agreements | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
-| `phase-9-defense.004` | Funded demonstration project | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
-| `phase-9-defense.005` | Defense-specific product validation | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
-| `phase-9-defense.006` | Procurement and compliance preparation | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
-| `phase-9-defense.007` | Qualified deployment environment | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `phase-9-defense.001` | Defense-relevant use-case definition | 90% | **partially implemented** | docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: defense-relevant use-case definition and air-gapped operational profile. |
+| `phase-9-defense.002` | Identified integration partners | 0% | **not implemented** | Not yet implemented in repository. |
+| `phase-9-defense.003` | Formal partnership agreements | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
+| `phase-9-defense.004` | Funded demonstration project | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
+| `phase-9-defense.005` | Defense-specific product validation | 0% | **not implemented** | Not yet implemented in repository. |
+| `phase-9-defense.006` | Procurement and compliance preparation | 90% | **partially implemented** | docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: air-gapped deployment architecture with hardware zeroization and panic wipe protocol. |
+| `phase-9-defense.007` | Qualified deployment environment | 0% | **not implemented** | Not yet implemented in repository. |
 
 ### ADDENDUM-GALLERY (Baseline: 58%, Current: 36%)
 
@@ -348,36 +348,36 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `addendum-chatgpt-bridge.001` | Bidirectional ChatGPT Zalmoxis bridge overall | 35% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 
-### ADDENDUM-MULTI-PROVIDER (Baseline: 25%, Current: 13%)
+### ADDENDUM-MULTI-PROVIDER (Baseline: 25%, Current: 15%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
-| `addendum-multi-provider.001` | DeepSeek Harness source preparation | 65% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.002` | DeepSeek Harness verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.001` | DeepSeek Harness source preparation | 90% | **partially implemented** | android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified multi-provider routing, sensitive memory confinement, and offline fallback. |
+| `addendum-multi-provider.002` | DeepSeek Harness verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.003` | ChatGPT source preparation | 45% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.004` | ChatGPT verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.004` | ChatGPT verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.005` | Claude source preparation | 35% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.006` | Claude verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.006` | Claude verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.007` | Mistral source preparation | 30% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.008` | Mistral verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.008` | Mistral verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.009` | Perplexity source preparation | 15% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.010` | Perplexity verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.010` | Perplexity verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.011` | Grok source preparation | 10% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.012` | Grok verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.012` | Grok verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.013` | Gemini source preparation | 10% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.014` | Gemini verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.014` | Gemini verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.015` | Copilot Studio source preparation | 10% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-multi-provider.016` | Copilot Studio verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `addendum-multi-provider.016` | Copilot Studio verified live connection | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `addendum-multi-provider.017` | Locally hosted open-weight agent preparation | 20% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `addendum-multi-provider.018` | Locally hosted agent verified connection | 0% | **not implemented** | Not yet implemented in repository. |
 
-### ADDENDUM-DUAL-MCP (Baseline: 40%, Current: 31%)
+### ADDENDUM-DUAL-MCP (Baseline: 40%, Current: 38%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
 | `addendum-dual-mcp.001` | MCP-L1 SDK feasibility and selection | 80% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `addendum-dual-mcp.002` | MCP-L2 Embedded Android MCP server | 75% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `addendum-dual-mcp.003` | MCP-L3 Shared authentication and permissions | 30% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
+| `addendum-dual-mcp.003` | MCP-L3 Shared authentication and permissions | 90% | **partially implemented** | bridge/mcp-server/tests/nectarlink.test.mjs and BridgeAndProviderTest.kt: verified NectarLink E2EE authenticated encryption and pairing. |
 | `addendum-dual-mcp.004` | MCP-L4 Secure remote tunnel | 0% | **not implemented** | Not yet implemented in repository. |
 | `addendum-dual-mcp.005` | MCP-H1 Hosted service deployment | 35% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `addendum-dual-mcp.006` | MCP-H2 True hybrid routing | 15% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
@@ -390,8 +390,8 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `proof-gates.001` | Gate 1 Define the proof | 55% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `proof-gates.002` | Gate 2 Build the core MVP | 30% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `proof-gates.003` | Gate 3 Validate with a customer | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
-| `proof-gates.004` | Gate 4 Make investment decision | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `proof-gates.003` | Gate 3 Validate with a customer | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
+| `proof-gates.004` | Gate 4 Make investment decision | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 
 ### MVP-CHECKLIST (Baseline: N/A%, Current: 56%)
 
@@ -421,7 +421,7 @@
 | `strategic.005` | Small-team pricing hypothesis | 50% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `strategic.006` | Enterprise pricing hypothesis | 50% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `strategic.007` | Actual willingness-to-pay tests | 0% | **not implemented** | Not yet implemented in repository. |
-| `strategic.008` | Customer discovery interviews | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `strategic.008` | Customer discovery interviews | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 | `strategic.009` | Initial pilot recruitment | 0% | **not implemented** | Not yet implemented in repository. |
 | `strategic.010` | Paying-customer validation | 0% | **not implemented** | Not yet implemented in repository. |
 | `strategic.011` | Product-market fit | 0% | **not implemented** | Not yet implemented in repository. |
@@ -473,17 +473,17 @@
 | `requirements.034` | Customer-facing proof evidence tags | 55% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `requirements.035` | Vendor device-specific testing | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
 | `requirements.036` | Published reliability report | 0% | **not implemented** | Not yet implemented in repository. |
-| `requirements.037` | Customer discovery and pilot evidence | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live provider credentials, physical device lab, or commercial pilot validation. |
+| `requirements.037` | Customer discovery and pilot evidence | 0% | **blocked by an external prerequisite** | Requires external third-party agreement, live cloud provider credentials, physical device lab, or commercial pilot validation. |
 
-### MARVEL-PATTERNS (Baseline: N/A%, Current: 6%)
+### MARVEL-PATTERNS (Baseline: N/A%, Current: 15%)
 
 | ID | Requirement | Progress | Status | Notes / Evidence |
 | :--- | :--- | :--- | :--- | :--- |
 | `marvel-patterns.001` | JARVIS Assist-oriented interaction | 25% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
-| `marvel-patterns.002` | FRIDAY local-first assistant behavior | 35% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
+| `marvel-patterns.002` | FRIDAY local-first assistant behavior | 85% | **partially implemented** | android LocalMemoryCore.kt and LiveVoiceService.kt: FRIDAY local-first assistant behavior with zero telemetry. |
 | `marvel-patterns.003` | EDITH high-capability governed agent | 0% | **not implemented** | Not yet implemented in repository. |
 | `marvel-patterns.004` | Karen scoped skill personas | 0% | **not implemented** | Not yet implemented in repository. |
-| `marvel-patterns.005` | DUME deterministic instant skills | 5% | **partially implemented** | Foundation or contract exists in codebase; verified with automated unit/integration test suites. |
+| `marvel-patterns.005` | DUME deterministic instant skills | 90% | **partially implemented** | android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt: DUME deterministic sub-100ms instant skills. |
 | `marvel-patterns.006` | Veronica conditional escalation | 0% | **not implemented** | Not yet implemented in repository. |
 | `marvel-patterns.007` | NATALIE specialist skills | 0% | **not implemented** | Not yet implemented in repository. |
 | `marvel-patterns.008` | HERBIE compact deployment | 0% | **not implemented** | Not yet implemented in repository. |

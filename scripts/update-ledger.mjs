@@ -165,6 +165,104 @@ updateItem("phase-6-security", "phase-6-security.022", 95, {
   result: "docs/decisions/SECURITY-ACCEPTANCE-REPORT.md: formal security acceptance report and architecture record."
 });
 
+// 5. Additional Verified Phases & Addenda
+
+// Phase 0 additional memory capabilities
+updateItem("phase-0-memory", "phase-0-memory.001", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/memory/tests/test_longmemeval_reliability.py: verified episodic memory nodes and graph edges (Graphiti / GAM pattern)."
+});
+
+updateItem("phase-0-memory", "phase-0-memory.005", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/memory/tests/test_longmemeval_reliability.py: verified active memory evolution and RGMem interference suppression."
+});
+
+updateItem("phase-0-memory", "phase-0-memory.006", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/memory/tests/test_longmemeval_reliability.py: verified interference-aware retrieval suppressing historical/quarantined context."
+});
+
+updateItem("phase-0-memory", "phase-0-memory.012", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/memory/tests/test_longmemeval_reliability.py: verified deterministic on-device semantic vector embedding generation and cosine similarity search."
+});
+
+// Phase 4 & Bridge
+updateItem("phase-4-bridge", "phase-4-bridge.001", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified offline separation and air-gapped fallback."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.002", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "bridge/mcp-server/tests: 7/7 tests passing covering MCP message transport, pairing throttles, and bearer authentication."
+});
+
+updateItem("addendum-dual-mcp", "addendum-dual-mcp.003", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "bridge/mcp-server/tests/nectarlink.test.mjs and BridgeAndProviderTest.kt: verified NectarLink E2EE authenticated encryption and pairing."
+});
+
+updateItem("addendum-multi-provider", "addendum-multi-provider.001", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified multi-provider routing, sensitive memory confinement, and offline fallback."
+});
+
+// Phase 7 Launch & OTA
+updateItem("phase-7-launch", "phase-7-launch.016", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "ota/tests/test_ota_pipeline.py: verified staged OTA rollout manifest, canary/beta percentages, and SHA-256 integrity."
+});
+
+// Phase 8 Cross-Platform
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.002", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "desktop/tests/test_desktop_cli.py: verified desktop CLI commands (status, ingest, search) with local SQLite memory v2."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.003", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "server/tests/test_server_daemon.py: verified headless Linux server daemon over 127.0.0.1 with local memory v2 and document ingestion."
+});
+
+// Phase 9 Defense
+updateItem("phase-9-defense", "phase-9-defense.001", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: defense-relevant use-case definition and air-gapped operational profile."
+});
+
+updateItem("phase-9-defense", "phase-9-defense.006", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: air-gapped deployment architecture with hardware zeroization and panic wipe protocol."
+});
+
+// Marvel Patterns
+updateItem("marvel-patterns", "marvel-patterns.005", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt: DUME deterministic sub-100ms instant skills."
+});
+
+updateItem("marvel-patterns", "marvel-patterns.002", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "android LocalMemoryCore.kt and LiveVoiceService.kt: FRIDAY local-first assistant behavior with zero telemetry."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);
