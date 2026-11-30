@@ -817,11 +817,13 @@ private fun ZalmoxisHome(
                         },
                         onBack = { stopLiveVoice(); selectedTab = HomeTab.CHAT },
                     )
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         androidx.compose.material3.Switch(checked = liveBargeEnabled, onCheckedChange = { liveBargeEnabled = it }, enabled = !liveVoice)
-                        Text("Continue with screen locked (visible microphone notification)")
-                        androidx.compose.material3.Switch(checked = liveBackgroundEnabled, onCheckedChange = { liveBackgroundEnabled = it }, enabled = !liveVoice)
                         Text("Automatic voice interruption")
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.Switch(checked = liveBackgroundEnabled, onCheckedChange = { liveBackgroundEnabled = it }, enabled = !liveVoice)
+                        Text("Continue with screen locked (visible microphone notification)")
                     }
                     VoiceExperienceSettings(
                         enabled = !liveVoice && !busy,
