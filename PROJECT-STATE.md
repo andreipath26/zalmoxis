@@ -2,7 +2,29 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `050ad767a2e5f5b34cb4f4a184989f8140ca5738`
+**Commit hash at time of this entry:** `5b7b41329e81ccc7df3be467f048d38376f95639`
+
+---
+
+## 2026-11-30 — Full conversational voice merged & Phase 0 canonical contracts established
+
+### What changed
+1. **Live Conversational Voice Merged (PR #3):**
+   - Consolidated hands-free voice turns, Google GenAI speech recognition with streaming audio, and MediaPipe Tasks Audio 1.2.2 LiteRT streaming synthesis with embedded Kokoro (54 multilingual voices across 8 languages) and optional Phonon/PocketTTS packs.
+   - Integrated full-duplex microphone recording with hardware Acoustic Echo Cancellation (`DuplexMicrophone`), spoken interruption / barge-in filtering (`VoiceInteractionPolicy`), and foreground service lifecycle (`LiveVoiceService`).
+   - Fixed UI toggle binding inversion in `MainActivity.kt`.
+   - Verified 19/19 Android unit tests passing and assembled 196 MB debug APK (`assembleDebug`).
+   - Rebased cleanly and merged PR #3 into `main`.
+
+2. **Phase 0 Core Canonical Contracts & Schemas Established:**
+   - Authored canonical SQLite schema v2 in `core/memory/schema/memory_v2.sql` implementing the 5-layer memory hierarchy, explicit instruction constraints, conflict quarantine, append-only cryptographic audit ledger, and verifiable deletion certificates.
+   - Authored canonical `core/memory/contracts/MEMORY_CONTRACT.md` guaranteeing deterministic SQL answers to the 8 foundational user questions.
+   - Authored `core/audit/contracts/AUDIT_LEDGER_CONTRACT.md`, `core/permissions/contracts/PERMISSIONS_CONTRACT.md`, and `core/identity/contracts/IDENTITY_CONTRACT.md`.
+   - Built and passed executable test suites in `core/memory/tests/test_memory_contract.py` and `core/audit/tests/test_audit_ledger.py`.
+
+3. **External Architecture Evaluations Completed:**
+   - NectarLink (P0): `docs/decisions/NECTARLINK-LOCAL-TRANSPORT-ASSESSMENT.md` (QUIC/TLS 1.3 encrypted local transport for zero-cloud desktop KILN inference and knowledge sync).
+   - XERJ (P1) & RAGFlow (P2): `docs/decisions/KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md` (code search via desktop MCP; deep document intelligence extraction boundaries).
 
 ---
 
