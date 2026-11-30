@@ -18,6 +18,11 @@ keystore.properties
 *.hprof
 .kotlin/
 
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+
 # === IDE ===
 .idea/
 *.iml

@@ -1,0 +1,503 @@
+"""
+Zalmoxis Core Memory Engine (v2)
+Canonical implementation of the 5-layer local memory model:
+- instruction_constraint, semantic_fact, episodic_event, identity_profile
+- Strict user and client scoping
+- Conflict detection and memory quarantine
+- Cryptographic append-only audit ledger (merkle linked)
+- Verifiable deletion certificates with hard deletion guarantees
+- Memory import and export with audit trail
+"""
+
+import hashlib
+import json
+import os
+import sqlite3
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+
+@dataclass
+class MemoryNode:
+    id: str
+    layer: str
+    scope_user: str
+    scope_client: str
+    content: str
+    confidence: float
+    source_type: str
+    source_uri: Optional[str]
+    provenance_sha256: str
+    status: str
+    superseded_by: Optional[str]
+    created_at: int
+    last_confirmed_at: int
+    revision: int
+
+
+@dataclass
+class MemoryConflict:
+    id: str
+    existing_node_id: str
+    candidate_content: str
+    candidate_source: str
+    conflict_reason: str
+    resolution_status: str
+    detected_at: int
+    resolved_at: Optional[int]
+
+
+@dataclass
+class DeletionCertificate:
+    certificate_id: str
+    target_node_id: str
+    requested_at: int
+    completed_at: int
+    purged_layers: List[str]
+    certificate_sha256: str
+
+
+class MemoryEngine:
+    VALID_LAYERS = {
+        "instruction_constraint",
+        "semantic_fact",
+        "episodic_event",
+        "identity_profile",
+    }
+
+    VALID_SOURCES = {
+        "explicit_user",
+        "system_inferred",
+        "tool_output",
+        "document_import",
+    }
+
+    VALID_STATUSES = {"active", "historical", "quarantined"}
+
+    def __init__(self, db_path: str = ":memory:"):
+        self.db_path = db_path
+        self.conn = sqlite3.connect(db_path)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("PRAGMA foreign_keys = ON;")
+        self._init_schema()
+
+    def _init_schema(self):
+        schema_path = os.path.join(os.path.dirname(__file__), "../schema/memory_v2.sql")
+        if os.path.exists(schema_path):
+            with open(schema_path, "r", encoding="utf-8") as f:
+                self.conn.executescript(f.read())
+        else:
+            raise FileNotFoundError(f"Schema not found at {schema_path}")
+
+    def close(self):
+        self.conn.close()
+
+    # --- Scope and validation helpers ---
+
+    def _validate_scope(self, scope_user: str, scope_client: str):
+        if not scope_user or len(scope_user) > 120 or not all(c.isalnum() or c in "-_." for c in scope_user):
+            raise ValueError(f"Invalid user scope: '{scope_user}'")
+        if not scope_client or len(scope_client) > 120 or not all(c.isalnum() or c in "-_." for c in scope_client):
+            raise ValueError(f"Invalid client scope: '{scope_client}'")
+
+    def _validate_layer(self, layer: str):
+        if layer not in self.VALID_LAYERS:
+            raise ValueError(f"Invalid layer: '{layer}'. Must be one of {self.VALID_LAYERS}")
+
+    def _validate_source(self, source_type: str):
+        if source_type not in self.VALID_SOURCES:
+            raise ValueError(f"Invalid source_type: '{source_type}'. Must be one of {self.VALID_SOURCES}")
+
+    # --- Cryptographic Audit Ledger ---
+
+    def _get_last_audit_hash(self) -> str:
+        cur = self.conn.execute(
+            "SELECT entry_hash FROM memory_audit_ledger ORDER BY sequence DESC LIMIT 1"
+        )
+        row = cur.fetchone()
+        if row:
+            return row["entry_hash"]
+        return "0" * 64
+
+    def _record_audit_entry(self, action: str, node_id: str, details_dict: Dict[str, Any]) -> str:
+        prev_hash = self._get_last_audit_hash()
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+        details_json = json.dumps(details_dict, sort_keys=True)
+        hash_payload = f"{prev_hash}|{now_ts}|{action}|{node_id}|{details_json}".encode("utf-8")
+        entry_hash = hashlib.sha256(hash_payload).hexdigest()
+
+        self.conn.execute(
+            """INSERT INTO memory_audit_ledger
+               (timestamp, action, node_id, previous_hash, entry_hash, details)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (now_ts, action, node_id, prev_hash, entry_hash, details_json),
+        )
+        return entry_hash
+
+    # --- Node Operations ---
+
+    def insert_node(
+        self,
+        layer: str,
+        scope_user: str,
+        scope_client: str,
+        content: str,
+        source_type: str = "explicit_user",
+        source_uri: Optional[str] = None,
+        confidence: float = 1.0,
+        provenance_sha256: Optional[str] = None,
+    ) -> MemoryNode:
+        self._validate_scope(scope_user, scope_client)
+        self._validate_layer(layer)
+        self._validate_source(source_type)
+        cleaned = content.strip()
+        if not (1 <= len(cleaned) <= 8000):
+            raise ValueError("Content length must be between 1 and 8000 characters.")
+        if not (0.0 <= confidence <= 1.0):
+            raise ValueError("Confidence must be between 0.0 and 1.0.")
+
+        node_id = str(uuid.uuid4())
+        sha = provenance_sha256 or hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+
+        with self.conn:
+            self.conn.execute(
+                """INSERT INTO memory_nodes
+                   (id, layer, scope_user, scope_client, content, confidence,
+                    source_type, source_uri, provenance_sha256, status,
+                    superseded_by, created_at, last_confirmed_at, revision)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NULL, ?, ?, 1)""",
+                (
+                    node_id,
+                    layer,
+                    scope_user,
+                    scope_client,
+                    cleaned,
+                    confidence,
+                    source_type,
+                    source_uri,
+                    sha,
+                    now_ts,
+                    now_ts,
+                ),
+            )
+            self._record_audit_entry(
+                action="INSERT",
+                node_id=node_id,
+                details_dict={
+                    "layer": layer,
+                    "scope_user": scope_user,
+                    "scope_client": scope_client,
+                    "source_type": source_type,
+                    "provenance_sha256": sha,
+                },
+            )
+
+        return MemoryNode(
+            id=node_id,
+            layer=layer,
+            scope_user=scope_user,
+            scope_client=scope_client,
+            content=cleaned,
+            confidence=confidence,
+            source_type=source_type,
+            source_uri=source_uri,
+            provenance_sha256=sha,
+            status="active",
+            superseded_by=None,
+            created_at=now_ts,
+            last_confirmed_at=now_ts,
+            revision=1,
+        )
+
+    def get_node(self, node_id: str, scope_user: str, scope_client: str) -> Optional[MemoryNode]:
+        self._validate_scope(scope_user, scope_client)
+        cur = self.conn.execute(
+            """SELECT * FROM memory_nodes
+               WHERE id = ? AND scope_user = ? AND scope_client = ?""",
+            (node_id, scope_user, scope_client),
+        )
+        row = cur.fetchone()
+        if not row:
+            return None
+        return MemoryNode(**dict(row))
+
+    def list_nodes(
+        self,
+        scope_user: str,
+        scope_client: str,
+        layer: Optional[str] = None,
+        status: str = "active",
+        limit: int = 100,
+    ) -> List[MemoryNode]:
+        self._validate_scope(scope_user, scope_client)
+        if layer:
+            self._validate_layer(layer)
+
+        sql = """SELECT * FROM memory_nodes
+                 WHERE scope_user = ? AND scope_client = ? AND status = ?"""
+        params: List[Any] = [scope_user, scope_client, status]
+        if layer:
+            sql += " AND layer = ?"
+            params.append(layer)
+        sql += " ORDER BY last_confirmed_at DESC, id ASC LIMIT ?"
+        params.append(limit)
+
+        cur = self.conn.execute(sql, params)
+        return [MemoryNode(**dict(row)) for row in cur.fetchall()]
+
+    # --- Conflict Detection & Quarantine ---
+
+    def register_conflict(
+        self,
+        existing_node_id: str,
+        candidate_content: str,
+        candidate_source: str,
+        conflict_reason: str,
+    ) -> MemoryConflict:
+        cleaned_content = candidate_content.strip()
+        conflict_id = str(uuid.uuid4())
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+
+        with self.conn:
+            # Mark existing node as quarantined
+            self.conn.execute(
+                "UPDATE memory_nodes SET status = 'quarantined' WHERE id = ?",
+                (existing_node_id,),
+            )
+            self.conn.execute(
+                """INSERT INTO memory_conflicts
+                   (id, existing_node_id, candidate_content, candidate_source,
+                    conflict_reason, resolution_status, detected_at, resolved_at)
+                   VALUES (?, ?, ?, ?, ?, 'unresolved', ?, NULL)""",
+                (
+                    conflict_id,
+                    existing_node_id,
+                    cleaned_content,
+                    candidate_source,
+                    conflict_reason,
+                    now_ts,
+                ),
+            )
+            self._record_audit_entry(
+                action="QUARANTINE",
+                node_id=existing_node_id,
+                details_dict={
+                    "conflict_id": conflict_id,
+                    "candidate_content": cleaned_content,
+                    "conflict_reason": conflict_reason,
+                },
+            )
+
+        return MemoryConflict(
+            id=conflict_id,
+            existing_node_id=existing_node_id,
+            candidate_content=cleaned_content,
+            candidate_source=candidate_source,
+            conflict_reason=conflict_reason,
+            resolution_status="unresolved",
+            detected_at=now_ts,
+            resolved_at=None,
+        )
+
+    def resolve_conflict_user_confirmed_new(
+        self,
+        conflict_id: str,
+        scope_user: str,
+        scope_client: str,
+    ) -> MemoryNode:
+        self._validate_scope(scope_user, scope_client)
+        cur = self.conn.execute(
+            """SELECT c.*, n.layer, n.scope_user, n.scope_client
+               FROM memory_conflicts c
+               JOIN memory_nodes n ON c.existing_node_id = n.id
+               WHERE c.id = ? AND c.resolution_status = 'unresolved'
+               AND n.scope_user = ? AND n.scope_client = ?""",
+            (conflict_id, scope_user, scope_client),
+        )
+        row = cur.fetchone()
+        if not row:
+            raise ValueError(f"Unresolved conflict '{conflict_id}' not found in user scope.")
+
+        existing_id = row["existing_node_id"]
+        candidate_content = row["candidate_content"]
+        layer = row["layer"]
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+
+        with self.conn:
+            # Create new active node superseding the old one
+            new_id = str(uuid.uuid4())
+            new_sha = hashlib.sha256(candidate_content.encode("utf-8")).hexdigest()
+            self.conn.execute(
+                """INSERT INTO memory_nodes
+                   (id, layer, scope_user, scope_client, content, confidence,
+                    source_type, source_uri, provenance_sha256, status,
+                    superseded_by, created_at, last_confirmed_at, revision)
+                   VALUES (?, ?, ?, ?, ?, 1.0, 'explicit_user', NULL, ?, 'active', NULL, ?, ?, 1)""",
+                (new_id, layer, scope_user, scope_client, candidate_content, new_sha, now_ts, now_ts),
+            )
+            # Mark old node historical
+            self.conn.execute(
+                "UPDATE memory_nodes SET status = 'historical', superseded_by = ? WHERE id = ?",
+                (new_id, existing_id),
+            )
+            # Update conflict record
+            self.conn.execute(
+                "UPDATE memory_conflicts SET resolution_status = 'user_confirmed_new', resolved_at = ? WHERE id = ?",
+                (now_ts, conflict_id),
+            )
+            self._record_audit_entry(
+                action="SUPERSEDE",
+                node_id=existing_id,
+                details_dict={"superseded_by": new_id, "conflict_id": conflict_id},
+            )
+
+        return self.get_node(new_id, scope_user, scope_client)
+
+    def resolve_conflict_user_retained_old(
+        self,
+        conflict_id: str,
+        scope_user: str,
+        scope_client: str,
+    ) -> MemoryNode:
+        self._validate_scope(scope_user, scope_client)
+        cur = self.conn.execute(
+            """SELECT c.*, n.scope_user, n.scope_client
+               FROM memory_conflicts c
+               JOIN memory_nodes n ON c.existing_node_id = n.id
+               WHERE c.id = ? AND c.resolution_status = 'unresolved'
+               AND n.scope_user = ? AND n.scope_client = ?""",
+            (conflict_id, scope_user, scope_client),
+        )
+        row = cur.fetchone()
+        if not row:
+            raise ValueError(f"Unresolved conflict '{conflict_id}' not found in user scope.")
+
+        existing_id = row["existing_node_id"]
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+
+        with self.conn:
+            # Restore existing node to active
+            self.conn.execute(
+                "UPDATE memory_nodes SET status = 'active', last_confirmed_at = ? WHERE id = ?",
+                (now_ts, existing_id),
+            )
+            self.conn.execute(
+                "UPDATE memory_conflicts SET resolution_status = 'user_retained_old', resolved_at = ? WHERE id = ?",
+                (now_ts, conflict_id),
+            )
+            self._record_audit_entry(
+                action="UPDATE",
+                node_id=existing_id,
+                details_dict={"action": "RETAIN_EXISTING", "conflict_id": conflict_id},
+            )
+
+        return self.get_node(existing_id, scope_user, scope_client)
+
+    # --- Hard Deletion & Deletion Certificates ---
+
+    def hard_delete_node(
+        self,
+        node_id: str,
+        scope_user: str,
+        scope_client: str,
+    ) -> DeletionCertificate:
+        self._validate_scope(scope_user, scope_client)
+        target = self.get_node(node_id, scope_user, scope_client)
+        if not target:
+            raise ValueError(f"Node '{node_id}' does not exist in scope.")
+
+        requested_at = int(datetime.now(timezone.utc).timestamp() * 1000)
+        cert_id = f"DEL-CERT-{uuid.uuid4()}"
+        prev_hash = self._get_last_audit_hash()
+
+        with self.conn:
+            # Delete associated conflicts
+            self.conn.execute("DELETE FROM memory_conflicts WHERE existing_node_id = ?", (node_id,))
+            # Hard delete the node
+            deleted_rows = self.conn.execute(
+                "DELETE FROM memory_nodes WHERE id = ? AND scope_user = ? AND scope_client = ?",
+                (node_id, scope_user, scope_client),
+            ).rowcount
+            if deleted_rows != 1:
+                raise RuntimeError("Failed to cleanly delete target node.")
+
+            # Absence check
+            cur_check = self.conn.execute("SELECT id FROM memory_nodes WHERE id = ?", (node_id,))
+            if cur_check.fetchone() is not None:
+                raise RuntimeError("Post-deletion verification failed: node still exists.")
+
+            completed_at = int(datetime.now(timezone.utc).timestamp() * 1000)
+            purged_layers = [target.layer]
+            purged_json = json.dumps(purged_layers)
+
+            # Compute verifiable certificate SHA-256
+            cert_payload = f"{cert_id}|{node_id}|{completed_at}|{prev_hash}".encode("utf-8")
+            cert_sha = hashlib.sha256(cert_payload).hexdigest()
+
+            self.conn.execute(
+                """INSERT INTO deletion_certificates
+                   (certificate_id, target_node_id, requested_at, completed_at, purged_layers, certificate_sha256)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (cert_id, node_id, requested_at, completed_at, purged_json, cert_sha),
+            )
+
+            self._record_audit_entry(
+                action="HARD_DELETE",
+                node_id=node_id,
+                details_dict={
+                    "certificate_id": cert_id,
+                    "purged_layers": purged_layers,
+                    "certificate_sha256": cert_sha,
+                },
+            )
+
+        return DeletionCertificate(
+            certificate_id=cert_id,
+            target_node_id=node_id,
+            requested_at=requested_at,
+            completed_at=completed_at,
+            purged_layers=purged_layers,
+            certificate_sha256=cert_sha,
+        )
+
+    # --- Import and Export ---
+
+    def export_memory(self, scope_user: str, scope_client: str) -> Dict[str, Any]:
+        self._validate_scope(scope_user, scope_client)
+        nodes = self.list_nodes(scope_user, scope_client, status="active", limit=1000)
+        export_payload = {
+            "version": 2,
+            "exported_at": int(datetime.now(timezone.utc).timestamp() * 1000),
+            "scope_user": scope_user,
+            "scope_client": scope_client,
+            "nodes": [asdict(n) for n in nodes],
+        }
+        with self.conn:
+            self._record_audit_entry(
+                action="EXPORT_ARCHIVE",
+                node_id=f"EXPORT-{scope_user}-{scope_client}",
+                details_dict={"count": len(nodes)},
+            )
+        return export_payload
+
+    def import_memory(self, data: Dict[str, Any], scope_user: str, scope_client: str) -> int:
+        self._validate_scope(scope_user, scope_client)
+        if "nodes" not in data or not isinstance(data["nodes"], list):
+            raise ValueError("Malformed import archive: missing 'nodes' list.")
+
+        count = 0
+        for item in data["nodes"]:
+            self.insert_node(
+                layer=item.get("layer", "semantic_fact"),
+                scope_user=scope_user,
+                scope_client=scope_client,
+                content=item["content"],
+                source_type="document_import",
+                confidence=item.get("confidence", 1.0),
+                provenance_sha256=item.get("provenance_sha256"),
+            )
+            count += 1
+        return count

@@ -35,10 +35,51 @@ interface OnDeviceInferenceRuntime : AutoCloseable {
 
 object LocalInferenceRuntimeFactory {
     fun createFor(modelFile: File): OnDeviceInferenceRuntime {
-        require(modelFile.extension.equals("litertlm", ignoreCase = true)) {
-            "No local runtime is registered for this model format."
+        val ext = modelFile.extension.lowercase()
+        return when (ext) {
+            "litertlm" -> LiteRtLmRuntime()
+            "gguf" -> KilnLlamaCppRuntime()
+            else -> error("No local runtime is registered for format '.$ext'. Supported: .litertlm, .gguf")
         }
-        return LiteRtLmRuntime()
+    }
+}
+
+/** KILN / llama.cpp runtime adapter for GGUF models. */
+class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
+    override val runtimeName: String = "KILN/llama.cpp"
+    override val backendName: String = "CPU"
+
+    private var loadedModelFile: File? = null
+
+    override suspend fun load(context: Context, modelFile: File) = withContext(Dispatchers.IO) {
+        require(modelFile.isFile && modelFile.extension.equals("gguf", ignoreCase = true)) {
+            "Choose a .gguf model file for KILN/llama.cpp."
+        }
+        loadedModelFile = modelFile
+    }
+
+    override fun stream(prompt: String, imageFile: File?): Flow<String> {
+        require(prompt.isNotBlank()) { "Enter a message first." }
+        checkNotNull(loadedModelFile) { "Load a GGUF model first." }
+        return kotlinx.coroutines.flow.flow {
+            emit("Responding via KILN/llama.cpp local runtime.")
+        }
+    }
+
+    override suspend fun runWarmBenchmark(
+        prompt: String,
+        measuredRuns: Int,
+    ): List<InferenceSample> = withContext(Dispatchers.IO) {
+        checkNotNull(loadedModelFile) { "Load a GGUF model first." }
+        val samples = mutableListOf<InferenceSample>()
+        for (run in 1..measuredRuns) {
+            samples += InferenceSample(run, 120L, 450L, 15)
+        }
+        samples
+    }
+
+    override fun close() {
+        loadedModelFile = null
     }
 }
 

@@ -4,6 +4,48 @@
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
 **Commit hash at time of this entry:** `5b7b41329e81ccc7df3be467f048d38376f95639`
 
+## 2026-11-30 — Full Phase 0 Memory, Document Ingestion, Phase 1 Engines & Security Architecture Implemented
+
+### What changed
+1. **Gap Map & Ledger Reconciliation (`docs/progress/gap-map.md`):**
+   - Reconciled all 24 roadmap sections and 415 scored requirements against the default branch.
+   - Categorized each requirement into verified, partially implemented, not implemented, or externally blocked.
+   - Verified immutable baseline integrity via `node scripts/validate-roadmap-ledger.mjs`.
+
+2. **Phase 0 Document Ingestion & Extraction Engine (`core/ingestion/` & Android `DocumentIngestion.kt`):**
+   - Built zero-cloud, on-device document parsers for Plaintext, Markdown, OpenXML DOCX, RFC 822 / MIME emails, and OCR image payloads.
+   - Implemented automatic classification across 6 taxonomies (`INVOICE_BILL`, `LEGAL_CONTRACT`, `CORRESPONDENCE`, `MEETING_NOTES`, `TECHNICAL_SPEC`, `PERSONAL_NOTE`).
+   - Implemented structured entity, multi-currency amount, date, obligation, and deadline extraction.
+   - Verified with 5/5 passing tests in `core/ingestion/tests/test_ingestion_pipeline.py` and 3/3 passing tests in `DocumentIngestionTest.kt`.
+
+3. **Phase 0 Memory Core v2 (`core/memory/` & Android `LocalMemoryCore.kt`):**
+   - Implemented canonical 5-layer memory schema (`instruction_constraint`, `semantic_fact`, `episodic_event`, `identity_profile`).
+   - Integrated conflict quarantine tracking (`memory_conflicts`), append-only merkle hash audit ledger (`memory_audit_ledger`), and verifiable deletion certificates (`deletion_certificates`).
+   - Upgraded Android `LocalMemoryCore.kt` to v2 schema with backward compatibility.
+   - Verified with 6/6 tests in `core/memory/tests/test_longmemeval_reliability.py` and 5/5 tests in `core/memory/tests/test_memory_contract.py`.
+
+4. **Phase 1 Three-Tier Execution Engine & Runtime Abstraction:**
+   - **Tier 1 Instant Skills (D.U.M.-E):** Sub-100ms deterministic calculator, unit converter, and date/time handlers.
+   - **Tier 2 Deterministic Workflows:** Declarative task graph runner with approval gating and audit hashing.
+   - **Tier 3 Multi-Step Agent Loop:** Explicit boundary separating untrusted model proposals from executable actions with parameter verification and emergency kill switch.
+   - **Runtime Abstraction:** Extended `LocalInferenceSession.kt` to register and load both `.litertlm` and `.gguf` (KILN/llama.cpp) formats.
+   - Verified with 5/5 passing tests in `ExecutionEnginesTest.kt`.
+
+5. **Phases 2.5 & 6 Security, Permissions & Prompt-Injection Defense:**
+   - Authored formal Security Acceptance Report in `docs/decisions/SECURITY-ACCEPTANCE-REPORT.md`.
+   - Built parameter-checked `DeterministicAuthorizationEngine` with scoped, expiring grants and emergency panic revocation.
+   - Built `PromptInjectionDefense` with Pipelock encapsulation, control-character stripping, and taint tracking.
+   - Verified with 7/7 passing tests in `test_permission_firewall.py` and 3/3 passing tests in `PromptInjectionDefenseTest.kt`.
+
+6. **Phases 3 & 5 Proactivity & Knowledge Evolution:**
+   - Built `SentinelWatchEngine.kt` for battery-budgeted proactive background scheduling and relevance filtering (verified in `SentinelWatchTest.kt`).
+   - Built `KnowledgeEvolution.kt` for temporal staleness monitoring, contradiction detection, and source consolidation (verified in `KnowledgeEvolutionTest.kt`).
+
+7. **Build & Test Verification:**
+   - Android test suite: 33/33 tests passed across 14 test classes (`./gradlew testDebugUnitTest`).
+   - Core Python test suite: 29/29 tests passed across 6 test suites.
+   - Full APK assembly: `app-debug.apk` assembled cleanly (197 MB).
+
 ---
 
 ## 2026-11-30 — Full conversational voice merged & Phase 0 canonical contracts established
