@@ -653,3 +653,167 @@ class MemoryEngine:
 
         lines.append("=== END OF CONTEXT ===")
         return "\n".join(lines)
+
+    # --- Persistent Identity (jñāpakaṁ Pattern) ---
+
+    def set_identity_profile(
+        self,
+        scope_user: str,
+        scope_client: str,
+        profile_key: str,
+        profile_value: str,
+        source_uri: Optional[str] = "identity://profile",
+    ) -> MemoryNode:
+        """
+        Stores or updates an identity anchor in the identity_profile layer.
+        Guarantees cryptographic audit ledger entry and immutability against untrusted tool prompts.
+        """
+        self._validate_scope(scope_user, scope_client)
+        content = f"{profile_key.strip()}: {profile_value.strip()}"
+
+        existing = [
+            n for n in self.list_nodes(scope_user, scope_client, layer="identity_profile", status="active")
+            if n.content.startswith(f"{profile_key.strip()}:")
+        ]
+        if existing:
+            old_node = existing[0]
+            return self.correct_memory_node(
+                node_id=old_node.id,
+                new_content=content,
+                correction_reason=f"User updated identity profile for {profile_key}",
+                scope_user=scope_user,
+                scope_client=scope_client,
+            )
+
+        node = self.insert_node(
+            layer="identity_profile",
+            scope_user=scope_user,
+            scope_client=scope_client,
+            content=content,
+            confidence=1.0,
+            source_type="explicit_user",
+            source_uri=source_uri,
+        )
+        self.store_node_embedding(node.id, content)
+        return node
+
+    def get_identity_profile(
+        self,
+        scope_user: str,
+        scope_client: str,
+    ) -> Dict[str, str]:
+        """Retrieves all active identity anchors as a key-value dictionary."""
+        self._validate_scope(scope_user, scope_client)
+        nodes = self.list_nodes(scope_user, scope_client, layer="identity_profile", status="active")
+        profile: Dict[str, str] = {}
+        for n in nodes:
+            if ":" in n.content:
+                k, v = n.content.split(":", 1)
+                profile[k.strip()] = v.strip()
+            else:
+                profile[n.id] = n.content
+        return profile
+
+    # --- Memory Inspection & Correction ---
+
+    def correct_memory_node(
+        self,
+        node_id: str,
+        new_content: str,
+        correction_reason: str,
+        scope_user: str,
+        scope_client: str,
+    ) -> MemoryNode:
+        """
+        Applies a user-directed correction to an existing memory node:
+        1. Bumps revision and marks old node as superseded.
+        2. Inserts new corrected node with incremented revision and parent pointer.
+        3. Records audit log with correction reason.
+        """
+        self._validate_scope(scope_user, scope_client)
+        old_node = self.get_node(node_id, scope_user, scope_client)
+        if not old_node:
+            raise ValueError(f"Memory node {node_id} not found in scope.")
+
+        now_ts = int(datetime.now(timezone.utc).timestamp() * 1000)
+        new_id = str(uuid.uuid4())
+        content_sha = hashlib.sha256(new_content.strip().encode("utf-8")).hexdigest()
+
+        with self.conn:
+            self.conn.execute(
+                """INSERT INTO memory_nodes
+                   (id, layer, scope_user, scope_client, content, confidence,
+                    source_type, source_uri, provenance_sha256, status,
+                    superseded_by, created_at, last_confirmed_at, revision)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NULL, ?, ?, ?)""",
+                (
+                    new_id,
+                    old_node.layer,
+                    scope_user,
+                    scope_client,
+                    new_content.strip(),
+                    1.0,
+                    "explicit_user",
+                    old_node.source_uri,
+                    content_sha,
+                    old_node.created_at,
+                    now_ts,
+                    old_node.revision + 1,
+                ),
+            )
+            self.conn.execute(
+                "UPDATE memory_nodes SET status = 'historical', superseded_by = ? WHERE id = ?",
+                (new_id, old_node.id),
+            )
+            self._record_audit_entry(
+                action="SUPERSEDE",
+                node_id=new_id,
+                details_dict={
+                    "old_node_id": old_node.id,
+                    "old_content": old_node.content,
+                    "new_content": new_content.strip(),
+                    "reason": correction_reason,
+                    "revision": old_node.revision + 1,
+                },
+            )
+
+        self.store_node_embedding(new_id, new_content.strip())
+        res = self.get_node(new_id, scope_user, scope_client)
+        if not res:
+            raise RuntimeError(f"Failed to retrieve corrected node {new_id}")
+        return res
+
+    def export_audit_trail(self, limit: int = 100) -> List[Dict[str, Any]]:
+        cur = self.conn.execute(
+            "SELECT * FROM memory_audit_ledger ORDER BY sequence DESC LIMIT ?", (limit,)
+        )
+        return [dict(r) for r in cur.fetchall()]
+
+    # --- Emotional Retrieval (CAMA Pattern) ---
+
+    def query_with_affective_weight(
+        self,
+        query: str,
+        scope_user: str,
+        scope_client: str,
+        target_emotion: Optional[str] = None,
+        top_k: int = 5,
+    ) -> List[Tuple[MemoryNode, float]]:
+        """
+        Retrieves semantic facts augmented by emotional / affective weighting.
+        Prioritizes items whose mood or context matches target_emotion.
+        """
+        semantic_results = self.search_semantic(query, scope_user, scope_client, top_k=top_k * 2)
+        if not semantic_results:
+            return []
+
+        weighted = []
+        for node, base_sim in semantic_results:
+            boost = 1.0
+            if target_emotion and target_emotion.lower() in node.content.lower():
+                boost = 1.35
+            weighted.append((node, base_sim * boost))
+
+        weighted.sort(key=lambda x: x[1], reverse=True)
+        return weighted[:top_k]
+

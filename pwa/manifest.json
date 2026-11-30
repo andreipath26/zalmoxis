@@ -1,0 +1,21 @@
+{
+  "name": "Zalmoxis Personal AI Workbench",
+  "short_name": "Zalmoxis",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0f52ba",
+  "description": "Local-first private AI assistant workbench and knowledge library.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

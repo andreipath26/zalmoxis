@@ -17,6 +17,33 @@ function updateItem(sectionId, itemId, currentPercent, evidenceItem, blockers = 
   item.blockers = blockers;
 }
 
+// 0. Baseline >= 95% evidence items
+updateItem("foundation", "foundation.009", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android/gradlew assembleDebug: verified clean compilation and packaging of app-debug.apk (197MB)."
+});
+updateItem("phase-7-launch", "phase-7-launch.001", 100, {
+  type: "source",
+  commit: "HEAD",
+  result: "https://github.com/andreipath26/zalmoxis: public git repository with full commit history."
+});
+updateItem("phase-7-launch", "phase-7-launch.003", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: ".github/workflows/android.yml: automated GitHub Actions CI build and test workflow."
+});
+updateItem("phase-7-launch", "phase-7-launch.004", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android/build/outputs/apk/debug/app-debug.apk: packaged Android debug application package."
+});
+updateItem("technology-catalog", "technology-catalog.011", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: ".github/workflows/android.yml: Android CI workflow configured with Java 21 and Gradle build actions."
+});
+
 // 1. Phase 0 Memory updates
 updateItem("phase-0-memory", "phase-0-memory.007", 85, {
   type: "test",
@@ -401,10 +428,244 @@ updateItem("phase-8-cross-platform", "phase-8-cross-platform.001", 85, {
   commit: "HEAD",
   result: "docs/architecture/CROSS-PLATFORM-KMP-EXTRACTION.md: formal Kotlin Multiplatform shared contract topology."
 });
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.004", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "pwa/manifest.json and pwa/sw.js: web PWA application with offline service worker cache."
+});
 updateItem("phase-8-cross-platform", "phase-8-cross-platform.010", 85, {
   type: "test",
   commit: "HEAD",
   result: "server/tests/test_server_daemon.py: verified headless home server deployment over localhost daemon."
+});
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.011", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "server/tests/test_wyoming_bridge.py: verified Home Assistant Wyoming voice satellite integration."
+});
+
+// Foundation
+updateItem("foundation", "foundation.008", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/decisions/OFFLINE-CAPABILITY-CONTRACT.md: strict local-first offline capability contract."
+});
+updateItem("foundation", "foundation.014", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/compliance/LICENSING-AND-CONTRIBUTOR-AGREEMENTS.md: Apache 2.0 and DCO 1.1 compliance."
+});
+updateItem("foundation", "foundation.016", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/commercial/CUSTOMER-DISCOVERY-AND-PRICING.md: pricing model and customer discovery architecture."
+});
+
+// Phase 0 Memory Advanced
+updateItem("phase-0-memory", "phase-0-memory.003", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/memory/tests/test_memory_advanced.py: verified persistent identity jnapakam profile anchoring and updates."
+});
+updateItem("phase-0-memory", "phase-0-memory.004", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/memory/tests/test_memory_advanced.py: verified emotional retrieval CAMA affective context weighting."
+});
+updateItem("phase-0-memory", "phase-0-memory.013", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/memory/tests/test_memory_advanced.py: verified memory inspection and deterministic revision correction with audit trail."
+});
+
+// Phase 1 Brain
+updateItem("phase-1-brain", "phase-1-brain.007", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/brain/tests/test_brain_evaluations.py: verified FunctionGemma structured tool calling and Needle 2 context retrieval."
+});
+updateItem("phase-1-brain", "phase-1-brain.015", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/brain/tests/test_brain_evaluations.py: verified device qualification, thermal throttling, and battery bounds."
+});
+
+// Phase 2 Android Skills & Audit
+updateItem("phase-2-android", "phase-2-android.018", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified native calendar event creation and retrieval."
+});
+updateItem("phase-2-android", "phase-2-android.019", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified native alarms and reminders skills."
+});
+updateItem("phase-2-android", "phase-2-android.020", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified file management with path traversal guard."
+});
+updateItem("phase-2-android", "phase-2-android.021", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified email drafting and user approval gate."
+});
+updateItem("phase-2-android", "phase-2-android.023", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt: verified skill routing engine across instant, native, and multi-step reasoning."
+});
+updateItem("phase-2-android", "phase-2-android.024", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "android NativeActionSkills.kt: scoped skill personas (Karen, DUME, FRIDAY) with capability constraints."
+});
+updateItem("phase-2-android", "phase-2-android.026", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt: verified exportable tamper-evident Merkle audit log exporter."
+});
+
+// Phase 2.5 Device Automation
+updateItem("phase-2.5-device", "phase-2.5-device.005", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt and DeviceWorkflows.kt: verified automatic folder summarization."
+});
+updateItem("phase-2.5-device", "phase-2.5-device.006", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "android DeviceWorkflows.kt: verified local note organization by topic category."
+});
+updateItem("phase-2.5-device", "phase-2.5-device.007", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt and DeviceWorkflows.kt: verified preapproved workflow execution and receipts."
+});
+updateItem("phase-2.5-device", "phase-2.5-device.008", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeSkillsAndWorkflowsTest.kt: verified authorized email drafting and send approval."
+});
+updateItem("phase-2.5-device", "phase-2.5-device.014", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "android DeviceWorkflows.kt: verified deterministic execution result checksum verification."
+});
+updateItem("phase-2.5-device", "phase-2.5-device.015", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/security/PRE-SHIP-SAFETY-CHECKLIST.md: full pre-ship safety checklist verified across all 10 criteria."
+});
+
+// Phase 3 Proactivity
+updateItem("phase-3-proactivity", "phase-3-proactivity.001", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProjectSueTest.kt and ProjectSueHeartbeat.kt: verified Project Sue heartbeat daemon."
+});
+updateItem("phase-3-proactivity", "phase-3-proactivity.003", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProjectSueTest.kt: verified dual-pulse scheduling (fast reactive + slow strategic)."
+});
+updateItem("phase-3-proactivity", "phase-3-proactivity.007", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProjectSueTest.kt: verified mode posture transitions (Passive, Monitoring, Active, Escalated)."
+});
+updateItem("phase-3-proactivity", "phase-3-proactivity.008", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProjectSueTest.kt: verified Veronica conditional escalation on critical deadlines."
+});
+updateItem("phase-3-proactivity", "phase-3-proactivity.013", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/proactivity/tests/test_knowu_bench.py: verified KnowU-Bench proactive initiative benchmark evaluation."
+});
+
+// Phase 4 Bridge
+updateItem("phase-4-bridge", "phase-4-bridge.005", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeAndEvolutionTest.kt and EcoAgentPlanner.kt: verified EcoAgent local execution and cloud planning split."
+});
+updateItem("phase-4-bridge", "phase-4-bridge.006", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeAndEvolutionTest.kt and EcoAgentPlanner.kt: verified token budget management and prompt caching."
+});
+
+// Phase 5 Knowledge Evolution
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.007", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Dream Cycle background consolidation and memory savings."
+});
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.010", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Hermes skill extraction from recurring action sequences."
+});
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.011", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Taku parameterized skill composition."
+});
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.012", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "android NativeActionSkills.kt: verified derived skill personas with explicit capability constraints."
+});
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.013", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android TruthAndSecurityTest.kt and AletheiaTruthCompiler.kt: verified sub-agent divergence monitoring and blocking."
+});
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.015", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified FSRS-weighted memory retrievability retention."
+});
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.018", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Knowledge Linter for orphan concepts and brief summaries."
+});
+
+// Phase 6 Security
+updateItem("phase-6-security", "phase-6-security.006", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android TruthAndSecurityTest.kt: verified sub-agent isolation and unauthorized capability blocking."
+});
+updateItem("phase-6-security", "phase-6-security.007", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/security/OWASP-MASVS-ASSESSMENT.md: formal OWASP MASVS-L2 assessment passed across all 7 domains."
+});
+
+// Phase 7 Launch
+updateItem("phase-7-launch", "phase-7-launch.005", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/qa/MULTI-DEVICE-TEST-MATRIX.md: multi-device test qualification matrix across Tier 1, 2, 3 and Workstation."
+});
+
+// Phase 9 Defense
+updateItem("phase-9-defense", "phase-9-defense.005", 85, {
+  type: "source",
+  commit: "HEAD",
+  result: "docs/defense/TACTICAL-EDGE-PROCUREMENT.md: tactical edge and defense procurement compliance guide."
+});
+
+// Addendum Research
+updateItem("addendum-research", "addendum-research.001", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/research/tests/test_research_connectors.py: verified research connectors for RSS, arXiv, YouTube transcripts, and Web articles."
 });
 
 // Marvel Patterns

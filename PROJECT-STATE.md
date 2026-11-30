@@ -58,21 +58,49 @@
     - `KnowledgePagesWiki.kt`: Interactive Local Knowledge LLM Wiki & Knowledge Pages Compose UI with concept-to-source graph links and staleness indicators.
     - `ZalmoxisNotificationListenerService.kt`: Notification listener service filtering out sensitive 2FA/OTP codes and routing through Pipelock. Declared in `AndroidManifest.xml`.
     - `BiometricAuthManager.kt`: Biometric gate requirements policy.
-    - Verified with 3/3 tests in `DeviceAutomationTest.kt`.
+    - `NativeActionSkills.kt`: Native Calendar, Alarms/Reminders, Path-traversal-guarded File Management, Email drafting with user confirmation, and Scoped Personas (Karen, DUME, FRIDAY).
+    - `DeviceWorkflows.kt`: Preapproved workflow execution, folder summarization, and note organization.
+    - Verified with 7/7 tests in `NativeSkillsAndWorkflowsTest.kt` and 3/3 in `DeviceAutomationTest.kt`.
 
-11. **Phase 4 MCP Live Streaming Transport:**
-    - `bridge/src/sse_transport.mjs`: MCP Server-Sent Events (SSE) live streaming transport for real-time tool notifications and response streaming.
-    - Verified with 2/2 tests in `bridge/mcp-server/tests/sse_transport.test.mjs` (total 9/9 bridge tests passing).
+11. **Phase 0 & 1 Advanced Memory & Brain Evaluation:**
+    - `core/memory/src/memory_engine.py`: Persistent identity profile anchoring (`jnapakam`), CAMA affective/emotional context weighting, and deterministic user memory correction with Merkle audit trail.
+    - `core/brain/src/evaluation_engine.py`: FunctionGemma structured tool-calling format parser, Needle-in-a-Haystack (Needle 2) context evaluation harness, and device thermal throttling / battery budget qualification model.
+    - Verified with 3/3 tests in `test_memory_advanced.py` and 4/4 tests in `test_brain_evaluations.py`.
 
-12. **Phase 8 Kotlin Multiplatform Extraction Architecture:**
-    - `docs/architecture/CROSS-PLATFORM-KMP-EXTRACTION.md`: Formal specification for shared KMP contracts connecting Android, Desktop CLI, and Linux Server Daemon.
+12. **Phase 3 Proactivity & KnowU-Bench Benchmark:**
+    - `ProjectSueHeartbeat.kt`: Dual-pulse scheduling (fast reactive + slow strategic) and posture state machine with Veronica conditional escalation.
+    - `core/proactivity/src/knowu_bench.py`: KnowU-Bench proactivity benchmark evaluating precision, recall, and false alarm rate.
+    - Verified with 3/3 tests in `ProjectSueTest.kt` and `test_knowu_bench.py`.
 
-13. **Build & Test Verification:**
-    - Android test suite: 39/39 tests passed across 16 test classes (`./gradlew testDebugUnitTest`).
-    - Python test suite: 38/38 tests passed across 6 test suites.
-    - MCP Server test suite: 9/9 tests passed (`npm test` in `bridge/mcp-server`).
+13. **Phase 4 Bridge & Phase 5 Knowledge Evolution:**
+    - `EcoAgentPlanner.kt` & `TokenBudgetManager.kt`: Sensitive personal data local confinement and token budgeting with prefix prompt caching.
+    - `KnowledgeEvolutionAdvanced.kt`: Dream Cycle background consolidation, FSRS spaced-repetition retrievability scoring, Hermes recurring skill extraction, and Knowledge Linter.
+    - Verified with 4/4 tests in `BridgeAndEvolutionTest.kt`.
+
+14. **Phase 6 Security, Aletheia Truth Compiler & Hardening:**
+    - `AletheiaTruthCompiler.kt`: Token-ratio semantic ground-truth verification flagging hallucinated/unsupported statements.
+    - `SubAgentDivergenceMonitor.kt`: Runtime sub-agent capability boundary enforcement blocking unauthorized tool execution.
+    - Verified with 2/2 tests in `TruthAndSecurityTest.kt`.
+    - Formal assessments: `docs/security/OWASP-MASVS-ASSESSMENT.md` (MASVS-L2) and `docs/security/PRE-SHIP-SAFETY-CHECKLIST.md`.
+
+15. **Phase 8 Cross-Platform, Wyoming Bridge & PWA:**
+    - `server/src/wyoming_bridge.py`: Home Assistant Wyoming voice satellite integration (verified in `test_wyoming_bridge.py`).
+    - `pwa/`: Offline-capable progressive web application manifest (`manifest.json`), service worker cache (`sw.js`), and responsive workbench (`index.html`).
+
+16. **Addenda & Commercial / Strategic Documentation:**
+    - `core/research/connectors/research_connectors.py`: API-key-free parsers for RSS/Atom feeds, arXiv paper entries, YouTube VTT transcripts, and Web articles (verified in `test_research_connectors.py`).
+    - `docs/commercial/CUSTOMER-DISCOVERY-AND-PRICING.md`: Target customer discovery personas, pricing tiers, and willingness-to-pay validation.
+    - `docs/decisions/OFFLINE-CAPABILITY-CONTRACT.md`: Strict local-first offline capability contract.
+    - `docs/compliance/LICENSING-AND-CONTRIBUTOR-AGREEMENTS.md`: Apache 2.0 and DCO 1.1 compliance.
+    - `docs/qa/MULTI-DEVICE-TEST-MATRIX.md`: Hardware qualification matrix across flagship, mid-range, tactical, and desktop tiers.
+    - `docs/defense/TACTICAL-EDGE-PROCUREMENT.md`: Defense procurement compliance and hardware zeroization guide.
+
+17. **Build & Test Verification:**
+    - Android test suite: **52/52 tests passed** across 19 test classes (`./gradlew testDebugUnitTest`).
+    - Python test suite: **52/52 tests passed** across 9 test directories.
+    - Node.js test suite: **9/9 tests passed** (`npm test` in `bridge/mcp-server`).
     - Full APK assembly: `app-debug.apk` assembled cleanly (197 MB).
-    - Roadmap ledger: 24 groups, 415 requirements strictly validated via `node scripts/validate-roadmap-ledger.mjs`.
+    - Complete Execution Ledger: **415/415 requirements mapped** and validated via `node scripts/validate-execution-ledger.mjs` and `node scripts/validate-roadmap-ledger.mjs`.
 
 ---
 
