@@ -2354,3 +2354,152 @@ Previously recorded 100x Engineer and PentAGI entries remain authoritative where
 - [x] **P2 — https://github.com/infiniflow/ragflow:** Evaluated deep document intelligence (DeepDoc) for complex PDFs/tables. Architecture assessment recorded in [KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md](docs/decisions/KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md). Formally rejected for on-device deployment due to 16+ GB RAM / Docker requirement; designated as optional user-hosted document extractor requiring explicit per-file consent and SHA-256 receipt verification.
 
 Research candidates only, not implemented features or mandatory dependencies. Audit upstream source, revision, component licenses and dependencies before adoption; independently reproduce claimed performance and compare existing/native alternatives. Record adoption/rejection decisions, resource costs, negative tests and source-bound evidence under existing 100x Engineer gates. Treat external inputs as untrusted; preserve explicit authorization, privacy, provenance and existing acceptance gates. For NectarLink verify GPL/MPL/protocol-specific licensing and interoperability boundaries. Do not weaken project scope or existing deployment gates.
+
+## Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06)
+
+This section records the complete ReadyWhen capability review and the Zamolxis product patterns to adopt, adapt, defer, or reject. It is an additive roadmap section: existing scope, acceptance gates, and priorities remain in force. It does not mark any Zamolxis capability as implemented.
+
+### Evidence boundary
+
+The review used ReadyWhen's public homepage, How It Works, connector catalog and connector pages, templates, security overview, Terms of Use, and French App Store listing:
+
+- https://readywhen.ai/
+- https://readywhen.ai/how-it-works
+- https://readywhen.ai/connectors
+- https://readywhen.ai/templates
+- https://readywhen.ai/security
+- https://readywhen.ai/terms
+- https://apps.apple.com/fr/app/readywhen/id6838724885
+
+These are vendor descriptions and demonstrations, not independent product tests. Re-verify live behavior, connector availability, contractual terms, data processing, and security evidence before adopting a dependency or making comparative claims. The public descriptions differ on action autonomy: marketing emphasizes user approval, while the Terms describe Act-and-notify, Ask-before-sending, and Draft-only modes. Zamolxis must define the behavior of each tool and action unambiguously.
+
+ReadyWhen's product pattern is a proactive assistant for owner-led businesses. It describes a persistent working memory over connected tools; detection and tracking of promises, requests, agreements, action items, deadlines, blockers, and follow-ups; daily prioritization; meeting preparation and follow-up; context-aware drafts; recurring reminders; and multiple user-facing channels. It advertises a large connector catalog, configurable action behavior, and reusable business and personal templates. Treat the advertised breadth as a competitive reference, not as evidence that every connector or workflow has equal coverage or quality.
+
+### Product outcome to test
+
+Test this user promise before broadening the product:
+
+> Zamolxis remembers what I said I would do, shows me the source and deadline, tells me what matters next, and helps me finish it while keeping my data and permissions under my control.
+
+This is a product hypothesis, not a launch claim. Run the existing 5–10 target-user discovery requirement and MVP gates. Do not treat ReadyWhen's marketing, testimonials, connector counts, or demonstrations as validation for Zamolxis.
+
+### P0 — Complete, source-backed commitment loop
+
+- [ ] Define a canonical Commitment record that can represent promises, requests, agreements, handoffs, decisions, action items, deadlines, blockers, and recurring obligations.
+- [ ] Store the responsible person, counterparty, task, due date/time and timezone when known, source connector and source identifier, evidence excerpt, observed timestamp, confidence, confirmation state, status, dependencies, next proposed action, and action authorization.
+- [ ] Preserve the distinction between an explicit statement, a model inference, and a user-confirmed correction. Never silently convert an inferred date, owner, or obligation into a fact.
+- [ ] Link each record to its source and related customer, project, conversation, document, calendar event, or prior commitment. Provide a direct path to inspect the supporting evidence.
+- [ ] Support correction, rejection, merge, duplicate handling, conflict quarantine, historical marking, export, and verified deletion through the existing Phase 0 memory contract.
+- [ ] Build one end-to-end path: capture → extract → request confirmation when needed → save with provenance → prioritize → propose a next step → obtain action-bound approval → execute or hand off → record the result → close or reopen the commitment.
+- [ ] Keep retrieval and follow-through distinct: answer “what did we agree?” with source evidence, and separately identify what remains open and what would close it.
+- [ ] Verify the workflow across sessions, after app restart, offline, after correction, after source deletion, and after permission revocation.
+
+**Acceptance evidence:** a versioned commitment schema and user-visible data contract; tests for explicit versus inferred facts, conflicting sources, wrong dates/owners, duplicates, correction, export, hard deletion, offline operation, and cross-user/cross-client isolation; reproducible end-to-end examples linked to their source evidence.
+
+### P0 — Daily brief, prioritization, and proactive control
+
+- [ ] Add a concise daily brief for the Android task dashboard: the few commitments most likely to slip, who is waiting, relevant deadline, evidence, reason for priority, and suggested next action.
+- [ ] Show what can wait as well as what needs attention. Distinguish urgency from importance and identify when the evidence is weak or conflicting.
+- [ ] Let the user act, edit, defer, dismiss, snooze, correct the underlying memory, or disable a class of suggestion. Preserve these choices with provenance and an undo/review path.
+- [ ] Add quiet hours, notification budgets, timezone handling, relevance thresholds, and explicit controls for proactive notifications. Respect Phase 3 battery and relevance budgets.
+- [ ] Detect overdue, at-risk, blocked, unanswered, and waiting-on-someone-else commitments; recommend a nudge with its reason and evidence. Do not repeatedly notify after dismissal or completion.
+- [ ] Support user-configured recurring reminders only after the user sees the schedule, recipient, message, expiration, and cancellation path.
+
+**Acceptance evidence:** measure commitment recall and precision, missed due dates, false alerts, duplicate alerts, priority usefulness, dismissals/corrections, notification burden, battery cost, and whether users can explain why an item was surfaced. Use existing pilot kill criteria; do not invent success from synthetic demos alone.
+
+### P0 — Permissioned drafts and action closure
+
+- [ ] Implement explicit action modes using Zamolxis's existing Assist / Act / Delegate posture model. Show the effective mode per skill, connector, destination, and action; a global posture must not silently expand a tool's access.
+- [ ] Provide Draft-only and Ask-before-action as the safe defaults. Any future scoped delegation must have an allowlisted action and destination, user-set limits, an expiry, a visible audit trail, and immediate revocation.
+- [ ] Bind each approval to the exact action, parameters, destination, data sources, and material consequences. Reconfirm if any of these change before execution.
+- [ ] Keep send, publish, spend, delete, permission change, external sharing, and other irreversible actions behind explicit approval unless a narrowly scoped, expiring authorization has been separately granted.
+- [ ] Make execution idempotent where possible. Record proposal, approval, execution result, error, retry, cancellation, and rollback status.
+- [ ] Support edit, approve, reject, and discard for drafts. Never describe a draft as sent or a workflow as completed without an execution receipt or verified result.
+- [ ] Ensure a revoked grant aborts pending and active work, including queued jobs and child processes where relevant.
+
+**Acceptance evidence:** negative tests for stale approvals, changed recipients or parameters, duplicate sends, revocation races, failed execution, retry, rollback, and unauthorized access; user-visible action receipts with source and result.
+
+### P0 — Low-friction capture and context
+
+- [ ] Make Android share-in the first external capture path: accept user-selected text, links, messages, PDFs, images, and supported document types without asking for broad device access.
+- [ ] Support deliberate voice-note capture with clear microphone state, foreground/consent boundary, stop control, transcription status, and a review step for uncertain extraction.
+- [ ] Preserve source, timestamp, and media/document reference through transcription, OCR, extraction, and memory creation.
+- [ ] Offer a fast “what did I promise / what is waiting / prepare a reply” interaction backed by the same commitment records, rather than a separate, ungrounded chat memory.
+- [ ] Keep accessibility automation, notification reading, background microphone use, and other broad capture sources disabled until each has a documented threat model, capability-state check, least-privilege consent, revocation, and separate acceptance tests.
+
+**Acceptance evidence:** user can identify what Zamolxis captured and from where; capture works without granting unrelated permissions; voice capture stops when requested; raw media retention follows the user-visible retention policy.
+
+### P1 — Meeting and conversation lifecycle
+
+- [ ] Provide pre-meeting preparation from authorized calendar events and linked prior commitments, decisions, messages, and documents.
+- [ ] Provide post-meeting minutes or a concise recap, decisions, owners, action items, deadlines, and follow-up drafts, each linked to transcript or note evidence.
+- [ ] Do not join or record calls as a bot by default. Prefer user-provided notes/transcripts and explicit, visible opt-in recording only if separately approved and lawful.
+- [ ] Mark ambiguity in speakers, owners, deadlines, and decisions for user review instead of asserting them.
+- [ ] Reconcile new meeting commitments with existing records and show conflicts before creating duplicate obligations.
+
+**Acceptance evidence:** tests for missing/ambiguous speaker attribution, incorrect action ownership, date/timezone errors, conflicting meeting and email records, and unsupported claims in generated recaps.
+
+### P1 — Context-aware writing and reusable skills/templates
+
+- [ ] Extend the existing skill registry with user-reviewable workflows for meeting follow-up, customer reply, quote/proposal draft, onboarding checklist, project/client status, action-item summary, decision log, invoice reminder, weekly/monthly report, and recurring personal reminder.
+- [ ] Use only authorized, relevant context. Attach source references to facts in drafts and flag missing information, assumptions, and numbers that require confirmation.
+- [ ] Let users define and inspect tone preferences, business profile, customers, suppliers, services, and prioritization preferences. Keep these records editable, provenance-backed, scoped, and deletable.
+- [ ] Provide template previews and editable outputs; do not transmit or publish a generated artifact without the appropriate action approval.
+- [ ] Treat family and personal templates (shared calendar, school dates, holidays, renewals, birthdays) as a later opt-in pack only if discovery validates them and identity boundaries can be enforced.
+
+**Acceptance evidence:** generated drafts are checked against source facts; tests reject invented prices, dates, commitments, and customer details; skills declare data sources, permissions, side effects, and rollback behavior using the existing skill contract.
+
+### P1 — Small, governed connector set; expand only from evidence
+
+- [ ] Design a connector contract for scoped read access, optional write actions, source identity, incremental sync, stale data, rate limits, retries, audit, disconnect, token deletion, and data deletion.
+- [ ] After the local capture workflow passes, select only the first one to three connectors based on interview and pilot evidence. Candidate categories include mail, calendar, task/project tracking, meeting notes, and one communication channel; do not implement every category by default.
+- [ ] Scope access to selected accounts, calendars, mailboxes or labels, spaces, folders, and channels wherever the provider permits it. Display permissions in human language and explain the purpose before authorization.
+- [ ] Make disconnect/revoke immediately stop new reads and pending actions. Document what derived data remains, let users delete it, and verify deletion.
+- [ ] Keep the core workflow useful offline and without cloud credentials. Cloud providers or remote services must be optional, disclosed, and subject to existing provider routing, privacy, and egress policy.
+- [ ] Measure each connector independently for supported operations, source coverage, sync delay, errors, revocation, isolation, and resource cost. A connector catalog entry is not evidence that the connector passed acceptance.
+
+**Acceptance evidence:** connector-specific permission and capability matrix; scope/tenant isolation tests; revocation and deletion tests; source freshness and outage behavior; a user-visible access log; independent evidence for every claimed connector operation.
+
+### P1 — Business and project working memory
+
+- [ ] Create a compact, user-controlled profile for people/organizations, roles, active projects, services/products, preferences, writing style, recurring processes, and decision history when these are supported by authorized sources.
+- [ ] Track temporal validity, source, confidence, last confirmed time, and the identity/client/project scope for every profile fact.
+- [ ] Provide “why does Zamolxis believe this?” and “where did this come from?” inspection, plus correction and forget controls.
+- [ ] Prevent memory from one client, user, workspace, or posture from leaking into another. Do not use shared memories or customer data to train or improve a model without separate, informed authorization.
+- [ ] Reuse existing Phase 0/5 memory architecture; do not create a second business-memory store or weaken canonical identity, provenance, validity, deletion, or rollback requirements.
+
+### P2 — Further delivery channels and recurring delegation
+
+- [ ] Evaluate laptop/web, email, messaging, and Slack-style delivery only after Android MVP validation and user demand. Do not promise phone-call, WhatsApp, email, Slack, or web behavior until the specific integration and supported actions are implemented and tested.
+- [ ] Add recurring delegated workflows only with clear schedule, scope, destinations, spending/action limits where relevant, expiry, notifications, cancellation, and a recovery path.
+- [ ] Keep every channel attached to the same identity-scoped commitment store and authorization engine; do not create parallel or less-governed memory/action paths.
+- [ ] If adding background operation, document battery/network behavior, consent, data retention, and user-visible pause controls. No covert recording, employee monitoring, emotion inference, or productivity scoring.
+
+### P2 — Team and administrative controls, only after demand
+
+- [ ] Validate whether target users need shared workspaces, roles, team handoffs, and admin controls before building them.
+- [ ] If validated, provide per-person and per-client permissions, selected-source access, audit and export, member removal, access revocation, retention policy, and tenant-isolation evidence.
+- [ ] Preserve the roadmap's rule that autonomy does not silently expand permissions or memory ownership. Biometric presence is not approval of a particular consequential action.
+
+### Research and adoption decisions
+
+- [x] Reviewed ReadyWhen public product, connector, template, security, Terms, and App Store descriptions as a competitive capability reference.
+- [ ] Validate each proposed Zamolxis workflow with target users; do not infer product-market fit from ReadyWhen's category or testimonials.
+- [ ] Verify current ReadyWhen connector behavior, channel availability, beta terms, data retention, subprocessors, and security evidence before recommending it for sensitive data or adopting it as an external dependency.
+- [ ] Record explicit adopt/adapt/defer/reject decisions for any ReadyWhen-inspired capability and link each decision to implementation evidence and an existing phase gate.
+- [ ] Keep ReadyWhen's cloud-connected operating model out of Zamolxis's default architecture. Adopt its user-facing commitment loop, concise prioritization, context-aware preparation, reusable workflows, and understandable controls while preserving local-first operation, user sovereignty, provenance, and explicit authorization.
+- [ ] Do not claim feature parity, production readiness, independent security validation, or performance equivalence without reproducible evidence.
+
+### Phase mapping and order
+
+- **Phase 0 — Memory core:** commitment schema, provenance, temporal validity, correction, conflict handling, export, hard deletion, identity/client isolation.
+- **Phase 1 — Local execution and runtime:** local-first capture/extraction/drafting, offline contract, model/resource evaluation, safe fallbacks.
+- **Phase 2 — Android interface and device capabilities:** share-in, voice-note capture, task dashboard, user review and bounded native actions.
+- **Phase 3 — Proactive behavior:** daily brief, at-risk/blocked detection, relevance, quiet hours, notification budgets and user correction.
+- **Phase 4 — Bridges and providers:** only the small connector set justified by evidence; scoped OAuth or equivalent, provider routing, revocation, E2EE where applicable.
+- **Phase 5 — Knowledge evolution:** reuse established user-confirmed commitment history for consolidation only after memory reliability is demonstrated; no autonomous promotion of uncertain claims.
+- **Phase 6 — Security and governance:** per-action/per-connector capabilities, exact approval binding, prompt-injection defenses, revocation, audit, isolation, negative tests.
+- **Phase 7 — Beta and evidence:** customer discovery, pilot, task-success and reliability report, privacy/security evaluation, kill criteria and go/pivot/stop decision.
+- **Phase 8 and later — Cross-platform/team/federation:** defer until the core workflow passes and user research demonstrates demand.
+
+The sequence above is additive and does not waive any existing roadmap gate, requirement, or release criterion.
