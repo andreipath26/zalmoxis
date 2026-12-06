@@ -2557,3 +2557,55 @@ Competitive references reviewed: https://readywhen.ai/how-it-works, https://www.
 - [ ] Set numerical UX targets after discovery and baseline testing. Do not mark the zero-setup requirement complete based on a designer walkthrough alone.
 
 The zero-setup requirement does not authorize silent data collection, background recording, cloud routing, broad permissions, or automatic consequential actions. Keep the existing privacy, offline, provenance, permission, and release gates intact.
+
+## Additional UX differentiation requirements — Ready-to-use by default
+
+These requirements extend the zero-setup direction above. They are intended to make the everyday experience more useful and trustworthy than a collection of model, chat, and integration screens. They do not replace existing phase gates, privacy requirements, or security controls.
+
+### P1 — Close the loop on user commitments
+
+- [ ] Define a clear commitment lifecycle from capture to confirmation, active/waiting/blocked state, due date, completion, cancellation, or correction.
+- [ ] Preserve the source and extraction evidence for every commitment. Distinguish user-confirmed facts from inferred suggestions and unresolved ambiguity.
+- [ ] Let the user complete, defer, edit, dismiss, or correct an item in place. Carry the updated state through Today, Chat, Knowledge, reminders, and any enabled integration.
+- [ ] Detect stale, changed, or conflicting commitments conservatively; show the supporting evidence and propose a next step instead of silently rewriting history.
+
+### P1 — Make proactive help calm and explainable
+
+- [ ] Rank Today items by user impact and timing, and show why an item is surfaced now, its source, and a useful next action.
+- [ ] Provide simple item-level controls: act, remind later, snooze, dismiss, mark complete, and correct. Learn from explicit feedback without hiding or deleting source history.
+- [ ] Provide quiet hours, notification frequency limits, and a way to pause proactive behavior. Keep the Today brief useful when notifications are disabled.
+- [ ] Avoid fabricating urgency or commitments when evidence is weak; mark uncertainty and ask a short question only when it changes the recommended action.
+
+### P1 — Make every consequential action reviewable
+
+- [ ] Before an external or consequential action, preview the exact content, destination, scope, and expected effect in plain language.
+- [ ] Bind approval to the specific action and payload being reviewed; require fresh approval if the payload or destination changes.
+- [ ] Provide cancel/stop controls, an activity history, and undo or a clearly explained compensating action wherever technically possible.
+- [ ] Keep read, draft, and execute permissions distinct. The default remains Assist; integrations and autonomous execution are opt-in and scoped.
+
+### P1 — Treat voice, chat, sharing, and files as one task flow
+
+- [ ] Allow users to start a task by typing, speaking, or sharing text/files into Zamolxis, then continue it in another supported input mode without losing context or provenance.
+- [ ] Make listening, transcription, interruption, stop, and resume states obvious. Never use hidden background listening.
+- [ ] Ensure a voice note, shared document, or chat turn can feed the same commitment, plan, and knowledge workflow when the user confirms the result.
+
+### P1 — Personalize transparently
+
+- [ ] Let users inspect, edit, correct, and delete remembered facts and preferences, and see which source supports them.
+- [ ] Offer to remember a stable preference after a repeated correction; do not silently turn uncertain inferences into durable instructions.
+- [ ] Make personalization optional and reversible, with no persona or setup questionnaire required before the first useful task.
+
+### P2 — Keep device adaptation and integrations out of the user's way
+
+- [ ] Automatically select a compatible local model and resource settings based on device capability, storage, and thermal/resource constraints; explain any required download or limitation in user language.
+- [ ] Degrade gracefully when a model, network, permission, or connector is unavailable. State what remains available and let the user retry, cancel, or continue with supported local functions.
+- [ ] Prioritize Android share-in and local documents before broad connector expansion. Add connectors only when research shows a high-value user workflow; make connection optional and explain data scope before authorization.
+- [ ] If calendar or focus-aware planning is added, make it an opt-in enhancement. The core capture, commitment, and Today workflows must work without calendar access.
+
+### Competitive validation and release evidence
+
+- [ ] Validate the product hypotheses through comparative usability sessions: time to first useful result, first-task completion, discoverability, trust in recommendations, permission comprehension, and recovery from failure.
+- [ ] Compare the complete first-use and common-task flows against ReadyWhen and relevant planning/agent products, not feature checklists alone. Record observed strengths, friction, and evidence; treat published vendor claims as claims until independently tested.
+- [ ] Keep the core differentiator focused on immediate usefulness, local-first continuity, explainable recommendations, and reviewable actions. Do not add connector breadth or autonomous behavior solely to match a competitor.
+- [ ] Set numerical success thresholds after baseline research. The zero-setup invariant remains: no settings, model/backend selection, API key, or integration is required before the first meaningful local task.
+
