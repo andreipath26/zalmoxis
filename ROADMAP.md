@@ -2503,3 +2503,57 @@ This is a product hypothesis, not a launch claim. Run the existing 5–10 target
 - **Phase 8 and later — Cross-platform/team/federation:** defer until the core workflow passes and user research demonstrates demand.
 
 The sequence above is additive and does not waive any existing roadmap gate, requirement, or release criterion.
+
+## Product UX direction — Zero-setup by default (2026-12-06)
+
+This is a product-level requirement for the Android experience and applies across Phases 1–3 and all related ReadyWhen-inspired work.
+
+### Product principle
+
+Zamolxis must be useful immediately after installation. Users must not need to configure models, providers, prompts, permissions, workflows, personas, or integrations before getting their first useful result. Customization is optional and discoverable progressively. The default path remains local-first and user-controlled.
+
+Competitive references reviewed: https://readywhen.ai/how-it-works, https://www.usemotion.com/help, https://www.lindy.ai/product, and https://help.reclaim.ai/en/articles/6210740-features-in-reclaim-1-0. These products demonstrate useful patterns including proactive daily briefs, automatic replanning, inbox/open-loop triage, dry runs, routines, and adaptive focus scheduling. Treat vendor pages as product claims; do not copy cloud-first assumptions or infer independent validation.
+
+### P0 — First-run flow and useful default
+
+- [ ] Define a no-account, no-API-key first-run path with a working local-first default and no required visit to Settings.
+- [ ] Resolve the current model-selection barrier. Provide a usable initial path through either a suitably small, licensed default model or a device-aware, one-action recommended model setup. Do not ask a new user to choose runtime, model family, quantization, threads, context length, or provider. If model acquisition is still in progress, provide useful deterministic/local functions and clear progress, cancellation, retry, and storage requirements.
+- [ ] Detect device capability and storage, select the safest compatible defaults automatically, and keep model/backend controls under an optional Advanced area.
+- [ ] Start with Assist posture, minimal permissions, local processing, microphone off unless explicitly invoked, and no connected external account. Request access only when a user invokes a feature that needs it, with a plain-language explanation.
+- [ ] Provide a short first-use path that lets the user ask a question, share a document/message, or capture a deliberate voice note and see one useful result without connecting a provider or tuning preferences.
+- [ ] Offer optional sample content or a guided example only when clearly labeled as synthetic/demo content; never mix example data with the user's real memory.
+
+### P0 — Task-first home and navigation
+
+- [ ] Design the default landing screen as Today/Brief, not an empty chat or settings surface. It must work with zero connected integrations and zero recorded commitments.
+- [ ] Show the user's next useful step, open commitments, deadlines, waiting items, and items that can wait, with source, evidence, reason, confidence and a safe next action when available.
+- [ ] When there is no information yet, show a clear empty state with immediate actions: ask, share/capture, or create a reminder. Do not show invented commitments.
+- [ ] Reduce the primary navigation to the few jobs users perform regularly. Evaluate Today, Chat, Knowledge, and Workspace as primary destinations; make voice capture a prominent contextual action. Keep model management, diagnostics, provider configuration, research connectors, MCP, and advanced settings discoverable inside Workspace or Advanced.
+- [ ] Preserve direct access to essential controls: stop voice, revoke a permission, inspect a source, correct/delete a memory, and review or cancel a pending action.
+- [ ] Keep local/offline/model status visible but secondary. Do not make runtime diagnostics the primary experience for ordinary users.
+
+### P0 — Progressive disclosure and safe customization
+
+- [ ] Use sensible defaults for language, voice, response length, local model, privacy, notifications, and autonomy. Explain or offer customization when the user's task requires it or after the first useful result.
+- [ ] Separate everyday controls from advanced configuration. Users who want to tune models, providers, prompts, personas, connectors, proactive behavior, and workflows can do so without making these choices mandatory.
+- [ ] Do not run a long onboarding questionnaire. Learn optional preferences from user corrections and ask concise, contextual questions only when needed.
+- [ ] Keep autonomy explicit: Assist is the default. Action approvals and scoped delegation remain understandable and action-specific even when the rest of the interface is simplified.
+- [ ] Make offline, missing-model, denied-permission, unsupported-device, low-storage, and provider-unavailable states explain what still works and offer a next step rather than a dead end.
+
+### P1 — Polished, accessible everyday interactions
+
+- [ ] Use one consistent visual hierarchy for Today cards, source/evidence, suggested action, approval, status, and dismissal. Avoid presenting every capability as an equal-weight dashboard tile.
+- [ ] Keep Chat, Voice, Knowledge, Models, Workspace, Research and Agent Bridge as coordinated parts of one product; prevent parallel memory, identity, or approval paths between screens.
+- [ ] Support screen readers, large text, keyboard/switch access where applicable, contrast, touch targets, localization, and graceful narrow-screen layouts.
+- [ ] Make voice a natural continuation of Chat: one clear microphone action, visible listening state, transcription/caption controls, interrupt/stop, and no hidden background listening.
+- [ ] Ensure quick actions create real outcomes. A card or button must not imply a feature is operational when its backend is a stub or simulated behavior.
+
+### Acceptance and usability evidence
+
+- [ ] Test first-use with people who have not seen the product. They must complete one meaningful local task without opening Settings, selecting a model/backend, configuring a prompt, or entering an API key.
+- [ ] Measure time to first useful result, first-task completion, setup abandonment, settings visits before first result, permission comprehension, model setup failures, empty-state success, and user confidence.
+- [ ] Observe users completing these tasks: ask a local question; share and inspect a source; create/correct a commitment; review a daily brief; approve or reject a draft; stop voice; find and revoke a permission; delete a memory.
+- [ ] Include low-storage, unsupported-model, offline, denied-permission, interrupted-download, and device-restart scenarios in usability and reliability testing.
+- [ ] Set numerical UX targets after discovery and baseline testing. Do not mark the zero-setup requirement complete based on a designer walkthrough alone.
+
+The zero-setup requirement does not authorize silent data collection, background recording, cloud routing, broad permissions, or automatic consequential actions. Keep the existing privacy, offline, provenance, permission, and release gates intact.
