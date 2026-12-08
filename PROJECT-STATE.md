@@ -2,7 +2,24 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/voice-today-quiet-hours-action-preview` (based on `74b9192`)
+**Commit hash at time of this entry:** `feat/phase-0-memory-parity` (based on `78ee37a`)
+
+## 2026-12-08 — Phase 0 Memory Core Parity Across Android & Python
+
+### What changed
+1. **Android `LocalMemoryCore` v4 (`LocalMemoryCore.kt`, `MemoryVectorAndContract.kt`):**
+   - Upgraded SQLite schema to v4 (`1->4`, `2->4`, `3->4` migrations) adding `memory_edges` and `memory_embeddings` (`float32` BLOB vectors).
+   - Implemented deterministic 64-dim `LocalMemoryVectorCodec` (`floatArrayToBlob`/`blobToFloatArray`/cosine similarity) and `searchSemantic(...)`.
+   - Updated `correctUserFact` to preserve historical supersession (`status='historical'`, `superseded_by`, `SUPERSEDE` audit entry) instead of mutating in-place.
+   - Implemented `MemoryConflictDetector`, `saveFactWithConflictCheck`, `resolveConflictConfirmNew`, `resolveConflictRetainOld`, `buildInterferenceSafePromptContext`, and `importPortableMemoryJson`.
+   - Updated `hardDeleteNodeWithCertificate` to purge `memory_nodes`, `memory_conflicts`, `memory_edges`, and `memory_embeddings`.
+2. **Android Chat & Memory UI Wiring (`MainActivity.kt`, `MemoryFactsPanel.kt`):**
+   - Injected `buildInterferenceSafePromptContext` into `LiteRtLmRuntime` chat prompts for cross-session recall and `instruction_constraint` enforcement.
+   - Added **Confirmed fact / Strict rule** toggle, **Quarantined conflicts** resolution cards, **Historical supersessions** viewer, and **Import JSON** dialog in `MemoryFactsPanel.kt`.
+3. **Phase 0 Benchmarks & Validation (`MemoryVectorAndContractTest.kt`, `test_longmemeval_benchmark.py`, `PHASE-0-MEMORY-VALIDATION.md`):**
+   - Verified `<200ms` retrieval over 1,200 memories in both Kotlin (`float32` BLOB scan) and Python (SQLite + vector search, 19/19 tests passing).
+
+---
 
 ## 2026-12-08 — Voice-to-Today, Quiet Hours, Payload-Bound Action Preview & Portable Memory Export
 

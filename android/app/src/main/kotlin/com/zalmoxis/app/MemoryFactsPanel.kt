@@ -35,6 +35,13 @@ internal fun MemoryFactsPanel() {
     val scope = rememberCoroutineScope()
     val store = remember(context) { LocalMemoryCore(context) }
     var facts by remember { mutableStateOf(emptyList<MemoryFact>()) }
+    var constraints by remember { mutableStateOf(emptyList<MemoryNode>()) }
+    var historicalNodes by remember { mutableStateOf(emptyList<MemoryNode>()) }
+    var conflicts by remember { mutableStateOf(emptyList<Pair<MemoryConflict, MemoryNode>>()) }
+    var saveAsRule by rememberSaveable { mutableStateOf(false) }
+    var showHistorical by rememberSaveable { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
+    var importJsonText by remember { mutableStateOf("") }
     var draft by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<MemoryFact?>(null) }
     var editText by remember { mutableStateOf("") }
@@ -44,22 +51,50 @@ internal fun MemoryFactsPanel() {
 
     suspend fun refresh() {
         facts = store.listFacts(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
+        constraints = store.listNodes(
+            MemoryScopePolicy.PERSONAL_USER,
+            MemoryScopePolicy.PERSONAL_CLIENT,
+            layer = MemoryLayer.INSTRUCTION_CONSTRAINT,
+            status = "active",
+            limit = 50,
+        )
+        historicalNodes = store.listHistoricalNodes(
+            MemoryScopePolicy.PERSONAL_USER,
+            MemoryScopePolicy.PERSONAL_CLIENT,
+            limit = 30,
+        )
+        conflicts = store.listConflicts(
+            MemoryScopePolicy.PERSONAL_USER,
+            MemoryScopePolicy.PERSONAL_CLIENT,
+        )
     }
     LaunchedEffect(store) { refresh() }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("My confirmed memories", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Store facts you explicitly choose to remember. These survive app restarts. " +
-                "Imported documents and AI drafts do not become confirmed memories automatically.",
+            "Store facts or strict instruction rules you explicitly choose to remember. " +
+                "Corrections preserve historical supersession and conflicts are quarantined for review.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.FilterChip(
+                selected = !saveAsRule,
+                onClick = { saveAsRule = false },
+                label = { Text("Confirmed fact") },
+            )
+            androidx.compose.material3.FilterChip(
+                selected = saveAsRule,
+                onClick = { saveAsRule = true },
+                label = { Text("Strict rule (${constraints.size})") },
+            )
+        }
         OutlinedTextField(
             value = draft,
             onValueChange = { draft = it.take(4000) },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("A fact to remember") },
+            label = { Text(if (saveAsRule) "A strict rule to enforce" else "A fact to remember") },
             minLines = 2,
             maxLines = 4,
             enabled = !busy,
@@ -69,16 +104,35 @@ internal fun MemoryFactsPanel() {
                 scope.launch {
                     busy = true
                     try {
-                        store.saveUserFact(MemoryScopePolicy.PERSONAL_USER,
-                            MemoryScopePolicy.PERSONAL_CLIENT, draft)
+                        if (saveAsRule) {
+                            store.saveNode(
+                                layer = MemoryLayer.INSTRUCTION_CONSTRAINT,
+                                userId = MemoryScopePolicy.PERSONAL_USER,
+                                clientId = MemoryScopePolicy.PERSONAL_CLIENT,
+                                content = draft,
+                                sourceType = "explicit_user",
+                                sourceUri = "instruction-rule",
+                            )
+                            notice = "Strict instruction rule saved locally."
+                        } else {
+                            val (_, conflict) = store.saveFactWithConflictCheck(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                draft,
+                            )
+                            notice = if (conflict != null) {
+                                "Conflict detected and quarantined: ${conflict.conflictReason}"
+                            } else {
+                                "Confirmed memory saved locally with float32 embedding."
+                            }
+                        }
                         draft = ""
                         refresh()
-                        notice = "Confirmed memory saved locally."
                     } catch (error: Exception) {
                         notice = error.message ?: "Memory could not be saved."
                     } finally { busy = false }
                 }
-            }) { Text("Save confirmed memory") }
+            }) { Text(if (saveAsRule) "Save strict rule" else "Save memory") }
 
             androidx.compose.material3.OutlinedButton(
                 enabled = !busy,
@@ -123,12 +177,89 @@ internal fun MemoryFactsPanel() {
                         notice = "Copied portable JSON export (${facts.size} facts, ${commitments.size} commitments, ${certs.size} deletion certs) to clipboard."
                     }
                 },
-            ) { Text("Export JSON") }
+            ) { Text("Export") }
+
+            TextButton(enabled = !busy, onClick = { showImportDialog = true }) {
+                Text("Import")
+            }
         }
 
         if (notice.isNotBlank()) {
             Text(notice, style = MaterialTheme.typography.bodySmall)
         }
+
+        if (conflicts.isNotEmpty()) {
+            Text("Quarantined conflicts (${conflicts.size})", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
+            conflicts.forEach { (conflict, existingNode) ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Reason: ${conflict.conflictReason}", style = MaterialTheme.typography.labelMedium)
+                        Text("Existing: ${existingNode.content}", style = MaterialTheme.typography.bodySmall)
+                        Text("Candidate: ${conflict.candidateContent}", style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(enabled = !busy, onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.resolveConflictConfirmNew(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            conflict.id,
+                                        )
+                                        refresh()
+                                        notice = "Replaced with new fact; previous version marked historical."
+                                    } finally { busy = false }
+                                }
+                            }) { Text("Use new") }
+                            TextButton(enabled = !busy, onClick = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.resolveConflictRetainOld(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            conflict.id,
+                                        )
+                                        refresh()
+                                        notice = "Retained existing fact."
+                                    } finally { busy = false }
+                                }
+                            }) { Text("Keep existing") }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (constraints.isNotEmpty()) {
+            Text("${constraints.size} strict instruction rule(s)", style = MaterialTheme.typography.labelMedium)
+            constraints.forEach { rule ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("RULE: ${rule.content}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                        TextButton(enabled = !busy, onClick = {
+                            scope.launch {
+                                store.hardDeleteNodeWithCertificate(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT, rule.id)
+                                refresh()
+                                notice = "Rule deleted with certificate."
+                            }
+                        }) { Text("Delete") }
+                    }
+                }
+            }
+        }
+
         Text("${facts.size} recent confirmed memories", style = MaterialTheme.typography.labelMedium)
         val dateFmt = remember { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US) }
         facts.forEach { fact ->
@@ -160,6 +291,69 @@ internal fun MemoryFactsPanel() {
                 }
             }
         }
+
+        if (historicalNodes.isNotEmpty()) {
+            TextButton(onClick = { showHistorical = !showHistorical }) {
+                Text(if (showHistorical) "Hide historical (${historicalNodes.size})" else "Show historical supersessions (${historicalNodes.size})")
+            }
+            if (showHistorical) {
+                historicalNodes.forEach { old ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp)) {
+                            Text("HISTORICAL (rev ${old.revision}): ${old.content}", style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                "Superseded by ${old.supersededBy?.take(8) ?: "newer"}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showImportDialog) {
+        AlertDialog(
+            onDismissRequest = { showImportDialog = false },
+            title = { Text("Import portable memory JSON") },
+            text = {
+                OutlinedTextField(
+                    value = importJsonText,
+                    onValueChange = { importJsonText = it },
+                    label = { Text("Paste zalmoxis-portable-export-v1 JSON") },
+                    minLines = 4,
+                    maxLines = 8,
+                )
+            },
+            confirmButton = {
+                TextButton(enabled = !busy && importJsonText.isNotBlank(), onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            val count = store.importPortableMemoryJson(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                importJsonText,
+                            )
+                            importJsonText = ""
+                            showImportDialog = false
+                            refresh()
+                            notice = "Imported $count memory item(s) with float32 embeddings."
+                        } catch (error: Exception) {
+                            notice = error.message ?: "Import failed."
+                        } finally { busy = false }
+                    }
+                }) { Text("Import") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImportDialog = false }) { Text("Cancel") }
+            },
+        )
     }
 
     editing?.let { fact ->
