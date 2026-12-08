@@ -57,6 +57,19 @@ class TestOtaPipeline(unittest.TestCase):
             os.remove(tmp_apk)
             os.remove(tmp_manifest)
 
+    def test_staged_rollout_bucket_and_multi_client_selection(self):
+        from verify_ota import is_device_in_rollout_bucket, select_client_release
+        staged = {"canary_percent": 10, "beta_percent": 50, "production_percent": 100}
+        self.assertTrue(is_device_in_rollout_bucket("dev-1", "production", staged))
+        self.assertFalse(is_device_in_rollout_bucket("dev-1", "unknown", staged))
+        manifest = {
+            "releases": [
+                {"version_name": "0.2.0", "platforms": ["android", "desktop-linux"]},
+            ]
+        }
+        rel = select_client_release(manifest, "desktop-linux")
+        self.assertEqual(rel["version_name"], "0.2.0")
+
 
 if __name__ == "__main__":
     unittest.main()

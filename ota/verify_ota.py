@@ -59,6 +59,25 @@ def verify_manifest(manifest_path: str, apk_path: str = None) -> Dict[str, Any]:
     }
 
 
+def is_device_in_rollout_bucket(device_id: str, channel: str, staged_rollout: Dict[str, int]) -> bool:
+    pct_key = f"{channel}_percent"
+    pct = staged_rollout.get(pct_key, 0)
+    if pct <= 0:
+        return False
+    if pct >= 100:
+        return True
+    bucket = int(hashlib.sha256(f"{device_id}:{channel}".encode("utf-8")).hexdigest()[:8], 16) % 100
+    return bucket < pct
+
+
+def select_client_release(manifest: Dict[str, Any], target_platform: str) -> Dict[str, Any]:
+    for rel in manifest.get("releases", []):
+        platforms = rel.get("platforms", ["android"])
+        if target_platform in platforms:
+            return rel
+    raise ValueError(f"No release available for platform: {target_platform}")
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: python verify_ota.py <manifest_path> [apk_path]")

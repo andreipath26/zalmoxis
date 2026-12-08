@@ -570,5 +570,24 @@ internal fun TaskDashboardScreen(
                 }
             }
         }
+
+        // Phase 7: Beta Diagnostic & Readiness Report (PII-free, local-only)
+        OutlinedButton(
+            onClick = {
+                scope.launch {
+                    val json = com.zalmoxis.app.BetaFeedbackExporter.buildDiagnosticJson(
+                        context = context,
+                        loadedModelName = null,
+                        lastInference = null,
+                        openCommitmentsCount = alerts.size,
+                        auditHeadHash = auditEntries.firstOrNull()?.entryHash ?: "GENESIS",
+                    )
+                    val outFile = com.zalmoxis.app.BetaFeedbackExporter.writeLocalReport(context, json)
+                    clipboard.setText(AnnotatedString(json))
+                    onStatus("Beta diagnostic report saved (${outFile.name}) & copied to clipboard (zero PII).")
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Generate Beta Diagnostic Report (Zero PII)") }
     }
 }
