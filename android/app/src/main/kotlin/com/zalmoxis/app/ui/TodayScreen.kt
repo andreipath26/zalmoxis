@@ -313,7 +313,14 @@ internal fun TodayScreen(
                             onDelete = { deleting = ranked.record },
                         )
                     }
-                    val focusBlocks = remember(rankedToday) { com.zalmoxis.app.FocusTimePlanner.planDay(rankedToday) }
+                    var afternoonOnly by remember { mutableStateOf(false) }
+                    val focusBlocks = remember(rankedToday, afternoonOnly) {
+                        if (afternoonOnly) {
+                            com.zalmoxis.app.expansion.GentleAfternoonReplanner.replanAfternoon(rankedToday)
+                        } else {
+                            com.zalmoxis.app.FocusTimePlanner.planDay(rankedToday)
+                        }
+                    }
                     if (focusBlocks.isNotEmpty()) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -321,7 +328,21 @@ internal fun TodayScreen(
                             color = MaterialTheme.colorScheme.surfaceVariant,
                         ) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Focus Time-Block Plan", style = MaterialTheme.typography.titleSmall)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        if (afternoonOnly) "Focus Plan (Afternoon)" else "Focus Time-Block Plan",
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    TextButton(
+                                        onClick = { afternoonOnly = !afternoonOnly },
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                                    ) {
+                                        Text(if (afternoonOnly) "Full Day" else "Re-Plan Afternoon")
+                                    }
+                                }
                                 focusBlocks.take(5).forEach { blk ->
                                     Text(
                                         "${blk.timeRangeLabel} · ${blk.title} (${blk.priority.name})",

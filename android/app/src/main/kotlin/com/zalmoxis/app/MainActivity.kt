@@ -1334,6 +1334,21 @@ private fun ZalmoxisHome(
                                 )
                             }
                         }
+                        if (priorTurns.isNotEmpty()) {
+                            TextButton(
+                                onClick = {
+                                    val compacted = com.zalmoxis.app.expansion.ThreadCompactor.compactForNewThread(priorTurns)
+                                    priorTurns = emptyList()
+                                    activePrompt = ""
+                                    response = ""
+                                    prompt = compacted
+                                    status = "Compacted thread into fresh context (ProjectContextFirewall active)."
+                                },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            ) {
+                                Text("Compact", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
