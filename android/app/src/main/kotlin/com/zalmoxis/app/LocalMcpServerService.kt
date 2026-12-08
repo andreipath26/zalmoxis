@@ -205,6 +205,29 @@ class LocalMcpServerService : Service() {
                 }
             )))
         }
+        mcp.addTool(
+            name = "clip_web_item",
+            description = "Queue a browser-clipped URL/snippet into Zalmoxis approval inbox (sanitized).",
+            inputSchema = ToolSchema(properties = buildJsonObject {
+                put("url", buildJsonObject { put("type", "string") })
+                put("title", buildJsonObject { put("type", "string") })
+            }),
+        ) { request ->
+            val url = runCatching { request.params.arguments?.get("url")?.jsonPrimitive?.content.orEmpty() }.getOrDefault("")
+            val title = runCatching { request.params.arguments?.get("title")?.jsonPrimitive?.content.orEmpty() }.getOrDefault("")
+            val route = com.zalmoxis.app.expansion.ShareSheetRouter.route("text/plain", url)
+            val safeTitle = com.zalmoxis.app.expansion.PromptInjectionSanitizer.sanitizeUntrustedText(title)
+            val answer = runCatching { LocalMcpState.submit("[CLIP:$route] $safeTitle ($url)") }
+            CallToolResult(
+                content = listOf(TextContent(
+                    answer.fold(
+                        onSuccess = { "Clipped ($route) to approval inbox. Task ID: $it" },
+                        onFailure = { "Rejected: ${it.message}" }
+                    )
+                )),
+                isError = answer.isFailure,
+            )
+        }
         return mcp
     }
 

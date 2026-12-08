@@ -2,7 +2,21 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/100-point-competitor-superiority` (based on `0621a01`)
+**Commit hash at time of this entry:** `feat/wire-expansion-ui-and-services` (based on `4490b41`)
+
+## 2026-12-08 — Wire Expansion Engines into UI & Android System Services
+
+### What changed
+1. **Quick Settings Voice Tile (`ZalmoxisVoiceTileService.kt`, `AndroidManifest.xml`):**
+   - Added `ZalmoxisVoiceTileService` (`BIND_QUICK_SETTINGS_TILE`) to launch 1-tap Zalmoxis Voice capture from Android Quick Settings.
+2. **Privacy & Runtime Scorecard UI (`TaskDashboardScreen.kt`):**
+   - Wired `PrivacyScorecard`, `AirplaneModeVerifier`, `NativeRuntimeBridge.inspect(...)`, and `OfflineAuditLog.exportCsv()` into `TaskDashboardScreen`.
+3. **Browser Clipper MCP Tool (`LocalMcpServerService.kt`):**
+   - Added `clip_web_item` MCP tool using `ShareSheetRouter` and `PromptInjectionSanitizer` to queue sanitized clipped URLs into the local approval inbox.
+4. **Integration Tests (`ExpansionUiIntegrationTest.kt`):**
+   - Added unit integration tests for Scorecard, Offline Audit CSV export, and ShareSheet/Clipper routing.
+
+---
 
 ## 2026-12-08 — 100-Point Competitor Superiority (#51–#100)
 
