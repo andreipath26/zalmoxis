@@ -62,6 +62,8 @@ internal fun TaskDashboardScreen(
     val store = remember(context) { LocalMemoryCore(context) }
 
     var alerts by remember { mutableStateOf(emptyList<ProactiveAlert>()) }
+    var knowledgeGaps by remember { mutableStateOf(emptyList<com.zalmoxis.app.proactive.KnowledgeGapPrompt>()) }
+    var obstacles by remember { mutableStateOf(emptyList<com.zalmoxis.app.proactive.ObstacleProposal>()) }
     var auditEntries by remember { mutableStateOf(emptyList<AuditLedgerEntry>()) }
     var certificates by remember { mutableStateOf(emptyList<DeletionCertificate>()) }
 
@@ -86,6 +88,8 @@ internal fun TaskDashboardScreen(
                 sourceRef = item.record.sourceRef,
             )
         }
+        knowledgeGaps = com.zalmoxis.app.proactive.ProperKnowledgeGapDetector.detectGaps(openCommitments)
+        obstacles = com.zalmoxis.app.proactive.ActiveFocusTracker.analyzeObstacles(openCommitments)
         auditEntries = store.listAuditEntries(limit = 15)
         certificates = store.listDeletionCertificates(limit = 10)
     }
@@ -273,7 +277,31 @@ internal fun TaskDashboardScreen(
             color = MaterialTheme.colorScheme.surfaceVariant,
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Quiet Hours & Proactive Notifications", style = MaterialTheme.typography.titleSmall)
+                Text("Project Sue & Proactive Notifications", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Posture: ${proactiveSettings.lastPosture} · Relevance threshold: ${"%.0f".format(proactiveSettings.relevanceThreshold * 100)}%",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                if (proactiveSettings.lastPulseSummary.isNotBlank()) {
+                    Text(
+                        proactiveSettings.lastPulseSummary,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (knowledgeGaps.isNotEmpty()) {
+                    Text("PROPER Knowledge Gaps (${knowledgeGaps.size})", style = MaterialTheme.typography.labelMedium)
+                    knowledgeGaps.take(3).forEach { gap ->
+                        Text("• [${gap.gapType.label}] ${gap.question}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (obstacles.isNotEmpty()) {
+                    Text("Active Focus Obstacles (${obstacles.size})", style = MaterialTheme.typography.labelMedium)
+                    obstacles.take(3).forEach { obs ->
+                        Text("• ${obs.suggestedNextStep}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 Text(
                     "Keep Today brief active even when OS notifications are paused.",
                     style = MaterialTheme.typography.bodySmall,

@@ -24,6 +24,25 @@ class TestKnowUBench(unittest.TestCase):
         self.assertLessEqual(result.false_alarm_rate, 0.2)
         self.assertGreaterEqual(result.overall_score, 0.8)
 
+    def test_policy_gates_quiet_hours_battery_and_proper(self):
+        quiet = KnowUBenchEvaluator.evaluate_policy_gates(
+            hour_of_day=23, quiet_start=22, quiet_end=7, battery_percent=80, is_charging=False, has_missing_deadline=True
+        )
+        self.assertEqual(quiet["decision"], "DELAY")
+        self.assertTrue(quiet["quiet_suppressed"])
+        self.assertTrue(quiet["proper_gap_flagged"])
+
+        low_bat = KnowUBenchEvaluator.evaluate_policy_gates(
+            hour_of_day=10, quiet_start=22, quiet_end=7, battery_percent=12, is_charging=False, has_missing_deadline=False
+        )
+        self.assertEqual(low_bat["decision"], "DELAY")
+        self.assertFalse(low_bat["battery_ok"])
+
+        active = KnowUBenchEvaluator.evaluate_policy_gates(
+            hour_of_day=10, quiet_start=22, quiet_end=7, battery_percent=75, is_charging=False, has_missing_deadline=False
+        )
+        self.assertEqual(active["decision"], "ACT")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -75,12 +75,40 @@ class SentinelWatchWorker(
         val currentDateIso = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
         val currentHour = ProactivePolicy.currentHour()
         val settings = ProactivePreferences.load(applicationContext)
-        val (allowed, _) = ProactivePolicy.shouldDispatchNotification(settings, currentHour, currentDateIso)
-        if (!allowed) {
+        val device = com.zalmoxis.app.DeviceQualificationInspector.capture(applicationContext)
+
+        val currentPosture = runCatching {
+            ProactivePosture.valueOf(settings.lastPosture)
+        }.getOrDefault(ProactivePosture.PASSIVE)
+
+        val alerts = evaluateProactiveObligations(currentDateIso)
+        val transition = VeronicaEscalationPolicy.evaluate(
+            currentPosture = currentPosture,
+            relevantAlerts = alerts,
+            settings = settings,
+            currentHourOfDay = currentHour,
+            currentDateIso = currentDateIso,
+            batteryPercent = device.batteryPercent,
+            isCharging = device.isCharging,
+            powerSaveMode = device.powerSaveMode,
+            thermalTier = device.thermalTier,
+        )
+
+        val heartbeat = ProjectSueHeartbeat()
+        heartbeat.triggerSlowPulse(
+            imminentDeadlinesCount = alerts.count { it.priority == AlertPriority.CRITICAL },
+            unresolvedObligationsCount = alerts.size,
+        )
+        ProactivePreferences.recordPulseState(
+            applicationContext,
+            transition.to,
+            "${transition.decision.name}: ${transition.reason}",
+        )
+
+        if (transition.decision != SuePulseDecision.ACT) {
             return Result.success()
         }
 
-        val alerts = evaluateProactiveObligations(currentDateIso)
         var sentThisRun = 0
         val remainingBudget = (settings.maxNotificationsPerDay -
             if (settings.sentTodayDateIso == currentDateIso) settings.sentTodayCount else 0).coerceAtLeast(0)

@@ -18,6 +18,9 @@ data class ProactiveSettings(
     val maxNotificationsPerDay: Int = 3,
     val sentTodayCount: Int = 0,
     val sentTodayDateIso: String = "",
+    val relevanceThreshold: Double = 0.6,
+    val lastPosture: String = "PASSIVE",
+    val lastPulseSummary: String = "",
 )
 
 object ProactivePolicy {
@@ -76,6 +79,9 @@ object ProactivePreferences {
             maxNotificationsPerDay = prefs.getInt("max_per_day", 3),
             sentTodayCount = prefs.getInt("sent_today_count", 0),
             sentTodayDateIso = prefs.getString("sent_today_date", "") ?: "",
+            relevanceThreshold = prefs.getFloat("relevance_threshold", 0.6f).toDouble(),
+            lastPosture = prefs.getString("last_posture", "PASSIVE") ?: "PASSIVE",
+            lastPulseSummary = prefs.getString("last_pulse_summary", "") ?: "",
         )
     }
 
@@ -88,6 +94,9 @@ object ProactivePreferences {
             .putInt("max_per_day", settings.maxNotificationsPerDay)
             .putInt("sent_today_count", settings.sentTodayCount)
             .putString("sent_today_date", settings.sentTodayDateIso)
+            .putFloat("relevance_threshold", settings.relevanceThreshold.toFloat())
+            .putString("last_posture", settings.lastPosture)
+            .putString("last_pulse_summary", settings.lastPulseSummary)
             .apply()
     }
 
@@ -99,6 +108,17 @@ object ProactivePreferences {
             current.copy(
                 sentTodayCount = nextCount,
                 sentTodayDateIso = currentDateIso,
+            ),
+        )
+    }
+
+    fun recordPulseState(context: Context, posture: ProactivePosture, summary: String) {
+        val current = load(context)
+        save(
+            context,
+            current.copy(
+                lastPosture = posture.name,
+                lastPulseSummary = summary,
             ),
         )
     }
