@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
@@ -106,5 +107,16 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".ui.ZalmoxisTodayWidgetProvider"
+            android:exported="true"
+            android:label="Zalmoxis Today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zalmoxis_today_widget_info" />
+        </receiver>
     </application>
 </manifest>

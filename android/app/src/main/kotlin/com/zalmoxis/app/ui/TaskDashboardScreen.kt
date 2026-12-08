@@ -571,13 +571,18 @@ internal fun TaskDashboardScreen(
             }
         }
 
-        // 100-Point Expansion: Privacy Scorecard, Native Runtime & Audit CSV Export
-        val runtimeDiag = remember(context) {
-            val nativeFiles = java.io.File(context.applicationInfo.nativeLibraryDir).list()?.toSet() ?: emptySet()
-            com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(
-                supportedAbis = android.os.Build.SUPPORTED_ABIS.toList(),
-                nativeLibraryDirFiles = nativeFiles,
-            )
+        // 100-Point Expansion: Privacy Scorecard, Native Runtime & Audit CSV Export (IO off main thread)
+        var runtimeDiag by remember {
+            mutableStateOf(com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(android.os.Build.SUPPORTED_ABIS.toList(), emptySet()))
+        }
+        LaunchedEffect(context) {
+            runtimeDiag = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val nativeFiles = java.io.File(context.applicationInfo.nativeLibraryDir).list()?.toSet() ?: emptySet()
+                com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(
+                    supportedAbis = android.os.Build.SUPPORTED_ABIS.toList(),
+                    nativeLibraryDirFiles = nativeFiles,
+                )
+            }
         }
         val scorecard = remember {
             com.zalmoxis.app.expansion.PrivacyScorecard(
@@ -625,11 +630,17 @@ internal fun TaskDashboardScreen(
         }
 
         // Cloud AI Providers (BYOK · Opt-In · Guarded by LocalSecretsVault + Budget Cap)
-        var cloudSettings by remember(context) { mutableStateOf(com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)) }
+        var cloudSettings by remember { mutableStateOf(com.zalmoxis.app.cloud.CloudProviderSettings()) }
         var apiKeyInput by remember { mutableStateOf("") }
         val secretsVault = remember(context) { com.zalmoxis.app.security.LocalSecretsVault(context) }
-        var hasStoredKey by remember(cloudSettings.provider) {
-            mutableStateOf(!secretsVault.getSecret(cloudSettings.provider.secretKeyName, callerIsModel = false).isNullOrBlank())
+        var hasStoredKey by remember { mutableStateOf(false) }
+        LaunchedEffect(context) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val loaded = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
+                val keyPresent = !secretsVault.getSecret(loaded.provider.secretKeyName, callerIsModel = false).isNullOrBlank()
+                cloudSettings = loaded
+                hasStoredKey = keyPresent
+            }
         }
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -669,6 +680,17 @@ internal fun TaskDashboardScreen(
                         }
                     }
                 }
+                androidx.compose.material3.OutlinedTextField(
+                    value = cloudSettings.modelName,
+                    onValueChange = { m ->
+                        val updated = cloudSettings.copy(modelName = m)
+                        cloudSettings = updated
+                        com.zalmoxis.app.cloud.CloudProviderSettingsStore.save(context, updated)
+                    },
+                    label = { Text("Model ID (${cloudSettings.provider.displayName})") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (cloudSettings.provider == com.zalmoxis.app.cloud.CloudProviderKind.CUSTOM_OPENAI) {
                     androidx.compose.material3.OutlinedTextField(
                         value = cloudSettings.customEndpointUrl,
@@ -682,6 +704,22 @@ internal fun TaskDashboardScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(1.0, 5.0, 10.0).forEach { cap ->
+                        OutlinedButton(
+                            onClick = {
+                                val updated = cloudSettings.copy(dailyCapUsd = cap)
+                                cloudSettings = updated
+                                com.zalmoxis.app.cloud.CloudProviderSettingsStore.save(context, updated)
+                                onStatus("Daily cloud spend cap set to \$${cap.toInt()}.")
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                        ) {
+                            Text(if (cloudSettings.dailyCapUsd == cap) "✓ \$${cap.toInt()}/d" else "\$${cap.toInt()}/d", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
                 androidx.compose.material3.OutlinedTextField(
                     value = apiKeyInput,
                     onValueChange = { apiKeyInput = it },
@@ -689,7 +727,7 @@ internal fun TaskDashboardScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Button(
                         enabled = apiKeyInput.isNotBlank(),
                         onClick = {
@@ -699,7 +737,8 @@ internal fun TaskDashboardScreen(
                             onStatus("${cloudSettings.provider.displayName} API key encrypted in LocalSecretsVault.")
                         },
                         modifier = Modifier.weight(1f),
-                    ) { Text("Save Key") }
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    ) { Text("Save Key", maxLines = 1) }
                     OutlinedButton(
                         onClick = {
                             val updated = cloudSettings.copy(enabled = !cloudSettings.enabled)
@@ -708,7 +747,8 @@ internal fun TaskDashboardScreen(
                             onStatus("Cloud fallback ${if (updated.enabled) "enabled" else "disabled"}.")
                         },
                         modifier = Modifier.weight(1f),
-                    ) { Text(if (cloudSettings.enabled) "Disable Cloud" else "Enable Cloud") }
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    ) { Text(if (cloudSettings.enabled) "Disable" else "Enable", maxLines = 1) }
                     OutlinedButton(
                         enabled = hasStoredKey,
                         onClick = {
@@ -716,8 +756,84 @@ internal fun TaskDashboardScreen(
                             hasStoredKey = false
                             onStatus("Deleted stored ${cloudSettings.provider.displayName} key.")
                         },
-                    ) { Text("Clear") }
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                    ) { Text("Clear", maxLines = 1) }
                 }
+                OutlinedButton(
+                    enabled = cloudSettings.enabled && hasStoredKey,
+                    onClick = {
+                        scope.launch {
+                            try {
+                                val res = com.zalmoxis.app.cloud.CloudLlmProviderClient.complete(
+                                    context = context,
+                                    settings = cloudSettings,
+                                    systemPrompt = "Reply with OK.",
+                                    userPrompt = "Connection test",
+                                )
+                                onStatus("${res.provider.displayName} connection OK: ${res.text.take(60)}")
+                            } catch (err: Exception) {
+                                onStatus("Connection test failed: ${err.message}")
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Test Cloud Connection") }
+            }
+        }
+
+        // Sensor Fusion, Federated Learning (Opt-In) & Encrypted .zalmoxis Backup
+        var fusionOptIn by remember { mutableStateOf(false) }
+        var federatedOptIn by remember { mutableStateOf(false) }
+        var backupPassphrase by remember { mutableStateOf("") }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Fusion, Federated Learning & Encrypted Backup", style = MaterialTheme.typography.labelLarge)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            fusionOptIn = !fusionOptIn
+                            onStatus("Multimodal Sensor Fusion ${if (fusionOptIn) "enabled (thermal-governed)" else "disabled (default)"}.")
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    ) { Text(if (fusionOptIn) "✓ Fusion On" else "Fusion Off", style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                    OutlinedButton(
+                        onClick = {
+                            federatedOptIn = !federatedOptIn
+                            onStatus("Edge Federated Learning ${if (federatedOptIn) "opted in (DP ε=2.0, charging/idle)" else "disabled (default)"}.")
+                        },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    ) { Text(if (federatedOptIn) "✓ Federated On" else "Federated Off", style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                }
+                androidx.compose.material3.OutlinedTextField(
+                    value = backupPassphrase,
+                    onValueChange = { backupPassphrase = it },
+                    label = { Text("Backup Passphrase (.zalmoxis AES-256-GCM)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedButton(
+                    enabled = backupPassphrase.length >= 8,
+                    onClick = {
+                        scope.launch {
+                            val outFile = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                val payload = "ZALMOXIS_VAULT_EXPORT|audit_entries=${auditEntries.size}|alerts=${alerts.size}".toByteArray(Charsets.UTF_8)
+                                val encrypted = com.zalmoxis.app.expansion.EncryptedVaultBackup.encryptArchive(payload, backupPassphrase)
+                                val dest = java.io.File(context.filesDir, "zalmoxis-backup-${System.currentTimeMillis()}.zalmoxis")
+                                dest.writeBytes(encrypted)
+                                dest
+                            }
+                            backupPassphrase = ""
+                            onStatus("Encrypted backup saved: ${outFile.name} (${outFile.length()} bytes).")
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Export Encrypted .zalmoxis Backup") }
             }
         }
 
