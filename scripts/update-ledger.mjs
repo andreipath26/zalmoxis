@@ -779,6 +779,79 @@ updateItem("phase-2-android", "phase-2-android.025", 90, {
   result: "android TaskDashboardScreen.kt: live Permissions Dashboard showing RECORD_AUDIO, POST_NOTIFICATIONS, listener/accessibility defaults, and persona presets."
 });
 
+// Phase 3 Proactivity (2026-12-08)
+updateItem("phase-3-proactivity", "phase-3-proactivity.001", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProjectSueHeartbeat.kt + ProactiveEngine.kt + SentinelWatchEngine.kt: ACT/DELAY/NON_ACTION heartbeat wired into SentinelWatchWorker."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.002", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android SentinelWatchEngine.kt + ProactiveEnginePhase3Test.kt: background obligation monitor with battery & quiet-hour gating."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.003", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android ProjectSueHeartbeat.kt + SentinelWatchEngine.kt: dual-pulse scheduling & persisted pulse state."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.004", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProactiveEngine.kt + ProactiveEnginePhase3Test.kt: context-aware initiative scoring & Explain-First surfacing."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.005", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProperKnowledgeGapDetector + TaskDashboardScreen.kt: detects missing deadlines, targets, and unresolved conflicts."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.006", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ActiveFocusTracker + TaskDashboardScreen.kt: analyzes BLOCKED/WAITING commitments and proposes unblocking steps."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.007", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProactiveEngine.kt + ProactivePolicy.kt: PASSIVE/MONITORING/ACTIVE/ESCALATED posture transitions persisted."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.008", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android VeronicaEscalationPolicy + ProactiveEnginePhase3Test.kt: conditional escalation for CRITICAL/overdue items."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.009", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android RelevanceScorer + ProactiveSettings.relevanceThreshold: suppresses low-value alerts."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.010", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BatteryBudgetGate + SentinelWatchEngine.kt: pauses proactive pulses on <=15% uncharging battery, Power Saver, or CRITICAL thermal."
+}, ["24h+ physical device Doze battery profiling still required"]);
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.012", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android AgentReachObserver.kt + AgentReachObserverTest.kt + ResearchWorkspace.kt: content-free adapter health & latency telemetry."
+});
+
+updateItem("phase-3-proactivity", "phase-3-proactivity.013", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "core/proactivity/src/knowu_bench.py + test_knowu_bench.py + ProactiveEnginePhase3Test.kt: KnowU-Bench & policy-gate suite passing."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);

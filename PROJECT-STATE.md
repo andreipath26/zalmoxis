@@ -2,7 +2,21 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-2-android-layer` (based on `2c1160e`)
+**Commit hash at time of this entry:** `feat/phase-3-proactive-engine` (based on `28ceee4`)
+
+## 2026-12-08 — Phase 3 Proactive Engine (Project Sue, PROPER, Veronica, Battery Budget & Agent Reach)
+
+### What changed
+1. **Proactive Engine (`ProactiveEngine.kt`, `ProactivePolicy.kt`, `SentinelWatchEngine.kt`):**
+   - Implemented `RelevanceScorer`, `ProperKnowledgeGapDetector`, `ActiveFocusTracker`, `BatteryBudgetGate`, and `VeronicaEscalationPolicy` (`ACT`/`DELAY`/`NON_ACTION`).
+   - Wired `ProjectSueHeartbeat`, `BatteryBudgetGate`, and `VeronicaEscalationPolicy` into `SentinelWatchWorker.doWork()` and persisted `lastPosture` / `lastPulseSummary`.
+2. **UI & Agent Reach (`TaskDashboardScreen.kt`, `AgentReachObserver.kt`, `ResearchWorkspace.kt`):**
+   - Surfaced Project Sue posture, relevance threshold, PROPER knowledge gaps, and Active Focus obstacles in `TaskDashboardScreen`.
+   - Wired content-free `AgentReachObserver` health & latency telemetry into `ResearchWorkspace`.
+3. **Tests & KnowU-Bench (`ProactiveEnginePhase3Test.kt`, `AgentReachObserverTest.kt`, `knowu_bench.py`):**
+   - Verified Android unit tests + APK build + expanded Python `knowu_bench` tests.
+
+---
 
 ## 2026-12-08 — Phase 2 Android Layer (DOCX/PDF, FTS5, Native Skills, Permissions Dashboard & Accessibility)
 

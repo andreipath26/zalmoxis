@@ -62,17 +62,27 @@ internal fun ResearchWorkspace(
     var draftSourceUrls by remember { mutableStateOf(emptyList<String>()) }
     var status by remember { mutableStateOf("Choose a topic or direct public GitHub source.") }
 
+    var adapterStats by remember { mutableStateOf(com.zalmoxis.app.proactive.AgentReachObserver.snapshotAll()) }
+
     suspend fun fetch(sourceUrl: String) {
         loading = true
         current = null
         saved = false
         status = "Fetching public metadata or readable source text from GitHub…"
+        val startedMs = System.currentTimeMillis()
         try {
             current = NativeResearch.fetch(sourceUrl)
+            com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_fetch", System.currentTimeMillis() - startedMs)
             status = "Source retrieved. Review the evidence and choose what to save."
         } catch (error: Exception) {
+            com.zalmoxis.app.proactive.AgentReachObserver.recordFailure(
+                "github_fetch",
+                System.currentTimeMillis() - startedMs,
+                error.javaClass.simpleName,
+            )
             status = error.message ?: "Unable to retrieve this public source."
         } finally {
+            adapterStats = com.zalmoxis.app.proactive.AgentReachObserver.snapshotAll()
             loading = false
         }
     }
@@ -87,13 +97,21 @@ internal fun ResearchWorkspace(
         draftSourceUrls = emptyList()
         draftSaved = false
         status = "Searching public GitHub repositories for: $query"
+        val startedMs = System.currentTimeMillis()
         try {
             hits = NativeResearch.searchRepositories(query)
+            com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_search", System.currentTimeMillis() - startedMs)
             status = if (hits.isEmpty()) "No public repositories found for this query."
                      else "${hits.size} public repositories found. Open a result to inspect its source."
         } catch (error: Exception) {
+            com.zalmoxis.app.proactive.AgentReachObserver.recordFailure(
+                "github_search",
+                System.currentTimeMillis() - startedMs,
+                error.javaClass.simpleName,
+            )
             status = error.message ?: "Search failed. Check your connection or rate limits."
         } finally {
+            adapterStats = com.zalmoxis.app.proactive.AgentReachObserver.snapshotAll()
             loading = false
         }
     }
@@ -156,6 +174,24 @@ internal fun ResearchWorkspace(
             enabled = !loading && !saving && topic.trim().length in 3..160,
             onClick = { scope.launch { search(topic.trim()) } },
         ) { Text(if (loading) "Researching…" else "Search for sources") }
+        if (adapterStats.isNotEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Agent Reach Health (content-free telemetry)", style = MaterialTheme.typography.labelMedium)
+                    adapterStats.forEach { stat ->
+                        Text(
+                            "${stat.adapterName}: ${stat.successCount} ok / ${stat.failureCount} fail / ${stat.policyDeniedCount} denied · ${stat.lastStatus}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
 
         if (hits.isNotEmpty()) {
             Text("Sources found", style = MaterialTheme.typography.titleMedium)

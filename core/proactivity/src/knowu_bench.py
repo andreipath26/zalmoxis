@@ -64,3 +64,27 @@ class KnowUBenchEvaluator:
             false_alarm_rate=round(false_alarm_rate, 3),
             overall_score=round(overall, 3),
         )
+
+    @classmethod
+    def evaluate_policy_gates(
+        cls,
+        hour_of_day: int,
+        quiet_start: int,
+        quiet_end: int,
+        battery_percent: int,
+        is_charging: bool,
+        has_missing_deadline: bool,
+    ) -> Dict[str, Any]:
+        in_quiet = (
+            (hour_of_day >= quiet_start or hour_of_day < quiet_end)
+            if quiet_start > quiet_end
+            else (quiet_start <= hour_of_day < quiet_end)
+        )
+        battery_ok = is_charging or battery_percent > 15
+        decision = "DELAY" if (in_quiet or not battery_ok) else "ACT"
+        return {
+            "decision": decision,
+            "quiet_suppressed": in_quiet,
+            "battery_ok": battery_ok,
+            "proper_gap_flagged": has_missing_deadline,
+        }
