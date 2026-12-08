@@ -576,13 +576,15 @@ internal fun TaskDashboardScreen(
             mutableStateOf(com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(android.os.Build.SUPPORTED_ABIS.toList(), emptySet()))
         }
         LaunchedEffect(context) {
-            runtimeDiag = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                val nativeFiles = java.io.File(context.applicationInfo.nativeLibraryDir).list()?.toSet() ?: emptySet()
-                com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(
-                    supportedAbis = android.os.Build.SUPPORTED_ABIS.toList(),
-                    nativeLibraryDirFiles = nativeFiles,
-                )
-            }
+            runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val nativeFiles = java.io.File(context.applicationInfo.nativeLibraryDir).list()?.toSet() ?: emptySet()
+                    com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(
+                        supportedAbis = android.os.Build.SUPPORTED_ABIS.toList(),
+                        nativeLibraryDirFiles = nativeFiles,
+                    )
+                }
+            }.onSuccess { runtimeDiag = it }
         }
         val scorecard = remember {
             com.zalmoxis.app.expansion.PrivacyScorecard(
@@ -635,11 +637,13 @@ internal fun TaskDashboardScreen(
         val secretsVault = remember(context) { com.zalmoxis.app.security.LocalSecretsVault(context) }
         var hasStoredKey by remember { mutableStateOf(false) }
         LaunchedEffect(context) {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                val loaded = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
-                val keyPresent = !secretsVault.getSecret(loaded.provider.secretKeyName, callerIsModel = false).isNullOrBlank()
-                cloudSettings = loaded
-                hasStoredKey = keyPresent
+            runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val loaded = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
+                    val keyPresent = !secretsVault.getSecret(loaded.provider.secretKeyName, callerIsModel = false).isNullOrBlank()
+                    cloudSettings = loaded
+                    hasStoredKey = keyPresent
+                }
             }
         }
         Surface(

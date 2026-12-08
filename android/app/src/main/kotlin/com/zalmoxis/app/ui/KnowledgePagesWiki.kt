@@ -89,7 +89,7 @@ fun KnowledgePagesWiki(
                 }
             }
         } else {
-            val concept = selectedConcept!!
+            val concept = selectedConcept ?: return@Column
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
