@@ -1077,6 +1077,73 @@ updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.021", 95,
   result: "android AiMemoryMarkdownExporter + KnowledgeWorkspace.kt + LocalMemoryCore FTS5: Markdown wiki export + derived index."
 });
 
+// Phase 6 Security Hardening (2026-12-08)
+updateItem("phase-6-security", "phase-6-security.001", 95, {
+  type: "doc",
+  commit: "HEAD",
+  result: "docs/qa/PHASE-6-SECURITY-ACCEPTANCE.md: formal prompt-injection & taint threat model."
+});
+
+updateItem("phase-6-security", "phase-6-security.008", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android LocalSecretsVault: Keystore AES-256-GCM vault with model-read prohibition."
+});
+
+updateItem("phase-6-security", "phase-6-security.011", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android AletheiaTruthCompiler + MainActivity.kt + SecurityHardeningPhase6Test.kt: epistemic grounding wired."
+});
+
+updateItem("phase-6-security", "phase-6-security.013", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android EgressGuardPolicy + SecurityHardeningPhase6Test.kt: end-to-end taint & egress blocking."
+});
+
+updateItem("phase-6-security", "phase-6-security.014", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android BiometricAuthManager + ActionPreviewDialog: biometric gate for consequential actions."
+});
+
+updateItem("phase-6-security", "phase-6-security.015", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android TaskDashboardScreen.kt + OwaspMasvsAudit: live Security Hardening & OWASP MASVS dashboard."
+});
+
+updateItem("phase-6-security", "phase-6-security.017", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android SecurityHardeningPhase6Test.kt: full anti-pattern runtime test suite (Ultron, Victor Mancha, SSRF, taint)."
+});
+
+updateItem("phase-6-security", "phase-6-security.018", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android SubAgentDivergenceMonitor + DerivedPersonaGenerator + SecurityHardeningPhase6Test.kt."
+});
+
+updateItem("phase-6-security", "phase-6-security.020", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android OwaspMasvsAudit + TaskDashboardScreen.kt + PHASE-6-SECURITY-ACCEPTANCE.md: OWASP MASVS assessment."
+});
+
+updateItem("phase-6-security", "phase-6-security.021", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android SecurityHardeningPhase6Test.kt + core/permissions/tests: adversarial SSRF & prompt-injection suite."
+});
+
+updateItem("phase-6-security", "phase-6-security.022", 95, {
+  type: "doc",
+  commit: "HEAD",
+  result: "docs/qa/PHASE-6-SECURITY-ACCEPTANCE.md: formal security acceptance report."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);
