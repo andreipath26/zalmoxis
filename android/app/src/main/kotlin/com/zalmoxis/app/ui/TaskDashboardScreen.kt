@@ -162,6 +162,68 @@ internal fun TaskDashboardScreen(
             }
         }
 
+        // 2b. Permissions Dashboard & Scoped Skill Personas
+        val secPrefs = remember(context) { context.getSharedPreferences("zalmoxis_security", android.content.Context.MODE_PRIVATE) }
+        var activePersonaName by remember {
+            mutableStateOf(secPrefs.getString("active_persona", com.zalmoxis.app.skills.SkillPersona.FRIDAY.name) ?: com.zalmoxis.app.skills.SkillPersona.FRIDAY.name)
+        }
+        val micGranted = remember(context) {
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.RECORD_AUDIO,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        val notifGranted = remember(context) {
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    context,
+                    android.Manifest.permission.POST_NOTIFICATIONS,
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            } else true
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Permissions Dashboard & Scoped Personas", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "Microphone (RECORD_AUDIO): ${if (micGranted) "Granted" else "Not granted"} · " +
+                        "Notifications: ${if (notifGranted) "Granted" else "Not granted"}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
+                    "Notification Listener: Disabled by default · UI Accessibility Automation: Disabled by default",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text("Active Skill Persona: $activePersonaName", style = MaterialTheme.typography.labelMedium)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(
+                        com.zalmoxis.app.skills.SkillPersona.FRIDAY,
+                        com.zalmoxis.app.skills.SkillPersona.DUME,
+                        com.zalmoxis.app.skills.SkillPersona.KAREN,
+                    ).forEach { persona ->
+                        val selected = persona.name == activePersonaName
+                        OutlinedButton(
+                            onClick = {
+                                activePersonaName = persona.name
+                                secPrefs.edit().putString("active_persona", persona.name).apply()
+                                onStatus("Active skill persona set to ${persona.name}: ${persona.roleDescription}")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                if (selected) "✓ ${persona.name}" else persona.name,
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         // 3. Live Upcoming Commitments & Deadlines
         Text("Live Deadlines & Obligations (${alerts.size})", style = MaterialTheme.typography.labelLarge)
         if (alerts.isEmpty()) {

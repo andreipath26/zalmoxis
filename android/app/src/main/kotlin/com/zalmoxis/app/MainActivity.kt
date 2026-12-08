@@ -208,6 +208,7 @@ private fun ZalmoxisHome(
     var lastInferenceRecord by remember { mutableStateOf<InferenceBenchmarkRecord?>(null) }
     var pendingToolApproval by remember { mutableStateOf<com.zalmoxis.app.security.ActionPreviewRequest?>(null) }
     var pendingToolProposal by remember { mutableStateOf<com.zalmoxis.app.execution.ProposedToolAction?>(null) }
+    var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.CHAT) }
     val deviceSnapshot = remember(selectedTab, busy) { DeviceQualificationInspector.capture(context) }
@@ -1406,6 +1407,44 @@ private fun ZalmoxisHome(
                                                      return@Button
                                                  }
 
+                                                 // 2b. Native Device Skills Routing & Scoped Personas
+                                                 val secPrefs = context.getSharedPreferences("zalmoxis_security", Context.MODE_PRIVATE)
+                                                 val activePersona = when (secPrefs.getString("active_persona", com.zalmoxis.app.skills.SkillPersona.FRIDAY.name)) {
+                                                     com.zalmoxis.app.skills.SkillPersona.KAREN.name -> com.zalmoxis.app.skills.SkillPersona.KAREN
+                                                     com.zalmoxis.app.skills.SkillPersona.DUME.name -> com.zalmoxis.app.skills.SkillPersona.DUME
+                                                     else -> com.zalmoxis.app.skills.SkillPersona.FRIDAY
+                                                 }
+                                                 val skillProposal = if (selectedImage == null)
+                                                     com.zalmoxis.app.skills.NativeDeviceSkillsBridge.parseSkillIntent(submitted, activePersona) else null
+                                                 if (skillProposal != null) {
+                                                     if (!com.zalmoxis.app.skills.NativeDeviceSkillsBridge.isPersonaAllowed(activePersona, skillProposal.requiredCapability)) {
+                                                         status = "Blocked by active persona '${activePersona.name}': capability '${skillProposal.requiredCapability}' is not allowed."
+                                                         return@Button
+                                                     }
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     imageFile = null
+                                                     if (skillProposal.previewRequest == null) {
+                                                         val res = runCatching {
+                                                             com.zalmoxis.app.skills.NativeDeviceSkillsBridge.executeApproved(context, skillProposal)
+                                                         }.getOrElse { err ->
+                                                             com.zalmoxis.app.skills.ActionResult(false, err.message ?: "Skill failed.", "error")
+                                                         }
+                                                         response = res.message
+                                                         metrics = "Native Skill (${activePersona.name}) · 0 tokens"
+                                                         status = if (res.success) "Executed locally." else res.message
+                                                     } else {
+                                                         pendingSkillProposal = skillProposal
+                                                         response = "Prepared ${skillProposal.title}. Review and confirm in the approval dialog."
+                                                         metrics = "Native Skill (${activePersona.name}) · awaiting approval"
+                                                         status = "Review required before executing '${skillProposal.title}'."
+                                                     }
+                                                     return@Button
+                                                 }
+
                                                  // 3. Offline Commitment Capture (works without any model loaded)
                                                  val capturedCommitment = if (selectedImage == null)
                                                      CommitmentEngine.parseFromChat(submitted) else null
@@ -1736,6 +1775,29 @@ private fun ZalmoxisHome(
                 pendingToolApproval = null
                 pendingToolProposal = null
                 status = "Model tool proposal rejected by user."
+            },
+        )
+    }
+
+    pendingSkillProposal?.previewRequest?.let { req ->
+        com.zalmoxis.app.ui.ActionPreviewDialog(
+            request = req,
+            onApproveAndExecute = { approval ->
+                val proposal = pendingSkillProposal
+                pendingSkillProposal = null
+                if (proposal != null) {
+                    val res = runCatching {
+                        com.zalmoxis.app.skills.NativeDeviceSkillsBridge.executeApproved(context, proposal)
+                    }.getOrElse { err ->
+                        com.zalmoxis.app.skills.ActionResult(false, err.message ?: "Skill execution failed.", "error")
+                    }
+                    response = "${res.message}\n[Audit: ${res.auditHash.take(12)} · Payload: ${approval.approvedPayloadHash.take(12)}]"
+                    status = if (res.success) "Approved and executed '${proposal.title}'." else res.message
+                }
+            },
+            onDismiss = {
+                pendingSkillProposal = null
+                status = "Native skill action cancelled by user."
             },
         )
     }

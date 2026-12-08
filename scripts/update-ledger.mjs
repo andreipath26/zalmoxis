@@ -712,6 +712,73 @@ updateItem("phase-1-brain", "phase-1-brain.022", 65, {
   result: "android DeviceQualification.kt + DeviceQualificationTest.kt: live RAM, battery %, and PowerManager thermal budget enforcement."
 }, ["Physical target device thermal/battery profiling curve still required"]);
 
+// Phase 2 Android Layer (2026-12-08)
+updateItem("phase-2-android", "phase-2-android.009", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DocumentIngestion.kt + DocumentIngestionPhase2Test.kt + KnowledgeWorkspace.kt: PDF Tj/TJ text extraction wired into Knowledge search."
+});
+
+updateItem("phase-2-android", "phase-2-android.010", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DocumentIngestion.kt + DocumentIngestionPhase2Test.kt + KnowledgeWorkspace.kt: DOCX word/document.xml zip extraction wired into Knowledge search."
+});
+
+updateItem("phase-2-android", "phase-2-android.015", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android LocalMemoryCore.kt v5: SQLite memory_fts (FTS5) + float32 vector search + hard-delete purge."
+});
+
+updateItem("phase-2-android", "phase-2-android.018", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeDeviceSkillsBridge.kt + NativeDeviceSkillsBridgeTest.kt + MainActivity.kt: CalendarSkill + CalendarContract intent wired with ActionPreviewDialog."
+});
+
+updateItem("phase-2-android", "phase-2-android.019", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeDeviceSkillsBridge.kt + MainActivity.kt: AlarmReminderSkill + AlarmClock intent wired with ActionPreviewDialog."
+});
+
+updateItem("phase-2-android", "phase-2-android.020", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeDeviceSkillsBridge.kt + NativeActionSkills.kt: scoped workspace_files management with path-traversal protection."
+});
+
+updateItem("phase-2-android", "phase-2-android.021", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeDeviceSkillsBridge.kt + MainActivity.kt: EmailDraftingSkill + ACTION_SENDTO mailto compose (never auto-sent)."
+});
+
+updateItem("phase-2-android", "phase-2-android.022", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ZalmoxisAccessibilityService.kt + AccessibilityPolicyTest.kt + AndroidManifest.xml: disabled-by-default accessibility service with password redaction."
+}, ["Physical device Android Accessibility Settings & OEM matrix testing required"]);
+
+updateItem("phase-2-android", "phase-2-android.023", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NativeDeviceSkillsBridge.kt + NativeDeviceSkillsBridgeTest.kt + MainActivity.kt: SkillRoutingEngine + composePlan wired in Chat."
+});
+
+updateItem("phase-2-android", "phase-2-android.024", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android TaskDashboardScreen.kt + NativeDeviceSkillsBridge.kt: Scoped SkillPersona (FRIDAY/DUME/KAREN) persisted & enforced."
+});
+
+updateItem("phase-2-android", "phase-2-android.025", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "android TaskDashboardScreen.kt: live Permissions Dashboard showing RECORD_AUDIO, POST_NOTIFICATIONS, listener/accessibility defaults, and persona presets."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);

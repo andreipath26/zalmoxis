@@ -2,7 +2,21 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-1-local-brain` (based on `f3e60f5`)
+**Commit hash at time of this entry:** `feat/phase-2-android-layer` (based on `2c1160e`)
+
+## 2026-12-08 — Phase 2 Android Layer (DOCX/PDF, FTS5, Native Skills, Permissions Dashboard & Accessibility)
+
+### What changed
+1. **DOCX/PDF Ingestion & SQLite FTS5 (`DocumentIngestion.kt`, `KnowledgeWorkspace.kt`, `LocalMemoryCore.kt`):**
+   - Added `parseDocxBytes` (`word/document.xml` zip extraction) and `parsePdfBytes` (`Tj`/`TJ` text extraction) and wired them into `LocalKnowledgeVault.search` and `readIndexedText`.
+   - Upgraded `LocalMemoryCore` to SQLite v5 with `memory_fts` (`fts5`), `searchFts(...)`, and FTS purge in `hardDeleteNodeWithCertificate`.
+2. **Native Device Skills, Routing & Personas (`NativeDeviceSkillsBridge.kt`, `MainActivity.kt`):**
+   - Wired Calendar, Alarm, Email Draft (no auto-send), and scoped File Management into Chat, gated by `SkillPersona` (`F.R.I.D.A.Y.`, `D.U.M.-E`, `Karen`) and `ActionPreviewDialog`.
+3. **Permissions Dashboard & Accessibility Service (`TaskDashboardScreen.kt`, `ZalmoxisAccessibilityService.kt`, `AndroidManifest.xml`):**
+   - Added live **Permissions Dashboard & Scoped Personas** card in `TaskDashboardScreen`.
+   - Implemented disabled-by-default `ZalmoxisAccessibilityService` + `AccessibilityAutomationPolicy` with password redaction and approval gating.
+
+---
 
 ## 2026-12-08 — Phase 1 Local Brain (Device Qualification, Offline Contract & Three-Tier Execution)
 
