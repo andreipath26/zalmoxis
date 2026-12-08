@@ -337,6 +337,34 @@ internal fun TaskDashboardScreen(
             }
         }
 
+        // 2d. Security Hardening & OWASP MASVS Dashboard (Phase 6)
+        val masvsChecks = remember(context) { com.zalmoxis.app.security.OwaspMasvsAudit.runChecklist(context) }
+        val blockedDivergences = remember(emergencyStopActive, selectedTier) {
+            com.zalmoxis.app.security.SubAgentDivergenceMonitor.getBlockedDivergences()
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Security Hardening & OWASP MASVS", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "MASVS Controls: ${masvsChecks.count { it.passed }}/${masvsChecks.size} passed · " +
+                        "Blocked sub-agent divergences: ${blockedDivergences.size} · Taint/SSRF Guard: Active",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                masvsChecks.forEach { item ->
+                    Text(
+                        "${if (item.passed) "✓" else "!"} ${item.id}: ${item.detail}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (item.passed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
+
         // 3. Live Upcoming Commitments & Deadlines
         Text("Live Deadlines & Obligations (${alerts.size})", style = MaterialTheme.typography.labelLarge)
         if (alerts.isEmpty()) {

@@ -2,7 +2,20 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-5-knowledge-evolution` (based on `42f7c0d`)
+**Commit hash at time of this entry:** `feat/phase-6-security-hardening` (based on `1b637c7`)
+
+## 2026-12-08 — Phase 6 Security Hardening (Taint/SSRF Guard, Secrets Vault, Aletheia, OWASP MASVS & Anti-Pattern Suite)
+
+### What changed
+1. **Security Hardening Engine (`SecurityHardeningEngine.kt`):**
+   - Implemented `EgressGuardPolicy` (first-match-wins taint guard + SSRF/private-IP/metadata blocking), `LocalSecretsVault` (Android Keystore AES-256-GCM, model reads blocked), and `OwaspMasvsAudit`.
+2. **Android Wiring (`MainActivity.kt`, `TaskDashboardScreen.kt`):**
+   - Wired `AletheiaTruthCompiler` epistemic grounding score into Chat inference metrics.
+   - Added **Security Hardening & OWASP MASVS** dashboard card in `TaskDashboardScreen`.
+3. **Tests & Acceptance (`SecurityHardeningPhase6Test.kt`, `PHASE-6-SECURITY-ACCEPTANCE.md`):**
+   - Added anti-pattern runtime suite (Ultron, Victor Mancha, SSRF, taint, Aletheia) and formal security acceptance report.
+
+---
 
 ## 2026-12-08 — Phase 5 Knowledge Evolution (Memory Tree, Graph Explorer, Derived Personas, Affective Continuity & Lint/Dream)
 

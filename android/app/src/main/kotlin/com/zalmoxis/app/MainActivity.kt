@@ -1601,7 +1601,14 @@ private fun ZalmoxisHome(
                                                              thermalTier = deviceSnapshot.thermalTier,
                                                              recordedAtEpochMs = System.currentTimeMillis(),
                                                          )
-                                                         metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks · ${deviceSnapshot.thermalTier.label}"
+                                                         metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks · ${deviceSnapshot.thermalTier.label}" +
+                                                             if (memoryContext.isNotBlank()) {
+                                                                 val truth = com.zalmoxis.app.security.AletheiaTruthCompiler.compileAndVerifyTruth(
+                                                                     candidateText = response,
+                                                                     groundTruthFacts = memoryContext.lines().filter { it.isNotBlank() },
+                                                                 )
+                                                                 " · Grounded: ${"%.0f".format(truth.groundedScore * 100)}%"
+                                                             } else ""
 
                                                          // 5. Tier 3 Tool Call Parsing (never self-authorizing)
                                                          val parsedCalls = com.zalmoxis.app.execution.FunctionGemmaToolParser.parse(response)
