@@ -1718,7 +1718,37 @@ private fun ZalmoxisHome(
                                                  }
 
                                                  if (session == null) {
-                                                     status = "This request needs a local model. Open Models for general chat, or try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
+                                                     val cloudSettings = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
+                                                     if (!cloudSettings.enabled) {
+                                                         status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
+                                                         return@Button
+                                                     }
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     imageFile = null
+                                                     response = ""
+                                                     metrics = ""
+                                                     busy = true
+                                                     scope.launch {
+                                                         try {
+                                                             val result = com.zalmoxis.app.cloud.CloudLlmProviderClient.complete(
+                                                                 context = context,
+                                                                 settings = cloudSettings,
+                                                                 systemPrompt = "You are Zalmoxis, a concise private assistant.",
+                                                                 userPrompt = submitted,
+                                                             )
+                                                             response = result.text
+                                                             metrics = "Cloud: ${result.provider.displayName} (${result.modelName})"
+                                                             status = "Answered via ${result.provider.displayName}."
+                                                         } catch (err: Exception) {
+                                                             status = err.message ?: "Cloud provider request failed."
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
                                                      return@Button
                                                  }
 
