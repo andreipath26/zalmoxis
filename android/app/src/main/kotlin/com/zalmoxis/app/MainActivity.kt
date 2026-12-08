@@ -437,6 +437,7 @@ private fun ZalmoxisHome(
                             val generation = launch {
                                 val spokenPrompt = VoiceInteractionPolicy.prompt(heard, dictationLanguage)
                                 val toolAnswer = if (liveToolsAllowed) VoiceTools.execute(context, heard) else null
+                                if (toolAnswer != null) commitmentsVersion += 1
                                 val stream = if (toolAnswer != null) kotlinx.coroutines.flow.flowOf(toolAnswer) else checkNotNull(session).stream(spokenPrompt).flowOn(Dispatchers.Default)
                                 stream.collect { piece ->
                                     if (firstText == null && piece.isNotBlank()) {

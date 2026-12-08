@@ -67,6 +67,7 @@ internal fun TodayScreen(
     var editDue by remember { mutableStateOf("") }
     var editNotes by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<CommitmentRecord?>(null) }
+    var pendingActionPreview by remember { mutableStateOf<Pair<CommitmentRecord, com.zalmoxis.app.security.ActionPreviewRequest>?>(null) }
 
     suspend fun refresh() {
         allCommitments = store.listCommitments(
@@ -281,6 +282,20 @@ internal fun TodayScreen(
                                 editTitle = ranked.record.title
                                 editDue = ranked.record.dueLabel.orEmpty()
                                 editNotes = ranked.record.notes.orEmpty()
+                            },
+                            onScheduleReminder = {
+                                val targetMs = ranked.record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
+                                val preview = com.zalmoxis.app.security.ActionPreviewRequest(
+                                    actionType = com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER,
+                                    title = ranked.record.title,
+                                    destination = "Local Zalmoxis Reminder Store",
+                                    payloadSummary = "Reminder for '${ranked.record.title}' (${ranked.record.dueLabel ?: "in 1 hour"})",
+                                    scopeDescription = "Local reminder only (no cloud sync, no external messages)",
+                                    expectedEffect = "Schedules a local reminder and logs hash-linked audit entry.",
+                                    undoOrCompensatingAction = "Dismiss or delete the commitment in Today.",
+                                    sourceRef = ranked.record.sourceRef,
+                                )
+                                pendingActionPreview = ranked.record to preview
                             },
                             onDelete = { deleting = ranked.record },
                         )
@@ -533,6 +548,25 @@ internal fun TodayScreen(
             },
         )
     }
+
+    pendingActionPreview?.let { (record, preview) ->
+        ActionPreviewDialog(
+            request = preview,
+            onApproveAndExecute = { approval ->
+                val (verified, reason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(preview, approval)
+                if (!verified) {
+                    onStatus(reason)
+                    pendingActionPreview = null
+                    return@ActionPreviewDialog
+                }
+                val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
+                val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(record.title, triggerAt)
+                pendingActionPreview = null
+                onStatus("${result.message} (Audit ${result.auditHash.take(12)}…)")
+            },
+            onDismiss = { pendingActionPreview = null },
+        )
+    }
 }
 
 @Composable
@@ -563,6 +597,7 @@ private fun TodayCommitmentCard(
     onSnooze: () -> Unit,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
+    onScheduleReminder: () -> Unit = {},
     onDelete: () -> Unit,
 ) {
     val item = ranked.record
@@ -642,6 +677,7 @@ private fun TodayCommitmentCard(
                 } else {
                     Button(onClick = onComplete, enabled = !busy) { Text("Done") }
                     OutlinedButton(onClick = onSnooze, enabled = !busy) { Text("Snooze 24h") }
+                    OutlinedButton(onClick = onScheduleReminder, enabled = !busy) { Text("Remind") }
                     TextButton(onClick = onEdit, enabled = !busy) { Text("Edit") }
                     TextButton(onClick = onDelete, enabled = !busy) { Text("Delete") }
                 }

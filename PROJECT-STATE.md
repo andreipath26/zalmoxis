@@ -2,7 +2,23 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/commitment-capture-today-persistence` (based on `53fc3f0`)
+**Commit hash at time of this entry:** `feat/voice-today-quiet-hours-action-preview` (based on `74b9192`)
+
+## 2026-12-08 — Voice-to-Today, Quiet Hours, Payload-Bound Action Preview & Portable Memory Export
+
+### What changed
+1. **Voice-to-Today Continuity (`VoiceTools.kt`, `MainActivity.kt`):**
+   - `VoiceTools.execute` now captures spoken commitments (`CommitmentSourceType.VOICE_NOTE`), reads back the ranked **Today** brief (`"what is on my today brief"`), and runs `InstantSkills` offline before any model is loaded.
+   - Live voice turns increment `commitmentsVersion` so **Today** updates immediately.
+2. **Quiet Hours & Proactive Notification Budget (`ProactivePolicy.kt`, `SentinelWatchEngine.kt`, `TaskDashboardScreen.kt`):**
+   - Replaced hardcoded mock obligations in `SentinelWatchWorker` with live `LocalMemoryCore` commitment queries.
+   - Added `ProactivePolicy` & `ProactivePreferences` enforcing pause toggle, quiet hours (including overnight wrap), and daily notification cap (`1/3/5` per day), with controls in `TaskDashboardScreen.kt`.
+3. **Payload-Bound Action Preview & Portable Memory Export (`ActionApproval.kt`, `ActionPreviewDialog.kt`, `TodayScreen.kt`, `MemoryFactsPanel.kt`):**
+   - Added `ActionApprovalPolicy` binding approval to the exact SHA-256 of action type, title, destination, and payload, plus `BiometricAuthManager` gate enforcement for external/consequential actions.
+   - Wired **Remind** (`AlarmReminderSkill`) in `TodayScreen.kt` through `ActionPreviewDialog`.
+   - Added *"Why Zalmoxis believes this"* provenance attribution and **Export JSON** (facts, commitments, deletion certificates) to `MemoryFactsPanel.kt`.
+
+---
 
 ## 2026-12-08 — Commitment Capture, Today Persistence, Document-to-Today Wiring & Stub Cleanup
 
