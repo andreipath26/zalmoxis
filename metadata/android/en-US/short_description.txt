@@ -1,0 +1,1 @@
+Local-first AI executive assistant with private memory, commitments, and voice.

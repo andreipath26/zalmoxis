@@ -48,6 +48,7 @@ enum class CommitmentSourceType(val value: String, val displayLabel: String) {
     ANDROID_SHARE_IN("android_share_in", "Shared into Zalmoxis"),
     KNOWLEDGE_IMPORT("knowledge_import", "Imported document"),
     VOICE_NOTE("voice_note", "Voice"),
+    NOTIFICATION_CAPTURE("notification_capture", "Notification (opt-in)"),
     MANUAL_TODAY("manual_today", "Added in Today");
 
     companion object {
