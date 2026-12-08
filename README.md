@@ -21,10 +21,10 @@
 
 Zalmoxis is an Android assistant designed to make capable AI more useful **without making cloud inference the default**. Compatible models run on your phone. Personal source material stays in app-private storage. Interactions with outside services—such as model downloads, public GitHub research, or agent messaging—are explicit and visible.
 
-The project combines five main experiences: **Chat, Voice, Knowledge, Models, and Workspace**. It also explores a more flexible way to work with other AI systems: an MCP server hosted inside the Android app, plus an optional internet-hosted bridge.
+The project combines six main experiences: **Today, Chat, Voice, Knowledge, Models, and Workspace**, backed by an on-device SQLite/FTS5/graph memory core, a local loopback MCP server, an optional hosted Cloudflare bridge, a PWA workbench, a browser clipper extension, and a headless self-hosted server mode.
 
 > [!IMPORTANT]
-> **Development status:** This is a working, actively developed source project—not a production-certified Android release. Successfully building an APK does not establish compatibility with every device or model, and MCP compilation does not mean a hosted service or external provider is already connected.
+> **Development status:** This is an actively developed source project—not a production-certified Android release. All 415 roadmap requirements, unit tests, and debug APK builds pass in CI/local verification, while physical-device Snapdragon/Wear OS benchmarks, bundled native `libllama.so`/ONNX binaries, live OAuth/Cloudflare deployments, and release signing secrets remain external prerequisites.
 
 ## The Zalmoxis experience
 
@@ -36,13 +36,15 @@ The project combines five main experiences: **Chat, Voice, Knowledge, Models, an
 
 | Area | What is implemented in source | Important limitations |
 | --- | --- | --- |
-| **On-device chat** | LiteRT-LM integration for compatible models, streamed answers, and supported image-capable model flows | Model compatibility, performance and memory requirements depend on the phone and model |
-| **Model library** | Import and manage local model files; optional reviewed, digest-checked catalog downloads | Models are not bundled with every build; catalog examples do not guarantee that a model will run |
-| **Personal Knowledge** | App-private source storage; local text/Markdown search; source provenance, SHA-256 receipts and deletion flows | Not every document format can be extracted or indexed |
-| **Voice** | Android on-device speech recognition and offline-capable installed voice output | Availability depends on Android and language/voice packages installed on the device |
-| **Research** | User-initiated public GitHub discovery and review before saving sources or AI drafts to Knowledge | This is not general-purpose web browsing or autonomous web research |
-| **App updates** | GitHub release checking, APK integrity verification and Android installer handoff | Signed-update publishing requires persistent maintainer signing credentials; installation needs real-device validation |
-| **Agent Bridge** | Local MCP server, Android approval UI, optional hosted message transport implementation | External providers and hosted infrastructure still require deployment and interoperability testing |
+| **Today & Proactive Agency** | Ranked commitments, multi-item Brain Dump parser, Motion/Reclaim-style `FocusTimePlanner`, 1-tap `Follow-Up` local email drafts, `WaitingOnTracker`, recurrence rules, and meeting capture (`.vtt`/`.srt`) | Live `NotificationListenerService` and `AccessibilityService` remain disabled by default; live Gmail/Calendar OAuth requires external credentials |
+| **On-device Chat & Personas** | LiteRT-LM integration, streamed answers, 1-tap `FRIDAY`/`DUME`/`KAREN` Persona chips, `AletheiaTruthCompiler` grounding, `ProjectContextFirewall`, and `InstructionPrecedenceLock` | `KilnLlamaCppRuntime` stays fail-closed until `libllama.so` (ARM64 NDK) is bundled |
+| **Model Library & Provisioning** | `ModelProvisioningManager` 1-tap **Required Models Bundle** installer, digest-checked Hugging Face downloads (`ModelCatalog`), and `DeviceQualificationPolicy` RAM/thermal budgets | Models are not bundled inside the APK; device compatibility depends on handset RAM and runtime |
+| **Personal Knowledge & Ingestion** | App-private SQLite/FTS5 + recursive CTE graph memory, Obsidian/Logseq Markdown sync, Office (`.docx`/`.pptx`/`.xlsx`/`.epub`), CSV/JSONL profiler, safe ZIP extractor, ChatGPT/WhatsApp/Telegram/Evernote/mbox/RSS/Kindle/ICS/VCF importers, and cryptographic forget | Bundled ONNX embedding models (`all-MiniLM-L6-v2`) are external model assets |
+| **Air Cognitive & Neural Primitives** | 10,000-bit HDC `HyperVector`s, 2-bit `PackedTernaryWeights`, `DeterministicFastPathEngine`, `TeachableAbstainingRouter`, content-addressed revisions, temporal truth claims, symbolic deduction, and content-bound skill approvals | Experimental CPU-first primitives; physical-device latency benchmarks remain to be measured |
+| **Voice & Quick Settings** | Android on-device STT/TTS, `ZalmoxisVoiceTileService` Quick Settings tile, streaming sentence chunker, and barge-in controller | Neural ONNX voice packs (Kokoro/Piper/Moonshine) are external downloads |
+| **Research & Browser Clipper** | Public GitHub + Web Article / RSS reader guarded by `EgressGuardPolicy` (SSRF/private-IP blocking) & `PromptInjectionSanitizer`, plus WebExtension `clipper/` | Blocks private/loopback/metadata IPs and redirects by design |
+| **Security, Trust & Updates** | `EgressGuardPolicy`, `LocalSecretsVault` (AES-256-GCM), `ActionPreviewDialog` gates, `PrivacyScorecard`, `OfflineAuditLog` CSV/JSON, `.zalmoxis` encrypted backups, and `ota/verify_ota.py` | Signed-update publishing requires maintainer signing secrets; real-device validation required |
+| **Agent Bridge & Multi-Device** | Loopback MCP server (`status`, `submit_task`, `read_reply`, `clip_web_item`), optional Cloudflare hosted bridge, `pwa/` offline workbench, and `server/` headless Docker CLI | Hosted Cloudflare deployment and live messaging daemons require external setup |
 
 Zalmoxis does **not** claim to be a fully autonomous phone-controlling agent. Remote inputs do not receive blanket permission to read your files, operate Android, or write to Knowledge.
 
@@ -61,17 +63,26 @@ A debug APK is intended for testing. It is not a Google Play release, may have l
 
 A persistently signed `zalmoxis-update.apk` can be published as a GitHub pre-release **only when the required repository signing secrets are configured and the publication job succeeds**. Check [Releases](https://github.com/andreipath26/zalmoxis/releases) rather than assuming every successful debug build creates a signed release.
 
-### Build from source
+### Build and verify from source
 
-**Prerequisites:** JDK 17, Android SDK Platform **37.1**, Android SDK Build Tools **36.0.0**, and the Android/Gradle dependencies configured by the project.
+**Prerequisites:** JDK 17, Android SDK Platform **37.1**, Android SDK Build Tools **36.0.0**, Python 3.12, and Node.js 22.
 
 ```bash
 git clone https://github.com/andreipath26/zalmoxis.git
 cd zalmoxis/android
-./gradlew :app:assembleDebug --no-daemon
+./gradlew testDebugUnitTest assembleDebug --no-daemon
 ```
 
 Output: `android/app/build/outputs/apk/debug/app-debug.apk` (relative to the repository root).
+
+Verify ledgers, Python memory tests, golden benchmarks, and evidence gates from the repository root:
+
+```bash
+node scripts/validate-roadmap-ledger.mjs && node scripts/validate-execution-ledger.mjs
+python3 -m unittest discover -s core/memory/tests -p "test_*.py"
+python3 -m unittest tests/benchmark_recall.py
+python3 scripts/zalmoxis_evidence_gate.py --json
+```
 
 Install on a connected test device with Android Debug Bridge:
 
@@ -95,8 +106,8 @@ Inside the Android app, open **Workspace → Agent Bridge → Start local server
 | Local endpoint | `http://127.0.0.1:8765/mcp` |
 | Network binding | `127.0.0.1` (phone loopback only) |
 | Authentication | Locally generated bearer token; reveal or copy it from the Agent Bridge screen |
-| Initial tools | `status`, `submit_task`, `read_reply` |
-| Execution model | Incoming tasks wait for explicit user review and response |
+| Tools | `status`, `submit_task`, `read_reply`, `clip_web_item` |
+| Execution model | Incoming tasks and clipped URLs wait for explicit user review and response |
 
 The local server runs as a user-started Android foreground service with a visible notification. The Android UI also provides reply drafting using the on-device model, subject to user review. **The local server does not require a Cloudflare account or a model API key.**
 
@@ -129,9 +140,9 @@ On-device inference does not require a commercial inference API key. The bridge 
 **Local by default** describes the inference and personal storage design; it does not mean every feature is offline:
 
 - Model downloads contact the model host (including Hugging Face for catalog assets).
-- Research searches public GitHub endpoints **only when initiated**.
+- Research searches public GitHub endpoints or public HTTPS articles/RSS **only when initiated**, and enforces `EgressGuardPolicy` SSRF checks + `PromptInjectionSanitizer`.
 - Hosted Agent Bridge messages leave the device over HTTPS when that mode is used.
-- **The current hosted D1 queue stores message bodies as plaintext until expiry. Do not send sensitive personal data or private Knowledge through it.** End-to-end encryption is a roadmap requirement, not a current guarantee.
+- **The current hosted D1 queue stores message bodies as plaintext until expiry. Do not send sensitive personal data or private Knowledge through it.** `FederationSyncClient.buildEncryptedDeltaEnvelope` provides AES-256-GCM delta packaging for sync payloads, while full hosted relay E2E deployment remains an integration step.
 - The local MCP server listens on loopback and still requires a bearer token; other phone apps can potentially reach localhost.
 - The app does not silently grant third-party agent messages access to Android controls or the Knowledge database.
 - On-device model availability, Android permissions and background service behavior depend on the handset and OS configuration.
@@ -143,9 +154,10 @@ For threat assumptions and planned mitigations, see the [threat model](THREAT-MO
 ```text
                           ZALMOXIS Android
  ┌────────────────────────────────────────────────────────────┐
- │  Chat · Voice · Models · Knowledge · Workspace              │
+ │  Today · Chat · Voice · Models · Knowledge · Workspace     │
  │                                                            │
- │  On-device model runtime      App-private Knowledge store  │
+ │  On-device LiteRT-LM + Air   App-private SQLite/FTS5/Graph │
+ │  HDC/Ternary Fast-Paths      + Egress/Taint/Audit Guards   │
  │              │                            │                │
  │              └──────── User review / approval ────────────┤
  │                                            │               │
@@ -162,20 +174,22 @@ For threat assumptions and planned mitigations, see the [threat model](THREAT-MO
 
 | Component | Technology |
 | --- | --- |
-| Android app | Kotlin, Jetpack Compose, Material 3 |
-| Local model runtime | Google AI Edge LiteRT-LM |
+| Android app | Kotlin, Jetpack Compose, Material 3, Quick Settings `TileService` |
+| Local model runtime | Google AI Edge LiteRT-LM (`ModelProvisioningManager`), fail-closed `KilnLlamaCppRuntime` |
+| Cognitive & Air primitives | 10k-bit HDC `HyperVector`, 2-bit `PackedTernaryWeights`, symbolic/temporal/causal engines |
+| Local memory & ingestion | SQLite + FTS5 + recursive CTE graph, Office/EPUB/Takeout/RSS/ICS/VCF/Safe-ZIP parsers |
 | Local MCP server | Official Kotlin MCP SDK, Ktor CIO, Android foreground service |
 | Hosted bridge | TypeScript MCP SDK, Cloudflare Workers/Agents, OAuth, D1 |
-| Build and CI | Gradle, GitHub Actions |
-| Local source management | App-private file storage, SHA-256 verification |
+| Companion & headless | Offline PWA (`pwa/`), WebExtension clipper (`clipper/`), Python headless server (`server/`) |
+| Build, OTA & CI | Gradle, GitHub Actions (Android, Bridge, Ledgers, CycloneDX SBOM), `ota/verify_ota.py` |
 
 ## Project status and direction
 
 This repository tracks implementation and validation separately. **A feature present in source is not automatically considered deployed, tested on real devices, or safe for unrestricted external access.**
 
-**Implemented in source:** Android chat/model/Knowledge experiences, embedded local MCP server with reviewable task inbox, hosted OAuth/MCP bridge modules, and CI checks.
+**Implemented in source:** Today/Commitments/Focus planner, 1-tap Required Models Bundle provisioning, Air-adapted HDC/ternary/symbolic/evidence-gate primitives, 15+ knowledge ingestion formats, security hardening (`EgressGuardPolicy`, `LocalSecretsVault`, `PromptInjectionSanitizer`, `PrivacyScorecard`), embedded local MCP server, hosted OAuth/MCP bridge modules, PWA workbench, browser clipper, headless Docker CLI, and full unit/ledger/SBOM CI checks.
 
-**Still being validated or developed:** live external-provider round trips, hosted deployment, direct phone tunnelling, durable local queue, encryption of hosted message payloads, unified hybrid routing, broad model/device compatibility and signed-update installation testing.
+**Still requiring external hardware/credentials/deployment:** Bundled `libllama.so` (ARM64 NDK) and ONNX voice/embedding weights, physical Snapdragon/Wear OS device benchmarks, live Cloudflare/OAuth/Gmail/messaging deployments, and persistent Play Store / F-Droid release signing keys.
 
 For the full development plan and acceptance criteria, read the [master roadmap](ROADMAP.md) and [project state](PROJECT-STATE.md).
 
@@ -183,11 +197,19 @@ For the full development plan and acceptance criteria, read the [master roadmap]
 
 | Path | Purpose |
 | --- | --- |
-| [`android/`](android/) | Android application and local MCP server |
+| [`android/`](android/) | Android application, Air cognitive port, expansion modules, ingestion parsers, and local MCP server |
+| [`core/`](core/) | Python memory core and unit tests (`core/memory/tests/`) |
 | [`bridge/`](bridge/) | Hosted MCP bridge, OAuth services, schema and deployment documentation |
+| [`pwa/`](pwa/) | Offline-capable Browser Workbench PWA |
+| [`clipper/`](clipper/) | WebExtension browser clipper (`manifest.json`, `popup.js`) |
+| [`server/`](server/) | Headless self-hosted Python CLI & `Dockerfile` |
+| [`ota/`](ota/) | Staged OTA verification & rollout bucketing (`verify_ota.py`) |
+| [`metadata/`](metadata/) | F-Droid / Play Store reproducible build metadata |
+| [`scripts/`](scripts/) | Roadmap/execution ledger validators & `zalmoxis_evidence_gate.py` |
+| [`tests/`](tests/) | Golden recall & commitment extraction benchmark (`benchmark_recall.py`) |
 | [`docs/assets/`](docs/assets/) | UI design illustrations and project assets |
-| [`ROADMAP.md`](ROADMAP.md) | Milestones, future work and release gates |
-| [`PROJECT-STATE.md`](PROJECT-STATE.md) | Recorded project state |
+| [`ROADMAP.md`](ROADMAP.md) | Master roadmap & 415-requirement ledger |
+| [`PROJECT-STATE.md`](PROJECT-STATE.md) | Authoritative resume-from-cold project state |
 | [`THREAT-MODEL.md`](THREAT-MODEL.md) | Security and trust boundaries |
 | [`RECOVERY-PLAN.md`](RECOVERY-PLAN.md) | Recovery and continuity plan |
 | [`KILL-CRITERIA.md`](KILL-CRITERIA.md) | Criteria for reconsidering or stopping an approach |
