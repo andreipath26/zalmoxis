@@ -2,7 +2,20 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-7-8-9-platform-and-launch` (based on `fc7af2c`)
+**Commit hash at time of this entry:** `feat/competitive-parity-upgrades` (based on `2670f40`)
+
+## 2026-12-08 — Competitive Parity Upgrades (Multi-Hop Temporal CTE, Meeting Capture, Starter Workflows)
+
+### What changed
+1. **Multi-Hop Temporal Graph Query (`LocalMemoryCore.kt`):**
+   - Added `queryTemporalGraphNeighbors` using SQLite `WITH RECURSIVE graph_hop` over `memory_edges` and `memory_nodes` (Zep/Graphiti parity without external graph DB).
+2. **Offline Meeting Capture & Audio Scribe (`MeetingCaptureEngine.kt`, `KnowledgeWorkspace.kt`, `MainActivity.kt`):**
+   - Added `MeetingCaptureEngine` with WebVTT/SRT timestamp stripping, speaker turn attribution, and automatic obligation extraction into **Today**.
+   - Added `.vtt` and `.srt` support in `LocalKnowledgeVault`.
+3. **10-Second Starter Workflows (`ZalmoxisV2Components.kt`, `MainActivity.kt`):**
+   - Added 1-tap starter workflow actions in `V2Workspace` (`Run Daily Brief`, `Check Offline Capability Matrix`, `Summarize Scoped Workspace Folder`).
+
+---
 
 ## 2026-12-08 — Phases 7, 8 & 9 (Beta Diagnostics, Staged OTA, Cross-Platform KMP Contracts, PWA Workbench & Defense Air-Gap)
 

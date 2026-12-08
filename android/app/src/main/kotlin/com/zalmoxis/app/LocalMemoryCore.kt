@@ -508,6 +508,76 @@ internal class LocalMemoryCore(context: Context) :
         result
     }
 
+    /**
+     * Multi-hop temporal knowledge graph traversal (Zep/Graphiti parity without external graph DB).
+     */
+    suspend fun queryTemporalGraphNeighbors(
+        userId: String,
+        clientId: String,
+        startNodeId: String,
+        maxHops: Int = 3,
+        asOfEpochMillis: Long = System.currentTimeMillis(),
+    ): List<MemoryNode> = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val clampedHops = maxHops.coerceIn(1, 5)
+        val result = mutableListOf<MemoryNode>()
+        readableDatabase.rawQuery(
+            """
+            WITH RECURSIVE graph_hop(node_id, depth) AS (
+                SELECT ?, 0
+                UNION
+                SELECT CASE WHEN e.source_node_id = g.node_id THEN e.target_node_id ELSE e.source_node_id END,
+                       g.depth + 1
+                FROM memory_edges e
+                JOIN graph_hop g ON (e.source_node_id = g.node_id OR e.target_node_id = g.node_id)
+                WHERE g.depth < ? AND e.created_at <= ?
+            )
+            SELECT DISTINCT n.id, n.layer, n.scope_user, n.scope_client, n.content, n.confidence,
+                   n.source_type, n.source_uri, n.provenance_sha256, n.status,
+                   n.superseded_by, n.created_at, n.last_confirmed_at, n.revision
+            FROM graph_hop gh
+            JOIN memory_nodes n ON n.id = gh.node_id
+            WHERE gh.depth > 0
+              AND n.scope_user = ?
+              AND n.scope_client = ?
+              AND n.status = 'active'
+              AND n.created_at <= ?
+            ORDER BY gh.depth ASC, n.last_confirmed_at DESC
+            LIMIT 50
+            """.trimIndent(),
+            arrayOf(
+                startNodeId,
+                clampedHops.toString(),
+                asOfEpochMillis.toString(),
+                userId,
+                clientId,
+                asOfEpochMillis.toString(),
+            ),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(
+                    MemoryNode(
+                        id = cursor.getString(0),
+                        layer = cursor.getString(1),
+                        scopeUser = cursor.getString(2),
+                        scopeClient = cursor.getString(3),
+                        content = cursor.getString(4),
+                        confidence = cursor.getDouble(5),
+                        sourceType = cursor.getString(6),
+                        sourceUri = if (cursor.isNull(7)) null else cursor.getString(7),
+                        provenanceSha256 = cursor.getString(8),
+                        status = cursor.getString(9),
+                        supersededBy = if (cursor.isNull(10)) null else cursor.getString(10),
+                        createdAt = cursor.getLong(11),
+                        lastConfirmedAt = cursor.getLong(12),
+                        revision = cursor.getInt(13),
+                    )
+                )
+            }
+        }
+        result
+    }
+
     suspend fun listNodes(
         userId: String,
         clientId: String,

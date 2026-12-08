@@ -1117,6 +1117,11 @@ private fun ZalmoxisHome(
                             onResearch = { selectedTab = HomeTab.RESEARCH },
                             onAgentBridge = { selectedTab = HomeTab.AGENT_BRIDGE },
                             onTaskDashboard = { showDashboard = true },
+                            onStarterWorkflow = { cmd ->
+                                prompt = cmd
+                                selectedTab = HomeTab.CHAT
+                                status = "Starter workflow loaded. Tap Send to run locally."
+                            },
                             offlineReport = offlineReport,
                         )
                     }
@@ -1409,6 +1414,38 @@ private fun ZalmoxisHome(
 
                                                  // 2a. Phase 2.5 Scoped Delegation Workflows ("summarize folder", "organize notes")
                                                  val submittedLower = submitted.trim().lowercase(Locale.US)
+                                                 if (selectedImage == null && (submittedLower.startsWith("meeting note:") || submittedLower.startsWith("transcript:"))) {
+                                                     val rawTranscript = submitted.substringAfter(":").trim()
+                                                     if (rawTranscript.isNotBlank()) {
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         busy = true
+                                                         scope.launch {
+                                                             try {
+                                                                 val capture = MeetingCaptureEngine.summarizeAndExtract(rawTranscript)
+                                                                 var queued = 0
+                                                                 for (prop in capture.extractedCommitments) {
+                                                                     memoryCore.saveCommitment(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         proposal = prop,
+                                                                     )
+                                                                     queued += 1
+                                                                 }
+                                                                 if (queued > 0) commitmentsVersion += 1
+                                                                 response = "${capture.markdownTranscript}\n\nExtracted $queued commitment(s) into Today for review."
+                                                                 metrics = "Meeting Capture · ${capture.speakerCount} speaker(s) · 0 tokens"
+                                                                 status = "Meeting transcript parsed locally."
+                                                             } finally {
+                                                                 busy = false
+                                                             }
+                                                         }
+                                                         return@Button
+                                                     }
+                                                 }
                                                  if (selectedImage == null && (submittedLower == "summarize folder" || submittedLower == "organize notes")) {
                                                      val delegationStore = com.zalmoxis.app.security.ScopedDelegationStore(context)
                                                      val grants = delegationStore.listGrants()
