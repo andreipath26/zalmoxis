@@ -656,4 +656,82 @@ object CommitmentEngine {
             .split(Regex("\\s+"))
             .filter { it.length >= 3 && it !in STOP_WORDS }
             .toSet()
+
+    /**
+     * Saner.ai parity: splits a messy multi-line / comma / semicolon brain dump into
+     * multiple structured Today commitment proposals.
+     */
+    fun parseBrainDump(
+        rawDump: String,
+        nowMillis: Long = System.currentTimeMillis(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): List<CommitmentCaptureProposal> {
+        val parts = rawDump
+            .replace(Regex("""^(?:brain\s*dump|tasks|todo)\s*:\s*""", RegexOption.IGNORE_CASE), "")
+            .split(Regex("""[\r\n;]+|,\s+(?=(?:call|email|pay|send|review|buy|book|submit|schedule|finish|check|fix)\b)|\s+and\s+also\s+""", RegexOption.IGNORE_CASE))
+            .map { it.trim().trimStart('-', '*', '•').trim() }
+            .filter { it.length >= 3 }
+
+        val out = mutableListOf<CommitmentCaptureProposal>()
+        for (part in parts) {
+            val parsed = parseFromChat("remind me to $part", nowMillis, timeZone)
+                ?: CommitmentCaptureProposal(
+                    title = part.take(180),
+                    sourceType = CommitmentSourceType.EXPLICIT_CHAT,
+                    explicitCapture = true,
+                )
+            if (out.none { it.title.equals(parsed.title, ignoreCase = true) }) {
+                out.add(parsed)
+            }
+        }
+        return out
+    }
+}
+
+data class FocusBlock(
+    val startHour: Int,
+    val startMinute: Int,
+    val durationMinutes: Int,
+    val commitmentId: String,
+    val title: String,
+    val priority: CommitmentPriority,
+) {
+    val timeRangeLabel: String
+        get() {
+            val endTotal = startHour * 60 + startMinute + durationMinutes
+            return "%02d:%02d–%02d:%02d".format(Locale.US, startHour, startMinute, endTotal / 60, endTotal % 60)
+        }
+}
+
+/**
+ * Motion / Reclaim.ai parity: auto-allocates top-ranked Today commitments into non-overlapping focus blocks.
+ */
+object FocusTimePlanner {
+    fun planDay(
+        rankedCommitments: List<RankedTodayItem>,
+        startHour: Int = 9,
+        endHour: Int = 17,
+        blockMinutes: Int = 45,
+        breakMinutes: Int = 15,
+    ): List<FocusBlock> {
+        val blocks = mutableListOf<FocusBlock>()
+        var cursorMinutes = startHour.coerceIn(0, 22) * 60
+        val endMinutes = endHour.coerceIn(startHour + 1, 24) * 60
+        for (item in rankedCommitments) {
+            if (!item.record.status.isOpen) continue
+            if (cursorMinutes + blockMinutes > endMinutes) break
+            blocks.add(
+                FocusBlock(
+                    startHour = cursorMinutes / 60,
+                    startMinute = cursorMinutes % 60,
+                    durationMinutes = blockMinutes,
+                    commitmentId = item.record.id,
+                    title = item.record.title,
+                    priority = item.record.priority,
+                )
+            )
+            cursorMinutes += blockMinutes + breakMinutes
+        }
+        return blocks
+    }
 }

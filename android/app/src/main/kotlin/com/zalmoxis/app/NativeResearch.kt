@@ -249,4 +249,68 @@ internal object NativeResearch {
             conn.disconnect()
         }
     }
+
+    /**
+     * Perplexity-style public web article / RSS reader.
+     * Enforces EgressGuardPolicy SSRF checks (HTTPS-only, blocks private/loopback/metadata hosts),
+     * disables redirects, and strips HTML/XML tags. Fetched text is untrusted web data.
+     */
+    suspend fun fetchPublicArticle(rawUrl: String): ResearchResult = withContext(Dispatchers.IO) {
+        val (valid, reason) = com.zalmoxis.app.security.EgressGuardPolicy.validateOutboundUrl(rawUrl)
+        require(valid) { reason }
+        val uri = URI(rawUrl.trim())
+        val conn = (uri.toURL().openConnection() as HttpURLConnection).apply {
+            instanceFollowRedirects = false
+            connectTimeout = 10_000
+            readTimeout = 15_000
+            setRequestProperty("User-Agent", "Zalmoxis-Research/1")
+            setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml,text/plain")
+        }
+        val bytes = try {
+            require(conn.responseCode == 200) { "Source returned HTTP ${conn.responseCode}." }
+            conn.inputStream.use { stream ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                while (out.size() < 256 * 1024) {
+                    val r = stream.read(buf, 0, minOf(buf.size, 256 * 1024 - out.size()))
+                    if (r < 0) break
+                    out.write(buf, 0, r)
+                }
+                out.toByteArray()
+            }
+        } finally {
+            conn.disconnect()
+        }
+        parsePublicWebContent(rawUrl.trim(), bytes)
+    }
+
+    internal fun parsePublicWebContent(url: String, bytes: ByteArray): ResearchResult {
+        val raw = bytes.toString(Charsets.UTF_8)
+        val titleMatch = Regex("""<title[^>]*>(.*?)</title>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+            .find(raw)
+        val title = titleMatch?.groupValues?.get(1)?.replace(Regex("<[^>]+>"), "")?.trim()?.take(140)
+            ?.ifBlank { url } ?: url
+        val cleaned = raw
+            .replace(Regex("""<script[\s\S]*?</script>""", RegexOption.IGNORE_CASE), " ")
+            .replace(Regex("""<style[\s\S]*?</style>""", RegexOption.IGNORE_CASE), " ")
+            .replace(Regex("""<[^>]+>"""), " ")
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&nbsp;", " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        return ResearchResult(
+            adapter = "public_web_article",
+            requestedUrl = url,
+            canonicalUrl = url,
+            title = title,
+            text = cleaned.take(16_000),
+            fetchedAtMillis = System.currentTimeMillis(),
+            sha256 = sha,
+            bytesRead = bytes.size,
+            truncated = cleaned.length > 16_000,
+        )
+    }
 }

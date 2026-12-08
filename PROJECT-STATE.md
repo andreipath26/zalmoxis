@@ -2,7 +2,25 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/competitive-parity-upgrades` (based on `2670f40`)
+**Commit hash at time of this entry:** `feat/competitor-parity-complete` (based on `c3c4c22`)
+
+## 2026-12-08 — Competitor Parity Complete (Web/RSS Reader, Focus Time-Block Planner, 1-Tap Follow-Up, Brain Dump, Persona Chips, Encrypted Sync)
+
+### What changed
+1. **Perplexity-Style Public Web Article / RSS Reader (`NativeResearch.kt`, `ResearchWorkspace.kt`):**
+   - Added `NativeResearch.fetchPublicArticle` and `parsePublicWebContent` guarded by `EgressGuardPolicy.validateOutboundUrl` (SSRF/private-IP blocking), plus URL input and `Fetch Article / URL` button in `ResearchWorkspace`.
+2. **Motion / Reclaim.ai-Style Focus Time-Block Planner (`Commitments.kt`, `TodayScreen.kt`, `MainActivity.kt`):**
+   - Added `FocusBlock` and `FocusTimePlanner.planDay` to allocate top-ranked open commitments into non-overlapping focus blocks, rendered in `TodayScreen` and triggerable in Chat via `"plan my day"` / `"focus schedule"`.
+3. **ReadyWhen / Slashy-Style 1-Tap Follow-Up (`TodayScreen.kt`):**
+   - Added `Follow-Up` button on Today commitment cards routed through `ActionPreviewDialog` (`CREATE_EMAIL_DRAFT`) to `EmailDraftingSkill` + `Intent.ACTION_SENDTO` (local draft only, no auto-send).
+4. **Saner.ai-Style Multi-Item Brain Dump (`Commitments.kt`, `MainActivity.kt`):**
+   - Added `CommitmentEngine.parseBrainDump` and Chat handling for `"brain dump:"` / `"tasks:"` / `"todo:"` to turn unstructured multi-line dumps into persisted Today commitments.
+5. **ChatGPT-Style 1-Tap Persona Chips (`MainActivity.kt`):**
+   - Added `FRIDAY`, `DUME`, and `KAREN` 1-tap Persona chips in the Chat composer bar.
+6. **Encrypted Cross-Device Delta Sync Packager (`PlatformContracts.kt`):**
+   - Added `FederationSyncClient.buildEncryptedDeltaEnvelope` for AES-256-GCM encrypted delta sync payloads.
+
+---
 
 ## 2026-12-08 — Competitive Parity Upgrades (Multi-Hop Temporal CTE, Meeting Capture, Starter Workflows)
 
