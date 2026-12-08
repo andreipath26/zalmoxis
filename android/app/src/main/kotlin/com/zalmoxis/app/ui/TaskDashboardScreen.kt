@@ -4,51 +4,101 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.zalmoxis.app.AuditLedgerEntry
+import com.zalmoxis.app.CommitmentEngine
+import com.zalmoxis.app.DeletionCertificate
+import com.zalmoxis.app.LocalMemoryCore
+import com.zalmoxis.app.MemoryScopePolicy
 import com.zalmoxis.app.execution.AutonomyTier
 import com.zalmoxis.app.proactive.AlertPriority
 import com.zalmoxis.app.proactive.ProactiveAlert
+import com.zalmoxis.app.skills.AuditLogExporter
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * Phase 2 & 2.5: Task & Autonomy Dashboard
- * Displays:
- * 1. Panic Button / Emergency Stop (instant grant revocation and execution halt).
- * 2. Active Autonomy Presets (Assist / Act / Delegate).
- * 3. Sentinel Watch Proactive Alerts (upcoming deadlines & obligations).
- * 4. Workflow execution queue.
+ * Safety, Autonomy & Audit Controls backed by LocalMemoryCore SQLite persistence.
+ * 1. Persisted Panic Stop / Kill Switch (halts active inference/voice and logs to audit ledger).
+ * 2. Persisted Autonomy Tier preset (defaults to ASSIST).
+ * 3. Live upcoming deadline alerts derived from persisted commitments.
+ * 4. Real hash-linked Audit Ledger & Cryptographic Deletion Certificates with JSON export.
  */
 @Composable
-fun TaskDashboardScreen(
-    onEmergencyStopTriggered: () -> Unit,
+internal fun TaskDashboardScreen(
     emergencyStopActive: Boolean,
-    alerts: List<ProactiveAlert> = emptyList(),
+    selectedTier: AutonomyTier,
+    onTierSelected: (AutonomyTier) -> Unit,
+    onEmergencyStopTriggered: () -> Unit,
+    onStatus: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var selectedTier by remember { mutableStateOf(AutonomyTier.ASSIST) }
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    val store = remember(context) { LocalMemoryCore(context) }
+
+    var alerts by remember { mutableStateOf(emptyList<ProactiveAlert>()) }
+    var auditEntries by remember { mutableStateOf(emptyList<AuditLedgerEntry>()) }
+    var certificates by remember { mutableStateOf(emptyList<DeletionCertificate>()) }
+
+    suspend fun refresh() {
+        val openCommitments = store.listCommitments(
+            MemoryScopePolicy.PERSONAL_USER,
+            MemoryScopePolicy.PERSONAL_CLIENT,
+            includeClosed = false,
+        )
+        val ranked = CommitmentEngine.rankForToday(openCommitments)
+        alerts = ranked.take(6).map { item ->
+            ProactiveAlert(
+                id = item.record.id,
+                title = item.record.title,
+                description = item.whySurfaced,
+                priority = when {
+                    item.isOverdue || item.record.conflictWithId != null -> AlertPriority.CRITICAL
+                    item.isDueToday -> AlertPriority.HIGH
+                    else -> AlertPriority.MEDIUM
+                },
+                deadlineIso = item.record.dueLabel,
+                sourceRef = item.record.sourceRef,
+            )
+        }
+        auditEntries = store.listAuditEntries(limit = 15)
+        certificates = store.listDeletionCertificates(limit = 10)
+    }
+
+    LaunchedEffect(store, emergencyStopActive, selectedTier) { refresh() }
+
+    val timeFmt = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Task & Autonomy Dashboard", style = MaterialTheme.typography.titleMedium)
+        Text("Safety, Autonomy & Audit Controls", style = MaterialTheme.typography.titleMedium)
 
         // 1. Emergency Stop / Panic Button Card
         Card(
@@ -65,9 +115,9 @@ fun TaskDashboardScreen(
                 )
                 Text(
                     text = if (emergencyStopActive)
-                        "All agent loops and permission grants are frozen. No actions will execute."
+                        "Persisted kill switch is active. Active voice/inference sessions are halted and autonomous execution is blocked until you reset."
                     else
-                        "Immediately revokes all active grants and aborts in-flight actions.",
+                        "Immediately halts active voice/model work, persists emergency stop state across restarts, and records a hash-linked audit entry.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Button(
@@ -82,8 +132,17 @@ fun TaskDashboardScreen(
             }
         }
 
-        // 2. Autonomy Tier Presets
-        Text("Active Autonomy Tier", style = MaterialTheme.typography.labelLarge)
+        // 2. Persisted Autonomy Tier Presets
+        Text("Active Autonomy Tier (persisted locally)", style = MaterialTheme.typography.labelLarge)
+        Text(
+            when (selectedTier) {
+                AutonomyTier.ASSIST -> "ASSIST (default): Zalmoxis proposes and explains; you approve every consequential action."
+                AutonomyTier.ACT -> "ACT: Allows preapproved local actions with explicit per-action confirmation."
+                AutonomyTier.DELEGATE -> "DELEGATE: Reserved for scoped, expiring workflows once explicitly granted."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -91,7 +150,7 @@ fun TaskDashboardScreen(
             AutonomyTier.values().forEach { tier ->
                 val isSelected = (tier == selectedTier)
                 Button(
-                    onClick = { selectedTier = tier },
+                    onClick = { onTierSelected(tier) },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                         contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -103,8 +162,8 @@ fun TaskDashboardScreen(
             }
         }
 
-        // 3. Sentinel Watch Proactive Alerts
-        Text("Proactive Deadlines & Obligations (${alerts.size})", style = MaterialTheme.typography.labelLarge)
+        // 3. Live Upcoming Commitments & Deadlines
+        Text("Live Deadlines & Obligations (${alerts.size})", style = MaterialTheme.typography.labelLarge)
         if (alerts.isEmpty()) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -112,7 +171,7 @@ fun TaskDashboardScreen(
                 color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Text(
-                    "No urgent obligations detected by Sentinel Watch. Local vault is clear.",
+                    "No open commitments or deadlines in your local vault.",
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,17 +185,92 @@ fun TaskDashboardScreen(
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(alert.title, style = MaterialTheme.typography.titleSmall)
+                            Text(alert.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                             Text(
                                 alert.priority.name,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (alert.priority == AlertPriority.CRITICAL) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                             )
                         }
-                        Text(alert.description, style = MaterialTheme.typography.bodyMedium)
+                        Text(alert.description, style = MaterialTheme.typography.bodySmall)
                         alert.deadlineIso?.let {
                             Text("Due: $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                    }
+                }
+            }
+        }
+
+        // 4. Tamper-Evident Audit Ledger & Deletion Certificates
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text("Tamper-Evident Audit Log (${auditEntries.size})", style = MaterialTheme.typography.labelLarge)
+            OutlinedButton(
+                enabled = auditEntries.isNotEmpty(),
+                onClick = {
+                    scope.launch {
+                        val exported = AuditLogExporter.exportTamperEvidentJson(
+                            auditEntries.map { entry ->
+                                mapOf(
+                                    "sequence" to entry.sequence,
+                                    "timestamp" to entry.timestamp,
+                                    "action" to entry.action,
+                                    "node_id" to entry.nodeId,
+                                    "entry_hash" to entry.entryHash,
+                                )
+                            }
+                        )
+                        clipboard.setText(AnnotatedString(exported))
+                        onStatus("Copied tamper-evident audit JSON (${auditEntries.size} entries) to clipboard.")
+                    }
+                },
+            ) { Text("Copy Audit JSON") }
+        }
+        if (auditEntries.isEmpty()) {
+            Text(
+                "No audit entries recorded yet. Memory saves, edits, deletions, and safety changes appear here.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            auditEntries.take(8).forEach { entry ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "#${entry.sequence} · ${entry.action} · ${timeFmt.format(Date(entry.timestamp))}",
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        Text(
+                            "Target ${entry.nodeId.take(16)} · SHA ${entry.entryHash.take(16)}…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (certificates.isNotEmpty()) {
+            Text("Deletion Certificates (${certificates.size})", style = MaterialTheme.typography.labelLarge)
+            certificates.take(5).forEach { cert ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(cert.certificateId, style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "Purged ${cert.targetNodeId.take(12)} at ${timeFmt.format(Date(cert.completedAt))} · SHA ${cert.certificateSha256.take(16)}…",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }

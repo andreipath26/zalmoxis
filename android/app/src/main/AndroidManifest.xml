@@ -46,11 +46,14 @@
             android:name=".ModelDownloadJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Disabled by default per roadmap least-privilege capture policy until
+             threat model, explicit consent UI, revocation, and acceptance tests are complete. -->
         <service
             android:name=".service.ZalmoxisNotificationListenerService"
             android:label="Zalmoxis Notification Reader"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:exported="true">
+            android:enabled="false"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>

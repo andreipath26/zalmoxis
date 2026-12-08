@@ -1,0 +1,651 @@
+package com.zalmoxis.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.zalmoxis.app.CommitmentCaptureProposal
+import com.zalmoxis.app.CommitmentEngine
+import com.zalmoxis.app.CommitmentPriority
+import com.zalmoxis.app.CommitmentRecord
+import com.zalmoxis.app.CommitmentSourceType
+import com.zalmoxis.app.CommitmentStatus
+import com.zalmoxis.app.LocalMemoryCore
+import com.zalmoxis.app.MemoryScopePolicy
+import com.zalmoxis.app.RankedTodayItem
+import com.zalmoxis.app.ZalmoxisV2
+import kotlinx.coroutines.launch
+
+/**
+ * Local-first Today brief & commitment lifecycle screen.
+ * Works immediately on fresh install with zero model setup, cloud account, or configuration.
+ */
+@Composable
+internal fun TodayScreen(
+    refreshSignal: Int = 0,
+    onStatus: (String) -> Unit = {},
+    onOpenKnowledge: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val store = remember(context) { LocalMemoryCore(context) }
+
+    var allCommitments by remember { mutableStateOf(emptyList<CommitmentRecord>()) }
+    var selectedFilter by rememberSaveable { mutableStateOf("today") }
+    var quickInput by rememberSaveable { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<CommitmentRecord?>(null) }
+    var editTitle by remember { mutableStateOf("") }
+    var editDue by remember { mutableStateOf("") }
+    var editNotes by remember { mutableStateOf("") }
+    var deleting by remember { mutableStateOf<CommitmentRecord?>(null) }
+
+    suspend fun refresh() {
+        allCommitments = store.listCommitments(
+            MemoryScopePolicy.PERSONAL_USER,
+            MemoryScopePolicy.PERSONAL_CLIENT,
+            includeClosed = true,
+        )
+    }
+
+    LaunchedEffect(store, refreshSignal) { refresh() }
+
+    val now = System.currentTimeMillis()
+    val rankedToday = remember(allCommitments, now) {
+        CommitmentEngine.rankForToday(allCommitments, now)
+    }
+    val needsReviewCount = remember(allCommitments) {
+        allCommitments.count { it.status == CommitmentStatus.PROPOSED || it.conflictWithId != null }
+    }
+    val snoozedItems = remember(allCommitments, now) {
+        allCommitments.filter {
+            it.status == CommitmentStatus.SNOOZED && (it.snoozedUntilMillis ?: 0L) > now
+        }
+    }
+    val closedItems = remember(allCommitments) {
+        allCommitments.filter { !it.status.isOpen }
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Today", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Your local daily brief. Commitments captured from chat, shared text, or documents stay on this device with source evidence.",
+            style = MaterialTheme.typography.bodySmall,
+            color = ZalmoxisV2.muted,
+        )
+
+        // Quick Capture Card — works offline on first launch
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = ZalmoxisV2.panel,
+            border = BorderStroke(1.dp, ZalmoxisV2.stroke),
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = quickInput,
+                    onValueChange = { quickInput = it.take(240) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Capture a commitment") },
+                    placeholder = { Text("e.g. Pay invoice by Friday or Follow up with Alex tomorrow") },
+                    singleLine = true,
+                    enabled = !busy,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Button(
+                        enabled = !busy && quickInput.isNotBlank(),
+                        onClick = {
+                            val raw = quickInput.trim()
+                            scope.launch {
+                                busy = true
+                                try {
+                                    val parsed = CommitmentEngine.parseFromChat("remind me to $raw")
+                                        ?: CommitmentCaptureProposal(
+                                            title = raw.replaceFirstChar { it.uppercaseChar() },
+                                            priority = CommitmentPriority.NORMAL,
+                                            sourceType = CommitmentSourceType.MANUAL_TODAY,
+                                            sourceRef = "Today",
+                                            sourceExcerpt = raw,
+                                            explicitCapture = true,
+                                        )
+                                    val proposal = parsed.copy(
+                                        sourceType = CommitmentSourceType.MANUAL_TODAY,
+                                        sourceRef = "Today",
+                                        sourceExcerpt = raw,
+                                        explicitCapture = true,
+                                    )
+                                    val conflict = CommitmentEngine.detectDuplicateOrConflict(proposal, allCommitments)
+                                    store.saveCommitment(
+                                        MemoryScopePolicy.PERSONAL_USER,
+                                        MemoryScopePolicy.PERSONAL_CLIENT,
+                                        proposal = if (conflict != null) proposal.copy(uncertaintyNote = conflict.reason) else proposal,
+                                        conflictWithId = conflict?.existingId,
+                                    )
+                                    quickInput = ""
+                                    refresh()
+                                    onStatus(
+                                        if (conflict != null) {
+                                            "Saved for review — ${conflict.reason}"
+                                        } else {
+                                            "Commitment saved locally to Today."
+                                        }
+                                    )
+                                } catch (error: Exception) {
+                                    onStatus(error.message ?: "Could not save commitment.")
+                                } finally {
+                                    busy = false
+                                }
+                            }
+                        },
+                    ) { Text("Add to Today") }
+                    TextButton(onClick = onOpenKnowledge, enabled = !busy) {
+                        Text("Import document")
+                    }
+                }
+            }
+        }
+
+        // Filter Chips
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = selectedFilter == "today",
+                onClick = { selectedFilter = "today" },
+                label = { Text("Today (${rankedToday.size})") },
+            )
+            FilterChip(
+                selected = selectedFilter == "review",
+                onClick = { selectedFilter = "review" },
+                label = { Text("Needs review ($needsReviewCount)") },
+            )
+            FilterChip(
+                selected = selectedFilter == "snoozed",
+                onClick = { selectedFilter = "snoozed" },
+                label = { Text("Snoozed (${snoozedItems.size})") },
+            )
+            FilterChip(
+                selected = selectedFilter == "closed",
+                onClick = { selectedFilter = "closed" },
+                label = { Text("History (${closedItems.size})") },
+            )
+        }
+
+        when (selectedFilter) {
+            "today" -> {
+                if (rankedToday.isEmpty()) {
+                    EmptyTodayCard()
+                } else {
+                    rankedToday.forEach { ranked ->
+                        TodayCommitmentCard(
+                            ranked = ranked,
+                            busy = busy,
+                            onConfirm = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.confirmCommitment(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT, ranked.record.id)
+                                        refresh()
+                                        onStatus("Commitment confirmed and moved to Active.")
+                                    } finally { busy = false }
+                                }
+                            },
+                            onComplete = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.updateCommitmentStatus(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            ranked.record.id,
+                                            CommitmentStatus.COMPLETED,
+                                        )
+                                        refresh()
+                                        onStatus("Marked '${ranked.record.title}' complete.")
+                                    } finally { busy = false }
+                                }
+                            },
+                            onSnooze = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        val until = System.currentTimeMillis() + 24L * 60L * 60L * 1000L
+                                        store.updateCommitmentStatus(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            ranked.record.id,
+                                            CommitmentStatus.SNOOZED,
+                                            snoozedUntilMillis = until,
+                                        )
+                                        refresh()
+                                        onStatus("Snoozed '${ranked.record.title}' for 24 hours.")
+                                    } finally { busy = false }
+                                }
+                            },
+                            onDismiss = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.updateCommitmentStatus(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            ranked.record.id,
+                                            CommitmentStatus.CANCELLED,
+                                        )
+                                        refresh()
+                                        onStatus("Dismissed '${ranked.record.title}'.")
+                                    } finally { busy = false }
+                                }
+                            },
+                            onEdit = {
+                                editing = ranked.record
+                                editTitle = ranked.record.title
+                                editDue = ranked.record.dueLabel.orEmpty()
+                                editNotes = ranked.record.notes.orEmpty()
+                            },
+                            onDelete = { deleting = ranked.record },
+                        )
+                    }
+                }
+            }
+            "review" -> {
+                val reviewItems = rankedToday.filter {
+                    it.record.status == CommitmentStatus.PROPOSED || it.record.conflictWithId != null
+                }
+                if (reviewItems.isEmpty()) {
+                    Text(
+                        "No pending suggestions or conflicts to review.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ZalmoxisV2.muted,
+                    )
+                } else {
+                    reviewItems.forEach { ranked ->
+                        TodayCommitmentCard(
+                            ranked = ranked,
+                            busy = busy,
+                            onConfirm = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.confirmCommitment(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT, ranked.record.id)
+                                        refresh()
+                                        onStatus("Confirmed '${ranked.record.title}'.")
+                                    } finally { busy = false }
+                                }
+                            },
+                            onComplete = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.updateCommitmentStatus(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            ranked.record.id,
+                                            CommitmentStatus.COMPLETED,
+                                        )
+                                        refresh()
+                                        onStatus("Marked complete.")
+                                    } finally { busy = false }
+                                }
+                            },
+                            onSnooze = {},
+                            onDismiss = {
+                                scope.launch {
+                                    busy = true
+                                    try {
+                                        store.updateCommitmentStatus(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            ranked.record.id,
+                                            CommitmentStatus.CANCELLED,
+                                        )
+                                        refresh()
+                                        onStatus("Dismissed suggestion.")
+                                    } finally { busy = false }
+                                }
+                            },
+                            onEdit = {
+                                editing = ranked.record
+                                editTitle = ranked.record.title
+                                editDue = ranked.record.dueLabel.orEmpty()
+                                editNotes = ranked.record.notes.orEmpty()
+                            },
+                            onDelete = { deleting = ranked.record },
+                        )
+                    }
+                }
+            }
+            "snoozed" -> {
+                if (snoozedItems.isEmpty()) {
+                    Text("No snoozed commitments.", style = MaterialTheme.typography.bodyMedium, color = ZalmoxisV2.muted)
+                } else {
+                    snoozedItems.forEach { item ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = ZalmoxisV2.panel,
+                            border = BorderStroke(1.dp, ZalmoxisV2.stroke),
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(item.title, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "Snoozed · wakes ${item.snoozedUntilMillis?.let { CommitmentEngine.formatIsoDate(it) } ?: "later"}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ZalmoxisV2.muted,
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(enabled = !busy, onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            try {
+                                                store.updateCommitmentStatus(
+                                                    MemoryScopePolicy.PERSONAL_USER,
+                                                    MemoryScopePolicy.PERSONAL_CLIENT,
+                                                    item.id,
+                                                    CommitmentStatus.ACTIVE,
+                                                )
+                                                refresh()
+                                                onStatus("Moved '${item.title}' back to Today.")
+                                            } finally { busy = false }
+                                        }
+                                    }) { Text("Resume now") }
+                                    TextButton(enabled = !busy, onClick = { deleting = item }) { Text("Delete") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            else -> {
+                if (closedItems.isEmpty()) {
+                    Text("No completed or dismissed commitments yet.", style = MaterialTheme.typography.bodyMedium, color = ZalmoxisV2.muted)
+                } else {
+                    closedItems.forEach { item ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = ZalmoxisV2.panel,
+                            border = BorderStroke(1.dp, ZalmoxisV2.stroke),
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(item.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                                    Text(item.status.label, style = MaterialTheme.typography.labelSmall, color = ZalmoxisV2.muted)
+                                }
+                                Text(
+                                    "Source: ${item.sourceRef ?: item.sourceType.displayLabel} · rev ${item.revision}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = ZalmoxisV2.muted,
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(enabled = !busy, onClick = {
+                                        scope.launch {
+                                            busy = true
+                                            try {
+                                                store.updateCommitmentStatus(
+                                                    MemoryScopePolicy.PERSONAL_USER,
+                                                    MemoryScopePolicy.PERSONAL_CLIENT,
+                                                    item.id,
+                                                    CommitmentStatus.ACTIVE,
+                                                )
+                                                refresh()
+                                                onStatus("Reopened '${item.title}'.")
+                                            } finally { busy = false }
+                                        }
+                                    }) { Text("Reopen") }
+                                    TextButton(enabled = !busy, onClick = { deleting = item }) { Text("Delete permanently") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    editing?.let { item ->
+        AlertDialog(
+            onDismissRequest = { editing = null },
+            title = { Text("Edit commitment") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editTitle,
+                        onValueChange = { editTitle = it.take(240) },
+                        label = { Text("Title") },
+                        singleLine = false,
+                        maxLines = 3,
+                    )
+                    OutlinedTextField(
+                        value = editDue,
+                        onValueChange = { editDue = it.take(60) },
+                        label = { Text("Due date (e.g. tomorrow, Friday, 2026-12-15)") },
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = editNotes,
+                        onValueChange = { editNotes = it.take(500) },
+                        label = { Text("Notes (optional)") },
+                        maxLines = 3,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !busy && editTitle.isNotBlank(), onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            val parsedDue = if (editDue.isNotBlank()) {
+                                CommitmentEngine.parseFromChat("remind me to task $editDue")
+                            } else null
+                            val updated = store.editCommitment(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                id = item.id,
+                                expectedRevision = item.revision,
+                                newTitle = editTitle,
+                                newDueLabel = parsedDue?.dueLabel ?: editDue.takeIf { it.isNotBlank() },
+                                newDueAtMillis = parsedDue?.dueAtMillis ?: item.dueAtMillis.takeIf { editDue == (item.dueLabel ?: "") },
+                                newNotes = editNotes,
+                            )
+                            refresh()
+                            editing = null
+                            onStatus(if (updated) "Commitment updated." else "Commitment changed elsewhere; reload and retry.")
+                        } catch (error: Exception) {
+                            onStatus(error.message ?: "Could not update commitment.")
+                        } finally { busy = false }
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editing = null }) { Text("Cancel") }
+            },
+        )
+    }
+
+    deleting?.let { item ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("Delete commitment permanently?") },
+            text = {
+                Text("This permanently deletes '${item.title}' from local SQLite storage and records a cryptographic deletion certificate in the audit ledger.")
+            },
+            confirmButton = {
+                TextButton(enabled = !busy, onClick = {
+                    scope.launch {
+                        busy = true
+                        try {
+                            val cert = store.hardDeleteCommitmentWithCertificate(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                item.id,
+                            )
+                            refresh()
+                            deleting = null
+                            onStatus("Deleted permanently · Cert ${cert.certificateId.take(18)} · SHA ${cert.certificateSha256.take(12)}…")
+                        } catch (error: Exception) {
+                            onStatus(error.message ?: "Could not delete commitment.")
+                        } finally { busy = false }
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleting = null }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun EmptyTodayCard() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = ZalmoxisV2.panel,
+        border = BorderStroke(1.dp, ZalmoxisV2.stroke),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Nothing pending for Today", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Capture one above, type \"Remind me to ...\" in Chat, share a message from another app, or import a note/invoice in Knowledge.",
+                style = MaterialTheme.typography.bodySmall,
+                color = ZalmoxisV2.muted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TodayCommitmentCard(
+    ranked: RankedTodayItem,
+    busy: Boolean,
+    onConfirm: () -> Unit,
+    onComplete: () -> Unit,
+    onSnooze: () -> Unit,
+    onDismiss: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val item = ranked.record
+    val borderColor = when {
+        item.conflictWithId != null || ranked.isOverdue -> MaterialTheme.colorScheme.error
+        item.status == CommitmentStatus.PROPOSED -> ZalmoxisV2.accent
+        else -> ZalmoxisV2.stroke
+    }
+    val statusBadge = when {
+        item.conflictWithId != null -> "CONFLICT"
+        item.status == CommitmentStatus.PROPOSED -> "NEEDS REVIEW"
+        ranked.isOverdue -> "OVERDUE"
+        ranked.isDueToday -> "DUE TODAY"
+        else -> item.status.label.uppercase()
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = ZalmoxisV2.panel,
+        border = BorderStroke(1.dp, borderColor),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    statusBadge,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (ranked.isOverdue || item.conflictWithId != null) MaterialTheme.colorScheme.error else ZalmoxisV2.accent,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                item.dueLabel?.let { due ->
+                    Text(
+                        "Due $due",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ZalmoxisV2.muted,
+                    )
+                }
+            }
+            Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+            Text(
+                "Why surfaced: ${ranked.whySurfaced}",
+                style = MaterialTheme.typography.bodySmall,
+                color = ZalmoxisV2.muted,
+            )
+            item.uncertaintyNote?.let { note ->
+                Text(
+                    "Note: $note",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            item.notes?.let { notes ->
+                Text(notes, style = MaterialTheme.typography.bodySmall)
+            }
+            item.sourceExcerpt?.takeIf { it != item.title }?.let { excerpt ->
+                Text(
+                    "Evidence (${item.sourceRef ?: item.sourceType.displayLabel}): \"${excerpt.take(140)}\"",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ZalmoxisV2.muted,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (item.status == CommitmentStatus.PROPOSED || item.conflictWithId != null) {
+                    Button(onClick = onConfirm, enabled = !busy) { Text("Confirm") }
+                    OutlinedButton(onClick = onEdit, enabled = !busy) { Text("Edit") }
+                    TextButton(onClick = onDismiss, enabled = !busy) { Text("Dismiss") }
+                } else {
+                    Button(onClick = onComplete, enabled = !busy) { Text("Done") }
+                    OutlinedButton(onClick = onSnooze, enabled = !busy) { Text("Snooze 24h") }
+                    TextButton(onClick = onEdit, enabled = !busy) { Text("Edit") }
+                    TextButton(onClick = onDelete, enabled = !busy) { Text("Delete") }
+                }
+            }
+        }
+    }
+}

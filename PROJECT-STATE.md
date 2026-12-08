@@ -2,7 +2,28 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `5b7b41329e81ccc7df3be467f048d38376f95639`
+**Commit hash at time of this entry:** `feat/commitment-capture-today-persistence` (based on `53fc3f0`)
+
+## 2026-12-08 — Commitment Capture, Today Persistence, Document-to-Today Wiring & Stub Cleanup
+
+### What changed
+1. **Housekeeping & Sync:**
+   - Merged PR #4 (`53fc3f0`: offline chat skills on fresh install) and pulled Dec 6 roadmap updates (`38d4b3a`, `c58affd`, `3ae753a`: ReadyWhen capability backlog + zero-setup default UX).
+2. **Canonical Commitment Store & Persistence (`Commitments.kt`, `LocalMemoryCore.kt` SQLite v3):**
+   - Upgraded `LocalMemoryCore` from schema v2 to v3 adding `commitments`, `autonomy_state`, and `wiki_concepts` tables with non-destructive migrations (`1 -> 3`, `2 -> 3`).
+   - Implemented deterministic offline capture from Chat (`CommitmentEngine.parseFromChat`), Android share-in (`CommitmentEngine.extractFromSharedText`), and imported documents (`CommitmentEngine.extractFromDocument`), with conservative duplicate/date-conflict detection, ambiguity flags, hash-linked audit ledger entries, and cryptographic deletion certificates.
+3. **Real Today View & Zero-Setup Wiring (`TodayScreen.kt`, `MainActivity.kt`, `KnowledgeWorkspace.kt`, `ZalmoxisV2Components.kt`, `ZalmoxisV2Icons.kt`):**
+   - Added `Today` tab with quick capture, ranked daily brief cards, plain-language "Why surfaced" + source evidence, and in-place Confirm / Done / Snooze 24h / Edit / Dismiss / Permanent Delete actions.
+   - Wired `DocumentIngestionPolicy` directly into `LocalKnowledgeVault` import so imported `.txt`/`.md`/`.eml` sources queue unconfirmed candidate commitments into Today for user review.
+   - Wired Chat composer to capture commitments offline without a model loaded, and added "Save to Today" to the Android `ACTION_SEND` share-in dialog.
+4. **Stub & Honesty Cleanup:**
+   - Replaced hardcoded mock wiki concepts in `KnowledgeWorkspace.kt` with SQLite-backed `wiki_concepts` CRUD.
+   - Backed `TaskDashboardScreen.kt` with persisted SQLite `autonomy_state`, real Panic Stop cancellation of active inference/voice sessions, live commitment deadline alerts, and real tamper-evident audit ledger / deletion certificate inspection + JSON export.
+   - Replaced `V2Workspace` disabled placeholder tiles with real operational local capabilities.
+   - Made `KilnLlamaCppRuntime` fail closed honestly (`UnsupportedOperationException`) until native llama.cpp/KILN JNI bindings are bundled (no fake text or fabricated benchmark numbers).
+   - Set `android:enabled="false"` on `ZalmoxisNotificationListenerService` in `AndroidManifest.xml` per least-privilege capture policy.
+
+---
 
 ## 2026-11-30 — End-to-End Roadmap Implementation Across Phases 0–9 & Addenda
 

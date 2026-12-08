@@ -278,16 +278,32 @@ internal object LocalKnowledgeVault {
         sourceRemoved && receiptRemoved && !original.exists() && !receiptFile.exists()
     }
 
+    suspend fun readIndexedText(context: Context, source: KnowledgeSource): String? = withContext(Dispatchers.IO) {
+        if (!source.searchable) return@withContext null
+        val receipt = runCatching {
+            JSONObject(File(metadata(context), "${source.id}.json").readText())
+        }.getOrNull() ?: return@withContext null
+        val sourceFile = File(sources(context), receipt.optString("stored_name"))
+        if (!sourceFile.isFile) return@withContext null
+        runCatching { sourceFile.readText(Charsets.UTF_8) }.getOrNull()
+    }
+
     private fun isText(name: String, mime: String): Boolean {
         val ext = name.substringAfterLast('.', "").lowercase()
-        return mime.startsWith("text/") || ext in setOf("txt", "md", "markdown", "csv", "json", "xml")
+        return mime.startsWith("text/") || ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml")
     }
 }
 
 @Composable
-internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, onStatus: (String) -> Unit) {
+internal fun KnowledgeWorkspace(
+    busy: Boolean,
+    onBusyChange: (Boolean) -> Unit,
+    onStatus: (String) -> Unit,
+    onCommitmentsUpdated: () -> Unit = {},
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val memoryStore = remember(context) { LocalMemoryCore(context) }
     var items by remember { mutableStateOf(emptyList<KnowledgeSource>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
@@ -295,32 +311,17 @@ internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, 
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
 
     var activeSubTab by rememberSaveable { mutableStateOf("sources") }
-    var wikiConcepts by remember {
-        mutableStateOf(
-            listOf(
-                com.zalmoxis.app.knowledge.KnowledgeConcept(
-                    id = "concept-001",
-                    title = "Zalmoxis Architecture",
-                    summary = "Local-first AI assistant built with Kotlin, Jetpack Compose, and platform-independent core contracts. Zero mandatory cloud telemetry.",
-                    linkedSourceSha256s = listOf("sha256-arch-01"),
-                    lastUpdatedMillis = System.currentTimeMillis() - 86400000L * 15,
-                    version = 2,
-                ),
-                com.zalmoxis.app.knowledge.KnowledgeConcept(
-                    id = "concept-002",
-                    title = "Pipelock Security Protocol",
-                    summary = "Machine-enforced boundary defending against prompt injection, memory poisoning, and unauthorized tool invocation.",
-                    linkedSourceSha256s = listOf("sha256-pipelock-01"),
-                    lastUpdatedMillis = System.currentTimeMillis() - 86400000L * 105,
-                    version = 1,
-                ),
-            )
-        )
-    }
+    var wikiConcepts by remember { mutableStateOf(emptyList<com.zalmoxis.app.knowledge.KnowledgeConcept>()) }
+    var newConceptTitle by rememberSaveable { mutableStateOf("") }
+    var newConceptSummary by rememberSaveable { mutableStateOf("") }
 
     suspend fun refresh() {
         items = withContext(Dispatchers.IO) { LocalKnowledgeVault.list(context) }
         matches = LocalKnowledgeVault.search(context, query)
+        wikiConcepts = memoryStore.listWikiConcepts(
+            MemoryScopePolicy.PERSONAL_USER,
+            MemoryScopePolicy.PERSONAL_CLIENT,
+        )
     }
     LaunchedEffect(Unit) { refresh() }
     LaunchedEffect(query, items) {
@@ -336,15 +337,46 @@ internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, 
                 try {
                     var count = 0
                     var failures = 0
+                    var proposedCommitments = 0
+                    val existingCommitments = memoryStore.listCommitments(
+                        MemoryScopePolicy.PERSONAL_USER,
+                        MemoryScopePolicy.PERSONAL_CLIENT,
+                        includeClosed = false,
+                    ).toMutableList()
+
                     uris.forEach { uri ->
-                        runCatching { LocalKnowledgeVault.import(context, uri) }
-                            .onSuccess { count += 1 }
-                            .onFailure { failures += 1 }
+                        val imported = runCatching { LocalKnowledgeVault.import(context, uri) }
+                        imported.onSuccess { source ->
+                            count += 1
+                            // Run local zero-cloud document ingestion & extract candidate obligations
+                            val text = LocalKnowledgeVault.readIndexedText(context, source)
+                            if (!text.isNullOrBlank()) {
+                                val ingestion = DocumentIngestionPolicy.parsePlainTextOrMarkdown(text, source.name)
+                                val candidates = CommitmentEngine.extractFromDocument(ingestion, sourceRef = source.name)
+                                candidates.forEach { candidate ->
+                                    val conflict = CommitmentEngine.detectDuplicateOrConflict(candidate, existingCommitments)
+                                    val saved = memoryStore.saveCommitment(
+                                        MemoryScopePolicy.PERSONAL_USER,
+                                        MemoryScopePolicy.PERSONAL_CLIENT,
+                                        proposal = if (conflict != null) {
+                                            candidate.copy(uncertaintyNote = conflict.reason)
+                                        } else candidate,
+                                        conflictWithId = conflict?.existingId,
+                                    )
+                                    existingCommitments += saved
+                                    proposedCommitments += 1
+                                }
+                            }
+                        }.onFailure { failures += 1 }
                     }
                     refresh()
+                    if (proposedCommitments > 0) onCommitmentsUpdated()
+                    val commitmentNotice = if (proposedCommitments > 0) {
+                        " $proposedCommitments candidate commitment(s) queued in Today for your review."
+                    } else ""
                     onStatus(
-                        "$count source(s) saved locally; $failures failed. " +
-                            "Only supported text files are searchable."
+                        "$count source(s) saved locally; $failures failed.$commitmentNotice " +
+                            "Only supported text/Markdown/EML files are indexed locally."
                     )
                 } catch (error: Exception) {
                     onStatus(error.message ?: "Could not import selected sources.")
@@ -362,7 +394,7 @@ internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, 
             Column {
                 Text("Knowledge", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    if (activeSubTab == "wiki") "${wikiConcepts.size} concept pages" else "${items.size} private sources",
+                    if (activeSubTab == "wiki") "${wikiConcepts.size} saved concept pages" else "${items.size} private sources",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -381,22 +413,79 @@ internal fun KnowledgeWorkspace(busy: Boolean, onBusyChange: (Boolean) -> Unit, 
             FilterChip(
                 selected = activeSubTab == "wiki",
                 onClick = { activeSubTab = "wiki" },
-                label = { Text("Knowledge Pages (LLM Wiki)") },
+                label = { Text("Knowledge Pages (${wikiConcepts.size})") },
             )
         }
 
         if (activeSubTab == "wiki") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Create a local concept page", style = MaterialTheme.typography.titleSmall)
+                    OutlinedTextField(
+                        value = newConceptTitle,
+                        onValueChange = { newConceptTitle = it.take(120) },
+                        label = { Text("Concept title") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = newConceptSummary,
+                        onValueChange = { newConceptSummary = it.take(2000) },
+                        label = { Text("Summary") },
+                        minLines = 2,
+                        maxLines = 4,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Button(
+                        enabled = !busy && newConceptTitle.isNotBlank() && newConceptSummary.isNotBlank(),
+                        onClick = {
+                            scope.launch {
+                                val linkedShas = items.take(3).map { it.sha256 }
+                                val concept = com.zalmoxis.app.knowledge.KnowledgeConcept(
+                                    id = "concept-${UUID.randomUUID()}",
+                                    title = newConceptTitle.trim(),
+                                    summary = newConceptSummary.trim(),
+                                    linkedSourceSha256s = linkedShas,
+                                    lastUpdatedMillis = System.currentTimeMillis(),
+                                    version = 1,
+                                )
+                                memoryStore.saveWikiConcept(
+                                    MemoryScopePolicy.PERSONAL_USER,
+                                    MemoryScopePolicy.PERSONAL_CLIENT,
+                                    concept,
+                                )
+                                newConceptTitle = ""
+                                newConceptSummary = ""
+                                refresh()
+                                onStatus("Saved concept page '${concept.title}' to local SQLite.")
+                            }
+                        },
+                    ) { Text("Save concept page") }
+                }
+            }
             com.zalmoxis.app.ui.KnowledgePagesWiki(
                 concepts = wikiConcepts,
                 onConceptSelected = { onStatus("Selected concept: ${it.title}") },
                 onConsolidateRequested = { concept, updateText ->
-                    val updated = com.zalmoxis.app.knowledge.KnowledgeEvolutionEngine.consolidateConcepts(
-                        baseConcept = concept,
-                        additionalSummary = updateText,
-                        newSourceSha = "user-update",
-                    )
-                    wikiConcepts = wikiConcepts.map { if (it.id == concept.id) updated else it }
-                    onStatus("Consolidated '${concept.title}' to revision ${updated.version}.")
+                    scope.launch {
+                        val updated = com.zalmoxis.app.knowledge.KnowledgeEvolutionEngine.consolidateConcepts(
+                            baseConcept = concept,
+                            additionalSummary = updateText,
+                            newSourceSha = items.firstOrNull()?.sha256 ?: "user-update",
+                        )
+                        memoryStore.saveWikiConcept(
+                            MemoryScopePolicy.PERSONAL_USER,
+                            MemoryScopePolicy.PERSONAL_CLIENT,
+                            updated,
+                        )
+                        refresh()
+                        onStatus("Consolidated '${concept.title}' to revision ${updated.version} (persisted locally).")
+                    }
                 },
             )
         } else {
