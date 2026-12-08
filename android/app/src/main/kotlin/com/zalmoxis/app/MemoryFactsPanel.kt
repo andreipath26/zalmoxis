@@ -64,25 +64,73 @@ internal fun MemoryFactsPanel() {
             maxLines = 4,
             enabled = !busy,
         )
-        Button(enabled = !busy && draft.isNotBlank(), onClick = {
-            scope.launch {
-                busy = true
-                try {
-                    store.saveUserFact(MemoryScopePolicy.PERSONAL_USER,
-                        MemoryScopePolicy.PERSONAL_CLIENT, draft)
-                    draft = ""
-                    refresh()
-                    notice = "Confirmed memory saved locally."
-                } catch (error: Exception) {
-                    notice = error.message ?: "Memory could not be saved."
-                } finally { busy = false }
-            }
-        }) { Text("Save confirmed memory") }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(enabled = !busy && draft.isNotBlank(), onClick = {
+                scope.launch {
+                    busy = true
+                    try {
+                        store.saveUserFact(MemoryScopePolicy.PERSONAL_USER,
+                            MemoryScopePolicy.PERSONAL_CLIENT, draft)
+                        draft = ""
+                        refresh()
+                        notice = "Confirmed memory saved locally."
+                    } catch (error: Exception) {
+                        notice = error.message ?: "Memory could not be saved."
+                    } finally { busy = false }
+                }
+            }) { Text("Save confirmed memory") }
+
+            androidx.compose.material3.OutlinedButton(
+                enabled = !busy,
+                onClick = {
+                    scope.launch {
+                        val commitments = store.listCommitments(
+                            MemoryScopePolicy.PERSONAL_USER,
+                            MemoryScopePolicy.PERSONAL_CLIENT,
+                            includeClosed = true,
+                        )
+                        val certs = store.listDeletionCertificates(limit = 50)
+                        val json = org.json.JSONObject()
+                            .put("format", "zalmoxis-portable-export-v1")
+                            .put("exported_at_ms", System.currentTimeMillis())
+                            .put("facts_count", facts.size)
+                            .put("commitments_count", commitments.size)
+                            .put("deletion_certificates_count", certs.size)
+                            .put("facts", org.json.JSONArray(facts.map { f ->
+                                org.json.JSONObject()
+                                    .put("id", f.id)
+                                    .put("text", f.text)
+                                    .put("source_type", f.sourceType)
+                                    .put("source_ref", f.sourceRef ?: "")
+                                    .put("revision", f.revision)
+                                    .put("created_at", f.createdAt)
+                                    .put("modified_at", f.modifiedAt)
+                            }))
+                            .put("commitments", org.json.JSONArray(commitments.map { c ->
+                                org.json.JSONObject()
+                                    .put("id", c.id)
+                                    .put("title", c.title)
+                                    .put("status", c.status.value)
+                                    .put("due_label", c.dueLabel ?: "")
+                                    .put("source_type", c.sourceType.value)
+                                    .put("source_ref", c.sourceRef ?: "")
+                                    .put("provenance_sha256", c.provenanceSha256)
+                                    .put("revision", c.revision)
+                            }))
+                            .toString(2)
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("zalmoxis-export", json))
+                        notice = "Copied portable JSON export (${facts.size} facts, ${commitments.size} commitments, ${certs.size} deletion certs) to clipboard."
+                    }
+                },
+            ) { Text("Export JSON") }
+        }
 
         if (notice.isNotBlank()) {
             Text(notice, style = MaterialTheme.typography.bodySmall)
         }
         Text("${facts.size} recent confirmed memories", style = MaterialTheme.typography.labelMedium)
+        val dateFmt = remember { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US) }
         facts.forEach { fact ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -95,8 +143,10 @@ internal fun MemoryFactsPanel() {
                 ) {
                     Text(fact.text, style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Explicit user entry · revision ${fact.revision} · ${fact.id.take(8)}",
+                        "Why Zalmoxis believes this: ${fact.sourceType}${fact.sourceRef?.let { " ($it)" } ?: ""} · " +
+                            "confirmed ${dateFmt.format(java.util.Date(fact.modifiedAt))} · rev ${fact.revision} · id ${fact.id.take(8)}",
                         style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(enabled = !busy, onClick = {

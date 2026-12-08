@@ -201,6 +201,74 @@ internal fun TaskDashboardScreen(
             }
         }
 
+        // 3b. Quiet Hours & Proactive Notification Budget
+        var proactiveSettings by remember(context) {
+            mutableStateOf(com.zalmoxis.app.proactive.ProactivePreferences.load(context))
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Quiet Hours & Proactive Notifications", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "Keep Today brief active even when OS notifications are paused.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text("Proactive alerts", style = MaterialTheme.typography.bodySmall)
+                    androidx.compose.material3.Switch(
+                        checked = proactiveSettings.notificationsEnabled,
+                        onCheckedChange = { enabled ->
+                            val updated = proactiveSettings.copy(notificationsEnabled = enabled)
+                            proactiveSettings = updated
+                            com.zalmoxis.app.proactive.ProactivePreferences.save(context, updated)
+                            onStatus(if (enabled) "Proactive notifications enabled." else "Proactive notifications paused; Today brief remains active.")
+                        },
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Quiet hours (${proactiveSettings.quietStartHour}:00–${proactiveSettings.quietEndHour}:00)",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    androidx.compose.material3.Switch(
+                        checked = proactiveSettings.quietHoursEnabled,
+                        onCheckedChange = { quiet ->
+                            val updated = proactiveSettings.copy(quietHoursEnabled = quiet)
+                            proactiveSettings = updated
+                            com.zalmoxis.app.proactive.ProactivePreferences.save(context, updated)
+                            onStatus(if (quiet) "Quiet hours enabled." else "Quiet hours disabled.")
+                        },
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1, 3, 5).forEach { cap ->
+                        OutlinedButton(
+                            onClick = {
+                                val updated = proactiveSettings.copy(maxNotificationsPerDay = cap)
+                                proactiveSettings = updated
+                                com.zalmoxis.app.proactive.ProactivePreferences.save(context, updated)
+                                onStatus("Daily notification limit set to $cap/day.")
+                            },
+                        ) {
+                            Text(if (proactiveSettings.maxNotificationsPerDay == cap) "✓ $cap/day" else "$cap/day")
+                        }
+                    }
+                }
+            }
+        }
+
         // 4. Tamper-Evident Audit Ledger & Deletion Certificates
         Row(
             modifier = Modifier.fillMaxWidth(),

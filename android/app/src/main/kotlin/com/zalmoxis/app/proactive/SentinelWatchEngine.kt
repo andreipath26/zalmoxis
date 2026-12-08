@@ -72,10 +72,25 @@ class SentinelWatchWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
-        val alerts = evaluateProactiveObligations()
+        val currentDateIso = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        val currentHour = ProactivePolicy.currentHour()
+        val settings = ProactivePreferences.load(applicationContext)
+        val (allowed, _) = ProactivePolicy.shouldDispatchNotification(settings, currentHour, currentDateIso)
+        if (!allowed) {
+            return Result.success()
+        }
+
+        val alerts = evaluateProactiveObligations(currentDateIso)
+        var sentThisRun = 0
+        val remainingBudget = (settings.maxNotificationsPerDay -
+            if (settings.sentTodayDateIso == currentDateIso) settings.sentTodayCount else 0).coerceAtLeast(0)
+
         for (alert in alerts) {
+            if (sentThisRun >= remainingBudget) break
             if (alert.priority == AlertPriority.CRITICAL || alert.priority == AlertPriority.HIGH) {
                 dispatchNotification(alert)
+                ProactivePreferences.recordNotificationSent(applicationContext, currentDateIso)
+                sentThisRun += 1
             }
         }
         return Result.success()
@@ -106,12 +121,34 @@ class SentinelWatchWorker(
         manager.notify(alert.id.hashCode(), notif)
     }
 
-    private fun evaluateProactiveObligations(): List<ProactiveAlert> {
-        val currentDateIso = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault()).format(java.util.Date())
-        val mockObligations = listOf(
-            "Review verified contract obligations" to "2026-12-01"
-        )
-        return filterRelevantObligations(mockObligations, currentDateIso)
+    private suspend fun evaluateProactiveObligations(currentDateIso: String): List<ProactiveAlert> {
+        val store = com.zalmoxis.app.LocalMemoryCore(applicationContext)
+        val openCommitments = store.use {
+            it.listCommitments(
+                com.zalmoxis.app.MemoryScopePolicy.PERSONAL_USER,
+                com.zalmoxis.app.MemoryScopePolicy.PERSONAL_CLIENT,
+                includeClosed = false,
+            )
+        }
+        val ranked = com.zalmoxis.app.CommitmentEngine.rankForToday(openCommitments)
+        val urgent = ranked.filter { it.isOverdue || it.isDueToday }
+        if (urgent.isNotEmpty()) {
+            return urgent.map { item ->
+                ProactiveAlert(
+                    id = item.record.id,
+                    title = if (item.isOverdue) "Overdue commitment" else "Due today",
+                    description = "${item.record.title} — ${item.whySurfaced}",
+                    priority = if (item.isOverdue) AlertPriority.CRITICAL else AlertPriority.HIGH,
+                    deadlineIso = item.record.dueLabel,
+                    sourceRef = item.record.sourceRef,
+                )
+            }
+        }
+        val datedPairs = openCommitments.mapNotNull { c ->
+            val dueMs = c.dueAtMillis ?: return@mapNotNull null
+            c.title to com.zalmoxis.app.CommitmentEngine.formatIsoDate(dueMs)
+        }
+        return filterRelevantObligations(datedPairs, currentDateIso)
     }
 
     companion object {

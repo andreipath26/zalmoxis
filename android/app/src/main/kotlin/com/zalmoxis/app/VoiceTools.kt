@@ -38,7 +38,57 @@ internal object VoiceTools {
                     val replies=AgentBridgeClient.outbox(connection).take(3)
                     if(replies.isEmpty()) "There are no replies." else replies.joinToString(". ") { it.reply?.take(500) ?: it.status }
                 }
-            } else null
+            } else if (
+                text.equals("what is on my today brief", true) ||
+                text.equals("what do i have today", true) ||
+                text.equals("read my today brief", true) ||
+                text.equals("list my commitments", true)
+            ) {
+                val open = LocalMemoryCore(context).use {
+                    it.listCommitments(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT, includeClosed = false)
+                }
+                val ranked = CommitmentEngine.rankForToday(open).take(4)
+                if (ranked.isEmpty()) {
+                    "Your Today brief is clear. You have no open commitments."
+                } else {
+                    ranked.joinToString(". ") { item ->
+                        val due = item.record.dueLabel?.let { " due $it" } ?: ""
+                        "${item.record.title}$due"
+                    }
+                }
+            } else {
+                val instant = com.zalmoxis.app.execution.InstantSkills.tryExecute(text)
+                if (instant != null) {
+                    instant.resultText
+                } else {
+                    val proposal = CommitmentEngine.parseFromChat(text)?.copy(
+                        sourceType = CommitmentSourceType.VOICE_NOTE,
+                        sourceRef = "Voice",
+                    )
+                    if (proposal != null) {
+                        LocalMemoryCore(context).use { store ->
+                            val existing = store.listCommitments(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                includeClosed = false,
+                            )
+                            val conflict = CommitmentEngine.detectDuplicateOrConflict(proposal, existing)
+                            val saved = store.saveCommitment(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                proposal = if (conflict != null) proposal.copy(uncertaintyNote = conflict.reason) else proposal,
+                                conflictWithId = conflict?.existingId,
+                            )
+                            val due = saved.dueLabel?.let { " for $it" } ?: ""
+                            if (conflict != null) {
+                                "I queued ${saved.title}$due in Today for review because it may conflict with an existing item."
+                            } else {
+                                "Saved to Today: ${saved.title}$due."
+                            }
+                        }
+                    } else null
+                }
+            }
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { "I couldn't complete that request." }
     }
