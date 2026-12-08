@@ -986,6 +986,97 @@ updateItem("phase-4-bridge", "phase-4-bridge.019", 95, {
   result: "android NectarLinkCryptoPolicy + AgentBridgeWorkspace.kt + bridge nectarlink.test.mjs: AES-256-GCM E2EE wired."
 });
 
+// Phase 5 Knowledge Evolution (2026-12-08)
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.005", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android KnowledgeGraphExplorer + KnowledgeEvolutionPhase5Test.kt: temporal node filtering & MemoryEdge traversal."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.006", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android KnowledgeEvolutionEngine.consolidateConcepts + KnowledgeWorkspace.kt: incremental SQLite wiki consolidation."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.007", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DreamCycleWorker + KnowledgeWorkspace.kt + KnowledgeEvolutionPhase5Test.kt: Dream Cycle wired into Wiki tab."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.008", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android KnowledgePagesWiki + KnowledgeWorkspace.kt: persisted Hindsight Knowledge Pages."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.009", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android MemoryTreeBuilder + KnowledgeWorkspace.kt + KnowledgeEvolutionPhase5Test.kt: hierarchical Memory Tree."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.010", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android HermesSkillExtractor + KnowledgeEvolutionPhase5Test.kt: recurring pattern extraction."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.012", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DerivedPersonaGenerator + SubAgentDivergenceMonitor + KnowledgeEvolutionPhase5Test.kt: capability-bounded Viv Vision personas."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.013", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android SubAgentDivergenceMonitor + KnowledgeEvolutionPhase5Test.kt: blocks unauthorized capability escalation."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.014", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android AffectiveContinuityTracker + KnowledgeEvolutionPhase5Test.kt: affective tone & salience weighting."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.015", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android FsrsRetentionEngine + KnowledgeEvolutionPhase5Test.kt: FSRS retrievability curve."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.016", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android StalenessAndContradictionDetector + KnowledgeWorkspace.kt: >30d staleness & duplicate contradiction scan."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.017", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android KnowledgeGraphExplorer + KnowledgeEvolutionPhase5Test.kt: linked-source & lexical graph exploration."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.018", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android KnowledgeLinter + StalenessAndContradictionDetector + KnowledgeWorkspace.kt: Lint Wiki button."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.019", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android GenerativeUiArtifactBuilder + KnowledgeWorkspace.kt: local HTML knowledge graph report export."
+});
+
+updateItem("phase-5-knowledge-evolution", "phase-5-knowledge-evolution.021", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android AiMemoryMarkdownExporter + KnowledgeWorkspace.kt + LocalMemoryCore FTS5: Markdown wiki export + derived index."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);
