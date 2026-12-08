@@ -1040,6 +1040,51 @@ private fun ZalmoxisHome(
                 "Review the license and device guidance; downloading does not verify runtime compatibility.",
             style = MaterialTheme.typography.bodySmall,
         )
+        val provisioningStatus = remember(models) {
+            ModelProvisioningManager.inspectStatus(models.map { it.name }.toSet())
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    "Required Models Bundle (${provisioningStatus.installedIds.size}/${provisioningStatus.requiredEntries.size} installed)",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                provisioningStatus.capabilityReadiness.forEach { (cap, ready) ->
+                    Text(
+                        "${if (ready) "✓" else "○"} ${cap.label}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Button(
+                    enabled = !provisioningStatus.allRequiredInstalled,
+                    onClick = {
+                        val res = ModelProvisioningManager.installRequiredModels(
+                            context = context,
+                            deviceSnapshot = deviceSnapshot,
+                            includeIncompatible = false,
+                        )
+                        status = when {
+                            res.startedIds.isNotEmpty() ->
+                                "Downloading & installing required models: ${res.startedIds.joinToString(", ")}"
+                            res.skippedIncompatibleIds.isNotEmpty() ->
+                                "Skipped ${res.skippedIncompatibleIds.joinToString(", ")} (device RAM below recommended minimum); use individual cards to override."
+                            else -> "All compatible required models are already installed."
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (provisioningStatus.allRequiredInstalled) "All Required Models Installed"
+                        else "Download & Install All Required Models",
+                    )
+                }
+            }
+        }
         ModelCatalog.entries.forEach { entry ->
             CatalogDownloadCard(
                 entry = entry,
