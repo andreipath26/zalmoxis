@@ -65,6 +65,14 @@ internal fun V2Icon(name: String, modifier: Modifier = Modifier, tint: Color = Z
                 drawPath(hex, tint, style = Stroke(1.7f * u))
                 circle(12f, 12f, 3.1f)
             }
+            "Today" -> {
+                rect(4f, 5f, 16f, 15f)
+                line(8f, 3f, 8f, 6.5f)
+                line(16f, 3f, 16f, 6.5f)
+                line(4f, 9.5f, 20f, 9.5f)
+                line(8.5f, 14.5f, 11f, 17f)
+                line(11f, 17f, 16f, 12.2f)
+            }
             "Workspace" -> {
                 listOf(4f to 4f, 14f to 4f, 4f to 14f, 14f to 14f).forEach { (a,b) ->
                     rect(a, b, 6f, 6f)

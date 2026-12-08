@@ -44,43 +44,38 @@ object LocalInferenceRuntimeFactory {
     }
 }
 
-/** KILN / llama.cpp runtime adapter for GGUF models. */
+/**
+ * KILN / llama.cpp runtime adapter placeholder.
+ * Fails closed until a native GGUF JNI backend is bundled in the APK so no simulated text or
+ * fabricated benchmark numbers are ever reported as real on-device inference.
+ */
 class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "KILN/llama.cpp"
-    override val backendName: String = "CPU"
+    override val backendName: String = "UNBUNDLED"
 
-    private var loadedModelFile: File? = null
-
-    override suspend fun load(context: Context, modelFile: File) = withContext(Dispatchers.IO) {
-        require(modelFile.isFile && modelFile.extension.equals("gguf", ignoreCase = true)) {
-            "Choose a .gguf model file for KILN/llama.cpp."
-        }
-        loadedModelFile = modelFile
+    override suspend fun load(context: Context, modelFile: File): Unit = withContext(Dispatchers.IO) {
+        throw UnsupportedOperationException(
+            "GGUF models require a native llama.cpp/KILN runtime that is not yet bundled in this build. " +
+                "Import or download a compatible .litertlm model in Models instead."
+        )
     }
 
     override fun stream(prompt: String, imageFile: File?): Flow<String> {
-        require(prompt.isNotBlank()) { "Enter a message first." }
-        checkNotNull(loadedModelFile) { "Load a GGUF model first." }
-        return kotlinx.coroutines.flow.flow {
-            emit("Responding via KILN/llama.cpp local runtime.")
-        }
+        throw UnsupportedOperationException(
+            "GGUF inference is unavailable in this build. Load a compatible .litertlm model."
+        )
     }
 
     override suspend fun runWarmBenchmark(
         prompt: String,
         measuredRuns: Int,
-    ): List<InferenceSample> = withContext(Dispatchers.IO) {
-        checkNotNull(loadedModelFile) { "Load a GGUF model first." }
-        val samples = mutableListOf<InferenceSample>()
-        for (run in 1..measuredRuns) {
-            samples += InferenceSample(run, 120L, 450L, 15)
-        }
-        samples
+    ): List<InferenceSample> {
+        throw UnsupportedOperationException(
+            "GGUF benchmarking is unavailable until native llama.cpp/KILN bindings are bundled."
+        )
     }
 
-    override fun close() {
-        loadedModelFile = null
-    }
+    override fun close() = Unit
 }
 
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */

@@ -105,9 +105,10 @@ internal fun V2Navigation(
     onNavigate: (String) -> Unit,
 ) {
     val items = listOf(
+        Triple("Today", "Today", "TODAY"),
         Triple("Chat", "Chat", "CHAT"),
-        Triple("Workspace", "Workspace", "WORKSPACE"),
         Triple("Knowledge", "Knowledge", "KNOWLEDGE"),
+        Triple("Workspace", "Workspace", "WORKSPACE"),
         Triple("Models", "Models", "DOWNLOADS"),
     )
     Surface(
@@ -129,9 +130,9 @@ internal fun V2Navigation(
                     Box(
                         modifier = Modifier
                             .background(if (active) Color(0xFF25341B) else Color.Transparent, RoundedCornerShape(30.dp))
-                            .padding(horizontal = 15.dp, vertical = 4.dp),
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                     ) {
-                        V2Icon(glyph, modifier = Modifier.size(23.dp), tint = if (active) ZalmoxisV2.accent else ZalmoxisV2.muted)
+                        V2Icon(glyph, modifier = Modifier.size(22.dp), tint = if (active) ZalmoxisV2.accent else ZalmoxisV2.muted)
                     }
                     Text(
                         title,
@@ -166,7 +167,13 @@ internal fun V2QuickAction(label: String, glyph: String, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun V2Welcome(onKnowledge: () -> Unit, onModels: () -> Unit, onVoice: () -> Unit) {
+internal fun V2Welcome(
+    openCommitmentsCount: Int = 0,
+    onToday: () -> Unit = {},
+    onKnowledge: () -> Unit,
+    onModels: () -> Unit,
+    onVoice: () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().height(90.dp), contentAlignment = Alignment.Center) {
@@ -186,8 +193,17 @@ internal fun V2Welcome(onKnowledge: () -> Unit, onModels: () -> Unit, onVoice: (
             }
         }
         Text("Your AI, your device.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-        Text("Private intelligence that works for you. Ask, search, or speak naturally.", color = ZalmoxisV2.muted, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            "Works locally right away. Capture a commitment, calculate, convert units, or inspect your knowledge without configuring a model.",
+            color = ZalmoxisV2.muted,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         Spacer(Modifier.height(8.dp))
+        V2QuickAction(
+            if (openCommitmentsCount > 0) "Today brief · $openCommitmentsCount open" else "Open Today brief & commitments",
+            "✓",
+            onToday,
+        )
         V2QuickAction("Search my knowledge", "⌕", onKnowledge)
         V2QuickAction("Manage on-device models", "⬡", onModels)
         V2QuickAction("Talk with Zalmoxis", "◉", onVoice)
@@ -240,6 +256,7 @@ internal fun V2VoicePanel(isListening: Boolean, feedback: String, onToggle: () -
 
 @Composable
 internal fun V2Workspace(
+    onToday: () -> Unit = {},
     onKnowledge: () -> Unit,
     onModels: () -> Unit,
     onResearch: () -> Unit,
@@ -249,29 +266,22 @@ internal fun V2Workspace(
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Workspace", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Your personal AI toolkit. Capabilities unlock as they are implemented and verified.",
+            "Verified local tools on this device. Every action below connects to a working local feature.",
             color = ZalmoxisV2.muted,
             style = MaterialTheme.typography.bodyMedium,
         )
         val tiles = listOf(
-            Triple("▤", "Summarize documents", false),
-            Triple("◫", "Analyze information", false),
-            Triple("⌕", "Public-source research", true),
-            Triple("✎", "Writing assistant", false),
-            Triple("▦", "Task & Autonomy", true),
-            Triple("◇", "Custom workflows", false),
+            Triple("✓", "Today & Commitments", onToday),
+            Triple("▤", "Knowledge Library", onKnowledge),
+            Triple("▦", "Safety & Audit Controls", onTaskDashboard),
+            Triple("⌕", "Public GitHub Research", onResearch),
         )
         tiles.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { (glyph, label, available) ->
+                pair.forEach { (glyph, label, action) ->
                     Surface(
-                        onClick = when {
-                            label.contains("research", ignoreCase = true) -> onResearch
-                            label.contains("Autonomy", ignoreCase = true) -> onTaskDashboard
-                            else -> ({ })
-                        },
-                        enabled = available,
-                        modifier = Modifier.weight(1f).height(122.dp),
+                        onClick = action,
+                        modifier = Modifier.weight(1f).height(118.dp),
                         color = ZalmoxisV2.panel,
                         shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(1.dp, ZalmoxisV2.stroke),
@@ -283,7 +293,7 @@ internal fun V2Workspace(
                             Text(glyph, color = ZalmoxisV2.accent, style = MaterialTheme.typography.headlineSmall)
                             Text(label, style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                if (available) "Available" else "Coming later",
+                                "Available offline / local",
                                 color = ZalmoxisV2.muted,
                                 style = MaterialTheme.typography.labelSmall,
                             )
@@ -292,12 +302,9 @@ internal fun V2Workspace(
                 }
             }
         }
-        Text("Available now", style = MaterialTheme.typography.titleMedium)
-        V2QuickAction("Knowledge library", "▤", onKnowledge)
-        V2QuickAction("Task & Autonomy Dashboard", "▦", onTaskDashboard)
-        V2QuickAction("Manage local AI models", "⬡", onModels)
-        V2QuickAction("Research public GitHub sources", "⌕", onResearch)
-        V2QuickAction("Agent Bridge · keyless handoff", "◇", onAgentBridge)
+        Text("More tools", style = MaterialTheme.typography.titleMedium)
+        V2QuickAction("Manage local AI models (.litertlm)", "⬡", onModels)
+        V2QuickAction("Agent Bridge · keyless handoff & local MCP", "◇", onAgentBridge)
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
@@ -305,12 +312,14 @@ internal fun V2Workspace(
             border = BorderStroke(1.dp, ZalmoxisV2.stroke),
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Capabilities", style = MaterialTheme.typography.titleMedium)
+                Text("Operational on this device", style = MaterialTheme.typography.titleMedium)
                 listOf(
-                    "✓  Local AI model inference",
-                    "✓  Local text knowledge search",
-                    "✓  On-device speech, if installed",
-                    "○  Policy-gated agent actions — planned",
+                    "✓  Offline commitment capture & Today brief",
+                    "✓  Instant math, unit conversion, and date skills",
+                    "✓  Local LiteRT-LM inference (when model imported)",
+                    "✓  Local text/Markdown ingestion & obligation extraction",
+                    "✓  SQLite memory, hash-linked audit log & deletion certificates",
+                    "✓  On-device speech & Kokoro TTS, if installed",
                 ).forEach { line ->
                     Text(line, style = MaterialTheme.typography.bodySmall, color = ZalmoxisV2.muted)
                 }

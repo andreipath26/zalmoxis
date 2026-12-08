@@ -123,6 +123,7 @@ internal fun hasResearchSaveDirective(message: String): Boolean =
 
 
 private enum class HomeTab(val title: String) {
+    TODAY("Today"),
     CHAT("Chat"),
     VOICE("Voice"),
     KNOWLEDGE("Knowledge"),
@@ -224,6 +225,13 @@ private fun ZalmoxisHome(
     var researchTopic by rememberSaveable { mutableStateOf("") }
     var researchSaveRequested by rememberSaveable { mutableStateOf(false) }
     var availableAppUpdate by remember { mutableStateOf<AppUpdate?>(null) }
+    val memoryCore = remember(context) { LocalMemoryCore(context) }
+    var autonomyTier by remember { mutableStateOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST) }
+    var emergencyStopActive by remember { mutableStateOf(false) }
+    var commitmentsVersion by remember { mutableStateOf(0) }
+    var openCommitmentsCount by remember { mutableStateOf(0) }
+    var activeInferenceJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val todayScrollState = rememberScrollState()
     val chatScrollState = rememberScrollState()
     val knowledgeScrollState = rememberScrollState()
     val downloadsScrollState = rememberScrollState()
@@ -232,6 +240,22 @@ private fun ZalmoxisHome(
     LaunchedEffect(Unit) {
         runCatching { GitHubAppUpdates.check(context) }
             .onSuccess { availableAppUpdate = it }
+        runCatching { memoryCore.getAutonomySettings() }
+            .onSuccess { settings ->
+                autonomyTier = settings.tier
+                emergencyStopActive = settings.emergencyStopActive
+            }
+    }
+    LaunchedEffect(commitmentsVersion) {
+        runCatching {
+            memoryCore.listCommitments(
+                MemoryScopePolicy.PERSONAL_USER,
+                MemoryScopePolicy.PERSONAL_CLIENT,
+                includeClosed = false,
+            )
+        }.onSuccess { openList ->
+            openCommitmentsCount = CommitmentEngine.rankForToday(openList).size
+        }
     }
 
     val currentSession by rememberUpdatedState(session)
@@ -666,6 +690,7 @@ private fun ZalmoxisHome(
             )
         }
         val activeScroll = when (selectedTab) {
+            HomeTab.TODAY -> todayScrollState
             HomeTab.CHAT, HomeTab.VOICE -> chatScrollState
             HomeTab.KNOWLEDGE -> knowledgeScrollState
             HomeTab.DOWNLOADS -> downloadsScrollState
@@ -680,9 +705,18 @@ private fun ZalmoxisHome(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (selectedTab) {
+                HomeTab.TODAY -> {
+                    com.zalmoxis.app.ui.TodayScreen(
+                        refreshSignal = commitmentsVersion,
+                        onStatus = { status = it; commitmentsVersion += 1 },
+                        onOpenKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
+                    )
+                }
                 HomeTab.CHAT -> {
                     if (activePrompt.isEmpty() && priorTurns.isEmpty()) {
                         V2Welcome(
+                            openCommitmentsCount = openCommitmentsCount,
+                            onToday = { selectedTab = HomeTab.TODAY },
                             onKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
                             onModels = { selectedTab = HomeTab.DOWNLOADS },
                             onVoice = { selectedTab = HomeTab.VOICE },
@@ -690,7 +724,7 @@ private fun ZalmoxisHome(
                     }
                     Text(
                         modelName?.let { "Active model · $it" }
-                            ?: "No model loaded. Choose one in Downloads to start a conversation.",
+                            ?: "No model loaded · Offline calculations, conversions, dates, and commitment capture work now. Open Models for general chat.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -877,6 +911,7 @@ private fun ZalmoxisHome(
                         busy = busy,
                         onBusyChange = { busy = it },
                         onStatus = { status = it },
+                        onCommitmentsUpdated = { commitmentsVersion += 1 },
                     )
                 }
                 HomeTab.DOWNLOADS -> {
@@ -976,7 +1011,6 @@ private fun ZalmoxisHome(
                 }
                 HomeTab.WORKSPACE -> {
                     var showDashboard by rememberSaveable { mutableStateOf(false) }
-                    var emergencyStopActive by rememberSaveable { mutableStateOf(false) }
                     if (showDashboard) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Button(onClick = { showDashboard = false }) {
@@ -984,17 +1018,47 @@ private fun ZalmoxisHome(
                             }
                             com.zalmoxis.app.ui.TaskDashboardScreen(
                                 emergencyStopActive = emergencyStopActive,
-                                onEmergencyStopTriggered = {
-                                    emergencyStopActive = !emergencyStopActive
-                                    status = if (emergencyStopActive)
-                                        "EMERGENCY PANIC STOP TRIGGERED: Autonomy halted, grants revoked."
-                                    else
-                                        "Emergency stop reset. Autonomy controls restored."
+                                selectedTier = autonomyTier,
+                                onTierSelected = { newTier ->
+                                    scope.launch {
+                                        val updated = memoryCore.updateAutonomySettings(
+                                            tier = newTier,
+                                            emergencyStopActive = emergencyStopActive,
+                                            auditReason = "User selected tier ${newTier.name}",
+                                        )
+                                        autonomyTier = updated.tier
+                                        status = "Autonomy tier persisted locally: ${updated.tier.name}."
+                                    }
                                 },
+                                onEmergencyStopTriggered = {
+                                    val nextStop = !emergencyStopActive
+                                    if (nextStop) {
+                                        activeInferenceJob?.cancel()
+                                        activeInferenceJob = null
+                                        busy = false
+                                        if (liveVoice) stopLiveVoice()
+                                        speechOutput?.stop()
+                                    }
+                                    scope.launch {
+                                        val updated = memoryCore.updateAutonomySettings(
+                                            tier = if (nextStop) com.zalmoxis.app.execution.AutonomyTier.ASSIST else autonomyTier,
+                                            emergencyStopActive = nextStop,
+                                            auditReason = if (nextStop) "User triggered emergency panic stop" else "User reset emergency panic stop",
+                                        )
+                                        autonomyTier = updated.tier
+                                        emergencyStopActive = updated.emergencyStopActive
+                                        status = if (updated.emergencyStopActive)
+                                            "EMERGENCY PANIC STOP ACTIVE: Active sessions halted, tier reset to ASSIST, logged to audit ledger."
+                                        else
+                                            "Emergency stop reset and recorded in audit ledger."
+                                    }
+                                },
+                                onStatus = { status = it },
                             )
                         }
                     } else {
                         V2Workspace(
+                            onToday = { selectedTab = HomeTab.TODAY },
                             onKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
                             onModels = { selectedTab = HomeTab.DOWNLOADS },
                             onResearch = { selectedTab = HomeTab.RESEARCH },
@@ -1175,7 +1239,12 @@ private fun ZalmoxisHome(
                             value = prompt,
                             onValueChange = { prompt = it },
                             modifier = Modifier.weight(1f),
-                            placeholder = { Text(if (modelName == null) "Try 25 + 17 or 5 km to miles" else "Ask Zalmoxis…") },
+                            placeholder = {
+                                Text(
+                                    if (modelName == null) "Try 25 + 17, 5 km to miles, or Remind me to…"
+                                    else "Ask Zalmoxis or capture a commitment…"
+                                )
+                            },
                             enabled = !busy && !speechActive,
                             maxLines = 3,
                             singleLine = false,
@@ -1211,12 +1280,64 @@ private fun ZalmoxisHome(
                                                     return@Button
                                                 }
 
-                                                if (session == null) {
-                                                    status = "This request needs a local model. Open Models for general chat, or try a calculation, conversion, or date question here."
+                                                // 2. Offline Commitment Capture (works without any model loaded)
+                                                val capturedCommitment = if (selectedImage == null)
+                                                    CommitmentEngine.parseFromChat(submitted) else null
+                                                if (capturedCommitment != null) {
+                                                    if (activePrompt.isNotBlank()) {
+                                                        priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                    }
+                                                    activePrompt = submitted
+                                                    prompt = ""
+                                                    imageFile = null
+                                                    busy = true
+                                                    scope.launch {
+                                                        try {
+                                                            val existing = memoryCore.listCommitments(
+                                                                MemoryScopePolicy.PERSONAL_USER,
+                                                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                includeClosed = false,
+                                                            )
+                                                            val conflict = CommitmentEngine.detectDuplicateOrConflict(capturedCommitment, existing)
+                                                            val saved = memoryCore.saveCommitment(
+                                                                MemoryScopePolicy.PERSONAL_USER,
+                                                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                proposal = if (conflict != null) {
+                                                                    capturedCommitment.copy(uncertaintyNote = conflict.reason)
+                                                                } else capturedCommitment,
+                                                                conflictWithId = conflict?.existingId,
+                                                            )
+                                                            commitmentsVersion += 1
+                                                            val duePart = saved.dueLabel?.let { "\nDue: $it" } ?: ""
+                                                            val notePart = saved.uncertaintyNote?.let { "\nNote: $it" } ?: ""
+                                                            val stateLabel = if (saved.userConfirmed) "Saved to Today (Active)" else "Queued in Today for review"
+                                                            response = "$stateLabel: ${saved.title}$duePart$notePart"
+                                                            metrics = "Local commitment store · SQLite v3 · 0 tokens · id ${saved.id.take(8)}"
+                                                            status = if (conflict != null) {
+                                                                "Saved for review in Today — conflict detected."
+                                                            } else {
+                                                                "Commitment saved locally. Open Today to manage it."
+                                                            }
+                                                        } catch (error: Exception) {
+                                                            status = error.message ?: "Could not save commitment."
+                                                        } finally {
+                                                            busy = false
+                                                        }
+                                                    }
                                                     return@Button
                                                 }
 
-                                                // 2. Prompt Injection Scanning (Pipelock)
+                                                if (emergencyStopActive) {
+                                                    status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before running model inference."
+                                                    return@Button
+                                                }
+
+                                                if (session == null) {
+                                                    status = "This request needs a local model. Open Models for general chat, or try a calculation, conversion, date question, or \"Remind me to…\" here."
+                                                    return@Button
+                                                }
+
+                                                // 3. Prompt Injection Scanning (Pipelock)
                                                 val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
 
                                                 if (activePrompt.isNotBlank()) {
@@ -1228,31 +1349,35 @@ private fun ZalmoxisHome(
                                                 response = ""
                                                 metrics = ""
                                                 busy = true
-                                                scope.launch {
-                                                val startedAt = System.nanoTime()
-                                                var firstOutputMs: Long? = null
-                                                var outputChunks = 0
-                                                try {
-                                                    checkNotNull(session) { "Load a local model first." }
-                                                        .stream(submitted, selectedImage)
-                                                        .flowOn(Dispatchers.Default)
-                                                        .collect { piece ->
-                                                        if (firstOutputMs == null) {
-                                                            firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L
-                                                        }
-                                                        outputChunks += 1
-                                                        response += piece
+                                                activeInferenceJob = scope.launch {
+                                                    val startedAt = System.nanoTime()
+                                                    var firstOutputMs: Long? = null
+                                                    var outputChunks = 0
+                                                    try {
+                                                        checkNotNull(session) { "Load a local model first." }
+                                                            .stream(submitted, selectedImage)
+                                                            .flowOn(Dispatchers.Default)
+                                                            .collect { piece ->
+                                                                if (firstOutputMs == null) {
+                                                                    firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L
+                                                                }
+                                                                outputChunks += 1
+                                                                response += piece
+                                                            }
+                                                        val totalMs = (System.nanoTime() - startedAt) / 1_000_000L
+                                                        metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks"
+                                                        status = "Response complete. No tools were available to the model."
+                                                    } catch (error: kotlinx.coroutines.CancellationException) {
+                                                        status = "Inference cancelled."
+                                                        throw error
+                                                    } catch (error: Exception) {
+                                                        status = error.message ?: "Inference failed."
+                                                    } finally {
+                                                        withContext(Dispatchers.IO) { selectedImage?.delete() }
+                                                        activeInferenceJob = null
+                                                        busy = false
                                                     }
-                                                    val totalMs = (System.nanoTime() - startedAt) / 1_000_000L
-                                                    metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks"
-                                                    status = "Response complete. No tools were available to the model."
-                                                } catch (error: Exception) {
-                                                    status = error.message ?: "Inference failed."
-                                                } finally {
-                                                    withContext(Dispatchers.IO) { selectedImage?.delete() }
-                                                    busy = false
                                                 }
-                                            }
                                             }
                                         }
                                     },
@@ -1306,26 +1431,62 @@ private fun ZalmoxisHome(
     }
 
     if (incomingSharedText != null) {
+        val sharedProposals = remember(incomingSharedText) {
+            CommitmentEngine.extractFromSharedText(incomingSharedText)
+        }
         AlertDialog(
             onDismissRequest = onSharedTextHandled,
-            title = { Text("Receive shared agent message?") },
+            title = { Text("Receive shared message?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Source: Android share sheet (sender identity not verified).")
                     Text(
                         incomingSharedText.take(1200),
                         style = MaterialTheme.typography.bodySmall,
-                        maxLines = 12,
+                        maxLines = 10,
                     )
-                    Text("Accepting fills your chat draft. It does not execute any tools or modify Knowledge.")
+                    Text(
+                        "Found ${sharedProposals.size} candidate commitment(s). Saving to Today marks them as unconfirmed suggestions until you review them.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    prompt = incomingSharedText.take(AgentBridgeHandoff.MAX_MESSAGE_LENGTH)
-                    selectedTab = HomeTab.CHAT
-                    onSharedTextHandled()
-                }) { Text("Use as chat draft") }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (sharedProposals.isNotEmpty()) {
+                        TextButton(onClick = {
+                            val toSave = sharedProposals
+                            onSharedTextHandled()
+                            scope.launch {
+                                val existing = memoryCore.listCommitments(
+                                    MemoryScopePolicy.PERSONAL_USER,
+                                    MemoryScopePolicy.PERSONAL_CLIENT,
+                                    includeClosed = false,
+                                ).toMutableList()
+                                toSave.forEach { proposal ->
+                                    val conflict = CommitmentEngine.detectDuplicateOrConflict(proposal, existing)
+                                    val saved = memoryCore.saveCommitment(
+                                        MemoryScopePolicy.PERSONAL_USER,
+                                        MemoryScopePolicy.PERSONAL_CLIENT,
+                                        proposal = if (conflict != null) {
+                                            proposal.copy(uncertaintyNote = conflict.reason)
+                                        } else proposal,
+                                        conflictWithId = conflict?.existingId,
+                                    )
+                                    existing += saved
+                                }
+                                commitmentsVersion += 1
+                                selectedTab = HomeTab.TODAY
+                                status = "Saved ${toSave.size} unconfirmed commitment(s) from share-in to Today."
+                            }
+                        }) { Text("Save to Today (${sharedProposals.size})") }
+                    }
+                    TextButton(onClick = {
+                        prompt = incomingSharedText.take(AgentBridgeHandoff.MAX_MESSAGE_LENGTH)
+                        selectedTab = HomeTab.CHAT
+                        onSharedTextHandled()
+                    }) { Text("Chat draft") }
+                }
             },
             dismissButton = {
                 TextButton(onClick = onSharedTextHandled) { Text("Discard") }

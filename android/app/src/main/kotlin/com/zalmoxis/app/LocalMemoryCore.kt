@@ -98,23 +98,96 @@ internal object MemoryScopePolicy {
     }
 }
 
+internal data class AuditLedgerEntry(
+    val sequence: Long,
+    val timestamp: Long,
+    val action: String,
+    val nodeId: String,
+    val previousHash: String,
+    val entryHash: String,
+    val details: String,
+)
+
+internal data class AutonomySettings(
+    val tier: com.zalmoxis.app.execution.AutonomyTier,
+    val emergencyStopActive: Boolean,
+    val updatedAt: Long,
+)
+
 /**
- * LocalMemoryCore v2 managing the SQLite database.
+ * LocalMemoryCore v3 managing the SQLite database (memory v2 + commitments + autonomy state + wiki).
  */
 internal class LocalMemoryCore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 2) {
+    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         createV2Tables(db)
+        createV3Tables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion == 1 && newVersion == 2) {
+        if (oldVersion < 2) {
             createV2Tables(db)
             migrateV1ToV2(db)
-        } else {
+        }
+        if (oldVersion < 3 && newVersion >= 3) {
+            createV3Tables(db)
+        }
+        if (oldVersion > newVersion || newVersion > 3) {
             error("Unsupported memory database migration from $oldVersion to $newVersion")
         }
+    }
+
+    private fun createV3Tables(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS commitments (
+                id TEXT PRIMARY KEY NOT NULL,
+                scope_user TEXT NOT NULL,
+                scope_client TEXT NOT NULL,
+                title TEXT NOT NULL,
+                notes TEXT,
+                status TEXT NOT NULL DEFAULT 'proposed',
+                priority TEXT NOT NULL DEFAULT 'normal',
+                due_at INTEGER,
+                due_label TEXT,
+                snoozed_until INTEGER,
+                source_type TEXT NOT NULL,
+                source_ref TEXT,
+                source_excerpt TEXT,
+                provenance_sha256 TEXT NOT NULL,
+                uncertainty_note TEXT,
+                conflict_with_id TEXT,
+                user_confirmed INTEGER NOT NULL DEFAULT 0,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                completed_at INTEGER,
+                revision INTEGER NOT NULL DEFAULT 1
+            )""".trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_commitments_scope_status ON commitments (scope_user, scope_client, status, due_at)")
+
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS autonomy_state (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                autonomy_tier TEXT NOT NULL DEFAULT 'ASSIST',
+                emergency_stop_active INTEGER NOT NULL DEFAULT 0,
+                updated_at INTEGER NOT NULL
+            )""".trimIndent()
+        )
+
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS wiki_concepts (
+                id TEXT PRIMARY KEY NOT NULL,
+                scope_user TEXT NOT NULL,
+                scope_client TEXT NOT NULL,
+                title TEXT NOT NULL,
+                summary TEXT NOT NULL,
+                linked_sources_csv TEXT NOT NULL DEFAULT '',
+                last_updated_ms INTEGER NOT NULL,
+                version INTEGER NOT NULL DEFAULT 1
+            )""".trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_wiki_scope ON wiki_concepts (scope_user, scope_client, last_updated_ms)")
     }
 
     private fun createV2Tables(db: SQLiteDatabase) {
@@ -522,5 +595,464 @@ internal class LocalMemoryCore(context: Context) :
         } catch (_: Exception) {
             false
         }
+    }
+
+    // --- V3 Commitment Lifecycle API ---
+
+    suspend fun saveCommitment(
+        userId: String,
+        clientId: String,
+        proposal: CommitmentCaptureProposal,
+        conflictWithId: String? = null,
+    ): CommitmentRecord = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val cleanedTitle = proposal.title.trim()
+        require(cleanedTitle.isNotBlank() && cleanedTitle.length <= 240) {
+            "Commitment title must contain 1–240 characters."
+        }
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val confirmed = proposal.explicitCapture && conflictWithId == null
+        val initialStatus = if (confirmed) CommitmentStatus.ACTIVE else CommitmentStatus.PROPOSED
+        val provenanceInput = "${proposal.sourceType.value}|${proposal.sourceRef ?: ""}|${proposal.sourceExcerpt ?: cleanedTitle}"
+        val sha = MemoryScopePolicy.sha256(provenanceInput)
+
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val cv = ContentValues().apply {
+                put("id", id)
+                put("scope_user", userId)
+                put("scope_client", clientId)
+                put("title", cleanedTitle)
+                put("notes", proposal.notes?.trim()?.take(1000))
+                put("status", initialStatus.value)
+                put("priority", proposal.priority.value)
+                if (proposal.dueAtMillis != null) put("due_at", proposal.dueAtMillis) else putNull("due_at")
+                put("due_label", proposal.dueLabel?.trim()?.take(80))
+                putNull("snoozed_until")
+                put("source_type", proposal.sourceType.value)
+                put("source_ref", proposal.sourceRef?.take(200))
+                put("source_excerpt", proposal.sourceExcerpt?.take(400))
+                put("provenance_sha256", sha)
+                put("uncertainty_note", proposal.uncertaintyNote?.take(300))
+                put("conflict_with_id", conflictWithId)
+                put("user_confirmed", if (confirmed) 1 else 0)
+                put("created_at", now)
+                put("updated_at", now)
+                putNull("completed_at")
+                put("revision", 1)
+            }
+            db.insertOrThrow("commitments", null, cv)
+            recordAuditEntry(
+                db,
+                "COMMITMENT_INSERT",
+                id,
+                """{"status":"${initialStatus.value}","source":"${proposal.sourceType.value}","confirmed":$confirmed}""",
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+
+        CommitmentRecord(
+            id = id,
+            scopeUser = userId,
+            scopeClient = clientId,
+            title = cleanedTitle,
+            notes = proposal.notes?.trim()?.take(1000),
+            status = initialStatus,
+            priority = proposal.priority,
+            dueAtMillis = proposal.dueAtMillis,
+            dueLabel = proposal.dueLabel?.trim()?.take(80),
+            snoozedUntilMillis = null,
+            sourceType = proposal.sourceType,
+            sourceRef = proposal.sourceRef?.take(200),
+            sourceExcerpt = proposal.sourceExcerpt?.take(400),
+            provenanceSha256 = sha,
+            uncertaintyNote = proposal.uncertaintyNote?.take(300),
+            conflictWithId = conflictWithId,
+            userConfirmed = confirmed,
+            createdAt = now,
+            updatedAt = now,
+            completedAt = null,
+            revision = 1,
+        )
+    }
+
+    suspend fun listCommitments(
+        userId: String,
+        clientId: String,
+        includeClosed: Boolean = false,
+        limit: Int = 200,
+    ): List<CommitmentRecord> = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val result = mutableListOf<CommitmentRecord>()
+        val selection = if (includeClosed) {
+            "scope_user=? AND scope_client=?"
+        } else {
+            "scope_user=? AND scope_client=? AND status NOT IN ('completed','cancelled')"
+        }
+        readableDatabase.query(
+            "commitments",
+            arrayOf(
+                "id", "scope_user", "scope_client", "title", "notes", "status", "priority",
+                "due_at", "due_label", "snoozed_until", "source_type", "source_ref", "source_excerpt",
+                "provenance_sha256", "uncertainty_note", "conflict_with_id", "user_confirmed",
+                "created_at", "updated_at", "completed_at", "revision",
+            ),
+            selection,
+            arrayOf(userId, clientId),
+            null, null,
+            "updated_at DESC, id ASC",
+            limit.toString(),
+        ).use { c ->
+            while (c.moveToNext()) {
+                result += CommitmentRecord(
+                    id = c.getString(0),
+                    scopeUser = c.getString(1),
+                    scopeClient = c.getString(2),
+                    title = c.getString(3),
+                    notes = if (c.isNull(4)) null else c.getString(4),
+                    status = CommitmentStatus.fromValue(c.getString(5)),
+                    priority = CommitmentPriority.fromValue(c.getString(6)),
+                    dueAtMillis = if (c.isNull(7)) null else c.getLong(7),
+                    dueLabel = if (c.isNull(8)) null else c.getString(8),
+                    snoozedUntilMillis = if (c.isNull(9)) null else c.getLong(9),
+                    sourceType = CommitmentSourceType.fromValue(c.getString(10)),
+                    sourceRef = if (c.isNull(11)) null else c.getString(11),
+                    sourceExcerpt = if (c.isNull(12)) null else c.getString(12),
+                    provenanceSha256 = c.getString(13),
+                    uncertaintyNote = if (c.isNull(14)) null else c.getString(14),
+                    conflictWithId = if (c.isNull(15)) null else c.getString(15),
+                    userConfirmed = c.getInt(16) == 1,
+                    createdAt = c.getLong(17),
+                    updatedAt = c.getLong(18),
+                    completedAt = if (c.isNull(19)) null else c.getLong(19),
+                    revision = c.getInt(20),
+                )
+            }
+        }
+        result
+    }
+
+    suspend fun confirmCommitment(
+        userId: String,
+        clientId: String,
+        id: String,
+    ): Boolean = updateCommitmentStatus(userId, clientId, id, CommitmentStatus.ACTIVE, clearConflict = true)
+
+    suspend fun updateCommitmentStatus(
+        userId: String,
+        clientId: String,
+        id: String,
+        newStatus: CommitmentStatus,
+        snoozedUntilMillis: Long? = null,
+        clearConflict: Boolean = false,
+    ): Boolean = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val db = writableDatabase
+        val now = System.currentTimeMillis()
+        db.beginTransaction()
+        try {
+            var currentRev = 0
+            var currentStatus = CommitmentStatus.PROPOSED
+            db.query(
+                "commitments",
+                arrayOf("status", "revision"),
+                "id=? AND scope_user=? AND scope_client=?",
+                arrayOf(id, userId, clientId),
+                null, null, null,
+            ).use { c ->
+                if (!c.moveToFirst()) return@withContext false
+                currentStatus = CommitmentStatus.fromValue(c.getString(0))
+                currentRev = c.getInt(1)
+            }
+            if (!CommitmentEngine.validateTransition(currentStatus, newStatus)) return@withContext false
+
+            val cv = ContentValues().apply {
+                put("status", newStatus.value)
+                put("updated_at", now)
+                put("revision", currentRev + 1)
+                if (newStatus == CommitmentStatus.ACTIVE) {
+                    put("user_confirmed", 1)
+                    putNull("snoozed_until")
+                    putNull("completed_at")
+                }
+                if (newStatus == CommitmentStatus.SNOOZED && snoozedUntilMillis != null) {
+                    put("snoozed_until", snoozedUntilMillis)
+                } else if (newStatus != CommitmentStatus.SNOOZED) {
+                    putNull("snoozed_until")
+                }
+                if (newStatus == CommitmentStatus.COMPLETED) {
+                    put("completed_at", now)
+                }
+                if (clearConflict) {
+                    putNull("conflict_with_id")
+                    putNull("uncertainty_note")
+                }
+            }
+            val rows = db.update(
+                "commitments",
+                cv,
+                "id=? AND scope_user=? AND scope_client=? AND revision=?",
+                arrayOf(id, userId, clientId, currentRev.toString()),
+            )
+            if (rows == 1) {
+                recordAuditEntry(
+                    db,
+                    "COMMITMENT_STATUS",
+                    id,
+                    """{"from":"${currentStatus.value}","to":"${newStatus.value}","revision":${currentRev + 1}}""",
+                )
+                db.setTransactionSuccessful()
+                true
+            } else {
+                false
+            }
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    suspend fun editCommitment(
+        userId: String,
+        clientId: String,
+        id: String,
+        expectedRevision: Int,
+        newTitle: String,
+        newDueLabel: String?,
+        newDueAtMillis: Long?,
+        newNotes: String?,
+    ): Boolean = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val cleaned = newTitle.trim()
+        require(cleaned.isNotBlank() && cleaned.length <= 240) {
+            "Commitment title must contain 1–240 characters."
+        }
+        val db = writableDatabase
+        val now = System.currentTimeMillis()
+        db.beginTransaction()
+        try {
+            val cv = ContentValues().apply {
+                put("title", cleaned)
+                put("due_label", newDueLabel?.trim()?.takeIf { it.isNotBlank() }?.take(80))
+                if (newDueAtMillis != null) put("due_at", newDueAtMillis) else putNull("due_at")
+                put("notes", newNotes?.trim()?.takeIf { it.isNotBlank() }?.take(1000))
+                put("user_confirmed", 1)
+                putNull("uncertainty_note")
+                put("updated_at", now)
+                put("revision", expectedRevision + 1)
+            }
+            val rows = db.update(
+                "commitments",
+                cv,
+                "id=? AND scope_user=? AND scope_client=? AND revision=?",
+                arrayOf(id, userId, clientId, expectedRevision.toString()),
+            )
+            if (rows == 1) {
+                recordAuditEntry(db, "COMMITMENT_EDIT", id, """{"revision":${expectedRevision + 1}}""")
+                db.setTransactionSuccessful()
+                true
+            } else {
+                false
+            }
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    suspend fun hardDeleteCommitmentWithCertificate(
+        userId: String,
+        clientId: String,
+        id: String,
+    ): DeletionCertificate = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val db = writableDatabase
+        val requestedAt = System.currentTimeMillis()
+        val certId = "DEL-COMMIT-${UUID.randomUUID()}"
+        db.beginTransaction()
+        try {
+            val deleted = db.delete(
+                "commitments",
+                "id=? AND scope_user=? AND scope_client=?",
+                arrayOf(id, userId, clientId),
+            )
+            check(deleted == 1) { "Commitment $id does not exist in this scope." }
+            val completedAt = System.currentTimeMillis()
+            val prevHash = getLastAuditHash(db)
+            val certSha = MemoryScopePolicy.sha256("$certId|$id|$completedAt|$prevHash")
+            val cv = ContentValues().apply {
+                put("certificate_id", certId)
+                put("target_node_id", id)
+                put("requested_at", requestedAt)
+                put("completed_at", completedAt)
+                put("purged_layers", """["commitments"]""")
+                put("certificate_sha256", certSha)
+            }
+            db.insertOrThrow("deletion_certificates", null, cv)
+            recordAuditEntry(db, "HARD_DELETE", id, """{"layer":"commitments","certificate_id":"$certId"}""")
+            db.setTransactionSuccessful()
+            DeletionCertificate(certId, id, requestedAt, completedAt, listOf("commitments"), certSha)
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    // --- Audit Ledger & Deletion Certificate Inspection ---
+
+    suspend fun listAuditEntries(limit: Int = 50): List<AuditLedgerEntry> = withContext(Dispatchers.IO) {
+        val entries = mutableListOf<AuditLedgerEntry>()
+        readableDatabase.query(
+            "memory_audit_ledger",
+            arrayOf("sequence", "timestamp", "action", "node_id", "previous_hash", "entry_hash", "details"),
+            null, null, null, null,
+            "sequence DESC",
+            limit.toString(),
+        ).use { c ->
+            while (c.moveToNext()) {
+                entries += AuditLedgerEntry(
+                    sequence = c.getLong(0),
+                    timestamp = c.getLong(1),
+                    action = c.getString(2),
+                    nodeId = c.getString(3),
+                    previousHash = c.getString(4),
+                    entryHash = c.getString(5),
+                    details = c.getString(6),
+                )
+            }
+        }
+        entries
+    }
+
+    suspend fun listDeletionCertificates(limit: Int = 30): List<DeletionCertificate> = withContext(Dispatchers.IO) {
+        val certs = mutableListOf<DeletionCertificate>()
+        readableDatabase.query(
+            "deletion_certificates",
+            arrayOf("certificate_id", "target_node_id", "requested_at", "completed_at", "purged_layers", "certificate_sha256"),
+            null, null, null, null,
+            "completed_at DESC",
+            limit.toString(),
+        ).use { c ->
+            while (c.moveToNext()) {
+                certs += DeletionCertificate(
+                    certificateId = c.getString(0),
+                    targetNodeId = c.getString(1),
+                    requestedAt = c.getLong(2),
+                    completedAt = c.getLong(3),
+                    purgedLayers = listOf(c.getString(4)),
+                    certificateSha256 = c.getString(5),
+                )
+            }
+        }
+        certs
+    }
+
+    // --- Persisted Autonomy Tier & Emergency Stop State ---
+
+    suspend fun getAutonomySettings(): AutonomySettings = withContext(Dispatchers.IO) {
+        readableDatabase.query(
+            "autonomy_state",
+            arrayOf("autonomy_tier", "emergency_stop_active", "updated_at"),
+            "id = 1",
+            null, null, null, null,
+        ).use { c ->
+            if (c.moveToFirst()) {
+                val tier = runCatching {
+                    com.zalmoxis.app.execution.AutonomyTier.valueOf(c.getString(0))
+                }.getOrDefault(com.zalmoxis.app.execution.AutonomyTier.ASSIST)
+                return@withContext AutonomySettings(tier, c.getInt(1) == 1, c.getLong(2))
+            }
+        }
+        AutonomySettings(com.zalmoxis.app.execution.AutonomyTier.ASSIST, false, 0L)
+    }
+
+    suspend fun updateAutonomySettings(
+        tier: com.zalmoxis.app.execution.AutonomyTier,
+        emergencyStopActive: Boolean,
+        auditReason: String,
+    ): AutonomySettings = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val cv = ContentValues().apply {
+                put("id", 1)
+                put("autonomy_tier", tier.name)
+                put("emergency_stop_active", if (emergencyStopActive) 1 else 0)
+                put("updated_at", now)
+            }
+            db.insertWithOnConflict("autonomy_state", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+            recordAuditEntry(
+                db,
+                if (emergencyStopActive) "EMERGENCY_STOP" else "AUTONOMY_UPDATE",
+                "autonomy_state",
+                """{"tier":"${tier.name}","emergency_stop":$emergencyStopActive,"reason":"${auditReason.take(120)}"}""",
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        AutonomySettings(tier, emergencyStopActive, now)
+    }
+
+    // --- Persisted Knowledge Wiki Concepts (Replaces Hardcoded Mock Data) ---
+
+    suspend fun listWikiConcepts(
+        userId: String,
+        clientId: String,
+    ): List<com.zalmoxis.app.knowledge.KnowledgeConcept> = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val concepts = mutableListOf<com.zalmoxis.app.knowledge.KnowledgeConcept>()
+        readableDatabase.query(
+            "wiki_concepts",
+            arrayOf("id", "title", "summary", "linked_sources_csv", "last_updated_ms", "version"),
+            "scope_user=? AND scope_client=?",
+            arrayOf(userId, clientId),
+            null, null,
+            "last_updated_ms DESC",
+        ).use { c ->
+            while (c.moveToNext()) {
+                val csv = c.getString(3)
+                val linked = csv.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                concepts += com.zalmoxis.app.knowledge.KnowledgeConcept(
+                    id = c.getString(0),
+                    title = c.getString(1),
+                    summary = c.getString(2),
+                    linkedSourceSha256s = linked,
+                    lastUpdatedMillis = c.getLong(4),
+                    version = c.getInt(5),
+                )
+            }
+        }
+        concepts
+    }
+
+    suspend fun saveWikiConcept(
+        userId: String,
+        clientId: String,
+        concept: com.zalmoxis.app.knowledge.KnowledgeConcept,
+    ): com.zalmoxis.app.knowledge.KnowledgeConcept = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val cv = ContentValues().apply {
+                put("id", concept.id)
+                put("scope_user", userId)
+                put("scope_client", clientId)
+                put("title", concept.title.trim().take(160))
+                put("summary", concept.summary.trim().take(4000))
+                put("linked_sources_csv", concept.linkedSourceSha256s.distinct().joinToString(","))
+                put("last_updated_ms", concept.lastUpdatedMillis)
+                put("version", concept.version)
+            }
+            db.insertWithOnConflict("wiki_concepts", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+            recordAuditEntry(db, "WIKI_SAVE", concept.id, """{"version":${concept.version}}""")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        concept
     }
 }
