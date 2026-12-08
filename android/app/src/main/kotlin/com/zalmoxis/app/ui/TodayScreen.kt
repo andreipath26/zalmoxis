@@ -70,11 +70,15 @@ internal fun TodayScreen(
     var pendingActionPreview by remember { mutableStateOf<Pair<CommitmentRecord, com.zalmoxis.app.security.ActionPreviewRequest>?>(null) }
 
     suspend fun refresh() {
-        allCommitments = store.listCommitments(
-            MemoryScopePolicy.PERSONAL_USER,
-            MemoryScopePolicy.PERSONAL_CLIENT,
-            includeClosed = true,
-        )
+        try {
+            allCommitments = store.listCommitments(
+                MemoryScopePolicy.PERSONAL_USER,
+                MemoryScopePolicy.PERSONAL_CLIENT,
+                includeClosed = true,
+            )
+        } catch (err: Exception) {
+            onStatus(err.message ?: "Could not load Today commitments.")
+        }
     }
 
     LaunchedEffect(store, refreshSignal) { refresh() }
