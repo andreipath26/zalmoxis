@@ -2,7 +2,19 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/wire-expansion-ui-and-services` (based on `4490b41`)
+**Commit hash at time of this entry:** `feat/knowledge-ingestion-expansion` (based on `521cb35`)
+
+## 2026-12-08 — 15-Capability Knowledge Ingestion Expansion
+
+### What changed
+1. **Office, Tabular, Codebase & Safe Archive Ingestion (`OfficeAndArchiveIngestion.kt`):**
+   - Added `OfficeDocumentParser` (`.docx`/`.pptx`/`.xlsx`/`.epub`), `TabularDataProfiler` (CSV/TSV/JSONL), `EncryptedPdfDetector`, `CodebaseAndOpenApiIngestor`, `SafeZipArchiveExtractor` (zip-slip & zip-bomb guards), `MediaTranscriptMetadataIngestor`, `SemanticDocumentChunker`, and `IncrementalHashRegistry`.
+2. **Personal Takeout, Feeds, Highlights & Calendar/Contacts (`PersonalTakeoutAndFeedIngestion.kt`):**
+   - Added `AiChatArchiveImporter` (ChatGPT `conversations.json`), `MessagingArchiveImporter` (WhatsApp `.txt`, Telegram `result.json`), `NotesTakeoutImporter` (Evernote `.enex`), `EmailArchiveImporter` (`.mbox`/`.eml`), `RssAtomOpmlParser`, `BookHighlightsImporter` (Kindle `My Clippings.txt`), `BookmarksAndReadLaterImporter`, and `CalendarAndContactsImporter` (`.ics`/`.vcf`).
+3. **Tests (`KnowledgeIngestionExpansionTest.kt`):**
+   - Added unit tests covering all 15 ingestion capabilities and zip-slip security blocking.
+
+---
 
 ## 2026-12-08 — Wire Expansion Engines into UI & Android System Services
 
