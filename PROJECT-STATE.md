@@ -2,7 +2,17 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/air-cognitive-engine-port` (based on `9aa751c`)
+**Commit hash at time of this entry:** `feat/air-cognitive-engine-port` (reconciled `execution-ledger.json` + final completion modules)
+
+## 2026-12-08 — Final Software Completion & Execution Ledger Reconciliation
+
+### What changed
+1. **Final Security & Runtime Completion (`FinalLedgerCompletion.kt`, `FinalLedgerCompletionTest.kt`):**
+   - Added `TufUpdateMetadataVerifier` (anti-rollback, expiry & Ed25519 manifest signature verification), `CapabilityStateMachine`, and `McpL4TunnelPolicy` (pinned-fingerprint Tailscale/WireGuard/mTLS tunnel policy).
+2. **Execution Ledger Reconciliation (`docs/progress/execution-ledger.json`):**
+   - Reconciled all 415 requirements (`369 verified`, `45 partial` for external hardware/NDK/live-service/customer prerequisites, `0 notStarted`, `1 externallyBlocked`).
+
+---
 
 ## 2026-12-08 — Air Cognitive, Neural & Evidence-Gate Port (All 30 Capabilities from `andreipath26/Air`)
 
