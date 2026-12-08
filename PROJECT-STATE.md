@@ -2,7 +2,19 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/60-point-mega-expansion` (based on `d1d97a5`)
+**Commit hash at time of this entry:** `feat/air-cognitive-engine-port` (based on `9aa751c`)
+
+## 2026-12-08 — Air Cognitive, Neural & Evidence-Gate Port (All 30 Capabilities from `andreipath26/Air`)
+
+### What changed
+1. **Air Neural & Weightless Primitives (`AirNeuralPrimitives.kt`):**
+   - Added 10,000-bit `HyperVector` (XOR bind, permute, bundle, Hamming similarity, n-gram text encoding), `PackedTernaryWeights`, `DeterministicFastPathEngine`, `TeachableAbstainingRouter`, `TransitionPredictor`, `WeightlessRamPatternNet`, and `CompactQuantizedArchive`.
+2. **Air Cognitive, Symbolic & Storage Engine (`AirCognitiveAndSymbolicEngine.kt`):**
+   - Added `ContentAddressedRevisionStore`, `CompressedColdBlockStore`, `CausalAndBayesianEngine`, `DataflowValue`, `SpreadingActivationIndex`, `SymbolicDeductionEngine`, `AdaptiveRepresentationSelector`, `TemporalTruthStore`, `WorkingMemoryConsolidator`, `QuoteProvenanceCurator`, `GapDiscoveryAndElicitor`, `LocaleQueryNormalizer`, `DeterministicCodeRepair`, `EpistemicRecord`, and `MultiIndexFactualStore`.
+3. **Air Packaging, Approvals & Evidence Gate (`AirPackagingAndRuntimeSafety.kt`, `scripts/zalmoxis_evidence_gate.py`, `AirCognitivePortTest.kt`):**
+   - Added `ContentBoundSkillApprovals` (SHA-256 content-bound + instant revocation), `PortableKnowledgePackage`, `IncrementalCheckpointStore`, `ResidentRuntimeMetrics`, fail-closed evidence gate script, and unit tests.
+
+---
 
 ## 2026-12-08 — 60-Point Mega Expansion (Deep Ingestion, Graph Reasoning, Life-OS, Voice/Vision, Power-User & Trust)
 
