@@ -40,9 +40,14 @@ class CloudLlmProviderTest {
     }
 
     @Test
-    fun enforcesHttpsEgressAndDailyBudgetCaps() {
+    fun enforcesHttpsEgressAndDailyBudgetCapsForAllProviders() {
+        assertEquals(10, CloudProviderKind.values().size)
         CloudProviderKind.values().forEach { provider ->
-            assertTrue(EgressGuardPolicy.validateOutboundUrl(provider.endpointUrl).first)
+            assertTrue("Expected HTTPS egress valid for ${provider.name}", EgressGuardPolicy.validateOutboundUrl(provider.endpointUrl).first)
+            if (provider != CloudProviderKind.ANTHROPIC) {
+                val req = CloudLlmProviderClient.buildRequestBody(provider, provider.defaultModel, "Sys", "Ping")
+                assertTrue(req.contains(provider.defaultModel))
+            }
         }
         assertFalse(ProviderCostCircuitBreaker.canSpend(ProviderBudget("OPENAI", 2.0, 2.0), 0.01))
         assertTrue(ProviderCostCircuitBreaker.canSpend(ProviderBudget("OPENAI", 2.0, 1.5), 0.01))

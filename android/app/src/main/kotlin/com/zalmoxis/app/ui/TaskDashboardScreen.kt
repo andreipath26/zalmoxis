@@ -643,22 +643,37 @@ internal fun TaskDashboardScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    com.zalmoxis.app.cloud.CloudProviderKind.values().forEach { kind ->
-                        val selected = cloudSettings.provider == kind
-                        OutlinedButton(
-                            onClick = {
-                                val updated = cloudSettings.copy(provider = kind, modelName = kind.defaultModel)
-                                cloudSettings = updated
-                                com.zalmoxis.app.cloud.CloudProviderSettingsStore.save(context, updated)
-                                hasStoredKey = !secretsVault.getSecret(kind.secretKeyName, callerIsModel = false).isNullOrBlank()
-                                onStatus("Selected cloud provider: ${kind.displayName} (${kind.defaultModel}).")
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(if (selected) "✓ ${kind.displayName}" else kind.displayName, style = MaterialTheme.typography.labelSmall)
+                com.zalmoxis.app.cloud.CloudProviderKind.values().toList().chunked(3).forEach { rowKinds ->
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        rowKinds.forEach { kind ->
+                            val selected = cloudSettings.provider == kind
+                            OutlinedButton(
+                                onClick = {
+                                    val updated = cloudSettings.copy(provider = kind, modelName = kind.defaultModel)
+                                    cloudSettings = updated
+                                    com.zalmoxis.app.cloud.CloudProviderSettingsStore.save(context, updated)
+                                    hasStoredKey = !secretsVault.getSecret(kind.secretKeyName, callerIsModel = false).isNullOrBlank()
+                                    onStatus("Selected cloud provider: ${kind.displayName} (${kind.defaultModel}).")
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(if (selected) "✓ ${kind.displayName}" else kind.displayName, style = MaterialTheme.typography.labelSmall)
+                            }
                         }
                     }
+                }
+                if (cloudSettings.provider == com.zalmoxis.app.cloud.CloudProviderKind.CUSTOM_OPENAI) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = cloudSettings.customEndpointUrl,
+                        onValueChange = { url ->
+                            val updated = cloudSettings.copy(customEndpointUrl = url)
+                            cloudSettings = updated
+                            com.zalmoxis.app.cloud.CloudProviderSettingsStore.save(context, updated)
+                        },
+                        label = { Text("Custom HTTPS OpenAI-Compatible Endpoint") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 androidx.compose.material3.OutlinedTextField(
                     value = apiKeyInput,

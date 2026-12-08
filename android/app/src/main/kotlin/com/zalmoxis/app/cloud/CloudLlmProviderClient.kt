@@ -38,11 +38,53 @@ enum class CloudProviderKind(
         defaultModel = "claude-3-5-haiku-latest",
         secretKeyName = "cloud_api_key_anthropic",
     ),
+    GEMINI(
+        displayName = "Gemini",
+        endpointUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        defaultModel = "gemini-2.5-flash",
+        secretKeyName = "cloud_api_key_gemini",
+    ),
+    DEEPSEEK(
+        displayName = "DeepSeek",
+        endpointUrl = "https://api.deepseek.com/v1/chat/completions",
+        defaultModel = "deepseek-chat",
+        secretKeyName = "cloud_api_key_deepseek",
+    ),
+    GROQ(
+        displayName = "Groq",
+        endpointUrl = "https://api.groq.com/openai/v1/chat/completions",
+        defaultModel = "llama-3.3-70b-versatile",
+        secretKeyName = "cloud_api_key_groq",
+    ),
+    MISTRAL(
+        displayName = "Mistral",
+        endpointUrl = "https://api.mistral.ai/v1/chat/completions",
+        defaultModel = "mistral-small-latest",
+        secretKeyName = "cloud_api_key_mistral",
+    ),
+    XAI(
+        displayName = "xAI",
+        endpointUrl = "https://api.x.ai/v1/chat/completions",
+        defaultModel = "grok-2-latest",
+        secretKeyName = "cloud_api_key_xai",
+    ),
+    TOGETHER(
+        displayName = "Together",
+        endpointUrl = "https://api.together.xyz/v1/chat/completions",
+        defaultModel = "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+        secretKeyName = "cloud_api_key_together",
+    ),
     OPENROUTER(
         displayName = "OpenRouter",
         endpointUrl = "https://openrouter.ai/api/v1/chat/completions",
         defaultModel = "openai/gpt-4o-mini",
         secretKeyName = "cloud_api_key_openrouter",
+    ),
+    CUSTOM_OPENAI(
+        displayName = "Custom",
+        endpointUrl = "https://api.example.com/v1/chat/completions",
+        defaultModel = "custom-model",
+        secretKeyName = "cloud_api_key_custom",
     ),
 }
 
@@ -50,9 +92,13 @@ data class CloudProviderSettings(
     val enabled: Boolean = false,
     val provider: CloudProviderKind = CloudProviderKind.OPENAI,
     val modelName: String = CloudProviderKind.OPENAI.defaultModel,
+    val customEndpointUrl: String = CloudProviderKind.CUSTOM_OPENAI.endpointUrl,
     val dailyCapUsd: Double = 2.0,
     val spentTodayUsd: Double = 0.0,
-)
+) {
+    fun resolvedEndpointUrl(): String =
+        if (provider == CloudProviderKind.CUSTOM_OPENAI) customEndpointUrl.trim() else provider.endpointUrl
+}
 
 data class CloudCompletionResult(
     val provider: CloudProviderKind,
@@ -68,10 +114,13 @@ object CloudProviderSettingsStore {
         val kindName = prefs.getString("provider", CloudProviderKind.OPENAI.name) ?: CloudProviderKind.OPENAI.name
         val kind = CloudProviderKind.values().firstOrNull { it.name == kindName } ?: CloudProviderKind.OPENAI
         val model = prefs.getString("model_name", kind.defaultModel) ?: kind.defaultModel
+        val customUrl = prefs.getString("custom_endpoint_url", CloudProviderKind.CUSTOM_OPENAI.endpointUrl)
+            ?: CloudProviderKind.CUSTOM_OPENAI.endpointUrl
         return CloudProviderSettings(
             enabled = prefs.getBoolean("enabled", false),
             provider = kind,
             modelName = model,
+            customEndpointUrl = customUrl,
             dailyCapUsd = prefs.getFloat("daily_cap_usd", 2.0f).toDouble(),
             spentTodayUsd = prefs.getFloat("spent_today_usd", 0.0f).toDouble(),
         )
@@ -82,6 +131,7 @@ object CloudProviderSettingsStore {
             .putBoolean("enabled", settings.enabled)
             .putString("provider", settings.provider.name)
             .putString("model_name", settings.modelName)
+            .putString("custom_endpoint_url", settings.customEndpointUrl)
             .putFloat("daily_cap_usd", settings.dailyCapUsd.toFloat())
             .putFloat("spent_today_usd", settings.spentTodayUsd.toFloat())
             .apply()
@@ -89,7 +139,7 @@ object CloudProviderSettingsStore {
 }
 
 /**
- * Opt-in BYOK cloud LLM client for OpenAI, Anthropic, and OpenRouter.
+ * Opt-in BYOK cloud LLM client for OpenAI, Anthropic, Gemini, DeepSeek, Groq, Mistral, xAI, Together, OpenRouter, and Custom OpenAI-compatible endpoints.
  * Guarded by LocalSecretsVault (AES-256-GCM), EgressGuardPolicy, and ProviderCostCircuitBreaker.
  */
 object CloudLlmProviderClient {
@@ -113,7 +163,7 @@ object CloudLlmProviderClient {
             })
         }.toString()
 
-        CloudProviderKind.OPENAI, CloudProviderKind.OPENROUTER -> buildJsonObject {
+        else -> buildJsonObject {
             put("model", modelName)
             put("max_tokens", maxTokens)
             put("messages", buildJsonArray {
@@ -140,8 +190,8 @@ object CloudLlmProviderClient {
                     .joinToString("\n")
                     .trim()
             }
-            CloudProviderKind.OPENAI, CloudProviderKind.OPENROUTER -> {
-                val choices = root["choices"] as? JsonArray ?: error("OpenAI/OpenRouter response missing choices")
+            else -> {
+                val choices = root["choices"] as? JsonArray ?: error("${provider.displayName} response missing choices")
                 val first = choices.firstOrNull()?.jsonObject ?: error("No completion choices returned")
                 first["message"]?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull?.trim()
                     ?: error("Completion message missing content")
@@ -161,7 +211,8 @@ object CloudLlmProviderClient {
         require(ProviderCostCircuitBreaker.canSpend(budget, estimatedCostUsd)) {
             "Daily cloud spend cap (\$${settings.dailyCapUsd}) reached for ${settings.provider.displayName}."
         }
-        val (validUrl, urlReason) = EgressGuardPolicy.validateOutboundUrl(settings.provider.endpointUrl)
+        val targetUrl = settings.resolvedEndpointUrl()
+        val (validUrl, urlReason) = EgressGuardPolicy.validateOutboundUrl(targetUrl)
         require(validUrl) { urlReason }
 
         val apiKey = LocalSecretsVault(context).getSecret(settings.provider.secretKeyName, callerIsModel = false)
@@ -170,7 +221,7 @@ object CloudLlmProviderClient {
             ?: error("No API key saved for ${settings.provider.displayName}. Add one in Workspace → Dashboard.")
 
         val body = buildRequestBody(settings.provider, settings.modelName, systemPrompt, userPrompt)
-        val conn = (URI(settings.provider.endpointUrl).toURL().openConnection() as HttpURLConnection).apply {
+        val conn = (URI(targetUrl).toURL().openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             instanceFollowRedirects = false
             connectTimeout = 15_000
@@ -182,7 +233,7 @@ object CloudLlmProviderClient {
                     setRequestProperty("x-api-key", apiKey)
                     setRequestProperty("anthropic-version", "2023-06-01")
                 }
-                CloudProviderKind.OPENAI, CloudProviderKind.OPENROUTER -> {
+                else -> {
                     setRequestProperty("Authorization", "Bearer $apiKey")
                 }
             }
