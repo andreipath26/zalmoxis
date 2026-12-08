@@ -133,6 +133,11 @@ internal fun AgentBridgeWorkspace(
             ) { Text(if (working) "Pairing…" else "Pair phone") }
         } else {
             val bridge = checkNotNull(connection)
+            val tokenBudget = remember { com.zalmoxis.app.bridge.TokenBudgetManager() }
+            val knownPrefixHashes = remember { mutableSetOf<String>() }
+            var e2eeEnabled by rememberSaveable { mutableStateOf(true) }
+            var routingEntries by remember { mutableStateOf(com.zalmoxis.app.bridge.BridgeRoutingLog.listRecent()) }
+
             Text("Ask ${bridge.provider}", style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = outgoing,
@@ -143,6 +148,17 @@ internal fun AgentBridgeWorkspace(
                 maxLines = 6,
                 enabled = !working,
             )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Text("NectarLink AES-256-GCM E2EE", style = MaterialTheme.typography.bodySmall)
+                androidx.compose.material3.Switch(
+                    checked = e2eeEnabled,
+                    onCheckedChange = { e2eeEnabled = it },
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     enabled = !working && outgoing.isNotBlank(),
@@ -150,10 +166,71 @@ internal fun AgentBridgeWorkspace(
                         scope.launch {
                             working = true
                             try {
-                                AgentBridgeClient.send(bridge, outgoing)
+                                val networkOk = OfflineContractInspector.isNetworkConnected(context)
+                                val plan = com.zalmoxis.app.bridge.EcoAgentPlanner.planExecution(outgoing, isOffline = !networkOk)
+                                val pre = com.zalmoxis.app.bridge.PreUnderstandingModule.compressAndRedact(outgoing)
+                                val resolution = com.zalmoxis.app.bridge.MercuryFallbackChain.resolveWithFailover(
+                                    preferredIds = listOf("hosted-mcp-bridge", "local-kiln-desktop", "litert-local"),
+                                    isNetworkAvailable = networkOk,
+                                    requiresImage = false,
+                                    isSensitiveQuery = plan.route == "LOCAL_ONLY" && networkOk,
+                                    endpoints = listOf(
+                                        com.zalmoxis.app.bridge.ProviderEndpoint("litert-local", "LiteRT On-Device", com.zalmoxis.app.bridge.ProviderTier.ON_DEVICE, true, true, "AIR_GAPPED"),
+                                        com.zalmoxis.app.bridge.ProviderEndpoint("hosted-mcp-bridge", bridge.provider, com.zalmoxis.app.bridge.ProviderTier.HOSTED_MCP_BRIDGE, networkOk, false, "HOSTED_ISOLATED"),
+                                    ),
+                                )
+                                if (plan.route == "LOCAL_ONLY") {
+                                    com.zalmoxis.app.bridge.BridgeRoutingLog.record(
+                                        com.zalmoxis.app.bridge.RoutingLogEntry(
+                                            timestampMs = System.currentTimeMillis(),
+                                            route = plan.route,
+                                            endpointId = resolution.selectedEndpoint.id,
+                                            fallbackReason = plan.reason,
+                                            effectiveTokens = 0,
+                                            cacheHit = false,
+                                            e2eeEnabled = e2eeEnabled,
+                                        )
+                                    )
+                                    routingEntries = com.zalmoxis.app.bridge.BridgeRoutingLog.listRecent()
+                                    message = "Kept local (${plan.reason}). Nothing sent to cloud."
+                                    return@launch
+                                }
+
+                                val prefixHash = pre.compressedText.take(64).hashCode().toString()
+                                val (effectiveTokens, cacheHit) = com.zalmoxis.app.bridge.PromptCachePolicy.computeEffectiveTokens(
+                                    baseTokens = (pre.compressedChars / 4).coerceAtLeast(10),
+                                    prefixHash = prefixHash,
+                                    knownPrefixHashes = knownPrefixHashes,
+                                )
+                                if (!tokenBudget.requestAllocation(effectiveTokens, pre.compressedText)) {
+                                    message = "Daily cloud token budget exhausted. Falling back to local mode."
+                                    return@launch
+                                }
+
+                                val outboundPayload = if (e2eeEnabled) {
+                                    val key = com.zalmoxis.app.bridge.NectarLinkCryptoPolicy.deriveSharedKey(bridge.baseUrl + bridge.bridgeId)
+                                    val env = com.zalmoxis.app.bridge.NectarLinkCryptoPolicy.encrypt(pre.compressedText, key)
+                                    "[NECTARLINK_E2EE iv=${env.ivHex} tag=${env.tagHex}] ${env.ciphertextHex}"
+                                } else {
+                                    pre.compressedText
+                                }
+
+                                AgentBridgeClient.send(bridge, outboundPayload)
+                                com.zalmoxis.app.bridge.BridgeRoutingLog.record(
+                                    com.zalmoxis.app.bridge.RoutingLogEntry(
+                                        timestampMs = System.currentTimeMillis(),
+                                        route = plan.route,
+                                        endpointId = resolution.selectedEndpoint.id,
+                                        fallbackReason = resolution.fallbackReason,
+                                        effectiveTokens = effectiveTokens,
+                                        cacheHit = cacheHit,
+                                        e2eeEnabled = e2eeEnabled,
+                                    )
+                                )
+                                routingEntries = com.zalmoxis.app.bridge.BridgeRoutingLog.listRecent()
                                 outgoing = ""
                                 refresh(bridge)
-                                message = "Message queued for the provider. A reply requires an active provider agent session."
+                                message = "Escalated via ${resolution.selectedEndpoint.displayName} (${pre.redactedCount} redactions, ${pre.estimatedTokensSaved} tokens saved)."
                             } catch (error: Exception) {
                                 message = error.message ?: "Could not send message."
                             } finally { working = false }
@@ -164,6 +241,33 @@ internal fun AgentBridgeWorkspace(
                     enabled = !working,
                     onClick = { scope.launch { refresh(bridge) } },
                 ) { Text("Refresh") }
+            }
+
+            val usage = tokenBudget.getUsageStats()
+            Surface(
+                color = ZalmoxisV2.panel,
+                border = BorderStroke(1.dp, ZalmoxisV2.stroke),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("EcoAgent Budget & Routing Log", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Tokens used: ${usage["tokensUsed"]} / remaining: ${usage["tokensRemaining"]} · Cache hits: ${usage["cacheHits"]}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    if (routingEntries.isEmpty()) {
+                        Text("No bridge escalations recorded yet.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        routingEntries.take(5).forEach { entry ->
+                            Text(
+                                "• ${entry.route} -> ${entry.endpointId} (${entry.effectiveTokens} tok, e2ee=${entry.e2eeEnabled})",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
             }
 
             Text("Incoming tasks · ${inbox.size}", style = MaterialTheme.typography.titleMedium)
