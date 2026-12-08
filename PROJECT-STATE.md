@@ -2,7 +2,21 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/knowledge-ingestion-expansion` (based on `521cb35`)
+**Commit hash at time of this entry:** `feat/60-point-mega-expansion` (based on `d1d97a5`)
+
+## 2026-12-08 — 60-Point Mega Expansion (Deep Ingestion, Graph Reasoning, Life-OS, Voice/Vision, Power-User & Trust)
+
+### What changed
+1. **Deep Knowledge Ingestion (`DeepIngestionFormats.kt`):**
+   - Added `AcademicFormatParser` (BibTeX/LaTeX), `FinancialStatementImporter` (QIF), `HealthFhirImporter`, `WebDavSyncConfig`, `ScreenshotAutoWatcher`, `IsbnBarcodeParser`, `GitHistoryMiner`, `WorkIssueExportImporter`, `BrowserHistoryGrouper`, `InkSvgTextExtractor`, `PodcastChapterParser`, and `LegalClauseDetector`.
+2. **Graph, Retrieval & Reasoning (`GraphReasoningUpgrades.kt`):**
+   - Added `SafeReadOnlySqlGuard`, `EntityCentralityScorer`, `TemporalGraphDiffEngine`, `WorkspaceAcronymBuilder`, `CrossLingualQueryHelper`, `TemporalDecayScorer`, `ActiveLearningClarifier`, `CitationConfidenceHeatmap`, `GraphPathExplainer`, `ProjectExecutiveBriefBuilder`, `BookmarkDeduplicator`, and `SyntheticQuizGenerator`.
+3. **Life-OS & Voice/Vision (`LifeOsProactiveFeatures.kt`, `VoiceVisionInteractionExpansion.kt`):**
+   - Added `TravelItineraryParser`, `SubscriptionRenewalRadar`, `RelationshipCrmNudger`, `CommuteBufferPlanner`, `EnergyAwareScheduler`, `OkrProgress`, `HandoffPacketBuilder`, `SpecialDateTracker`, `TaxDocumentTagger`, `HabitStreakState`, `CarModeBriefFormatter`, `FloatingBubblePolicy`, `PostCallPromptPolicy`, `WakeWordProfile`, `ProsodyUrgencyDetector`, `HapticCuePattern`, and `WhiteboardStitcher`.
+4. **Power-User & Trust (`PowerUserEcosystemExpansion.kt`, `TrustGovernanceScaleExpansion.kt`, `Expansion60PointTest.kt`):**
+   - Added `LanInferenceEndpoint`, `DesktopHandoffPayload`, `AutomationIntentActions`, `InAppSqlConsole`, `PromptTemplateLibrary`, `GitVaultBackupConfig`, `VaultProfile`, `SftpMountConfig`, `DuressVaultPolicy`, `ExpiringNoteRule`, `AccessibilityPreferences`, `CiphertextBlobProof`, `DifferentialPrivacyDiagnostics`, `MdmManagedPolicy`, and unit tests.
+
+---
 
 ## 2026-12-08 — 15-Capability Knowledge Ingestion Expansion
 
