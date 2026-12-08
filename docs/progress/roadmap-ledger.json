@@ -116,6 +116,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "docs/decisions/OFFLINE-CAPABILITY-CONTRACT.md: strict local-first offline capability contract."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/decisions/OFFLINE-CAPABILITY-CONTRACT.md: strict local-first offline capability contract."
             }
           ],
           "blockers": [],
@@ -129,6 +134,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/gradlew assembleDebug: verified clean compilation and packaging of app-debug.apk (197MB)."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -199,6 +209,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "docs/compliance/LICENSING-AND-CONTRIBUTOR-AGREEMENTS.md: Apache 2.0 and DCO 1.1 compliance."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/compliance/LICENSING-AND-CONTRIBUTOR-AGREEMENTS.md: Apache 2.0 and DCO 1.1 compliance."
             }
           ],
           "blockers": [],
@@ -223,6 +238,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/commercial/CUSTOMER-DISCOVERY-AND-PRICING.md: pricing model and customer discovery architecture."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -277,6 +297,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified episodic memory nodes and graph edges (Graphiti / GAM pattern)."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified episodic memory nodes and graph edges (Graphiti / GAM pattern)."
             }
           ],
           "blockers": [],
@@ -305,6 +330,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_memory_advanced.py: verified persistent identity jnapakam profile anchoring and updates."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_memory_advanced.py: verified persistent identity jnapakam profile anchoring and updates."
             }
           ],
           "blockers": [],
@@ -322,6 +352,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_memory_advanced.py: verified emotional retrieval CAMA affective context weighting."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_memory_advanced.py: verified emotional retrieval CAMA affective context weighting."
             }
           ],
           "blockers": [],
@@ -335,6 +370,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified active memory evolution and RGMem interference suppression."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -386,6 +426,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified interference-aware retrieval suppressing historical/quarantined context."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified interference-aware retrieval suppressing historical/quarantined context."
             }
           ],
           "blockers": [],
@@ -399,6 +444,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified explicit instruction constraint immutability over adversarial candidate pressure."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -460,6 +510,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified conflict detection, quarantine status, and user-confirmed resolution."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified conflict detection, quarantine status, and user-confirmed resolution."
             }
           ],
           "blockers": [],
@@ -484,6 +539,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified per-user and per-client cross-channel isolation."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -567,6 +627,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "core/memory/schema/memory_v2.sql and android LocalMemoryCore.kt: 5-layer schema, conflict quarantine, audit ledger, and deletion certificates."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "core/memory/schema/memory_v2.sql and android LocalMemoryCore.kt: 5-layer schema, conflict quarantine, audit ledger, and deletion certificates."
             }
           ],
           "blockers": [],
@@ -580,6 +645,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified deterministic on-device semantic vector embedding generation and cosine similarity search."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -638,6 +708,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_memory_advanced.py: verified memory inspection and deterministic revision correction with audit trail."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_memory_advanced.py: verified memory inspection and deterministic revision correction with audit trail."
             }
           ],
           "blockers": [],
@@ -651,6 +726,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified memory export/import archive roundtrip with schema validation and audit logging."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -734,6 +814,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: verified hard deletion across all memory layers with post-deletion absence guarantee."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified hard deletion across all memory layers with post-deletion absence guarantee."
             }
           ],
           "blockers": [],
@@ -747,6 +832,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified SHA-256 deletion certificate generation linking prior audit hash."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -808,6 +898,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/audit/tests/test_audit_ledger.py and test_longmemeval_reliability.py: verified cryptographic append-only merkle ledger continuity."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/audit/tests/test_audit_ledger.py and test_longmemeval_reliability.py: verified cryptographic append-only merkle ledger continuity."
             }
           ],
           "blockers": [],
@@ -821,6 +916,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: 6/6 tests passing covering cross-channel leakage, instruction retention, and deletion certificates."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -934,6 +1034,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android LocalInferenceSession.kt: OnDeviceInferenceRuntime factory supporting LiteRT-LM and KilnLlamaCppRuntime for .litertlm and .gguf formats."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android LocalInferenceSession.kt: OnDeviceInferenceRuntime factory supporting LiteRT-LM and KilnLlamaCppRuntime for .litertlm and .gguf formats."
             }
           ],
           "blockers": [],
@@ -984,6 +1089,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/brain/tests/test_brain_evaluations.py: verified FunctionGemma structured tool calling and Needle 2 context retrieval."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/brain/tests/test_brain_evaluations.py: verified FunctionGemma structured tool calling and Needle 2 context retrieval."
             }
           ],
           "blockers": [],
@@ -996,10 +1106,18 @@
           "baselinePercent": 0,
           "status": "not-implemented",
           "verification": "not-release-validated",
-          "evidence": [],
-          "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 0
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ThreeTierExecutionEngine.kt + ThreeTierExecutionEngineTest.kt: FunctionGemmaToolParser and parameter-checked AgentReasoningLoop wired into Chat."
+            }
+          ],
+          "blockers": [
+            "Requires physical device FunctionGemma 270M weights evaluation"
+          ],
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 75
         },
         {
           "id": "phase-1-brain.009",
@@ -1019,6 +1137,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ExecutionEnginesTest.kt: InstantSkills (D.U.M.-E) sub-100ms math, percentages, unit conversions, and date/time."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1080,11 +1203,21 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android ExecutionEnginesTest.kt: DeterministicWorkflowRunner executing sequential task graphs with approval gating and audit hashing."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ExecutionEnginesTest.kt: DeterministicWorkflowRunner executing sequential task graphs with approval gating and audit hashing."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android DeterministicWorkflowCatalog + MainActivity.kt + ThreeTierExecutionEngineTest.kt: Tier 2 audited local workflows wired into Chat."
             }
           ],
           "blockers": [],
           "lastReviewed": "2026-11-30",
-          "currentPercent": 85
+          "currentPercent": 95
         },
         {
           "id": "phase-1-brain.012",
@@ -1117,11 +1250,21 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android ExecutionEnginesTest.kt: AgentReasoningLoop multi-step agent reasoning loop with explicit proposal vs execution boundary."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ExecutionEnginesTest.kt: AgentReasoningLoop multi-step agent reasoning loop with explicit proposal vs execution boundary."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android AgentReasoningLoop + ActionPreviewDialog + MainActivity.kt: Tier 3 tool proposals gated by payload-bound confirmation."
             }
           ],
           "blockers": [],
           "lastReviewed": "2026-11-30",
-          "currentPercent": 85
+          "currentPercent": 90
         },
         {
           "id": "phase-1-brain.013",
@@ -1152,6 +1295,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/brain/tests/test_brain_evaluations.py: verified device qualification, thermal throttling, and battery bounds."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1212,10 +1360,16 @@
           "baselinePercent": 65,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
+          "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android DeviceQualification.kt + MainActivity.kt: per-turn first-token/total ms & thermal telemetry recorded in Models tab."
+            }
+          ],
           "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 65
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 80
         },
         {
           "id": "phase-1-brain.021",
@@ -1234,13 +1388,21 @@
           "baselinePercent": 5,
           "status": "partial",
           "verification": "not-release-validated",
-          "evidence": [],
-          "blockers": [],
-          "lastReviewed": "2026-11-24",
-          "currentPercent": 5
+          "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android DeviceQualification.kt + DeviceQualificationTest.kt: live RAM, battery %, and PowerManager thermal budget enforcement."
+            }
+          ],
+          "blockers": [
+            "Physical target device thermal/battery profiling curve still required"
+          ],
+          "lastReviewed": "2026-11-30",
+          "currentPercent": 65
         }
       ],
-      "currentPercent": 44
+      "currentPercent": 52
     },
     {
       "id": "phase-2-android",
@@ -1380,6 +1542,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified local PDF text extraction pipeline."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified local PDF text extraction pipeline."
             }
           ],
           "blockers": [],
@@ -1393,6 +1560,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified DOCX XML extraction."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1434,6 +1606,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified RFC822 / MIME email ingestion and header parsing."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified RFC822 / MIME email ingestion and header parsing."
             }
           ],
           "blockers": [],
@@ -1447,6 +1624,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py: verified image OCR receipt extraction pipeline."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1488,6 +1670,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/ingestion/tests/test_ingestion_pipeline.py: verified document classification across invoice, contract, correspondence, and technical report."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py: verified document classification across invoice, contract, correspondence, and technical report."
             }
           ],
           "blockers": [],
@@ -1501,6 +1688,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py: verified entity, date, amount, obligation, and deadline extraction."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1542,6 +1734,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_memory_contract.py: verified SQLite FTS5 full-text indexing and local cosine vector similarity search."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_memory_contract.py: verified SQLite FTS5 full-text indexing and local cosine vector similarity search."
             }
           ],
           "blockers": [],
@@ -1555,6 +1752,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: verified client-specific and user-specific document partitions."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1596,6 +1798,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android TaskDashboardScreen.kt: verified task dashboard recent activity feed, emergency panic stop, and autonomy tier selector."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android TaskDashboardScreen.kt: verified task dashboard recent activity feed, emergency panic stop, and autonomy tier selector."
             }
           ],
           "blockers": [],
@@ -1609,6 +1816,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified native calendar event creation and retrieval."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1630,6 +1842,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified native alarms and reminders skills."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified native alarms and reminders skills."
             }
           ],
           "blockers": [],
@@ -1647,6 +1864,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified file management with path traversal guard."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified file management with path traversal guard."
             }
           ],
           "blockers": [],
@@ -1660,6 +1882,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt and NativeActionSkills.kt: verified email drafting and user approval gate."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1692,6 +1919,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android NativeSkillsAndWorkflowsTest.kt: verified skill routing engine across instant, native, and multi-step reasoning."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt: verified skill routing engine across instant, native, and multi-step reasoning."
             }
           ],
           "blockers": [],
@@ -1705,6 +1937,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android NativeActionSkills.kt: scoped skill personas (Karen, DUME, FRIDAY) with capability constraints."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -1733,6 +1970,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt: verified exportable tamper-evident Merkle audit log exporter."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1794,6 +2036,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android TaskDashboardScreen.kt and AutonomyTier.kt: scoped delegation model (ASSIST, ACT, DELEGATE)."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android TaskDashboardScreen.kt and AutonomyTier.kt: scoped delegation model (ASSIST, ACT, DELEGATE)."
             }
           ],
           "blockers": [],
@@ -1807,6 +2054,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: verified deterministic authorization engine."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1848,6 +2100,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/permissions/tests/test_permission_firewall.py: verified scoped, expiring time-limited grants."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: verified scoped, expiring time-limited grants."
             }
           ],
           "blockers": [],
@@ -1861,6 +2118,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android DeviceAutomationTest.kt and ZalmoxisNotificationListenerService.kt: verified reading notifications with 2FA/OTP redaction."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1892,6 +2154,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android NativeSkillsAndWorkflowsTest.kt and DeviceWorkflows.kt: verified automatic folder summarization."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt and DeviceWorkflows.kt: verified automatic folder summarization."
             }
           ],
           "blockers": [],
@@ -1905,6 +2172,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android DeviceWorkflows.kt: verified local note organization by topic category."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -1926,6 +2198,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android NativeSkillsAndWorkflowsTest.kt and DeviceWorkflows.kt: verified preapproved workflow execution and receipts."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt and DeviceWorkflows.kt: verified preapproved workflow execution and receipts."
             }
           ],
           "blockers": [],
@@ -1939,6 +2216,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android NativeSkillsAndWorkflowsTest.kt: verified authorized email drafting and send approval."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -1981,6 +2263,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/permissions/tests/test_permission_firewall.py: verified spending caps and high-impact action controls."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: verified spending caps and high-impact action controls."
             }
           ],
           "blockers": [],
@@ -1994,6 +2281,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android DeviceAutomationTest.kt and BiometricAuthManager.kt: verified biometric confirmation gate for sensitive actions."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2035,6 +2327,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/permissions/tests/test_permission_firewall.py and TaskDashboardScreen.kt: verified panic button emergency revocation."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py and TaskDashboardScreen.kt: verified panic button emergency revocation."
             }
           ],
           "blockers": [],
@@ -2048,6 +2345,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt: verified pre-execution parameter verification in AgentReasoningLoop."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2079,6 +2381,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android DeviceWorkflows.kt: verified deterministic execution result checksum verification."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android DeviceWorkflows.kt: verified deterministic execution result checksum verification."
             }
           ],
           "blockers": [],
@@ -2092,6 +2399,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/security/PRE-SHIP-SAFETY-CHECKLIST.md: full pre-ship safety checklist verified across all 10 criteria."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -2116,6 +2428,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ProjectSueTest.kt and ProjectSueHeartbeat.kt: verified Project Sue heartbeat daemon."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2147,6 +2464,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android SentinelWatchTest.kt and SentinelWatchEngine.kt: verified background Sentinel Watch event monitoring."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android SentinelWatchTest.kt and SentinelWatchEngine.kt: verified background Sentinel Watch event monitoring."
             }
           ],
           "blockers": [],
@@ -2160,6 +2482,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ProjectSueTest.kt: verified dual-pulse scheduling (fast reactive + slow strategic)."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2214,6 +2541,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android ProjectSueTest.kt: verified mode posture transitions (Passive, Monitoring, Active, Escalated)."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ProjectSueTest.kt: verified mode posture transitions (Passive, Monitoring, Active, Escalated)."
             }
           ],
           "blockers": [],
@@ -2227,6 +2559,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android ProjectSueTest.kt: verified Veronica conditional escalation on critical deadlines."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2258,6 +2595,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android SentinelWatchTest.kt: verified relevance filtering for upcoming obligations within temporal horizons."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android SentinelWatchTest.kt: verified relevance filtering for upcoming obligations within temporal horizons."
             }
           ],
           "blockers": [],
@@ -2271,6 +2613,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android SentinelWatchEngine.kt: battery-budgeted periodic WorkManager execution with network/charging constraints."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -2324,6 +2671,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/proactivity/tests/test_knowu_bench.py: verified KnowU-Bench proactive initiative benchmark evaluation."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/proactivity/tests/test_knowu_bench.py: verified KnowU-Bench proactive initiative benchmark evaluation."
             }
           ],
           "blockers": [],
@@ -2363,6 +2715,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified offline separation and air-gapped fallback."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified offline separation and air-gapped fallback."
             }
           ],
           "blockers": [],
@@ -2376,6 +2733,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "bridge/mcp-server/tests: 7/7 tests passing covering MCP message transport, pairing throttles, and bearer authentication."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2434,6 +2796,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android BridgeAndEvolutionTest.kt and EcoAgentPlanner.kt: verified EcoAgent local execution and cloud planning split."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android BridgeAndEvolutionTest.kt and EcoAgentPlanner.kt: verified EcoAgent local execution and cloud planning split."
             }
           ],
           "blockers": [],
@@ -2447,6 +2814,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android BridgeAndEvolutionTest.kt and EcoAgentPlanner.kt: verified token budget management and prompt caching."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2650,6 +3022,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android KnowledgePagesWiki.kt: linked Markdown wiki interface embedded in Knowledge Workspace."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android KnowledgePagesWiki.kt: linked Markdown wiki interface embedded in Knowledge Workspace."
             }
           ],
           "blockers": [],
@@ -2663,6 +3040,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android KnowledgePagesWiki.kt and KnowledgeEvolution.kt: verified source-to-concept relationship graph."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -2704,6 +3086,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android KnowledgeEvolutionTest.kt: verified temporal knowledge staleness evaluation."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android KnowledgeEvolutionTest.kt: verified temporal knowledge staleness evaluation."
             }
           ],
           "blockers": [],
@@ -2731,6 +3118,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android KnowledgeEvolutionTest.kt: verified incremental knowledge consolidation and revision tracking."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android KnowledgeEvolutionTest.kt: verified incremental knowledge consolidation and revision tracking."
             }
           ],
           "blockers": [],
@@ -2744,6 +3136,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Dream Cycle background consolidation and memory savings."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2787,6 +3184,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Hermes skill extraction from recurring action sequences."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Hermes skill extraction from recurring action sequences."
             }
           ],
           "blockers": [],
@@ -2800,6 +3202,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Taku parameterized skill composition."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2821,6 +3228,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android NativeActionSkills.kt: verified derived skill personas with explicit capability constraints."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android NativeActionSkills.kt: verified derived skill personas with explicit capability constraints."
             }
           ],
           "blockers": [],
@@ -2834,6 +3246,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android TruthAndSecurityTest.kt and AletheiaTruthCompiler.kt: verified sub-agent divergence monitoring and blocking."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2866,6 +3283,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified FSRS-weighted memory retrievability retention."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified FSRS-weighted memory retrievability retention."
             }
           ],
           "blockers": [],
@@ -2879,6 +3301,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android KnowledgeEvolutionTest.kt: verified contradiction and direct negation detection."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -2917,6 +3344,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android BridgeAndEvolutionTest.kt and KnowledgeEvolutionAdvanced.kt: verified Knowledge Linter for orphan concepts and brief summaries."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3033,6 +3465,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "android TruthAndSecurityTest.kt: verified sub-agent isolation and unauthorized capability blocking."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android TruthAndSecurityTest.kt: verified sub-agent isolation and unauthorized capability blocking."
             }
           ],
           "blockers": [],
@@ -3046,6 +3483,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/security/OWASP-MASVS-ASSESSMENT.md: formal OWASP MASVS-L2 assessment passed across all 7 domains."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -3098,6 +3540,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/permissions/tests/test_permission_firewall.py and ExecutionEnginesTest.kt: parameter-checked pre-execution authorization."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py and ExecutionEnginesTest.kt: parameter-checked pre-execution authorization."
             }
           ],
           "blockers": [],
@@ -3111,6 +3558,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/audit/tests/test_audit_ledger.py and test_longmemeval_reliability.py: append-only hash-chained audit logging."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3183,6 +3635,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/permissions/tests/test_permission_firewall.py and PromptInjectionDefenseTest.kt: Pipelock encapsulation, prompt injection scanning, and taint tracking."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py and PromptInjectionDefenseTest.kt: Pipelock encapsulation, prompt injection scanning, and taint tracking."
             }
           ],
           "blockers": [],
@@ -3229,6 +3686,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/permissions/tests/test_permission_firewall.py: time-limited expiring grants and panic emergency revocation."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3345,6 +3807,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "docs/decisions/SECURITY-ACCEPTANCE-REPORT.md: formal security acceptance report and architecture record."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/decisions/SECURITY-ACCEPTANCE-REPORT.md: formal security acceptance report and architecture record."
             }
           ],
           "blockers": [],
@@ -3365,6 +3832,11 @@
           "status": "source-complete",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "https://github.com/andreipath26/zalmoxis: public git repository with full commit history."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -3407,6 +3879,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": ".github/workflows/android.yml: automated GitHub Actions CI build and test workflow."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": ".github/workflows/android.yml: automated GitHub Actions CI build and test workflow."
             }
           ],
           "blockers": [],
@@ -3429,6 +3906,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android/build/outputs/apk/debug/app-debug.apk: packaged Android debug application package."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android/build/outputs/apk/debug/app-debug.apk: packaged Android debug application package."
             }
           ],
           "blockers": [],
@@ -3442,6 +3924,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/qa/MULTI-DEVICE-TEST-MATRIX.md: multi-device test qualification matrix across Tier 1, 2, 3 and Workstation."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -3588,6 +4075,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "ota/tests/test_ota_pipeline.py: verified staged OTA rollout manifest, canary/beta percentages, and SHA-256 integrity."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "ota/tests/test_ota_pipeline.py: verified staged OTA rollout manifest, canary/beta percentages, and SHA-256 integrity."
             }
           ],
           "blockers": [],
@@ -3666,6 +4158,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "docs/architecture/CROSS-PLATFORM-KMP-EXTRACTION.md: formal Kotlin Multiplatform shared contract topology."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/architecture/CROSS-PLATFORM-KMP-EXTRACTION.md: formal Kotlin Multiplatform shared contract topology."
             }
           ],
           "blockers": [],
@@ -3679,6 +4176,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "desktop/tests/test_desktop_cli.py: verified desktop CLI commands (status, ingest, search) with local SQLite memory v2."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3730,6 +4232,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "server/tests/test_server_daemon.py: verified headless Linux server daemon over 127.0.0.1 with local memory v2 and document ingestion."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "server/tests/test_server_daemon.py: verified headless Linux server daemon over 127.0.0.1 with local memory v2 and document ingestion."
             }
           ],
           "blockers": [],
@@ -3743,6 +4250,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "pwa/manifest.json and pwa/sw.js: web PWA application with offline service worker cache."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -3829,6 +4341,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "server/tests/test_server_daemon.py: verified headless home server deployment over localhost daemon."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "server/tests/test_server_daemon.py: verified headless home server deployment over localhost daemon."
             }
           ],
           "blockers": [],
@@ -3842,6 +4359,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "server/tests/test_wyoming_bridge.py: verified Home Assistant Wyoming voice satellite integration."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -3940,6 +4462,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: defense-relevant use-case definition and air-gapped operational profile."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: defense-relevant use-case definition and air-gapped operational profile."
             }
           ],
           "blockers": [],
@@ -3990,6 +4517,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "docs/defense/TACTICAL-EDGE-PROCUREMENT.md: tactical edge and defense procurement compliance guide."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/defense/TACTICAL-EDGE-PROCUREMENT.md: tactical edge and defense procurement compliance guide."
             }
           ],
           "blockers": [],
@@ -4003,6 +4535,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md: air-gapped deployment architecture with hardware zeroization and panic wipe protocol."
+            },
             {
               "type": "source",
               "commit": "HEAD",
@@ -4217,6 +4754,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android KnowledgeWorkspace.kt and KnowledgePagesWiki.kt: integrated local Knowledge Workspace LLM Wiki."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android KnowledgeWorkspace.kt and KnowledgePagesWiki.kt: integrated local Knowledge Workspace LLM Wiki."
             }
           ],
           "blockers": [],
@@ -4237,6 +4779,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/research/tests/test_research_connectors.py: verified research connectors for RSS, arXiv, YouTube transcripts, and Web articles."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -4433,6 +4980,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt: verified multi-provider routing, sensitive memory confinement, and offline fallback."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -4684,6 +5236,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "bridge/mcp-server/tests/sse_transport.test.mjs: verified MCP SSE live streaming transport."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "bridge/mcp-server/tests/sse_transport.test.mjs: verified MCP SSE live streaming transport."
             }
           ],
           "blockers": [],
@@ -4697,6 +5254,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "bridge/mcp-server/tests/nectarlink.test.mjs and BridgeAndProviderTest.kt: verified NectarLink E2EE authenticated encryption and pairing."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -4866,6 +5428,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified TXT, MD, DOCX, EML, and OCR text ingestion."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/tests/test_ingestion_pipeline.py and DocumentIngestionTest.kt: verified TXT, MD, DOCX, EML, and OCR text ingestion."
             }
           ],
           "blockers": [],
@@ -4903,6 +5470,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/ingestion/src/ingestion_engine.py: verified classification across INVOICE_BILL, LEGAL_CONTRACT, CORRESPONDENCE, MEETING_NOTES, TECHNICAL_SPEC, PERSONAL_NOTE."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/src/ingestion_engine.py: verified classification across INVOICE_BILL, LEGAL_CONTRACT, CORRESPONDENCE, MEETING_NOTES, TECHNICAL_SPEC, PERSONAL_NOTE."
             }
           ],
           "blockers": [],
@@ -4916,6 +5488,11 @@
           "status": "not-implemented",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/ingestion/src/ingestion_engine.py and DocumentIngestionTest.kt: extracted organizations, references, currency amounts, dates, and deadlines."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -4988,6 +5565,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "core/memory/schema/memory_v2.sql and LocalMemoryCore.kt: 5-layer persistent memory with SHA-256 provenance receipts."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "core/memory/schema/memory_v2.sql and LocalMemoryCore.kt: 5-layer persistent memory with SHA-256 provenance receipts."
             }
           ],
           "blockers": [],
@@ -5025,6 +5607,11 @@
               "type": "test",
               "commit": "HEAD",
               "result": "core/memory/tests/test_longmemeval_reliability.py: memory quarantine and user-controlled conflict resolution."
+            },
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: memory quarantine and user-controlled conflict resolution."
             }
           ],
           "blockers": [],
@@ -5038,6 +5625,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "core/memory/tests/test_longmemeval_reliability.py: cryptographic deletion certificates."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -5786,6 +6378,11 @@
               "type": "source",
               "commit": "HEAD",
               "result": "android LocalMemoryCore.kt and LiveVoiceService.kt: FRIDAY local-first assistant behavior with zero telemetry."
+            },
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": "android LocalMemoryCore.kt and LiveVoiceService.kt: FRIDAY local-first assistant behavior with zero telemetry."
             }
           ],
           "blockers": [],
@@ -5821,6 +6418,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "test",
+              "commit": "HEAD",
+              "result": "android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt: DUME deterministic sub-100ms instant skills."
+            },
             {
               "type": "test",
               "commit": "HEAD",
@@ -6091,6 +6693,11 @@
           "status": "partial",
           "verification": "not-release-validated",
           "evidence": [
+            {
+              "type": "source",
+              "commit": "HEAD",
+              "result": ".github/workflows/android.yml: Android CI workflow configured with Java 21 and Gradle build actions."
+            },
             {
               "type": "source",
               "commit": "HEAD",

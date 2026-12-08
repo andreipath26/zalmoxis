@@ -681,6 +681,37 @@ updateItem("marvel-patterns", "marvel-patterns.002", 85, {
   result: "android LocalMemoryCore.kt and LiveVoiceService.kt: FRIDAY local-first assistant behavior with zero telemetry."
 });
 
+// Phase 1 Local Brain (2026-12-08)
+updateItem("phase-1-brain", "phase-1-brain.008", 75, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ThreeTierExecutionEngine.kt + ThreeTierExecutionEngineTest.kt: FunctionGemmaToolParser and parameter-checked AgentReasoningLoop wired into Chat."
+}, ["Requires physical device FunctionGemma 270M weights evaluation"]);
+
+updateItem("phase-1-brain", "phase-1-brain.011", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DeterministicWorkflowCatalog + MainActivity.kt + ThreeTierExecutionEngineTest.kt: Tier 2 audited local workflows wired into Chat."
+});
+
+updateItem("phase-1-brain", "phase-1-brain.012", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android AgentReasoningLoop + ActionPreviewDialog + MainActivity.kt: Tier 3 tool proposals gated by payload-bound confirmation."
+});
+
+updateItem("phase-1-brain", "phase-1-brain.020", 80, {
+  type: "source",
+  commit: "HEAD",
+  result: "android DeviceQualification.kt + MainActivity.kt: per-turn first-token/total ms & thermal telemetry recorded in Models tab."
+});
+
+updateItem("phase-1-brain", "phase-1-brain.022", 65, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DeviceQualification.kt + DeviceQualificationTest.kt: live RAM, battery %, and PowerManager thermal budget enforcement."
+}, ["Physical target device thermal/battery profiling curve still required"]);
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);

@@ -262,6 +262,7 @@ internal fun V2Workspace(
     onResearch: () -> Unit,
     onAgentBridge: () -> Unit,
     onTaskDashboard: () -> Unit = {},
+    offlineReport: OfflineContractReport? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Workspace", style = MaterialTheme.typography.headlineMedium)
@@ -312,16 +313,42 @@ internal fun V2Workspace(
             border = BorderStroke(1.dp, ZalmoxisV2.stroke),
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Operational on this device", style = MaterialTheme.typography.titleMedium)
-                listOf(
-                    "✓  Offline commitment capture & Today brief",
-                    "✓  Instant math, unit conversion, and date skills",
-                    "✓  Local LiteRT-LM inference (when model imported)",
-                    "✓  Local text/Markdown ingestion & obligation extraction",
-                    "✓  SQLite memory, hash-linked audit log & deletion certificates",
-                    "✓  On-device speech & Kokoro TTS, if installed",
-                ).forEach { line ->
-                    Text(line, style = MaterialTheme.typography.bodySmall, color = ZalmoxisV2.muted)
+                Text("Offline Contract & Live Capability Matrix", style = MaterialTheme.typography.titleMedium)
+                if (offlineReport != null) {
+                    Text(
+                        "Network: ${if (offlineReport.networkConnected) "Connected" else "Offline"} · " +
+                            "Telemetry: None · Crash/audit logs: Local-only",
+                        color = ZalmoxisV2.accent,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    offlineReport.capabilities.forEach { cap ->
+                        val icon = when (cap.status) {
+                            OfflineCapabilityStatus.AVAILABLE_OFFLINE -> "✓"
+                            OfflineCapabilityStatus.REQUIRES_MODEL -> "◎"
+                            OfflineCapabilityStatus.REQUIRES_NETWORK -> "⇄"
+                            OfflineCapabilityStatus.UNAVAILABLE -> "—"
+                        }
+                        Text(
+                            "$icon  ${cap.name} — ${cap.status.label}",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Text(
+                            "    ${cap.detail}",
+                            color = ZalmoxisV2.muted,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                } else {
+                    listOf(
+                        "✓  Offline commitment capture & Today brief",
+                        "✓  Instant math, unit conversion, and date skills",
+                        "✓  Local LiteRT-LM inference (when model imported)",
+                        "✓  Local text/Markdown ingestion & obligation extraction",
+                        "✓  SQLite memory, hash-linked audit log & deletion certificates",
+                        "✓  On-device speech & Kokoro TTS, if installed",
+                    ).forEach { line ->
+                        Text(line, style = MaterialTheme.typography.bodySmall, color = ZalmoxisV2.muted)
+                    }
                 }
             }
         }

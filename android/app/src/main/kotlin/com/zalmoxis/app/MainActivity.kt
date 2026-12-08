@@ -205,8 +205,13 @@ private fun ZalmoxisHome(
     var metrics by remember { mutableStateOf("") }
     var benchmarkSummary by remember { mutableStateOf("") }
     var latestBenchmarkFile by remember { mutableStateOf<File?>(null) }
+    var lastInferenceRecord by remember { mutableStateOf<InferenceBenchmarkRecord?>(null) }
+    var pendingToolApproval by remember { mutableStateOf<com.zalmoxis.app.security.ActionPreviewRequest?>(null) }
+    var pendingToolProposal by remember { mutableStateOf<com.zalmoxis.app.execution.ProposedToolAction?>(null) }
     var busy by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.CHAT) }
+    val deviceSnapshot = remember(selectedTab, busy) { DeviceQualificationInspector.capture(context) }
+    val inferenceBudget = remember(deviceSnapshot) { DeviceQualificationPolicy.evaluateBudget(deviceSnapshot) }
     var confirmExit by remember { mutableStateOf(false) }
 
     // Android's back gesture is triggered by swiping inward from either screen edge.
@@ -992,6 +997,43 @@ private fun ZalmoxisHome(
 
 
         Text("Available models", style = MaterialTheme.typography.titleMedium)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    "Device Qualification: ${inferenceBudget.ramTier.label} (${"%.1f".format(deviceSnapshot.totalRamGb)} GB total · ${deviceSnapshot.availableRamMb} MB free)",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Text(
+                    "Thermal: ${deviceSnapshot.thermalTier.label} · Battery: ${deviceSnapshot.batteryPercent?.let { "$it%" } ?: "Unknown"}" +
+                        if (deviceSnapshot.isCharging) " (Charging)" else "" +
+                        " · Max turn tokens: ${inferenceBudget.recommendedMaxTokens}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                inferenceBudget.warningReason?.let { warn ->
+                    Text(
+                        warn,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                lastInferenceRecord?.let { rec ->
+                    Text(
+                        "Last run (${rec.modelName}): first token ${rec.firstTokenMs ?: 0} ms · total ${rec.totalMs} ms · ${rec.outputChars} chars (${rec.thermalTier.label})",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
         Text(
             "Catalog downloads contact Hugging Face. Prompts and inference stay on this device. " +
                 "Review the license and device guidance; downloading does not verify runtime compatibility.",
@@ -1001,6 +1043,8 @@ private fun ZalmoxisHome(
             CatalogDownloadCard(
                 entry = entry,
                 installed = models.any { it.name == entry.fileName },
+                recommended = entry.id == inferenceBudget.recommendedCatalogEntryId,
+                compatible = DeviceQualificationPolicy.isModelCompatible(entry, deviceSnapshot),
                 onInstalled = {
                     scope.launch {
                         models = withContext(Dispatchers.IO) { LocalModelCatalog.list(context) }
@@ -1058,6 +1102,13 @@ private fun ZalmoxisHome(
                             )
                         }
                     } else {
+                        val offlineReport = OfflineContractEvaluator.evaluate(
+                            networkConnected = OfflineContractInspector.isNetworkConnected(context),
+                            modelLoaded = session != null,
+                            loadedModelName = modelName,
+                            speechRecognitionAvailable = true,
+                            offlineTtsReady = speechOutputReady,
+                        )
                         V2Workspace(
                             onToday = { selectedTab = HomeTab.TODAY },
                             onKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
@@ -1065,6 +1116,7 @@ private fun ZalmoxisHome(
                             onResearch = { selectedTab = HomeTab.RESEARCH },
                             onAgentBridge = { selectedTab = HomeTab.AGENT_BRIDGE },
                             onTaskDashboard = { showDashboard = true },
+                            offlineReport = offlineReport,
                         )
                     }
                 }
@@ -1281,109 +1333,253 @@ private fun ZalmoxisHome(
                                                     return@Button
                                                 }
 
-                                                // 2. Offline Commitment Capture (works without any model loaded)
-                                                val capturedCommitment = if (selectedImage == null)
-                                                    CommitmentEngine.parseFromChat(submitted) else null
-                                                if (capturedCommitment != null) {
-                                                    if (activePrompt.isNotBlank()) {
-                                                        priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                    }
-                                                    activePrompt = submitted
-                                                    prompt = ""
-                                                    imageFile = null
-                                                    busy = true
-                                                    scope.launch {
-                                                        try {
-                                                            val existing = memoryCore.listCommitments(
-                                                                MemoryScopePolicy.PERSONAL_USER,
-                                                                MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                includeClosed = false,
-                                                            )
-                                                            val conflict = CommitmentEngine.detectDuplicateOrConflict(capturedCommitment, existing)
-                                                            val saved = memoryCore.saveCommitment(
-                                                                MemoryScopePolicy.PERSONAL_USER,
-                                                                MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                proposal = if (conflict != null) {
-                                                                    capturedCommitment.copy(uncertaintyNote = conflict.reason)
-                                                                } else capturedCommitment,
-                                                                conflictWithId = conflict?.existingId,
-                                                            )
-                                                            commitmentsVersion += 1
-                                                            val duePart = saved.dueLabel?.let { "\nDue: $it" } ?: ""
-                                                            val notePart = saved.uncertaintyNote?.let { "\nNote: $it" } ?: ""
-                                                            val stateLabel = if (saved.userConfirmed) "Saved to Today (Active)" else "Queued in Today for review"
-                                                            response = "$stateLabel: ${saved.title}$duePart$notePart"
-                                                            metrics = "Local commitment store · SQLite v3 · 0 tokens · id ${saved.id.take(8)}"
-                                                            status = if (conflict != null) {
-                                                                "Saved for review in Today — conflict detected."
-                                                            } else {
-                                                                "Commitment saved locally. Open Today to manage it."
-                                                            }
-                                                        } catch (error: Exception) {
-                                                            status = error.message ?: "Could not save commitment."
-                                                        } finally {
-                                                            busy = false
-                                                        }
-                                                    }
-                                                    return@Button
-                                                }
+                                                 // 2. Tier 2 Deterministic Workflows (zero LLM, audited)
+                                                 val workflowIntent = if (selectedImage == null)
+                                                     com.zalmoxis.app.execution.DeterministicWorkflowCatalog.matchIntent(submitted) else null
+                                                 if (workflowIntent != null) {
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     imageFile = null
+                                                     busy = true
+                                                     scope.launch {
+                                                         try {
+                                                             val runner = com.zalmoxis.app.execution.DeterministicWorkflowRunner()
+                                                             when (workflowIntent) {
+                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.DailyBriefDigest -> {
+                                                                     val wf = com.zalmoxis.app.execution.DeterministicWorkflowCatalog.buildDailyBriefWorkflow()
+                                                                     val commitments = memoryCore.listCommitments(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         includeClosed = false,
+                                                                     )
+                                                                     val report = runner.execute(wf) { step ->
+                                                                         when (step.stepId) {
+                                                                             "load-commitments" -> com.zalmoxis.app.execution.StepExecutionResult.Success(
+                                                                                 step.stepId, "${commitments.size} open commitments"
+                                                                             )
+                                                                             else -> com.zalmoxis.app.execution.StepExecutionResult.Success(
+                                                                                 step.stepId,
+                                                                                 if (commitments.isEmpty()) "No open commitments in Today."
+                                                                                 else commitments.joinToString("\n") { "• ${it.title}${it.dueLabel?.let { d -> " ($d)" } ?: ""}" }
+                                                                             )
+                                                                         }
+                                                                     }
+                                                                     val digest = (report.stepResults.lastOrNull() as? com.zalmoxis.app.execution.StepExecutionResult.Success)?.output ?: ""
+                                                                     response = "Daily Brief Workflow (${report.status}):\n$digest"
+                                                                     metrics = "Tier 2 Workflow: ${report.workflowId} · audit ${report.auditHash.take(12)} · 0 tokens"
+                                                                     status = "Executed deterministically via Tier 2 Workflow."
+                                                                 }
+                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.OfflineContractCheck -> {
+                                                                     val report = OfflineContractEvaluator.evaluate(
+                                                                         networkConnected = OfflineContractInspector.isNetworkConnected(context),
+                                                                         modelLoaded = session != null,
+                                                                         loadedModelName = modelName,
+                                                                         speechRecognitionAvailable = true,
+                                                                         offlineTtsReady = speechOutputReady,
+                                                                     )
+                                                                     response = buildString {
+                                                                         appendLine("Offline Contract Status (Telemetry: None · Crash logs: Local-only)")
+                                                                         report.capabilities.forEach { cap ->
+                                                                             appendLine("• ${cap.name}: ${cap.status.label}")
+                                                                         }
+                                                                     }.trim()
+                                                                     metrics = "Offline Contract Inspector · 0 tokens"
+                                                                     status = "Offline capability matrix inspected."
+                                                                 }
+                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.MemoryBackupExport -> {
+                                                                     val wf = com.zalmoxis.app.execution.DeterministicWorkflowCatalog.buildMemoryBackupWorkflow()
+                                                                     val report = runner.execute(wf, userApprovedSteps = emptySet()) { step ->
+                                                                         com.zalmoxis.app.execution.StepExecutionResult.Success(step.stepId, "Exported")
+                                                                     }
+                                                                     response = "Memory export workflow is gated (${report.status}). Approve in Memory → Export JSON or confirm below."
+                                                                     metrics = "Tier 2 Workflow: ${report.workflowId} · audit ${report.auditHash.take(12)} · gated"
+                                                                     status = "Approval required before exporting portable memory."
+                                                                 }
+                                                             }
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
+                                                     return@Button
+                                                 }
 
-                                                if (emergencyStopActive) {
-                                                    status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before running model inference."
-                                                    return@Button
-                                                }
+                                                 // 3. Offline Commitment Capture (works without any model loaded)
+                                                 val capturedCommitment = if (selectedImage == null)
+                                                     CommitmentEngine.parseFromChat(submitted) else null
+                                                 if (capturedCommitment != null) {
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     imageFile = null
+                                                     busy = true
+                                                     scope.launch {
+                                                         try {
+                                                             val existing = memoryCore.listCommitments(
+                                                                 MemoryScopePolicy.PERSONAL_USER,
+                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 includeClosed = false,
+                                                             )
+                                                             val conflict = CommitmentEngine.detectDuplicateOrConflict(capturedCommitment, existing)
+                                                             val saved = memoryCore.saveCommitment(
+                                                                 MemoryScopePolicy.PERSONAL_USER,
+                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 proposal = if (conflict != null) {
+                                                                     capturedCommitment.copy(uncertaintyNote = conflict.reason)
+                                                                 } else capturedCommitment,
+                                                                 conflictWithId = conflict?.existingId,
+                                                             )
+                                                             commitmentsVersion += 1
+                                                             val duePart = saved.dueLabel?.let { "\nDue: $it" } ?: ""
+                                                             val notePart = saved.uncertaintyNote?.let { "\nNote: $it" } ?: ""
+                                                             val stateLabel = if (saved.userConfirmed) "Saved to Today (Active)" else "Queued in Today for review"
+                                                             response = "$stateLabel: ${saved.title}$duePart$notePart"
+                                                             metrics = "Local commitment store · SQLite v4 · 0 tokens · id ${saved.id.take(8)}"
+                                                             status = if (conflict != null) {
+                                                                 "Saved for review in Today — conflict detected."
+                                                             } else {
+                                                                 "Commitment saved locally. Open Today to manage it."
+                                                             }
+                                                         } catch (error: Exception) {
+                                                             status = error.message ?: "Could not save commitment."
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
+                                                     return@Button
+                                                 }
 
-                                                if (session == null) {
-                                                    status = "This request needs a local model. Open Models for general chat, or try a calculation, conversion, date question, or \"Remind me to…\" here."
-                                                    return@Button
-                                                }
+                                                 if (emergencyStopActive) {
+                                                     status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before running model inference."
+                                                     return@Button
+                                                 }
 
-                                                // 3. Prompt Injection Scanning (Pipelock)
-                                                val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
+                                                 if (session == null) {
+                                                     status = "This request needs a local model. Open Models for general chat, or try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
+                                                     return@Button
+                                                 }
 
-                                                if (activePrompt.isNotBlank()) {
-                                                    priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                }
-                                                activePrompt = submitted
-                                                prompt = ""
-                                                imageFile = null
-                                                response = ""
-                                                metrics = ""
-                                                busy = true
-                                                activeInferenceJob = scope.launch {
-                                                    val startedAt = System.nanoTime()
-                                                    var firstOutputMs: Long? = null
-                                                    var outputChunks = 0
-                                                    try {
-                                                        val memoryContext = memoryCore.buildInterferenceSafePromptContext(
-                                                            MemoryScopePolicy.PERSONAL_USER,
-                                                            MemoryScopePolicy.PERSONAL_CLIENT,
-                                                            submitted,
-                                                        )
-                                                        val contextualPrompt = if (memoryContext.isNotBlank()) {
-                                                            "$memoryContext\n\nUser request:\n${scan.sanitizedText}"
-                                                        } else {
-                                                            submitted
-                                                        }
-                                                        checkNotNull(session) { "Load a local model first." }
-                                                            .stream(contextualPrompt, selectedImage)
-                                                            .flowOn(Dispatchers.Default)
-                                                            .collect { piece ->
-                                                                if (firstOutputMs == null) {
-                                                                    firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L
-                                                                }
-                                                                outputChunks += 1
-                                                                response += piece
-                                                            }
-                                                        val totalMs = (System.nanoTime() - startedAt) / 1_000_000L
-                                                        metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks"
-                                                        status = "Response complete. No tools were available to the model."
-                                                    } catch (error: kotlinx.coroutines.CancellationException) {
-                                                        status = "Inference cancelled."
-                                                        throw error
-                                                    } catch (error: Exception) {
-                                                        status = error.message ?: "Inference failed."
-                                                    } finally {
+                                                 if (!inferenceBudget.allowHeavyInference) {
+                                                     status = inferenceBudget.warningReason
+                                                         ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
+                                                     return@Button
+                                                 }
+
+                                                 // 4. Prompt Injection Scanning (Pipelock)
+                                                 val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
+
+                                                 if (activePrompt.isNotBlank()) {
+                                                     priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                 }
+                                                 activePrompt = submitted
+                                                 prompt = ""
+                                                 imageFile = null
+                                                 response = ""
+                                                 metrics = ""
+                                                 busy = true
+                                                 activeInferenceJob = scope.launch {
+                                                     val startedAt = System.nanoTime()
+                                                     var firstOutputMs: Long? = null
+                                                     var outputChunks = 0
+                                                     try {
+                                                         val memoryContext = memoryCore.buildInterferenceSafePromptContext(
+                                                             MemoryScopePolicy.PERSONAL_USER,
+                                                             MemoryScopePolicy.PERSONAL_CLIENT,
+                                                             submitted,
+                                                         )
+                                                         val contextualPrompt = if (memoryContext.isNotBlank()) {
+                                                             "$memoryContext\n\nUser request:\n${scan.sanitizedText}"
+                                                         } else {
+                                                             submitted
+                                                         }
+                                                         checkNotNull(session) { "Load a local model first." }
+                                                             .stream(contextualPrompt, selectedImage)
+                                                             .flowOn(Dispatchers.Default)
+                                                             .collect { piece ->
+                                                                 if (firstOutputMs == null) {
+                                                                     firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L
+                                                                 }
+                                                                 outputChunks += 1
+                                                                 response += piece
+                                                             }
+                                                         val totalMs = (System.nanoTime() - startedAt) / 1_000_000L
+                                                         lastInferenceRecord = InferenceBenchmarkRecord(
+                                                             modelName = modelName ?: "local-model",
+                                                             firstTokenMs = firstOutputMs,
+                                                             totalMs = totalMs,
+                                                             outputChars = response.length,
+                                                             thermalTier = deviceSnapshot.thermalTier,
+                                                             recordedAtEpochMs = System.currentTimeMillis(),
+                                                         )
+                                                         metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks · ${deviceSnapshot.thermalTier.label}"
+
+                                                         // 5. Tier 3 Tool Call Parsing (never self-authorizing)
+                                                         val parsedCalls = com.zalmoxis.app.execution.FunctionGemmaToolParser.parse(response)
+                                                         val firstValidCall = parsedCalls.firstOrNull { it.valid }
+                                                         if (firstValidCall != null) {
+                                                             val toolDef = com.zalmoxis.app.execution.FunctionGemmaToolParser.defaultTools
+                                                                 .first { it.name == firstValidCall.toolName }
+                                                             val proposal = com.zalmoxis.app.execution.ProposedToolAction(
+                                                                 toolName = firstValidCall.toolName,
+                                                                 tier = toolDef.tier,
+                                                                 parameters = firstValidCall.parameters,
+                                                                 explanation = "Model proposed tool '${firstValidCall.toolName}'",
+                                                             )
+                                                             val loop = com.zalmoxis.app.execution.AgentReasoningLoop { emergencyStopActive }
+                                                             val granted = when (autonomyTier) {
+                                                                 com.zalmoxis.app.execution.AutonomyTier.ASSIST -> setOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST)
+                                                                 com.zalmoxis.app.execution.AutonomyTier.ACT -> setOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST, com.zalmoxis.app.execution.AutonomyTier.ACT)
+                                                                 com.zalmoxis.app.execution.AutonomyTier.DELEGATE -> com.zalmoxis.app.execution.AutonomyTier.entries.toSet()
+                                                             }
+                                                             if (toolDef.tier == com.zalmoxis.app.execution.AutonomyTier.ASSIST &&
+                                                                 loop.authorizeAction(proposal, granted) is com.zalmoxis.app.execution.AuthorizationDecision.Allowed
+                                                             ) {
+                                                                 val toolOutput = when (proposal.toolName) {
+                                                                     "search_memory" -> memoryCore.buildInterferenceSafePromptContext(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         proposal.parameters["query"].orEmpty(),
+                                                                     ).ifBlank { "No matching local memory found." }
+                                                                     "run_instant_skill" -> com.zalmoxis.app.execution.InstantSkills.tryExecute(
+                                                                         proposal.parameters["expression"].orEmpty()
+                                                                     )?.resultText ?: "Expression not supported by Instant Skills."
+                                                                     else -> ""
+                                                                 }
+                                                                 if (toolOutput.isNotBlank()) {
+                                                                     response += "\n\n[Local Tool: ${proposal.toolName}]\n$toolOutput"
+                                                                 }
+                                                                 status = "Response complete. Executed read-only ASSIST tool '${proposal.toolName}'."
+                                                             } else {
+                                                                 pendingToolProposal = proposal
+                                                                 val actionType = when (proposal.toolName) {
+                                                                     "create_calendar_event" -> com.zalmoxis.app.security.ConsequentialActionType.SCHEDULE_CALENDAR
+                                                                     "draft_email" -> com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT
+                                                                     else -> com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER
+                                                                 }
+                                                                 pendingToolApproval = com.zalmoxis.app.security.ActionPreviewRequest(
+                                                                     actionType = actionType,
+                                                                     title = "Model proposed: ${proposal.toolName}",
+                                                                     destination = proposal.parameters["to"] ?: proposal.parameters["when"] ?: "Local Today",
+                                                                     payloadSummary = proposal.parameters.entries.joinToString(", ") { "${it.key}=${it.value}" },
+                                                                     scopeDescription = "${toolDef.tier.name} · ${proposal.toolName}",
+                                                                     expectedEffect = toolDef.description,
+                                                                     undoOrCompensatingAction = "Cancel or delete from Today / drafts",
+                                                                 )
+                                                                 status = "Model proposed '${proposal.toolName}'. Explicit user approval required before execution."
+                                                             }
+                                                         } else {
+                                                             status = "Response complete."
+                                                         }
+                                                     } catch (error: kotlinx.coroutines.CancellationException) {
+                                                         status = "Inference cancelled."
+                                                         throw error
+                                                     } catch (error: Exception) {
+                                                         status = error.message ?: "Inference failed."
+                                                     } finally {
                                                         withContext(Dispatchers.IO) { selectedImage?.delete() }
                                                         activeInferenceJob = null
                                                         busy = false
@@ -1505,6 +1701,45 @@ private fun ZalmoxisHome(
         )
     }
 
+    pendingToolApproval?.let { req ->
+        com.zalmoxis.app.ui.ActionPreviewDialog(
+            request = req,
+            onApproveAndExecute = { approval ->
+                val proposal = pendingToolProposal
+                pendingToolApproval = null
+                pendingToolProposal = null
+                if (proposal != null && proposal.toolName == "save_commitment") {
+                    scope.launch {
+                        val title = proposal.parameters["title"].orEmpty()
+                        if (title.isNotBlank()) {
+                            memoryCore.saveCommitment(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                proposal = CommitmentCaptureProposal(
+                                    title = title,
+                                    dueLabel = proposal.parameters["due"],
+                                    sourceType = CommitmentSourceType.EXPLICIT_CHAT,
+                                    explicitCapture = true,
+                                ),
+                            )
+                            commitmentsVersion += 1
+                            response += "\n\n[Approved Tool: save_commitment · digest ${approval.approvedPayloadHash.take(12)}]\nSaved to Today: $title"
+                            status = "Approved and saved commitment to Today."
+                        }
+                    }
+                } else if (proposal != null) {
+                    response += "\n\n[Approved Tool: ${proposal.toolName} · digest ${approval.approvedPayloadHash.take(12)}]\nParameters: ${proposal.parameters}"
+                    status = "Approved '${proposal.toolName}' with payload digest ${approval.approvedPayloadHash.take(12)}."
+                }
+            },
+            onDismiss = {
+                pendingToolApproval = null
+                pendingToolProposal = null
+                status = "Model tool proposal rejected by user."
+            },
+        )
+    }
+
     pendingDeleteModel?.let { model ->
         AlertDialog(
             onDismissRequest = { pendingDeleteModel = null },
@@ -1555,6 +1790,8 @@ private fun ZalmoxisHome(
 private fun CatalogDownloadCard(
     entry: ModelCatalogEntry,
     installed: Boolean,
+    recommended: Boolean = false,
+    compatible: Boolean = true,
     onInstalled: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -1592,7 +1829,16 @@ private fun CatalogDownloadCard(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(entry.displayName, style = MaterialTheme.typography.titleSmall)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(entry.displayName, style = MaterialTheme.typography.titleSmall)
+                when {
+                    recommended -> Text("RECOMMENDED", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                    !compatible -> Text("EXCEEDS RAM", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                }
+            }
             Text(
                 "${entry.summary} ${formatBytes(entry.sizeBytes)} · ${entry.minimumMemoryGb} GB RAM guidance · " +
                     "${entry.modalities.joinToString().replaceFirstChar { it.uppercase() }} · ${entry.licenseName}",
