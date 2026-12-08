@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../core/ingestion/src")))
 from memory_engine import MemoryEngine
 from ingestion_engine import DocumentIngestionEngine
+from federated_aggregator import FederatedAggregator
 
 
 class ZalmoxisServerHandler(http.server.BaseHTTPRequestHandler):
@@ -61,6 +62,24 @@ class ZalmoxisServerHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(200, result.to_dict())
             except Exception as e:
                 self._send_json(400, {"error": str(e)})
+
+        elif self.path == "/federated/submit":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                res = self.server.federated_aggregator.submit_delta(data["adapter_id"], data["delta"])
+                self._send_json(200, res)
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
+
+        elif self.path == "/federated/checkpoint":
+            try:
+                data = json.loads(body.decode("utf-8"))
+                ckpt = self.server.federated_aggregator.publish_checkpoint(
+                    data["adapter_id"], int(data.get("version_code", 1))
+                )
+                self._send_json(200, ckpt)
+            except Exception as e:
+                self._send_json(400, {"error": str(e)})
         else:
             self._send_json(404, {"error": "Endpoint not found"})
 
@@ -82,6 +101,7 @@ class ZalmoxisServer(http.server.HTTPServer):
         super().__init__((host, port), ZalmoxisServerHandler)
         self.memory_engine = MemoryEngine(":memory:")
         self.ingestion_engine = DocumentIngestionEngine()
+        self.federated_aggregator = FederatedAggregator()
 
 
 def start_server_in_thread(host: str = "127.0.0.1", port: int = 0) -> tuple[ZalmoxisServer, threading.Thread]:

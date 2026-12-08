@@ -2,7 +2,22 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/air-cognitive-engine-port` (reconciled `execution-ledger.json` + final completion modules)
+**Commit hash at time of this entry:** `feat/multimodal-fusion-and-federated` (based on `89b3610`)
+
+## 2026-12-08 — Track 1 (Multimodal Sensor Fusion) & Track 2 (Privacy-Preserving Edge Federated Learning)
+
+### What changed
+1. **Track 1 (`MultimodalContextFusionEngine.kt`):**
+   - Added opt-in, disabled-by-default `MultimodalContextFusionEngine` combining VAD audio gating, frame-change detection, and device state signals (`calendar`, `commute`, `activeApp`).
+   - Integrated `ThermalBatteryGovernor`, volatile buffer wiping (`fill(0)`), `ActionPreviewRequest` gating, and `OfflineAuditLog` recording.
+2. **Track 2 (`LocalPreferenceTrainer.kt`, `FederatedDeltaPackager.kt`, `server/src/federated_aggregator.py`, `bridge/src/federated_aggregator.mjs`):**
+   - Added `LocalPreferenceTrainer` + `IdlePreferenceTrainingWorker` (`requiresCharging = true`, `requiresDeviceIdle = true`).
+   - Added `FederatedDeltaPackager` with L2 norm clipping, Laplacian differential privacy noise, `EgressGuardPolicy` URL validation, and `NectarLinkCryptoPolicy` E2EE envelopes.
+   - Added `/federated/submit` and `/federated/checkpoint` aggregation endpoints in `ZalmoxisServer` and `bridge/src/federated_aggregator.mjs`.
+3. **Tests (`MultimodalFusionAndFederatedTest.kt`, `server/tests/test_federated_aggregator.py`):**
+   - Verified thermal/battery throttling, fail-closed gating, volatile buffer zeroing, DP clipping/noise, E2EE round-trip, and server FedAvg checkpointing.
+
+---
 
 ## 2026-12-08 — Final Software Completion & Execution Ledger Reconciliation
 
