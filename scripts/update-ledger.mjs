@@ -907,6 +907,85 @@ updateItem("phase-2.5-device", "phase-2.5-device.014", 95, {
   result: "android ScopedDelegationPolicy.recordOutcome + ScopedDelegationEngineTest.kt: distinguishes authorization from execution success."
 });
 
+// Phase 4 Device-Cloud Bridge (2026-12-08)
+updateItem("phase-4-bridge", "phase-4-bridge.006", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android EcoAgentPlanner.kt + AgentBridgeWorkspace.kt: cloud planning / local-only execution split wired."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.007", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android PreUnderstandingModule + BridgeRoutingEngineTest.kt: secret redaction & line deduplication before cloud escalation."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.008", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ProviderRouter.kt + AgentBridgeWorkspace.kt: privacy/offline/image-aware provider selection."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.009", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android MercuryFallbackChain + BridgeRoutingEngineTest.kt: ordered failover to local on-device inference."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.010", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "android AgentBridgeWorkspace.kt: user-visible escalation status and local-only override notice."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.011", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android TokenBudgetManager + AgentBridgeWorkspace.kt: daily cloud token budget enforcement & UI stats."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.012", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android PromptCachePolicy + BridgeRoutingEngineTest.kt: 0.1x cache hit / 1.25x cache write pricing."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.013", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android AgentBridgeWorkspace.kt: offline tasks stay LOCAL_ONLY without network calls."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.014", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android BridgeRoutingLog + AgentBridgeWorkspace.kt: content-free routing observability log."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.015", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "bridge/src/tealkit_headless.mjs + tealkit.test.mjs: Tealkit headless outbound queue."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.016", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "bridge/src/tealkit_headless.mjs + tealkit.test.mjs: outbound-only relay enforcement."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.017", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "bridge/src/tealkit_headless.mjs + tealkit.test.mjs: channel-agnostic envelope normalization."
+});
+
+updateItem("phase-4-bridge", "phase-4-bridge.019", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android NectarLinkCryptoPolicy + AgentBridgeWorkspace.kt + bridge nectarlink.test.mjs: AES-256-GCM E2EE wired."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);

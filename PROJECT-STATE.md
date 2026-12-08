@@ -2,7 +2,20 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-2-5-scoped-delegation` (based on `5f6bf85`)
+**Commit hash at time of this entry:** `feat/phase-4-device-cloud-bridge` (based on `ce1cdf7`)
+
+## 2026-12-08 — Phase 4 Device-Cloud Bridge (EcoAgent, Pre-Understanding, Mercury Fallback, NectarLink E2EE & Tealkit)
+
+### What changed
+1. **Bridge Routing & Pre-Understanding (`BridgeRoutingEngine.kt`, `AgentBridgeWorkspace.kt`):**
+   - Implemented `PreUnderstandingModule` (deduplication + secret redaction), `PromptCachePolicy` (`0.1x`/`1.25x`), `MercuryFallbackChain`, and `BridgeRoutingLog`.
+   - Wired `EcoAgentPlanner`, `TokenBudgetManager`, `NectarLinkCryptoPolicy` (AES-256-GCM toggle), and `BridgeRoutingLog` into `AgentBridgeWorkspace`.
+2. **Tealkit Headless Mode (`bridge/src/tealkit_headless.mjs`, `bridge/mcp-server/tests/tealkit.test.mjs`):**
+   - Implemented outbound-only `TealkitHeadlessQueue` and channel-agnostic `normalizeChannelEnvelope`.
+3. **Tests (`BridgeRoutingEngineTest.kt`, `tealkit.test.mjs`, `PHASE-4-BRIDGE-VALIDATION.md`):**
+   - Verified Android unit tests + debug APK build + 11/11 Node bridge tests.
+
+---
 
 ## 2026-12-08 — Phase 2.5 Scoped Delegation & Deterministic Policy Engine
 
