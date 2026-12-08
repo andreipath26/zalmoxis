@@ -130,7 +130,7 @@ internal fun V2Navigation(
                     Box(
                         modifier = Modifier
                             .background(if (active) Color(0xFF25341B) else Color.Transparent, RoundedCornerShape(30.dp))
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
                     ) {
                         V2Icon(glyph, modifier = Modifier.size(22.dp), tint = if (active) ZalmoxisV2.accent else ZalmoxisV2.muted)
                     }
@@ -139,6 +139,8 @@ internal fun V2Navigation(
                         color = if (active) ZalmoxisV2.accent else ZalmoxisV2.muted,
                         style = MaterialTheme.typography.labelSmall,
                         maxLines = 1,
+                        softWrap = false,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
             }

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -72,18 +73,24 @@ import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private val incomingShare = mutableStateOf<String?>(null)
+    private val incomingQuickAction = mutableStateOf<String?>(null)
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingShare.value = AgentBridgeHandoff.extractIncoming(intent)
+        incomingQuickAction.value = intent.getStringExtra("zalmoxis_quick_action")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         incomingShare.value = AgentBridgeHandoff.extractIncoming(intent)
-        window.statusBarColor = ZalmoxisDarkColors.background.toArgb()
-        window.navigationBarColor = ZalmoxisDarkColors.background.toArgb()
+        incomingQuickAction.value = intent?.getStringExtra("zalmoxis_quick_action")
+        @Suppress("DEPRECATION")
+        run {
+            window.statusBarColor = ZalmoxisDarkColors.background.toArgb()
+            window.navigationBarColor = ZalmoxisDarkColors.background.toArgb()
+        }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -96,6 +103,8 @@ class MainActivity : ComponentActivity() {
                 ) { ZalmoxisHome(
                     incomingSharedText = incomingShare.value,
                     onSharedTextHandled = { incomingShare.value = null },
+                    incomingQuickAction = incomingQuickAction.value,
+                    onQuickActionHandled = { incomingQuickAction.value = null },
                 ) }
             }
         }
@@ -138,6 +147,8 @@ private enum class HomeTab(val title: String) {
 private fun ZalmoxisHome(
     incomingSharedText: String?,
     onSharedTextHandled: () -> Unit,
+    incomingQuickAction: String? = null,
+    onQuickActionHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1268,51 +1279,47 @@ private fun ZalmoxisHome(
             }
         }
         if (selectedTab == HomeTab.CHAT) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                Text("Offline dictation:", style = MaterialTheme.typography.labelSmall)
-                androidx.compose.foundation.layout.Box {
-                    TextButton(
-                        enabled = !speechActive,
-                        onClick = { dictationMenuExpanded = true },
-                    ) { Text(dictationLanguageLabel) }
-                    DropdownMenu(
-                        expanded = dictationMenuExpanded,
-                        onDismissRequest = { dictationMenuExpanded = false },
-                    ) {
-                        dictationOptions.forEach { (tag, label) ->
-                            DropdownMenuItem(
-                                text = { Text(label) },
-                                onClick = {
-                                    dictationLanguage = tag
-                                    speechPreferences.edit().putString("dictation_language", tag).apply()
-                                    dictationMenuExpanded = false
-                                    status = "Dictation language set to $label. Retry the microphone."
-                                },
-                            )
-                        }
-                    }
-                }
-            }
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = ZalmoxisV2.background,
                 tonalElevation = 0.dp,
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val secPrefsBar = remember(context) { context.getSharedPreferences("zalmoxis_security", Context.MODE_PRIVATE) }
                     var barPersona by remember {
                         mutableStateOf(secPrefsBar.getString("active_persona", com.zalmoxis.app.skills.SkillPersona.FRIDAY.name) ?: com.zalmoxis.app.skills.SkillPersona.FRIDAY.name)
                     }
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
+                        androidx.compose.foundation.layout.Box {
+                            TextButton(
+                                enabled = !speechActive,
+                                onClick = { dictationMenuExpanded = true },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                            ) { Text("Mic: $dictationLanguageLabel", style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                            DropdownMenu(
+                                expanded = dictationMenuExpanded,
+                                onDismissRequest = { dictationMenuExpanded = false },
+                            ) {
+                                dictationOptions.forEach { (tag, label) ->
+                                    DropdownMenuItem(
+                                        text = { Text(label) },
+                                        onClick = {
+                                            dictationLanguage = tag
+                                            speechPreferences.edit().putString("dictation_language", tag).apply()
+                                            dictationMenuExpanded = false
+                                            status = "Dictation language set to $label. Retry the microphone."
+                                        },
+                                    )
+                                }
+                            }
+                        }
                         listOf(
                             com.zalmoxis.app.skills.SkillPersona.FRIDAY,
                             com.zalmoxis.app.skills.SkillPersona.DUME,
@@ -1325,27 +1332,43 @@ private fun ZalmoxisHome(
                                     secPrefsBar.edit().putString("active_persona", p.name).apply()
                                     status = "Persona: ${p.name} (${p.roleDescription})"
                                 },
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                             ) {
                                 Text(
                                     if (active) "● ${p.name}" else p.name,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (active) MaterialTheme.colorScheme.primary else ZalmoxisV2.muted,
+                                    maxLines = 1,
                                 )
+                            }
+                        }
+                        if (priorTurns.isNotEmpty()) {
+                            TextButton(
+                                onClick = {
+                                    val compacted = com.zalmoxis.app.expansion.ThreadCompactor.compactForNewThread(priorTurns)
+                                    priorTurns = emptyList()
+                                    activePrompt = ""
+                                    response = ""
+                                    prompt = compacted
+                                    status = "Compacted thread into fresh context (ProjectContextFirewall active)."
+                                },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                            ) {
+                                Text("Compact", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
                             }
                         }
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                     ) {
-                        Button(
+                        androidx.compose.material3.IconButton(
                             onClick = { imagePicker.launch(arrayOf("image/*")) },
                             enabled = modelName != null && !busy,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
-                        ) { V2Icon("Attach", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimary) }
-                        Button(
+                            modifier = Modifier.size(40.dp),
+                        ) { V2Icon("Attach", modifier = Modifier.size(20.dp), tint = if (modelName != null && !busy) MaterialTheme.colorScheme.onSurface else ZalmoxisV2.muted) }
+                        androidx.compose.material3.IconButton(
                             onClick = {
                                 if (speechActive) {
                                     speechInput?.cancel()
@@ -1361,12 +1384,12 @@ private fun ZalmoxisHome(
                                 }
                             },
                             enabled = !busy,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+                            modifier = Modifier.size(40.dp),
                         ) {
                             V2Icon(
                                 if (speechActive) "Stop" else "Microphone",
                                 modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onPrimary,
+                                tint = if (speechActive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                             )
                         }
                         OutlinedTextField(
@@ -1375,8 +1398,10 @@ private fun ZalmoxisHome(
                             modifier = Modifier.weight(1f),
                             placeholder = {
                                 Text(
-                                    if (modelName == null) "Try 25 + 17, 5 km to miles, or Remind me to…"
-                                    else "Ask Zalmoxis or capture a commitment…"
+                                    if (modelName == null) "Ask or capture a commitment…"
+                                    else "Ask Zalmoxis…",
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 )
                             },
                             enabled = !busy && !speechActive,
@@ -1384,6 +1409,8 @@ private fun ZalmoxisHome(
                             singleLine = false,
                         )
                                 Button(
+                                    modifier = Modifier.size(44.dp),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
                                     onClick = {
                                         val selectedImage = imageFile
                                         val submitted = prompt.trim().ifEmpty {
@@ -1721,6 +1748,10 @@ private fun ZalmoxisHome(
                                                      val cloudSettings = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
                                                      if (!cloudSettings.enabled) {
                                                          status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
+                                                         return@Button
+                                                     }
+                                                     if (submitted.contains("Confidential", ignoreCase = true)) {
+                                                         status = "Blocked by ConfidentialContactGuard: prompts marked Confidential stay local-only."
                                                          return@Button
                                                      }
                                                      if (activePrompt.isNotBlank()) {

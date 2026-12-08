@@ -140,9 +140,11 @@ internal class LocalMemoryCore(context: Context) :
         }
         if (oldVersion < 5 && newVersion >= 5) {
             createV5Tables(db)
-            db.execSQL(
-                "INSERT INTO memory_fts(node_id, content) SELECT id, content FROM memory_nodes WHERE status='active'"
-            )
+            runCatching {
+                db.execSQL(
+                    "INSERT INTO memory_fts(node_id, content) SELECT id, content FROM memory_nodes WHERE status='active'"
+                )
+            }
         }
         if (oldVersion > newVersion || newVersion > 5) {
             error("Unsupported memory database migration from $oldVersion to $newVersion")
@@ -150,9 +152,21 @@ internal class LocalMemoryCore(context: Context) :
     }
 
     private fun createV5Tables(db: SQLiteDatabase) {
-        db.execSQL(
-            "CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(node_id UNINDEXED, content)"
-        )
+        try {
+            db.execSQL(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(node_id UNINDEXED, content)"
+            )
+        } catch (_: Exception) {
+            try {
+                db.execSQL(
+                    "CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts4(node_id, content)"
+                )
+            } catch (_: Exception) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS memory_fts (node_id TEXT PRIMARY KEY NOT NULL, content TEXT NOT NULL)"
+                )
+            }
+        }
     }
 
     private fun createV4Tables(db: SQLiteDatabase) {
@@ -453,12 +467,14 @@ internal class LocalMemoryCore(context: Context) :
             put("updated_at", nowMs)
         }
         db.insertWithOnConflict("memory_embeddings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
-        db.delete("memory_fts", "node_id=?", arrayOf(nodeId))
-        val ftsCv = ContentValues().apply {
-            put("node_id", nodeId)
-            put("content", text)
+        runCatching {
+            db.delete("memory_fts", "node_id=?", arrayOf(nodeId))
+            val ftsCv = ContentValues().apply {
+                put("node_id", nodeId)
+                put("content", text)
+            }
+            db.insert("memory_fts", null, ftsCv)
         }
-        db.insert("memory_fts", null, ftsCv)
     }
 
     suspend fun searchFts(
@@ -472,37 +488,73 @@ internal class LocalMemoryCore(context: Context) :
         if (cleaned.isEmpty()) return@withContext emptyList()
         val ftsQuery = cleaned.split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString(" OR ") { "$it*" }
         val result = mutableListOf<MemoryNode>()
-        readableDatabase.rawQuery(
-            """
-            SELECT n.id, n.layer, n.scope_user, n.scope_client, n.content, n.confidence,
-                   n.source_type, n.source_uri, n.provenance_sha256, n.status,
-                   n.superseded_by, n.created_at, n.last_confirmed_at, n.revision
-            FROM memory_fts f
-            JOIN memory_nodes n ON n.id = f.node_id
-            WHERE memory_fts MATCH ? AND n.scope_user=? AND n.scope_client=? AND n.status='active'
-            LIMIT ?
-            """.trimIndent(),
-            arrayOf(ftsQuery, userId, clientId, limit.toString()),
-        ).use { cursor ->
-            while (cursor.moveToNext()) {
-                result.add(
-                    MemoryNode(
-                        id = cursor.getString(0),
-                        layer = cursor.getString(1),
-                        scopeUser = cursor.getString(2),
-                        scopeClient = cursor.getString(3),
-                        content = cursor.getString(4),
-                        confidence = cursor.getDouble(5),
-                        sourceType = cursor.getString(6),
-                        sourceUri = if (cursor.isNull(7)) null else cursor.getString(7),
-                        provenanceSha256 = cursor.getString(8),
-                        status = cursor.getString(9),
-                        supersededBy = if (cursor.isNull(10)) null else cursor.getString(10),
-                        createdAt = cursor.getLong(11),
-                        lastConfirmedAt = cursor.getLong(12),
-                        revision = cursor.getInt(13),
+        try {
+            readableDatabase.rawQuery(
+                """
+                SELECT n.id, n.layer, n.scope_user, n.scope_client, n.content, n.confidence,
+                       n.source_type, n.source_uri, n.provenance_sha256, n.status,
+                       n.superseded_by, n.created_at, n.last_confirmed_at, n.revision
+                FROM memory_fts f
+                JOIN memory_nodes n ON n.id = f.node_id
+                WHERE memory_fts MATCH ? AND n.scope_user=? AND n.scope_client=? AND n.status='active'
+                LIMIT ?
+                """.trimIndent(),
+                arrayOf(ftsQuery, userId, clientId, limit.toString()),
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    result.add(
+                        MemoryNode(
+                            id = cursor.getString(0),
+                            layer = cursor.getString(1),
+                            scopeUser = cursor.getString(2),
+                            scopeClient = cursor.getString(3),
+                            content = cursor.getString(4),
+                            confidence = cursor.getDouble(5),
+                            sourceType = cursor.getString(6),
+                            sourceUri = if (cursor.isNull(7)) null else cursor.getString(7),
+                            provenanceSha256 = cursor.getString(8),
+                            status = cursor.getString(9),
+                            supersededBy = if (cursor.isNull(10)) null else cursor.getString(10),
+                            createdAt = cursor.getLong(11),
+                            lastConfirmedAt = cursor.getLong(12),
+                            revision = cursor.getInt(13),
+                        )
                     )
-                )
+                }
+            }
+        } catch (_: Exception) {
+            val likePattern = "%${cleaned.split(Regex("\\s+")).first()}%"
+            readableDatabase.rawQuery(
+                """
+                SELECT id, layer, scope_user, scope_client, content, confidence,
+                       source_type, source_uri, provenance_sha256, status,
+                       superseded_by, created_at, last_confirmed_at, revision
+                FROM memory_nodes
+                WHERE scope_user=? AND scope_client=? AND status='active' AND content LIKE ?
+                LIMIT ?
+                """.trimIndent(),
+                arrayOf(userId, clientId, likePattern, limit.toString()),
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    result.add(
+                        MemoryNode(
+                            id = cursor.getString(0),
+                            layer = cursor.getString(1),
+                            scopeUser = cursor.getString(2),
+                            scopeClient = cursor.getString(3),
+                            content = cursor.getString(4),
+                            confidence = cursor.getDouble(5),
+                            sourceType = cursor.getString(6),
+                            sourceUri = if (cursor.isNull(7)) null else cursor.getString(7),
+                            provenanceSha256 = cursor.getString(8),
+                            status = cursor.getString(9),
+                            supersededBy = if (cursor.isNull(10)) null else cursor.getString(10),
+                            createdAt = cursor.getLong(11),
+                            lastConfirmedAt = cursor.getLong(12),
+                            revision = cursor.getInt(13),
+                        )
+                    )
+                }
             }
         }
         result

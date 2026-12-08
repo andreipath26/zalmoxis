@@ -39,8 +39,19 @@ internal object AgentBridgeHandoff {
     }
 
     fun extractIncoming(intent: Intent?): String? {
-        if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return null
-        val body = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
-        return body.takeIf { it.isNotBlank() && it.length <= MAX_MESSAGE_LENGTH }
+        if (intent?.action != Intent.ACTION_SEND) return null
+        val mime = intent.type?.lowercase().orEmpty()
+        val textExtra = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
+        if (!textExtra.isNullOrBlank()) {
+            return textExtra.take(MAX_MESSAGE_LENGTH)
+        }
+        if (mime == "application/pdf" || mime.startsWith("image/")) {
+            @Suppress("DEPRECATION")
+            val streamUri = intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
+            if (streamUri != null) {
+                return "[Shared $mime] $streamUri".take(MAX_MESSAGE_LENGTH)
+            }
+        }
+        return null
     }
 }

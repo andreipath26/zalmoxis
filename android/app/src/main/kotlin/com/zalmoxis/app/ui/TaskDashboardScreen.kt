@@ -656,8 +656,15 @@ internal fun TaskDashboardScreen(
                                     onStatus("Selected cloud provider: ${kind.displayName} (${kind.defaultModel}).")
                                 },
                                 modifier = Modifier.weight(1f),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                             ) {
-                                Text(if (selected) "✓ ${kind.displayName}" else kind.displayName, style = MaterialTheme.typography.labelSmall)
+                                Text(
+                                    if (selected) "✓ ${kind.displayName}" else kind.displayName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                )
                             }
                         }
                     }
