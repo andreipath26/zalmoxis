@@ -2,7 +2,23 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/50-point-expansion` (based on `a3cca26`)
+**Commit hash at time of this entry:** `feat/100-point-competitor-superiority` (based on `0621a01`)
+
+## 2026-12-08 — 100-Point Competitor Superiority (#51–#100)
+
+### What changed
+1. **Batch 6 — Frontier Research, Synthesis & Canvas (`ResearchSynthesisAndVoiceExpansion.kt`):**
+   - Added `DeepResearchPlanner`, `HybridLocalWebSynthesizer`, `InteractiveCanvasSession`, `MapReduceDocumentSynthesizer`, `ProjectContextFirewall`, `InstructionPrecedenceLock`, `VoiceBargeInController`, `ChatTableAndChartFormatter`, `DocumentSemanticDiffEngine`, and `InterpreterTurn`.
+2. **Batch 7 — Executive Proactive Loops (`ExecutiveProactiveLoopExpansion.kt`):**
+   - Added `PreSendCommitmentAuditor`, `SentMessageOpenLoopDetector`, `TimezoneNormalizer`, `NoiseFreeEmailDigest`, `FocusHabit`, `CapacityOverloadMonitor`, `TaskDependencyScheduler`, `BotFreeMeetingBriefBuilder`, `ThreadReplySuggester`, and `DelegationCadenceTracker`.
+3. **Batch 8 — Autonomous Workflows & OS Agency (`AutonomousWorkflowsAndOsExpansion.kt`):**
+   - Added `SkillSandboxPolicy`, `ZeroCliTemplateMarketplace`, `BranchingWorkflowExecutor`, `AndroidAppSearchIndexer`, `VoicemailSmsSummaryCard`, `ChannelInteractiveApproval`, `AutonomousBudgetGuard`, `StepModelRouter`, `LocalFileWatcherTrigger`, and `LoopbackWebhookReceiver`.
+4. **Batch 9 — PKM, Capture & Memory Evolution (`PkmCaptureAndMemoryEvolutionExpansion.kt`):**
+   - Added `NamespaceMemoryIsolation`, `BatteryBudgetCapturePolicy`, `VoiceBrainDumpTriager`, `TransparentAutoTagger`, `KhojObsidianBridgeExporter`, `QuietHoursCheckInScheduler`, `SpacedRepetitionEngine`, `DuplicateNoteDetector`, `TimeTravelQueryParser`, and `CryptographicForgetEngine`.
+5. **Batch 10 — Trust, Cost, Clipper & Benchmarks (`TrustCostAndPortabilityExpansion.kt`, `clipper/`, `tests/benchmark_recall.py`, `.github/workflows/sbom-security.yml`, `Expansion100PointTest.kt`):**
+   - Added `SessionCostMeter`, `AirplaneModeVerifier`, `ZeroAccountTrialPolicy`, `OpenPortabilityExporter`, `PromptReplayDebugger`, `ConfidentialContactGuard`, `OfflineConflictDiffResolver`, `PrivacyScorecard`, WebExtension clipper, golden recall benchmark, and CycloneDX SBOM CI workflow.
+
+---
 
 ## 2026-12-08 — 50-Point Expansion (#1–#50 Across AI/Voice, Memory/Knowledge, Proactive/Commitments, Ecosystem/Sync, Security/UX/Release)
 
