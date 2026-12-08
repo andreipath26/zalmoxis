@@ -2,7 +2,19 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-6-security-hardening` (based on `1b637c7`)
+**Commit hash at time of this entry:** `feat/phase-7-8-9-platform-and-launch` (based on `fc7af2c`)
+
+## 2026-12-08 — Phases 7, 8 & 9 (Beta Diagnostics, Staged OTA, Cross-Platform KMP Contracts, PWA Workbench & Defense Air-Gap)
+
+### What changed
+1. **Phase 7 Launch Readiness (`BetaFeedbackExporter.kt`, `TaskDashboardScreen.kt`, `ota/verify_ota.py`):**
+   - Added PII-free local diagnostic JSON exporter and **Generate Beta Diagnostic Report** button in `TaskDashboardScreen`.
+   - Added deterministic staged rollout bucketing (`is_device_in_rollout_bucket`) and multi-client release selection (`select_client_release`) in `ota/verify_ota.py`.
+2. **Phase 8 & 9 Platform & Defense (`PlatformContracts.kt`, `pwa/index.html`, `Phase789PlatformTest.kt`):**
+   - Implemented `HardwareBackendSelector`, `StorageAgnosticMemoryPort`, `MemoryFederationSync`, `DeploymentProfile`, `CrossPlatformSkillRegistry`, and `DefenseAirGapProfile`.
+   - Upgraded `pwa/index.html` into an offline-capable Browser Workbench PWA.
+
+---
 
 ## 2026-12-08 — Phase 6 Security Hardening (Taint/SSRF Guard, Secrets Vault, Aletheia, OWASP MASVS & Anti-Pattern Suite)
 

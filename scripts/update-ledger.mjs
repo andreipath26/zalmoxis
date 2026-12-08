@@ -1144,6 +1144,85 @@ updateItem("phase-6-security", "phase-6-security.022", 95, {
   result: "docs/qa/PHASE-6-SECURITY-ACCEPTANCE.md: formal security acceptance report."
 });
 
+// Phases 7, 8 & 9 (2026-12-08)
+updateItem("phase-7-launch", "phase-7-launch.008", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "android BetaFeedbackExporter.kt + TaskDashboardScreen.kt: local PII-free beta diagnostic JSON exporter."
+});
+
+updateItem("phase-7-launch", "phase-7-launch.017", 85, {
+  type: "test",
+  commit: "HEAD",
+  result: "ota/verify_ota.py + test_ota_pipeline.py: deterministic staged rollout bucketing."
+}, ["Live Play/GitHub Release signing secrets required for production rollout"]);
+
+updateItem("phase-7-launch", "phase-7-launch.018", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android CrossPlatformSkillRegistry + Phase789PlatformTest.kt: signed/checksummed skill manifest registry."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.004", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "pwa/index.html + sw.js + manifest.json: offline-capable Browser Workbench PWA."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.007", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android HardwareBackendSelector + Phase789PlatformTest.kt: adaptive backend selection."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.008", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android MemoryFederationSync + Phase789PlatformTest.kt: revision/SHA-256 delta sync."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.009", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android StorageAgnosticMemoryPort: storage-agnostic memory contract."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.012", 90, {
+  type: "source",
+  commit: "HEAD",
+  result: "pwa/index.html: Browser Workbench with offline notes, instant math, and local server health check."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.013", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android CrossPlatformSkillRegistry + Phase789PlatformTest.kt."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.014", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DeploymentProfile (SOLO_PERSONAL / FIELD_OFFLINE / TEAM_MANAGED) + Phase789PlatformTest.kt."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.015", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DeploymentProfile.TEAM_MANAGED + Phase789PlatformTest.kt."
+});
+
+updateItem("phase-8-cross-platform", "phase-8-cross-platform.016", 90, {
+  type: "test",
+  commit: "HEAD",
+  result: "ota/verify_ota.py select_client_release + test_ota_pipeline.py: multi-client update selection."
+});
+
+updateItem("phase-9-defense", "phase-9-defense.005", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android DefenseAirGapProfile + Phase789PlatformTest.kt: air-gapped compliance verification."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);

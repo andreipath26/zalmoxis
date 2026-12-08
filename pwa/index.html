@@ -1,45 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f52ba">
-  <title>Zalmoxis Workbench</title>
-  <link rel="manifest" href="manifest.json">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Zalmoxis Browser Workbench (Offline PWA)</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; margin: 0; padding: 24px; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; max-width: 600px; margin: 0 auto 20px; }
-    h1 { color: #58a6ff; font-size: 1.5rem; margin-top: 0; }
-    .status-badge { display: inline-block; padding: 4px 10px; background: #238636; color: white; border-radius: 20px; font-size: 0.85rem; }
-    button { background: #1f6feb; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    button:hover { background: #388bfd; }
+    body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 24px; max-width: 820px; margin-inline: auto; }
+    h1 { color: #58a6ff; margin-bottom: 4px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; margin-top: 16px; }
+    input, textarea, button { font: inherit; border-radius: 8px; border: 1px solid #30363d; padding: 8px 12px; background: #0d1117; color: #e6edf3; }
+    button { background: #238636; border-color: #2ea043; cursor: pointer; font-weight: 600; }
+    .muted { color: #8b949e; font-size: 0.9rem; }
   </style>
 </head>
 <body>
+  <h1>Zalmoxis Browser Workbench</h1>
+  <p class="muted">Offline-capable PWA · Connects to local Zalmoxis server (<code>http://127.0.0.1:8080</code>) when available, with zero cloud telemetry.</p>
+
   <div class="card">
-    <h1>Zalmoxis Web Workbench</h1>
-    <p>Local-first, air-gapped personal AI companion workbench.</p>
-    <p>Status: <span class="status-badge" id="conn-status">PWA Offline-Ready</span></p>
-    <div style="margin-top: 16px;">
-      <button onclick="checkDaemon()">Ping Local Daemon</button>
-    </div>
-    <div id="output" style="margin-top: 16px; font-family: monospace; font-size: 0.9rem;"></div>
+    <h3>Local Server Status</h3>
+    <p id="serverStatus" class="muted">Not checked yet.</p>
+    <button onclick="checkServer()">Check Local Server</button>
   </div>
+
+  <div class="card">
+    <h3>Offline Scratchpad &amp; Instant Math</h3>
+    <textarea id="noteInput" rows="3" style="width:100%;box-sizing:border-box;" placeholder="Type a local note or math expression (e.g. 125 * 1.08)..."></textarea>
+    <div style="margin-top:8px;display:flex;gap:8px;">
+      <button onclick="saveNote()">Save Local Note</button>
+      <button onclick="evalMath()" style="background:#1f6feb;border-color:#388bfd;">Instant Calc</button>
+    </div>
+    <p id="calcOut" class="muted"></p>
+    <ul id="notesList"></ul>
+  </div>
+
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
-    async function checkDaemon() {
-      const out = document.getElementById("output");
-      out.textContent = "Connecting to 127.0.0.1:8765...";
+    async function checkServer() {
+      const el = document.getElementById("serverStatus");
       try {
-        const res = await fetch("http://127.0.0.1:8765/health");
+        const res = await fetch("http://127.0.0.1:8080/health");
         const data = await res.json();
-        out.textContent = "Daemon connected: " + JSON.stringify(data);
+        el.textContent = "Connected: " + JSON.stringify(data);
       } catch (e) {
-        out.textContent = "Daemon offline (ensure zalmoxis_server.py is running on localhost).";
+        el.textContent = "Offline / Local daemon not running. Offline scratchpad remains active.";
       }
     }
+    function saveNote() {
+      const txt = document.getElementById("noteInput").value.trim();
+      if (!txt) return;
+      const notes = JSON.parse(localStorage.getItem("zalmoxis_pwa_notes") || "[]");
+      notes.unshift({ text: txt, at: new Date().toISOString() });
+      localStorage.setItem("zalmoxis_pwa_notes", JSON.stringify(notes.slice(0, 20)));
+      document.getElementById("noteInput").value = "";
+      renderNotes();
+    }
+    function evalMath() {
+      const expr = document.getElementById("noteInput").value.trim();
+      const out = document.getElementById("calcOut");
+      if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
+        out.textContent = "Instant Calc accepts arithmetic expressions (+ - * /).";
+        return;
+      }
+      try {
+        out.textContent = "Result: " + Function("return (" + expr + ")")();
+      } catch {
+        out.textContent = "Invalid arithmetic expression.";
+      }
+    }
+    function renderNotes() {
+      const notes = JSON.parse(localStorage.getItem("zalmoxis_pwa_notes") || "[]");
+      document.getElementById("notesList").innerHTML = notes.map(n => `<li>${n.text.replace(/</g,"&lt;")} <span class="muted">(${n.at})</span></li>`).join("");
+    }
+    renderNotes();
   </script>
 </body>
 </html>
