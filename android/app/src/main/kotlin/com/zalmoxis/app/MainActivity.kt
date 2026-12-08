@@ -1175,7 +1175,7 @@ private fun ZalmoxisHome(
                             value = prompt,
                             onValueChange = { prompt = it },
                             modifier = Modifier.weight(1f),
-                            placeholder = { Text("Ask Zalmoxis…") },
+                            placeholder = { Text(if (modelName == null) "Try 25 + 17 or 5 km to miles" else "Ask Zalmoxis…") },
                             enabled = !busy && !speechActive,
                             maxLines = 3,
                             singleLine = false,
@@ -1196,7 +1196,7 @@ private fun ZalmoxisHome(
                                                 selectedTab = HomeTab.RESEARCH
                                             } else {
                                                 // 1. Tier 1 Instant Skills Check (D.U.M.-E)
-                                                val instant = com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted)
+                                                val instant = if (selectedImage == null) com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted) else null
                                                 if (instant != null) {
                                                     if (activePrompt.isNotBlank()) {
                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
@@ -1208,6 +1208,11 @@ private fun ZalmoxisHome(
                                                     metrics = "Instant Skill: ${instant.skillName} · Execution: ${instant.executionTimeMs} ms · 0 tokens"
                                                     status = "Executed deterministically via Tier 1 Instant Skill."
                                                     busy = false
+                                                    return@Button
+                                                }
+
+                                                if (session == null) {
+                                                    status = "This request needs a local model. Open Models for general chat, or try a calculation, conversion, or date question here."
                                                     return@Button
                                                 }
 
@@ -1251,8 +1256,7 @@ private fun ZalmoxisHome(
                                             }
                                         }
                                     },
-                                    enabled = (modelName != null || researchTopicFromChat(prompt) != null) &&
-                                        (prompt.isNotBlank() || imageFile != null) && !busy,
+                                    enabled = (prompt.isNotBlank() || imageFile != null) && !busy,
                                 ) {
                                     V2Icon("Send", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimary)
                                 }
