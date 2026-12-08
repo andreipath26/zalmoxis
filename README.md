@@ -48,6 +48,55 @@ The project combines six main experiences: **Today, Chat, Voice, Knowledge, Mode
 
 Zalmoxis does **not** claim to be a fully autonomous phone-controlling agent. Remote inputs do not receive blanket permission to read your files, operate Android, or write to Knowledge.
 
+## Exhaustive Capability Inventory
+
+### 1. Proactive Executive Agency, Commitments & Life-OS
+- **Today Commitment Engine (`Commitments.kt`):** Captures explicit/implicit commitments with SHA-256 provenance, duplicate/conflict detection, ranking, confirm/complete/snooze/delete flows, and SQLite persistence.
+- **Multi-Item Brain Dump (`CommitmentEngine.parseBrainDump`, `VoiceBrainDumpTriager`):** Converts unstructured text or voice rambles (`"brain dump:"`, `"tasks:"`, `"todo:"`) into structured *Tasks*, *Events*, *Waiting-On*, and *Notes*.
+- **Focus Time-Block Planner (`FocusTimePlanner.planDay`):** Auto-schedules top-ranked open commitments into non-overlapping focus blocks with `"plan my day"` / `"focus schedule"` Chat triggers, `FocusTimerController`, and `CommuteBufferPlanner`.
+- **1-Tap Follow-Up Drafts (`TodayScreen.kt`):** Routes commitment follow-ups through `ActionPreviewDialog` (`CREATE_EMAIL_DRAFT`) to `EmailDraftingSkill` and `Intent.ACTION_SENDTO` (local draft only, no auto-send).
+- **Executive Loops (`ProactiveCommitmentsExpansion.kt`, `ExecutiveProactiveLoopExpansion.kt`, `LifeOsProactiveFeatures.kt`):**
+  - `NotificationCommitmentExtractor` (opt-in local notification parsing), `CalendarContractSyncAdapter`, `RecurrenceRuleEngine`, `WaitingOnTracker`, `ContextTriggerEngine` (Wi-Fi/Bluetooth/geofence), `BriefNotificationActionHandler`, `MeetingPrepGenerator`, `TodayWidgetSnapshotProvider`, `ShareSheetRouter` (`text/plain`, `application/pdf`, `image/*`).
+  - `PreSendCommitmentAuditor`, `SentMessageOpenLoopDetector`, `TimezoneNormalizer`, `NoiseFreeEmailDigest`, `FocusHabit`, `CapacityOverloadMonitor`, `TaskDependencyScheduler`, `BotFreeMeetingBriefBuilder`, `ThreadReplySuggester`, `DelegationCadenceTracker`.
+  - `TravelItineraryParser`, `SubscriptionRenewalRadar`, `RelationshipCrmNudger`, `EnergyAwareScheduler`, `WeeklyRetrospective`, `OkrProgress`, `HandoffPacketBuilder`, `SpecialDateTracker`, `TaxDocumentTagger`, `HabitStreakState`, and `PreTripOfflineBundle`.
+
+### 2. On-Device AI, Models & Cloud BYOK (10 Providers)
+- **LiteRT-LM & Required Models Bundle (`ModelProvisioningManager.kt`, `ModelCatalog.kt`, `LocalModelCatalog.kt`):** 1-tap **Download & Install All Required Models** across capabilities (`qwen2.5-1.5b-instruct` for text/commitments, `gemma-4-e2b-it` for multimodal/audio/vision), digest-checked Hugging Face downloads, and `.litertlm` SAF import with provenance receipts.
+- **Native Runtime & Hardware Policies (`OnDeviceAiAndVoiceExpansion.kt`):** `NativeRuntimeBridge` (`libllama.so` ABI probe, fail-closed until NDK binary bundled), `GpuDelegatePolicy` (QNN/Vulkan/CPU), `ResumableModelDownloader` (HTTP `Range` + SHA-256), `PromptPrefixCache`, `SpeculativeDecodingPolicy`, `ThermalBatteryGovernor`, and `DeviceQualificationPolicy`.
+- **Personas, Canvas & Synthesis (`MainActivity.kt`, `ResearchSynthesisAndVoiceExpansion.kt`):** 1-tap `FRIDAY`/`DUME`/`KAREN` Persona chips, `CustomPersonaRegistry`, `InteractiveCanvasSession`, `MapReduceDocumentSynthesizer`, `ProjectContextFirewall`, `InstructionPrecedenceLock`, `ChatTableAndChartFormatter`, `DocumentSemanticDiffEngine`, and `InterpreterTurn`.
+- **Opt-In BYOK Cloud Providers (`CloudLlmProviderClient.kt`):** Disabled by default (local-first). Supports **OpenAI, Anthropic, Google Gemini, DeepSeek, Groq, Mistral, xAI, Together AI, OpenRouter, and Custom OpenAI-Compatible** endpoints—guarded by `LocalSecretsVault` (AES-256-GCM), `EgressGuardPolicy`, `ConfidentialContactGuard`, and `ProviderCostCircuitBreaker` daily USD caps.
+
+### 3. Voice, Vision & Live Device Interaction
+- **On-Device Speech & Quick Settings (`OnDeviceSpeechInput.kt`, `OfflineSpeechOutput.kt`, `ZalmoxisVoiceTileService.kt`):** Offline Android STT/TTS, Quick Settings `TileService` for 1-tap voice capture, `NeuralVoicePackManager` (Kokoro/Piper/Moonshine/Whisper registry), `WakeWordAndTilePolicy`, `StreamingVoiceChunker`, and `VoiceBargeInController`.
+- **Vision & Interaction Contracts (`VoiceVisionInteractionExpansion.kt`):** `CameraQaRequest`, `CarModeBriefFormatter`, `FloatingBubblePolicy`, `LockScreenGlanceState`, `PostCallPromptPolicy`, `WakeWordProfile`, `ProsodyUrgencyDetector`, `HapticCuePattern`, `ScannedPdfPage`, and `WhiteboardStitcher`.
+
+### 4. Personal Memory, Knowledge Graph & Ingestion
+- **SQLite + FTS5 + Recursive CTE Graph (`LocalMemoryCore.kt`, `core/memory/`):** Hybrid lexical + graph retrieval (`queryTemporalGraphNeighbors`), `OnDeviceVectorIndex` (cosine + RRF fusion), `MemoryInspectorEngine`, `ContradictionResolver`, `NightlyMemoryCompactor`, `EphemeralIncognitoSession`, `EntityTimelineBuilder`, `CitationFormatter`, and `CryptographicForgetEngine`.
+- **PKM & Evolution (`PkmCaptureAndMemoryEvolutionExpansion.kt`, `GraphReasoningUpgrades.kt`):** `NamespaceMemoryIsolation`, `BatteryBudgetCapturePolicy`, `TransparentAutoTagger`, `KhojObsidianBridgeExporter`, `QuietHoursCheckInScheduler`, `SpacedRepetitionEngine`, `DuplicateNoteDetector`, `TimeTravelQueryParser`, `SafeReadOnlySqlGuard`, `EntityCentralityScorer`, `TemporalGraphDiffEngine`, `WorkspaceAcronymBuilder`, `CrossLingualQueryHelper`, `TemporalDecayScorer`, `ActiveLearningClarifier`, `CitationConfidenceHeatmap`, `GraphPathExplainer`, `ProjectExecutiveBriefBuilder`, `BookmarkDeduplicator`, and `SyntheticQuizGenerator`.
+- **Knowledge Ingestion Formats (`DocumentIngestion.kt`, `MeetingCaptureEngine.kt`, `OfficeAndArchiveIngestion.kt`, `PersonalTakeoutAndFeedIngestion.kt`, `DeepIngestionFormats.kt`):**
+  - PDF (including `EncryptedPdfDetector`), Markdown/Obsidian (`ObsidianVaultSyncEngine` frontmatter + `[[wikilink]]`), WebVTT/SRT meeting transcripts, OCR receipts/cards (`OcrVisionIngestionPipeline`), and audio/video metadata (`MediaTranscriptMetadataIngestor`, `AudioDiarizationPipeline`).
+  - Office & e-books: `.docx`, `.pptx`, `.xlsx`, `.epub` (`OfficeDocumentParser`).
+  - Tabular & code: CSV/TSV/JSONL profiler (`TabularDataProfiler`), codebase/OpenAPI (`CodebaseAndOpenApiIngestor`), Git log (`GitHistoryMiner`), Jira/Linear/Notion issues (`WorkIssueExportImporter`).
+  - Archives & takeout: Zip-slip/zip-bomb-guarded ZIP (`SafeZipArchiveExtractor`), ChatGPT `conversations.json` (`AiChatArchiveImporter`), WhatsApp `.txt` & Telegram `result.json` (`MessagingArchiveImporter`), Evernote `.enex` (`NotesTakeoutImporter`), `.mbox`/`.eml` (`EmailArchiveImporter`).
+  - Feeds, highlights, calendar & specialized: RSS/Atom/OPML (`RssAtomOpmlParser`), Kindle `My Clippings.txt` (`BookHighlightsImporter`), `bookmarks.html` (`BookmarksAndReadLaterImporter`), `.ics`/`.vcf` (`CalendarAndContactsImporter`), BibTeX/LaTeX (`AcademicFormatParser`), QIF (`FinancialStatementImporter`), FHIR (`HealthFhirImporter`), `IsbnBarcodeParser`, `InkSvgTextExtractor`, `PodcastChapterParser`, and `LegalClauseDetector`.
+  - Incremental indexing: `SemanticDocumentChunker` (heading-aware overlap) + `IncrementalHashRegistry` (`SHA-256` skip unchanged).
+
+### 5. Air-Adapted Cognitive, Neural & Symbolic Primitives (`android/.../air/`)
+- **Neural & Weightless (`AirNeuralPrimitives.kt`):** 10,048-bit HDC `HyperVector` (XOR bind, permute, bundle, Hamming similarity, n-gram text encoding), 2-bit `PackedTernaryWeights`, `DeterministicFastPathEngine`, `TeachableAbstainingRouter`, `TransitionPredictor`, `WeightlessRamPatternNet`, and `CompactQuantizedArchive`.
+- **Cognitive & Symbolic (`AirCognitiveAndSymbolicEngine.kt`):** `ContentAddressedRevisionStore` (SHA-256 + rollback), `CompressedColdBlockStore` (GZIP), `CausalAndBayesianEngine`, `DataflowValue`, `SpreadingActivationIndex`, `SymbolicDeductionEngine`, `AdaptiveRepresentationSelector`, `TemporalTruthStore`, `WorkingMemoryConsolidator`, `QuoteProvenanceCurator`, `GapDiscoveryAndElicitor`, `LocaleQueryNormalizer`, `DeterministicCodeRepair`, `EpistemicRecord`, and `MultiIndexFactualStore`.
+- **Packaging & Runtime Safety (`AirPackagingAndRuntimeSafety.kt`):** `ContentBoundSkillApprovals` (SHA-256 content-bound + instant revocation), `PortableKnowledgePackage`, `IncrementalCheckpointStore`, and `ResidentRuntimeMetrics`.
+
+### 6. Research, Browser Clipper & Multi-Device Ecosystem
+- **Native Research (`NativeResearch.kt`, `ResearchWorkspace.kt`):** Public GitHub repo/file search and Perplexity-style Web Article / RSS reader (`fetchPublicArticle`), plus `DeepResearchPlanner` and `HybridLocalWebSynthesizer`.
+- **MCP Server, Hosted Bridge & Companion (`LocalMcpServerService.kt`, `bridge/`, `pwa/`, `clipper/`, `server/`):** Loopback MCP server (`status`, `submit_task`, `read_reply`, `clip_web_item`), Cloudflare OAuth/MCP bridge, offline PWA workbench (`pwa/index.html`), WebExtension clipper (`clipper/`), headless Docker CLI (`server/headless_cli.py`), `McpServerCatalogManager`, `NoCodeWorkflowEngine`, `ZeroCliTemplateMarketplace`, `BranchingWorkflowExecutor`, `MessagingBridgeAllowlist`, `PeerToPeerLanSync`, `PwaCompanionBridge`, `WearOsBriefPayload`, `LanInferenceEndpoint`, `AutomationIntentActions`, `GitVaultBackupConfig`, `VaultProfile`, and `SftpMountConfig`.
+
+### 7. Security, Privacy, Trust & Governance
+- **Core Hardening (`SecurityHardeningEngine.kt`, `SecurityUxReleaseExpansion.kt`, `TrustCostAndPortabilityExpansion.kt`, `TrustGovernanceScaleExpansion.kt`, `FinalLedgerCompletion.kt`):**
+  - `EgressGuardPolicy` (SSRF, private/loopback/metadata IP & redirect blocking), `PromptInjectionSanitizer`, `LocalSecretsVault` (AES-256-GCM), `ActionPreviewDialog` gates, `EmergencyStop`, `ScopedDelegationPolicy`, `SignedSkillVerifier` (Ed25519), `SkillSandboxPolicy`, `AutonomousBudgetGuard`, `BiometricGatePolicy`, `EncryptedVaultBackup` (PBKDF2 + AES-256-GCM `.zalmoxis` archive), `PrivacyScorecard`, `AirplaneModeVerifier`, `OfflineAuditLog` (CSV/JSON), `PromptReplayDebugger`, `OfflineConflictDiffResolver`, `DuressVaultPolicy`, `ExpiringNoteRule`, `MdmManagedPolicy`, `TufUpdateMetadataVerifier`, `CapabilityStateMachine`, and `McpL4TunnelPolicy`.
+
+### 8. Build, Verification, OTA & Release Engineering
+- **CI & Verification (`scripts/`, `tests/`, `.github/workflows/`, `ota/`, `metadata/`):** Gradle unit test + debug APK build, `validate-roadmap-ledger.mjs` & `validate-execution-ledger.mjs` (415 requirements), Python memory tests (`core/memory/tests/`), golden recall benchmark (`tests/benchmark_recall.py`), fail-closed `zalmoxis_evidence_gate.py`, CycloneDX SBOM workflow (`sbom-security.yml`), staged OTA rollout verification (`ota/verify_ota.py`), and F-Droid / Play Store metadata (`metadata/android/en-US/`).
+
 ## Get the app
 
 ### Download a development APK
