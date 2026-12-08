@@ -2,7 +2,23 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-0-memory-parity` (based on `78ee37a`)
+**Commit hash at time of this entry:** `feat/phase-1-local-brain` (based on `f3e60f5`)
+
+## 2026-12-08 — Phase 1 Local Brain (Device Qualification, Offline Contract & Three-Tier Execution)
+
+### What changed
+1. **Device Qualification & Resource Budgets (`DeviceQualification.kt`, `MainActivity.kt`):**
+   - Added `DeviceQualificationInspector` and `DeviceQualificationPolicy` checking total/available RAM, battery %, charging state, Battery Saver, and `PowerManager` thermal status.
+   - Wired live `Device Qualification` card + `RECOMMENDED` / `EXCEEDS RAM` badges + last-run inference telemetry into the **Models** tab, and enforced thermal/battery/RAM guards before heavy LLM inference.
+2. **Observable Offline Contract (`OfflineContract.kt`, `ZalmoxisV2Components.kt`, `MainActivity.kt`):**
+   - Added `OfflineContractEvaluator` and `OfflineContractInspector` reporting live offline capability statuses, zero cloud telemetry, and local-only crash/audit logs in **Workspace** and Chat (`offline status`).
+3. **Three-Tier Execution Engine (`ThreeTierExecutionEngine.kt`, `MainActivity.kt`):**
+   - Wired Tier 2 `DeterministicWorkflowCatalog` + `DeterministicWorkflowRunner` (`run daily brief`, `offline status`, `run memory backup`) with SHA-256 `auditHash` into Chat.
+   - Added `FunctionGemmaToolParser` (`call:toolName{...}`) and wired Tier 3 `AgentReasoningLoop` + `ActionPreviewDialog` so model-proposed `ACT`/`DELEGATE` actions never self-authorize.
+4. **Tests & Validation (`DeviceQualificationTest.kt`, `OfflineContractTest.kt`, `ThreeTierExecutionEngineTest.kt`, `PHASE-1-BRAIN-VALIDATION.md`):**
+   - Verified `./gradlew testDebugUnitTest assembleDebug` (`BUILD SUCCESSFUL`) and `core/brain` + `core/memory` Python tests.
+
+---
 
 ## 2026-12-08 — Phase 0 Memory Core Parity Across Android & Python
 
