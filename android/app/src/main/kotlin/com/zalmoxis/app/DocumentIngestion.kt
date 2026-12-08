@@ -119,6 +119,96 @@ object DocumentIngestionPolicy {
         )
     }
 
+    fun parseDocxBytes(bytes: ByteArray, filename: String): IngestionResult {
+        val sha256 = computeSha256(bytes)
+        val extracted = extractDocxText(bytes)
+        val docClass = classify(extracted, filename, emptyMap())
+        return IngestionResult(
+            documentSha256 = sha256,
+            filename = filename,
+            mimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            documentClass = docClass,
+            extractedText = extracted,
+            entities = extractEntities(extracted),
+            amounts = extractAmounts(extracted),
+            dates = extractDates(extracted),
+            obligations = extractObligations(extracted),
+            metadata = mapOf("format" to "docx"),
+        )
+    }
+
+    fun parsePdfBytes(bytes: ByteArray, filename: String): IngestionResult {
+        val sha256 = computeSha256(bytes)
+        val extracted = extractPdfText(bytes)
+        val docClass = classify(extracted, filename, emptyMap())
+        return IngestionResult(
+            documentSha256 = sha256,
+            filename = filename,
+            mimeType = "application/pdf",
+            documentClass = docClass,
+            extractedText = extracted,
+            entities = extractEntities(extracted),
+            amounts = extractAmounts(extracted),
+            dates = extractDates(extracted),
+            obligations = extractObligations(extracted),
+            metadata = mapOf("format" to "pdf"),
+        )
+    }
+
+    fun extractDocxText(bytes: ByteArray): String {
+        val sb = StringBuilder()
+        java.util.zip.ZipInputStream(java.io.ByteArrayInputStream(bytes)).use { zis ->
+            var entry = zis.nextEntry
+            while (entry != null) {
+                if (entry.name == "word/document.xml") {
+                    val xml = zis.readBytes().toString(Charsets.UTF_8)
+                    val withBreaks = xml
+                        .replace(Regex("</w:p>"), "\n")
+                        .replace(Regex("<w:tab\\s*/>"), "\t")
+                        .replace(Regex("<[^>]+>"), "")
+                        .replace("&amp;", "&")
+                        .replace("&lt;", "<")
+                        .replace("&gt;", ">")
+                        .replace("&quot;", "\"")
+                        .replace("&apos;", "'")
+                    sb.append(withBreaks.replace(Regex("\n{3,}"), "\n\n").trim())
+                    break
+                }
+                entry = zis.nextEntry
+            }
+        }
+        return sb.toString()
+    }
+
+    fun extractPdfText(bytes: ByteArray): String {
+        val raw = bytes.toString(Charsets.ISO_8859_1)
+        val sb = StringBuilder()
+        val tjRegex = Regex("""\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj""")
+        for (match in tjRegex.findAll(raw)) {
+            val decoded = match.groupValues[1]
+                .replace("\\(", "(")
+                .replace("\\)", ")")
+                .replace("\\\\", "\\")
+                .replace("\\n", "\n")
+            if (decoded.isNotBlank()) sb.append(decoded).append(' ')
+        }
+        val tjArrayRegex = Regex("""\[([^\]]*)\]\s*TJ""")
+        val innerParen = Regex("""\(([^()\\]*(?:\\.[^()\\]*)*)\)""")
+        for (arrMatch in tjArrayRegex.findAll(raw)) {
+            val line = StringBuilder()
+            for (p in innerParen.findAll(arrMatch.groupValues[1])) {
+                line.append(
+                    p.groupValues[1]
+                        .replace("\\(", "(")
+                        .replace("\\)", ")")
+                        .replace("\\\\", "\\")
+                )
+            }
+            if (line.isNotBlank()) sb.append(line).append('\n')
+        }
+        return sb.toString().trim()
+    }
+
     fun parseOcrText(ocrText: String, filename: String): IngestionResult {
         val bytes = ocrText.toByteArray(Charsets.UTF_8)
         val sha256 = computeSha256(bytes)

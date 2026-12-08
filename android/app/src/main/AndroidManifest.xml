@@ -58,6 +58,19 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <service
+            android:name=".service.ZalmoxisAccessibilityService"
+            android:label="Zalmoxis UI Automation"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:enabled="false"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/zalmoxis_accessibility_config" />
+        </service>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

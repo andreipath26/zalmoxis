@@ -255,10 +255,7 @@ internal object LocalKnowledgeVault {
         val term = query.trim()
         if (term.length < 2) return@withContext emptyList()
         list(context).asSequence().filter { it.searchable }.mapNotNull { source ->
-            val receipt = JSONObject(File(metadata(context), "${source.id}.json").readText())
-            val sourceFile = File(sources(context), receipt.getString("stored_name"))
-            val text = runCatching { sourceFile.readText(Charsets.UTF_8) }.getOrNull()
-                ?: return@mapNotNull null
+            val text = readIndexedTextSync(context, source) ?: return@mapNotNull null
             val index = text.indexOf(term, ignoreCase = true)
             if (index < 0) null else {
                 val start = (index - 90).coerceAtLeast(0)
@@ -279,18 +276,32 @@ internal object LocalKnowledgeVault {
     }
 
     suspend fun readIndexedText(context: Context, source: KnowledgeSource): String? = withContext(Dispatchers.IO) {
-        if (!source.searchable) return@withContext null
+        readIndexedTextSync(context, source)
+    }
+
+    private fun readIndexedTextSync(context: Context, source: KnowledgeSource): String? {
+        if (!source.searchable) return null
         val receipt = runCatching {
             JSONObject(File(metadata(context), "${source.id}.json").readText())
-        }.getOrNull() ?: return@withContext null
+        }.getOrNull() ?: return null
         val sourceFile = File(sources(context), receipt.optString("stored_name"))
-        if (!sourceFile.isFile) return@withContext null
-        runCatching { sourceFile.readText(Charsets.UTF_8) }.getOrNull()
+        if (!sourceFile.isFile) return null
+        val ext = sourceFile.extension.lowercase()
+        return runCatching {
+            when (ext) {
+                "docx" -> DocumentIngestionPolicy.extractDocxText(sourceFile.readBytes())
+                "pdf" -> DocumentIngestionPolicy.extractPdfText(sourceFile.readBytes())
+                else -> sourceFile.readText(Charsets.UTF_8)
+            }
+        }.getOrNull()?.takeIf { it.isNotBlank() }
     }
 
     private fun isText(name: String, mime: String): Boolean {
         val ext = name.substringAfterLast('.', "").lowercase()
-        return mime.startsWith("text/") || ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml")
+        return mime.startsWith("text/") ||
+            mime == "application/pdf" ||
+            mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf")
     }
 }
 

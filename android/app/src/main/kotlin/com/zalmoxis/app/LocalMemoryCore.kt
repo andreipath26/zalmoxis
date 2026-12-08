@@ -118,12 +118,13 @@ internal data class AutonomySettings(
  * LocalMemoryCore v4 managing the SQLite database (memory v2 + float32 vectors + episodic edges + commitments + autonomy + wiki).
  */
 internal class LocalMemoryCore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 4) {
+    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 5) {
 
     override fun onCreate(db: SQLiteDatabase) {
         createV2Tables(db)
         createV3Tables(db)
         createV4Tables(db)
+        createV5Tables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -137,9 +138,21 @@ internal class LocalMemoryCore(context: Context) :
         if (oldVersion < 4 && newVersion >= 4) {
             createV4Tables(db)
         }
-        if (oldVersion > newVersion || newVersion > 4) {
+        if (oldVersion < 5 && newVersion >= 5) {
+            createV5Tables(db)
+            db.execSQL(
+                "INSERT INTO memory_fts(node_id, content) SELECT id, content FROM memory_nodes WHERE status='active'"
+            )
+        }
+        if (oldVersion > newVersion || newVersion > 5) {
             error("Unsupported memory database migration from $oldVersion to $newVersion")
         }
+    }
+
+    private fun createV5Tables(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(node_id UNINDEXED, content)"
+        )
     }
 
     private fun createV4Tables(db: SQLiteDatabase) {
@@ -440,6 +453,59 @@ internal class LocalMemoryCore(context: Context) :
             put("updated_at", nowMs)
         }
         db.insertWithOnConflict("memory_embeddings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        db.delete("memory_fts", "node_id=?", arrayOf(nodeId))
+        val ftsCv = ContentValues().apply {
+            put("node_id", nodeId)
+            put("content", text)
+        }
+        db.insert("memory_fts", null, ftsCv)
+    }
+
+    suspend fun searchFts(
+        userId: String,
+        clientId: String,
+        query: String,
+        limit: Int = 20,
+    ): List<MemoryNode> = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val cleaned = query.trim().replace(Regex("[^A-Za-z0-9\\s]"), " ").trim()
+        if (cleaned.isEmpty()) return@withContext emptyList()
+        val ftsQuery = cleaned.split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString(" OR ") { "$it*" }
+        val result = mutableListOf<MemoryNode>()
+        readableDatabase.rawQuery(
+            """
+            SELECT n.id, n.layer, n.scope_user, n.scope_client, n.content, n.confidence,
+                   n.source_type, n.source_uri, n.provenance_sha256, n.status,
+                   n.superseded_by, n.created_at, n.last_confirmed_at, n.revision
+            FROM memory_fts f
+            JOIN memory_nodes n ON n.id = f.node_id
+            WHERE memory_fts MATCH ? AND n.scope_user=? AND n.scope_client=? AND n.status='active'
+            LIMIT ?
+            """.trimIndent(),
+            arrayOf(ftsQuery, userId, clientId, limit.toString()),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(
+                    MemoryNode(
+                        id = cursor.getString(0),
+                        layer = cursor.getString(1),
+                        scopeUser = cursor.getString(2),
+                        scopeClient = cursor.getString(3),
+                        content = cursor.getString(4),
+                        confidence = cursor.getDouble(5),
+                        sourceType = cursor.getString(6),
+                        sourceUri = if (cursor.isNull(7)) null else cursor.getString(7),
+                        provenanceSha256 = cursor.getString(8),
+                        status = cursor.getString(9),
+                        supersededBy = if (cursor.isNull(10)) null else cursor.getString(10),
+                        createdAt = cursor.getLong(11),
+                        lastConfirmedAt = cursor.getLong(12),
+                        revision = cursor.getInt(13),
+                    )
+                )
+            }
+        }
+        result
     }
 
     suspend fun listNodes(
@@ -523,6 +589,7 @@ internal class LocalMemoryCore(context: Context) :
             db.delete("memory_conflicts", "existing_node_id=?", arrayOf(nodeId))
             db.delete("memory_edges", "source_node_id=? OR target_node_id=?", arrayOf(nodeId, nodeId))
             db.delete("memory_embeddings", "node_id=?", arrayOf(nodeId))
+            db.delete("memory_fts", "node_id=?", arrayOf(nodeId))
             val deleted = db.delete("memory_nodes", "id=? AND scope_user=? AND scope_client=?", arrayOf(nodeId, userId, clientId))
             check(deleted == 1) { "Node deletion failed." }
 
@@ -530,14 +597,14 @@ internal class LocalMemoryCore(context: Context) :
             val prevHash = getLastAuditHash(db)
             val certPayload = "$certId|$nodeId|$completedAt|$prevHash"
             val certSha = MemoryScopePolicy.sha256(certPayload)
-            val purged = listOf(targetLayer, "memory_embeddings", "memory_edges")
+            val purged = listOf(targetLayer, "memory_embeddings", "memory_edges", "memory_fts")
 
             val cv = ContentValues().apply {
                 put("certificate_id", certId)
                 put("target_node_id", nodeId)
                 put("requested_at", requestedAt)
                 put("completed_at", completedAt)
-                put("purged_layers", """["$targetLayer","memory_embeddings","memory_edges"]""")
+                put("purged_layers", """["$targetLayer","memory_embeddings","memory_edges","memory_fts"]""")
                 put("certificate_sha256", certSha)
             }
             db.insertOrThrow("deletion_certificates", null, cv)
