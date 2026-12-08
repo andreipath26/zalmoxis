@@ -91,8 +91,8 @@ internal fun LocalMcpPanel(hostedConnected: Boolean, localRuntime: OnDeviceInfer
                 val token = remember { LocalMcpState.credential(context) }
                 Text(token, style = MaterialTheme.typography.labelSmall)
                 TextButton(onClick = {
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("Zalmoxis local MCP token", token))
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("Zalmoxis local MCP token", token))
                 }) { Text("Copy token") }
             }
         }

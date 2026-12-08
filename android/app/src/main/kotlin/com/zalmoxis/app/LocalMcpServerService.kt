@@ -265,9 +265,11 @@ class LocalMcpServerService : Service() {
         const val ACTION_STOP = "com.zalmoxis.app.LOCAL_MCP_STOP"
         private const val CHANNEL = "zalmoxis_local_mcp"
         fun start(context: Context) {
-            androidx.core.content.ContextCompat.startForegroundService(
-                context, Intent(context, LocalMcpServerService::class.java)
-            )
+            runCatching {
+                androidx.core.content.ContextCompat.startForegroundService(
+                    context, Intent(context, LocalMcpServerService::class.java)
+                )
+            }
         }
         fun stop(context: Context) {
             context.startService(Intent(context, LocalMcpServerService::class.java).setAction(ACTION_STOP))

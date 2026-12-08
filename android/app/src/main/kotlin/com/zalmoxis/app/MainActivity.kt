@@ -222,7 +222,11 @@ private fun ZalmoxisHome(
     var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.CHAT) }
-    val deviceSnapshot = remember(selectedTab, busy) { DeviceQualificationInspector.capture(context) }
+    val deviceSnapshot = remember(selectedTab, busy) {
+        runCatching { DeviceQualificationInspector.capture(context) }.getOrElse {
+            DeviceSnapshot(0.0, 0L, false, null, false, false, ThermalTier.NOMINAL)
+        }
+    }
     val inferenceBudget = remember(deviceSnapshot) { DeviceQualificationPolicy.evaluateBudget(deviceSnapshot) }
     var confirmExit by remember { mutableStateOf(false) }
 
@@ -392,7 +396,7 @@ private fun ZalmoxisHome(
                     speechInput = null
                     speechActive = false
                     if (heard.isBlank() || liveMuted) { kotlinx.coroutines.delay(350); continue }
-                    if(dictationLanguage == "system" && liveDetectedLanguage != null) output.changeLanguage(Locale.forLanguageTag(liveDetectedLanguage!!))
+                    if (dictationLanguage == "system") liveDetectedLanguage?.let { output.changeLanguage(Locale.forLanguageTag(it)) }
                     val turnStarted = android.os.SystemClock.elapsedRealtime()
                     var firstText: Long? = null
                     var firstSpeech: Long? = null
@@ -584,7 +588,7 @@ private fun ZalmoxisHome(
         withContext(Dispatchers.IO) {
             File(context.cacheDir, "zalmoxis-attachments").deleteRecursively()
         }
-        models = withContext(Dispatchers.IO) { LocalModelCatalog.list(context) }
+        models = withContext(Dispatchers.IO) { runCatching { LocalModelCatalog.list(context) }.getOrDefault(emptyList()) }
         val savedName = context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
             .getString("last_model_name", null)
         val savedFile = savedName?.let { name -> models.firstOrNull { it.name == name }?.file }
@@ -1219,8 +1223,8 @@ private fun ZalmoxisHome(
                             val file = withContext(Dispatchers.IO) {
                                 saveBenchmarkReport(
                                     context,
-                                    modelName!!,
-                                    checkNotNull(modelSha256),
+                                    modelName ?: "unknown",
+                                    modelSha256 ?: "",
                                     activeRuntime.runtimeName,
                                     activeRuntime.backendName,
                                     samples,
@@ -1941,7 +1945,7 @@ private fun ZalmoxisHome(
                 else -> selectedTab.name
             },
             onNavigate = { key ->
-                selectedTab = HomeTab.valueOf(key)
+                selectedTab = runCatching { HomeTab.valueOf(key) }.getOrDefault(HomeTab.CHAT)
             },
         )
     }
@@ -2149,7 +2153,7 @@ private fun CatalogDownloadCard(
     var actionMessage by remember(entry.id) { mutableStateOf<String?>(null) }
 
     DisposableEffect(context, entry.id) {
-        val owner = context as LifecycleOwner
+        val owner = context as? LifecycleOwner ?: return@DisposableEffect onDispose {}
         val liveData = ModelDownloadCoordinator.observe(context, entry.id)
         val observer = Observer<ModelDownloadState> { state -> downloadState = state }
         liveData.observe(owner, observer)
