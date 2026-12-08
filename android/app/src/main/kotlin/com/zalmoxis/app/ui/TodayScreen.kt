@@ -297,8 +297,39 @@ internal fun TodayScreen(
                                 )
                                 pendingActionPreview = ranked.record to preview
                             },
+                            onDraftFollowUp = {
+                                val preview = com.zalmoxis.app.security.ActionPreviewRequest(
+                                    actionType = com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT,
+                                    title = "Follow-up: ${ranked.record.title}",
+                                    destination = "Local Email Draft (No Auto-Send)",
+                                    payloadSummary = "Subject: Follow-up: ${ranked.record.title}",
+                                    scopeDescription = "Creates local email draft only; opens compose for your review.",
+                                    expectedEffect = "Saves draft via EmailDraftingSkill without sending.",
+                                    undoOrCompensatingAction = "Discard draft in email client.",
+                                    sourceRef = ranked.record.sourceRef,
+                                )
+                                pendingActionPreview = ranked.record to preview
+                            },
                             onDelete = { deleting = ranked.record },
                         )
+                    }
+                    val focusBlocks = remember(rankedToday) { com.zalmoxis.app.FocusTimePlanner.planDay(rankedToday) }
+                    if (focusBlocks.isNotEmpty()) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Focus Time-Block Plan", style = MaterialTheme.typography.titleSmall)
+                                focusBlocks.take(5).forEach { blk ->
+                                    Text(
+                                        "${blk.timeRangeLabel} · ${blk.title} (${blk.priority.name})",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -559,10 +590,27 @@ internal fun TodayScreen(
                     pendingActionPreview = null
                     return@ActionPreviewDialog
                 }
-                val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
-                val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(record.title, triggerAt)
-                pendingActionPreview = null
-                onStatus("${result.message} (Audit ${result.auditHash.take(12)}…)")
+                if (preview.actionType == com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT) {
+                    val draft = com.zalmoxis.app.skills.EmailDraftingSkill.createDraft(
+                        recipient = "contact@example.com",
+                        subject = preview.title,
+                        body = "Following up on: ${record.title}",
+                    )
+                    val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                        data = android.net.Uri.parse("mailto:")
+                        putExtra(android.content.Intent.EXTRA_SUBJECT, draft.subject)
+                        putExtra(android.content.Intent.EXTRA_TEXT, draft.body)
+                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    runCatching { context.startActivity(intent) }
+                    pendingActionPreview = null
+                    onStatus("Follow-up draft '${draft.id}' prepared (no auto-send).")
+                } else {
+                    val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
+                    val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(record.title, triggerAt)
+                    pendingActionPreview = null
+                    onStatus("${result.message} (Audit ${result.auditHash.take(12)}…)")
+                }
             },
             onDismiss = { pendingActionPreview = null },
         )
@@ -598,6 +646,7 @@ private fun TodayCommitmentCard(
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
     onScheduleReminder: () -> Unit = {},
+    onDraftFollowUp: () -> Unit = {},
     onDelete: () -> Unit,
 ) {
     val item = ranked.record
@@ -678,6 +727,7 @@ private fun TodayCommitmentCard(
                     Button(onClick = onComplete, enabled = !busy) { Text("Done") }
                     OutlinedButton(onClick = onSnooze, enabled = !busy) { Text("Snooze 24h") }
                     OutlinedButton(onClick = onScheduleReminder, enabled = !busy) { Text("Remind") }
+                    OutlinedButton(onClick = onDraftFollowUp, enabled = !busy) { Text("Follow-Up") }
                     TextButton(onClick = onEdit, enabled = !busy) { Text("Edit") }
                     TextButton(onClick = onDelete, enabled = !busy) { Text("Delete") }
                 }

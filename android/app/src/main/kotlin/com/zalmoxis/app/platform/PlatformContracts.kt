@@ -123,3 +123,16 @@ object DefenseAirGapProfile {
         return AirGapAuditResult(compliant = violations.isEmpty(), violations = violations)
     }
 }
+
+object FederationSyncClient {
+    fun buildEncryptedDeltaEnvelope(
+        local: List<FederatedRecord>,
+        remote: List<FederatedRecord>,
+        pairingSecret: String,
+    ): com.zalmoxis.app.bridge.EncryptedEnvelope {
+        val delta = MemoryFederationSync.computeDelta(local, remote)
+        val payload = delta.joinToString("\n") { "${it.id}|${it.revision}|${it.updatedAtMillis}|${it.payloadSha256}" }
+        val key = com.zalmoxis.app.bridge.NectarLinkCryptoPolicy.deriveSharedKey(pairingSecret)
+        return com.zalmoxis.app.bridge.NectarLinkCryptoPolicy.encrypt(payload.ifBlank { "EMPTY_DELTA" }, key)
+    }
+}

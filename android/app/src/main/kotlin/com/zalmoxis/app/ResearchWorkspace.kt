@@ -174,6 +174,44 @@ internal fun ResearchWorkspace(
             enabled = !loading && !saving && topic.trim().length in 3..160,
             onClick = { scope.launch { search(topic.trim()) } },
         ) { Text(if (loading) "Researching…" else "Search for sources") }
+
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = url,
+            onValueChange = { url = it },
+            label = { Text("Or fetch public Web Article / RSS / GitHub URL (HTTPS)") },
+            placeholder = { Text("https://example.com/article") },
+            enabled = !loading && !saving,
+            singleLine = true,
+        )
+        Button(
+            enabled = !loading && !saving && url.trim().startsWith("https://"),
+            onClick = {
+                scope.launch {
+                    val target = url.trim()
+                    if (target.contains("github.com") || target.contains("raw.githubusercontent.com")) {
+                        fetch(target)
+                    } else {
+                        loading = true
+                        current = null
+                        saved = false
+                        status = "Fetching public web article (SSRF-guarded, HTTPS-only)…"
+                        val startedMs = System.currentTimeMillis()
+                        try {
+                            current = NativeResearch.fetchPublicArticle(target)
+                            com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("public_web_article", System.currentTimeMillis() - startedMs)
+                            status = "Article retrieved (tainted untrusted web data). Review before saving."
+                        } catch (error: Exception) {
+                            com.zalmoxis.app.proactive.AgentReachObserver.recordFailure("public_web_article", System.currentTimeMillis() - startedMs, error.javaClass.simpleName)
+                            status = error.message ?: "Could not fetch article."
+                        } finally {
+                            adapterStats = com.zalmoxis.app.proactive.AgentReachObserver.snapshotAll()
+                            loading = false
+                        }
+                    }
+                }
+            },
+        ) { Text("Fetch Article / URL") }
         if (adapterStats.isNotEmpty()) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),

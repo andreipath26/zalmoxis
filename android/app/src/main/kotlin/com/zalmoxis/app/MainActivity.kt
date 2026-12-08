@@ -1260,6 +1260,36 @@ private fun ZalmoxisHome(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
+                    val secPrefsBar = remember(context) { context.getSharedPreferences("zalmoxis_security", Context.MODE_PRIVATE) }
+                    var barPersona by remember {
+                        mutableStateOf(secPrefsBar.getString("active_persona", com.zalmoxis.app.skills.SkillPersona.FRIDAY.name) ?: com.zalmoxis.app.skills.SkillPersona.FRIDAY.name)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf(
+                            com.zalmoxis.app.skills.SkillPersona.FRIDAY,
+                            com.zalmoxis.app.skills.SkillPersona.DUME,
+                            com.zalmoxis.app.skills.SkillPersona.KAREN,
+                        ).forEach { p ->
+                            val active = p.name == barPersona
+                            TextButton(
+                                onClick = {
+                                    barPersona = p.name
+                                    secPrefsBar.edit().putString("active_persona", p.name).apply()
+                                    status = "Persona: ${p.name} (${p.roleDescription})"
+                                },
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    if (active) "● ${p.name}" else p.name,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (active) MaterialTheme.colorScheme.primary else ZalmoxisV2.muted,
+                                )
+                            }
+                        }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1414,6 +1444,67 @@ private fun ZalmoxisHome(
 
                                                  // 2a. Phase 2.5 Scoped Delegation Workflows ("summarize folder", "organize notes")
                                                  val submittedLower = submitted.trim().lowercase(Locale.US)
+                                                 if (selectedImage == null && (submittedLower.startsWith("brain dump:") || submittedLower.startsWith("tasks:") || submittedLower.startsWith("todo:"))) {
+                                                     val proposals = CommitmentEngine.parseBrainDump(submitted)
+                                                     if (proposals.isNotEmpty()) {
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         busy = true
+                                                         scope.launch {
+                                                             try {
+                                                                 proposals.forEach { prop ->
+                                                                     memoryCore.saveCommitment(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         proposal = prop,
+                                                                     )
+                                                                 }
+                                                                 commitmentsVersion += 1
+                                                                 response = "Captured ${proposals.size} commitment(s) into Today:\n" +
+                                                                     proposals.joinToString("\n") { "• ${it.title}${it.dueLabel?.let { d -> " ($d)" } ?: ""}" }
+                                                                 metrics = "Brain Dump Parser · ${proposals.size} tasks · 0 tokens"
+                                                                 status = "Saved ${proposals.size} brain-dump tasks to Today."
+                                                             } finally {
+                                                                 busy = false
+                                                             }
+                                                         }
+                                                         return@Button
+                                                     }
+                                                 }
+                                                 if (selectedImage == null && (submittedLower == "plan my day" || submittedLower == "focus schedule")) {
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     busy = true
+                                                     scope.launch {
+                                                         try {
+                                                             val open = memoryCore.listCommitments(
+                                                                 MemoryScopePolicy.PERSONAL_USER,
+                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 includeClosed = false,
+                                                             )
+                                                             val ranked = CommitmentEngine.rankForToday(open)
+                                                             val blocks = FocusTimePlanner.planDay(ranked)
+                                                             response = if (blocks.isEmpty()) {
+                                                                 "No open commitments to schedule. Add a task or try \"brain dump: ...\" first."
+                                                             } else {
+                                                                 "Today Focus Time-Block Plan:\n" + blocks.joinToString("\n") {
+                                                                     "• ${it.timeRangeLabel} — ${it.title} (${it.priority.name})"
+                                                                 }
+                                                             }
+                                                             metrics = "FocusTimePlanner · ${blocks.size} blocks · 0 tokens"
+                                                             status = "Generated focus time-block schedule."
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
+                                                     return@Button
+                                                 }
                                                  if (selectedImage == null && (submittedLower.startsWith("meeting note:") || submittedLower.startsWith("transcript:"))) {
                                                      val rawTranscript = submitted.substringAfter(":").trim()
                                                      if (rawTranscript.isNotBlank()) {
