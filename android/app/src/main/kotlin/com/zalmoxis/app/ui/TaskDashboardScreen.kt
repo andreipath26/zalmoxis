@@ -624,6 +624,81 @@ internal fun TaskDashboardScreen(
             }
         }
 
+        // Cloud AI Providers (BYOK · Opt-In · Guarded by LocalSecretsVault + Budget Cap)
+        var cloudSettings by remember(context) { mutableStateOf(com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)) }
+        var apiKeyInput by remember { mutableStateOf("") }
+        val secretsVault = remember(context) { com.zalmoxis.app.security.LocalSecretsVault(context) }
+        var hasStoredKey by remember(cloudSettings.provider) {
+            mutableStateOf(!secretsVault.getSecret(cloudSettings.provider.secretKeyName, callerIsModel = false).isNullOrBlank())
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Cloud AI Providers (BYOK · Opt-In)", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "Status: ${if (cloudSettings.enabled) "Enabled (${cloudSettings.provider.displayName} · ${cloudSettings.modelName})" else "Disabled (Local-Only Default)"} · Key saved: ${if (hasStoredKey) "Yes (AES-256-GCM)" else "No"} · Daily cap: \$${cloudSettings.dailyCapUsd}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    com.zalmoxis.app.cloud.CloudProviderKind.values().forEach { kind ->
+                        val selected = cloudSettings.provider == kind
+                        OutlinedButton(
+                            onClick = {
+                                val updated = cloudSettings.copy(provider = kind, modelName = kind.defaultModel)
+                                cloudSettings = updated
+                                com.zalmoxis.app.cloud.CloudProviderSettingsStore.save(context, updated)
+                                hasStoredKey = !secretsVault.getSecret(kind.secretKeyName, callerIsModel = false).isNullOrBlank()
+                                onStatus("Selected cloud provider: ${kind.displayName} (${kind.defaultModel}).")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(if (selected) "✓ ${kind.displayName}" else kind.displayName, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                androidx.compose.material3.OutlinedTextField(
+                    value = apiKeyInput,
+                    onValueChange = { apiKeyInput = it },
+                    label = { Text("${cloudSettings.provider.displayName} API Key (stored in Keystore)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        enabled = apiKeyInput.isNotBlank(),
+                        onClick = {
+                            secretsVault.putSecret(cloudSettings.provider.secretKeyName, apiKeyInput.trim())
+                            apiKeyInput = ""
+                            hasStoredKey = true
+                            onStatus("${cloudSettings.provider.displayName} API key encrypted in LocalSecretsVault.")
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Save Key") }
+                    OutlinedButton(
+                        onClick = {
+                            val updated = cloudSettings.copy(enabled = !cloudSettings.enabled)
+                            cloudSettings = updated
+                            com.zalmoxis.app.cloud.CloudProviderSettingsStore.save(context, updated)
+                            onStatus("Cloud fallback ${if (updated.enabled) "enabled" else "disabled"}.")
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text(if (cloudSettings.enabled) "Disable Cloud" else "Enable Cloud") }
+                    OutlinedButton(
+                        enabled = hasStoredKey,
+                        onClick = {
+                            secretsVault.deleteSecret(cloudSettings.provider.secretKeyName)
+                            hasStoredKey = false
+                            onStatus("Deleted stored ${cloudSettings.provider.displayName} key.")
+                        },
+                    ) { Text("Clear") }
+                }
+            }
+        }
+
         // Phase 7: Beta Diagnostic & Readiness Report (PII-free, local-only)
         OutlinedButton(
             onClick = {
