@@ -228,6 +228,115 @@ internal fun TaskDashboardScreen(
             }
         }
 
+        // 2c. Phase 2.5 Scoped Delegation Grants & Device Workflows
+        val delegationStore = remember(context) { com.zalmoxis.app.security.ScopedDelegationStore(context) }
+        var activeGrants by remember(context, emergencyStopActive) {
+            mutableStateOf(delegationStore.listGrants().filter { it.isActive() })
+        }
+        var lastOutcome by remember { mutableStateOf<com.zalmoxis.app.security.ExecutionOutcomeRecord?>(null) }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Scoped Delegation Grants (Phase 2.5)", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "Grant narrow, 1-hour expiring permissions instead of global Full Trust. High-impact actions (transfers, credentials, permissions) always require fresh authorization.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(
+                        com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS to "Folders",
+                        com.zalmoxis.app.security.DelegationCapability.ORGANIZE_LOCAL_NOTES to "Notes",
+                        com.zalmoxis.app.security.DelegationCapability.RUN_PREAPPROVED_WORKFLOWS to "Workflows",
+                    ).forEach { (cap, label) ->
+                        OutlinedButton(
+                            onClick = {
+                                val grant = com.zalmoxis.app.security.ScopedDelegationPolicy.authorize(
+                                    capability = cap,
+                                    scopeLabel = label,
+                                    ttlMillis = 3_600_000L,
+                                )
+                                activeGrants = delegationStore.addGrant(grant).filter { it.isActive() }
+                                onStatus("Issued 1h scoped grant for ${cap.label} (${grant.grantId}).")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("+1h $label", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+
+                if (activeGrants.isEmpty()) {
+                    Text("No active scoped delegation grants.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    activeGrants.forEach { grant ->
+                        val minsLeft = ((grant.expiresAtMillis - System.currentTimeMillis()) / 60_000L).coerceAtLeast(0)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "${grant.capability.label} (${minsLeft}m left)",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f),
+                            )
+                            OutlinedButton(
+                                onClick = {
+                                    activeGrants = delegationStore.revokeGrant(grant.grantId).filter { it.isActive() }
+                                    onStatus("Revoked grant ${grant.grantId}.")
+                                },
+                            ) { Text("Revoke", style = MaterialTheme.typography.labelSmall) }
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                val check = com.zalmoxis.app.security.ScopedDelegationPolicy.check(
+                                    capability = com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS,
+                                    grants = activeGrants,
+                                    emergencyStopActive = emergencyStopActive,
+                                )
+                                if (!check.allowed) {
+                                    onStatus(check.reason)
+                                } else {
+                                    val dir = com.zalmoxis.app.skills.NativeDeviceSkillsBridge.workspaceFilesDir(context)
+                                    val summary = com.zalmoxis.app.execution.DeviceWorkflows.summarizeFolder(dir)
+                                    lastOutcome = com.zalmoxis.app.security.ScopedDelegationPolicy.recordOutcome(
+                                        grantId = check.grantId,
+                                        capability = com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS,
+                                        authorized = true,
+                                        executionSucceeded = true,
+                                        outcomeSummary = summary,
+                                    )
+                                    onStatus(summary)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Summarize Folder", style = MaterialTheme.typography.labelSmall) }
+                        OutlinedButton(
+                            onClick = {
+                                activeGrants = delegationStore.revokeAll().filter { it.isActive() }
+                                onStatus("All scoped delegation grants revoked immediately.")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Revoke All", style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
+                lastOutcome?.let { out ->
+                    Text(
+                        "Verified outcome (${if (out.executionSucceeded) "OK" else "FAILED"}): ${out.outcomeSummary} · sha ${out.verificationSha256.take(10)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+
         // 3. Live Upcoming Commitments & Deadlines
         Text("Live Deadlines & Obligations (${alerts.size})", style = MaterialTheme.typography.labelLarge)
         if (alerts.isEmpty()) {

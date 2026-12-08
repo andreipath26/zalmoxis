@@ -2,7 +2,19 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-3-proactive-engine` (based on `28ceee4`)
+**Commit hash at time of this entry:** `feat/phase-2-5-scoped-delegation` (based on `5f6bf85`)
+
+## 2026-12-08 — Phase 2.5 Scoped Delegation & Deterministic Policy Engine
+
+### What changed
+1. **Scoped Delegation Engine (`ScopedDelegationEngine.kt`):**
+   - Implemented `ScopedDelegationPolicy` (`authorize`, `revoke`, `check`, `recordOutcome`), `ScopedDelegationStore` (persisted TTL grants), contact whitelists, spending caps, and `ALWAYS_FRESH_AUTH` rejection for high-impact actions.
+2. **UI & Chat Integration (`TaskDashboardScreen.kt`, `MainActivity.kt`, `DeviceWorkflows.kt`):**
+   - Added **Scoped Delegation Grants (Phase 2.5)** card with 1h grant issuance, individual/panic revocation, and `DeviceWorkflows.summarizeFolder` / `organizeNotes` execution + outcome verification.
+3. **Tests (`ScopedDelegationEngineTest.kt`, `PHASE-2-5-DELEGATION-VALIDATION.md`):**
+   - Verified Android unit tests and debug APK build.
+
+---
 
 ## 2026-12-08 — Phase 3 Proactive Engine (Project Sue, PROPER, Veronica, Battery Budget & Agent Reach)
 
