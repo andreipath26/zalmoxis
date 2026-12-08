@@ -499,6 +499,65 @@ internal fun KnowledgeWorkspace(
                     }
                 },
             )
+
+            // Phase 5: Knowledge Evolution & Maintenance
+            var evolutionReport by remember { mutableStateOf("") }
+            val tree = remember(wikiConcepts) { com.zalmoxis.app.knowledge.MemoryTreeBuilder.buildTree(wikiConcepts) }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Knowledge Evolution & Maintenance", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        tree.label + if (tree.children.isNotEmpty()) " · ${tree.children.size} topic branches" else "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val issues = com.zalmoxis.app.knowledge.StalenessAndContradictionDetector.scan(wikiConcepts)
+                                evolutionReport = if (issues.isEmpty()) {
+                                    "Knowledge Lint: 0 issues detected across ${wikiConcepts.size} page(s)."
+                                } else {
+                                    "Knowledge Lint (${issues.size} issue(s)):\n" +
+                                        issues.take(5).joinToString("\n") { "• [${it.severity}] ${it.description}" }
+                                }
+                                onStatus("Knowledge lint scan complete (${issues.size} issues).")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Lint Wiki") }
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    val active = memoryStore.listNodes(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
+                                    val hist = memoryStore.listHistoricalNodes(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
+                                    val dream = com.zalmoxis.app.knowledge.DreamCycleWorker.runDreamCycle(active.size, hist.size)
+                                    val md = com.zalmoxis.app.knowledge.AiMemoryMarkdownExporter.exportMarkdownArchive(wikiConcepts)
+                                    val issues = com.zalmoxis.app.knowledge.StalenessAndContradictionDetector.scan(wikiConcepts)
+                                    val html = com.zalmoxis.app.knowledge.GenerativeUiArtifactBuilder.buildKnowledgeHtml(wikiConcepts, issues)
+                                    withContext(Dispatchers.IO) {
+                                        val outDir = File(context.filesDir, "artifacts").apply { mkdirs() }
+                                        File(outDir, "knowledge_wiki.md").writeText(md)
+                                        File(outDir, "knowledge_report.html").writeText(html)
+                                    }
+                                    evolutionReport = "Dream Cycle: ${dream.consolidatedNodesCount} consolidated, " +
+                                        "${dream.purgedHistoricalCount} historical pruned (~${dream.memorySavingsBytes} B).\n" +
+                                        "Exported knowledge_wiki.md & knowledge_report.html locally."
+                                    onStatus("Dream Cycle & Markdown/HTML Knowledge export complete.")
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) { Text("Dream & Export") }
+                    }
+                    if (evolutionReport.isNotBlank()) {
+                        Text(evolutionReport, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
         } else {
         Text(
             "Your private library, searchable on this device. Text and Markdown sources up to 2 MB are indexed.",

@@ -2,7 +2,19 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/phase-4-device-cloud-bridge` (based on `ce1cdf7`)
+**Commit hash at time of this entry:** `feat/phase-5-knowledge-evolution` (based on `42f7c0d`)
+
+## 2026-12-08 — Phase 5 Knowledge Evolution (Memory Tree, Graph Explorer, Derived Personas, Affective Continuity & Lint/Dream)
+
+### What changed
+1. **Knowledge Evolution Parity (`KnowledgeEvolutionPhase5.kt`, `KnowledgeEvolutionAdvanced.kt`):**
+   - Implemented `MemoryTreeBuilder`, `KnowledgeGraphExplorer`, `DerivedPersonaGenerator` (bounded by `SubAgentDivergenceMonitor`), `AffectiveContinuityTracker`, `StalenessAndContradictionDetector`, `AiMemoryMarkdownExporter`, and `GenerativeUiArtifactBuilder`.
+2. **UI Integration (`KnowledgeWorkspace.kt`):**
+   - Wired **Lint Wiki** (`StalenessAndContradictionDetector`), **Dream & Export** (`DreamCycleWorker`, `AiMemoryMarkdownExporter`, `GenerativeUiArtifactBuilder`), and **Memory Tree** into the **Knowledge Pages** tab.
+3. **Tests (`KnowledgeEvolutionPhase5Test.kt`, `PHASE-5-EVOLUTION-VALIDATION.md`):**
+   - Verified Android unit tests and debug APK build.
+
+---
 
 ## 2026-12-08 — Phase 4 Device-Cloud Bridge (EcoAgent, Pre-Understanding, Mercury Fallback, NectarLink E2EE & Tealkit)
 
