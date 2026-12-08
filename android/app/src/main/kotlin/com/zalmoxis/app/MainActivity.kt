@@ -1355,8 +1355,18 @@ private fun ZalmoxisHome(
                                                     var firstOutputMs: Long? = null
                                                     var outputChunks = 0
                                                     try {
+                                                        val memoryContext = memoryCore.buildInterferenceSafePromptContext(
+                                                            MemoryScopePolicy.PERSONAL_USER,
+                                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                                            submitted,
+                                                        )
+                                                        val contextualPrompt = if (memoryContext.isNotBlank()) {
+                                                            "$memoryContext\n\nUser request:\n${scan.sanitizedText}"
+                                                        } else {
+                                                            submitted
+                                                        }
                                                         checkNotNull(session) { "Load a local model first." }
-                                                            .stream(submitted, selectedImage)
+                                                            .stream(contextualPrompt, selectedImage)
                                                             .flowOn(Dispatchers.Default)
                                                             .collect { piece ->
                                                                 if (firstOutputMs == null) {

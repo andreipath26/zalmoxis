@@ -115,14 +115,15 @@ internal data class AutonomySettings(
 )
 
 /**
- * LocalMemoryCore v3 managing the SQLite database (memory v2 + commitments + autonomy state + wiki).
+ * LocalMemoryCore v4 managing the SQLite database (memory v2 + float32 vectors + episodic edges + commitments + autonomy + wiki).
  */
 internal class LocalMemoryCore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 3) {
+    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         createV2Tables(db)
         createV3Tables(db)
+        createV4Tables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -133,9 +134,35 @@ internal class LocalMemoryCore(context: Context) :
         if (oldVersion < 3 && newVersion >= 3) {
             createV3Tables(db)
         }
-        if (oldVersion > newVersion || newVersion > 3) {
+        if (oldVersion < 4 && newVersion >= 4) {
+            createV4Tables(db)
+        }
+        if (oldVersion > newVersion || newVersion > 4) {
             error("Unsupported memory database migration from $oldVersion to $newVersion")
         }
+    }
+
+    private fun createV4Tables(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS memory_edges (
+                id TEXT PRIMARY KEY NOT NULL,
+                source_node_id TEXT NOT NULL,
+                target_node_id TEXT NOT NULL,
+                relation_type TEXT NOT NULL,
+                weight REAL NOT NULL DEFAULT 1.0,
+                created_at INTEGER NOT NULL
+            )""".trimIndent()
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_mem_edges_src ON memory_edges (source_node_id)")
+
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS memory_embeddings (
+                node_id TEXT PRIMARY KEY NOT NULL,
+                embedding_blob BLOB NOT NULL,
+                dim INTEGER NOT NULL DEFAULT 64,
+                updated_at INTEGER NOT NULL
+            )""".trimIndent()
+        )
     }
 
     private fun createV3Tables(db: SQLiteDatabase) {
@@ -378,6 +405,7 @@ internal class LocalMemoryCore(context: Context) :
                 put("revision", 1)
             }
             db.insertOrThrow("memory_nodes", null, cv)
+            storeEmbeddingInTx(db, id, cleaned, now)
             recordAuditEntry(db, "INSERT", id, """{"layer":"${layer.value}","source":"$sourceType"}""")
             db.setTransactionSuccessful()
         } finally {
@@ -400,6 +428,18 @@ internal class LocalMemoryCore(context: Context) :
             lastConfirmedAt = now,
             revision = 1,
         )
+    }
+
+    private fun storeEmbeddingInTx(db: SQLiteDatabase, nodeId: String, text: String, nowMs: Long) {
+        val vec = LocalMemoryVectorCodec.computeEmbedding(text)
+        val blob = LocalMemoryVectorCodec.floatArrayToBlob(vec)
+        val cv = ContentValues().apply {
+            put("node_id", nodeId)
+            put("embedding_blob", blob)
+            put("dim", LocalMemoryVectorCodec.DEFAULT_DIM)
+            put("updated_at", nowMs)
+        }
+        db.insertWithOnConflict("memory_embeddings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
     suspend fun listNodes(
@@ -466,7 +506,6 @@ internal class LocalMemoryCore(context: Context) :
 
         db.beginTransaction()
         try {
-            // Find target layer
             db.query(
                 "memory_nodes",
                 arrayOf("layer"),
@@ -481,9 +520,9 @@ internal class LocalMemoryCore(context: Context) :
                 }
             }
 
-            // Remove conflicts
             db.delete("memory_conflicts", "existing_node_id=?", arrayOf(nodeId))
-            // Delete node
+            db.delete("memory_edges", "source_node_id=? OR target_node_id=?", arrayOf(nodeId, nodeId))
+            db.delete("memory_embeddings", "node_id=?", arrayOf(nodeId))
             val deleted = db.delete("memory_nodes", "id=? AND scope_user=? AND scope_client=?", arrayOf(nodeId, userId, clientId))
             check(deleted == 1) { "Node deletion failed." }
 
@@ -491,13 +530,14 @@ internal class LocalMemoryCore(context: Context) :
             val prevHash = getLastAuditHash(db)
             val certPayload = "$certId|$nodeId|$completedAt|$prevHash"
             val certSha = MemoryScopePolicy.sha256(certPayload)
+            val purged = listOf(targetLayer, "memory_embeddings", "memory_edges")
 
             val cv = ContentValues().apply {
                 put("certificate_id", certId)
                 put("target_node_id", nodeId)
                 put("requested_at", requestedAt)
                 put("completed_at", completedAt)
-                put("purged_layers", """["$targetLayer"]""")
+                put("purged_layers", """["$targetLayer","memory_embeddings","memory_edges"]""")
                 put("certificate_sha256", certSha)
             }
             db.insertOrThrow("deletion_certificates", null, cv)
@@ -509,7 +549,7 @@ internal class LocalMemoryCore(context: Context) :
                 targetNodeId = nodeId,
                 requestedAt = requestedAt,
                 completedAt = completedAt,
-                purgedLayers = listOf(targetLayer),
+                purgedLayers = purged,
                 certificateSha256 = certSha,
             )
         } finally {
@@ -570,21 +610,69 @@ internal class LocalMemoryCore(context: Context) :
         val cleaned = text.trim()
         require(MemoryScopePolicy.validFactText(cleaned))
         val db = writableDatabase
-        val cv = ContentValues().apply {
-            put("content", cleaned)
-            put("last_confirmed_at", System.currentTimeMillis())
-            put("revision", expectedRevision + 1)
-        }
-        val rows = db.update(
-            "memory_nodes", cv,
-            "id=? AND scope_user=? AND scope_client=? AND revision=?",
-            arrayOf(id, userId, clientId, expectedRevision.toString())
-        )
-        if (rows == 1) {
-            recordAuditEntry(db, "UPDATE", id, """{"revision":${expectedRevision + 1}}""")
+        val now = System.currentTimeMillis()
+        val newId = UUID.randomUUID().toString()
+        val newSha = MemoryScopePolicy.sha256(cleaned)
+
+        db.beginTransaction()
+        try {
+            var layer = MemoryLayer.SEMANTIC_FACT.value
+            var sourceUri: String? = null
+            var createdAt = now
+            db.query(
+                "memory_nodes",
+                arrayOf("layer", "source_uri", "created_at"),
+                "id=? AND scope_user=? AND scope_client=? AND status='active' AND revision=?",
+                arrayOf(id, userId, clientId, expectedRevision.toString()),
+                null, null, null,
+            ).use { c ->
+                if (!c.moveToFirst()) return@withContext false
+                layer = c.getString(0)
+                sourceUri = if (c.isNull(1)) null else c.getString(1)
+                createdAt = c.getLong(2)
+            }
+
+            val newCv = ContentValues().apply {
+                put("id", newId)
+                put("layer", layer)
+                put("scope_user", userId)
+                put("scope_client", clientId)
+                put("content", cleaned)
+                put("confidence", 1.0)
+                put("source_type", "explicit_user")
+                put("source_uri", sourceUri)
+                put("provenance_sha256", newSha)
+                put("status", "active")
+                putNull("superseded_by")
+                put("created_at", createdAt)
+                put("last_confirmed_at", now)
+                put("revision", expectedRevision + 1)
+            }
+            db.insertOrThrow("memory_nodes", null, newCv)
+            storeEmbeddingInTx(db, newId, cleaned, now)
+
+            val oldCv = ContentValues().apply {
+                put("status", "historical")
+                put("superseded_by", newId)
+            }
+            val updated = db.update(
+                "memory_nodes",
+                oldCv,
+                "id=? AND scope_user=? AND scope_client=? AND revision=?",
+                arrayOf(id, userId, clientId, expectedRevision.toString()),
+            )
+            if (updated != 1) return@withContext false
+
+            recordAuditEntry(
+                db,
+                "SUPERSEDE",
+                newId,
+                """{"old_node_id":"$id","revision":${expectedRevision + 1}}""",
+            )
+            db.setTransactionSuccessful()
             true
-        } else {
-            false
+        } finally {
+            db.endTransaction()
         }
     }
 
@@ -595,6 +683,384 @@ internal class LocalMemoryCore(context: Context) :
         } catch (_: Exception) {
             false
         }
+    }
+
+    // --- V4 Phase 0 Memory Parity: Vector Search, Episodic Graph, Quarantine, RGMem Context, Import ---
+
+    suspend fun searchSemantic(
+        query: String,
+        userId: String,
+        clientId: String,
+        topK: Int = 5,
+    ): List<Pair<MemoryNode, Double>> = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        if (query.isBlank()) return@withContext emptyList()
+        val queryVec = LocalMemoryVectorCodec.computeEmbedding(query)
+        val scored = mutableListOf<Pair<MemoryNode, Double>>()
+
+        readableDatabase.rawQuery(
+            """SELECT n.id, n.layer, n.scope_user, n.scope_client, n.content, n.confidence,
+                      n.source_type, n.source_uri, n.provenance_sha256, n.status,
+                      n.superseded_by, n.created_at, n.last_confirmed_at, n.revision,
+                      e.embedding_blob
+               FROM memory_nodes n
+               JOIN memory_embeddings e ON n.id = e.node_id
+               WHERE n.scope_user=? AND n.scope_client=? AND n.status='active'""",
+            arrayOf(userId, clientId),
+        ).use { c ->
+            while (c.moveToNext()) {
+                val node = MemoryNode(
+                    id = c.getString(0),
+                    layer = c.getString(1),
+                    scopeUser = c.getString(2),
+                    scopeClient = c.getString(3),
+                    content = c.getString(4),
+                    confidence = c.getDouble(5),
+                    sourceType = c.getString(6),
+                    sourceUri = if (c.isNull(7)) null else c.getString(7),
+                    provenanceSha256 = c.getString(8),
+                    status = c.getString(9),
+                    supersededBy = if (c.isNull(10)) null else c.getString(10),
+                    createdAt = c.getLong(11),
+                    lastConfirmedAt = c.getLong(12),
+                    revision = c.getInt(13),
+                )
+                val blob = c.getBlob(14)
+                val sim = LocalMemoryVectorCodec.cosineSimilarity(
+                    queryVec,
+                    LocalMemoryVectorCodec.blobToFloatArray(blob),
+                )
+                scored += node to sim
+            }
+        }
+        scored.sortedByDescending { it.second }.take(topK)
+    }
+
+    suspend fun addEdge(
+        sourceNodeId: String,
+        targetNodeId: String,
+        relationType: String,
+        weight: Double = 1.0,
+    ): String = withContext(Dispatchers.IO) {
+        val edgeId = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val cv = ContentValues().apply {
+            put("id", edgeId)
+            put("source_node_id", sourceNodeId)
+            put("target_node_id", targetNodeId)
+            put("relation_type", relationType.trim().take(80))
+            put("weight", weight)
+            put("created_at", now)
+        }
+        writableDatabase.insertOrThrow("memory_edges", null, cv)
+        edgeId
+    }
+
+    suspend fun listHistoricalNodes(
+        userId: String,
+        clientId: String,
+        limit: Int = 50,
+    ): List<MemoryNode> = listNodes(userId, clientId, layer = null, status = "historical", limit = limit)
+
+    suspend fun saveFactWithConflictCheck(
+        userId: String,
+        clientId: String,
+        text: String,
+        sourceType: String = "explicit_user",
+        sourceRef: String? = null,
+    ): Pair<MemoryNode?, MemoryConflict?> {
+        val existing = listNodes(userId, clientId, layer = MemoryLayer.SEMANTIC_FACT, status = "active", limit = 200)
+        for (node in existing) {
+            val reason = MemoryConflictDetector.detectConflict(node.content, text)
+            if (reason != null) {
+                val conflict = registerConflict(
+                    existingNodeId = node.id,
+                    candidateContent = text,
+                    candidateSource = sourceRef ?: sourceType,
+                    conflictReason = reason,
+                )
+                return null to conflict
+            }
+        }
+        val saved = saveNode(
+            layer = MemoryLayer.SEMANTIC_FACT,
+            userId = userId,
+            clientId = clientId,
+            content = text,
+            sourceType = sourceType,
+            sourceUri = sourceRef,
+        )
+        return saved to null
+    }
+
+    suspend fun registerConflict(
+        existingNodeId: String,
+        candidateContent: String,
+        candidateSource: String,
+        conflictReason: String,
+    ): MemoryConflict = withContext(Dispatchers.IO) {
+        val conflictId = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val cleaned = candidateContent.trim()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val up = ContentValues().apply { put("status", "quarantined") }
+            db.update("memory_nodes", up, "id=?", arrayOf(existingNodeId))
+
+            val cv = ContentValues().apply {
+                put("id", conflictId)
+                put("existing_node_id", existingNodeId)
+                put("candidate_content", cleaned)
+                put("candidate_source", candidateSource.take(120))
+                put("conflict_reason", conflictReason.take(300))
+                put("resolution_status", "unresolved")
+                put("detected_at", now)
+                putNull("resolved_at")
+            }
+            db.insertOrThrow("memory_conflicts", null, cv)
+            recordAuditEntry(db, "QUARANTINE", existingNodeId, """{"conflict_id":"$conflictId"}""")
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        MemoryConflict(conflictId, existingNodeId, cleaned, candidateSource, conflictReason, "unresolved", now, null)
+    }
+
+    suspend fun listConflicts(
+        userId: String,
+        clientId: String,
+    ): List<Pair<MemoryConflict, MemoryNode>> = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val out = mutableListOf<Pair<MemoryConflict, MemoryNode>>()
+        readableDatabase.rawQuery(
+            """SELECT c.id, c.existing_node_id, c.candidate_content, c.candidate_source,
+                      c.conflict_reason, c.resolution_status, c.detected_at, c.resolved_at,
+                      n.id, n.layer, n.scope_user, n.scope_client, n.content, n.confidence,
+                      n.source_type, n.source_uri, n.provenance_sha256, n.status,
+                      n.superseded_by, n.created_at, n.last_confirmed_at, n.revision
+               FROM memory_conflicts c
+               JOIN memory_nodes n ON c.existing_node_id = n.id
+               WHERE n.scope_user=? AND n.scope_client=? AND c.resolution_status='unresolved'
+               ORDER BY c.detected_at DESC""",
+            arrayOf(userId, clientId),
+        ).use { cur ->
+            while (cur.moveToNext()) {
+                val conflict = MemoryConflict(
+                    id = cur.getString(0),
+                    existingNodeId = cur.getString(1),
+                    candidateContent = cur.getString(2),
+                    candidateSource = cur.getString(3),
+                    conflictReason = cur.getString(4),
+                    resolutionStatus = cur.getString(5),
+                    detectedAt = cur.getLong(6),
+                    resolvedAt = if (cur.isNull(7)) null else cur.getLong(7),
+                )
+                val node = MemoryNode(
+                    id = cur.getString(8),
+                    layer = cur.getString(9),
+                    scopeUser = cur.getString(10),
+                    scopeClient = cur.getString(11),
+                    content = cur.getString(12),
+                    confidence = cur.getDouble(13),
+                    sourceType = cur.getString(14),
+                    sourceUri = if (cur.isNull(15)) null else cur.getString(15),
+                    provenanceSha256 = cur.getString(16),
+                    status = cur.getString(17),
+                    supersededBy = if (cur.isNull(18)) null else cur.getString(18),
+                    createdAt = cur.getLong(19),
+                    lastConfirmedAt = cur.getLong(20),
+                    revision = cur.getInt(21),
+                )
+                out += conflict to node
+            }
+        }
+        out
+    }
+
+    suspend fun resolveConflictConfirmNew(
+        userId: String,
+        clientId: String,
+        conflictId: String,
+    ): Boolean = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val db = writableDatabase
+        val now = System.currentTimeMillis()
+        db.beginTransaction()
+        try {
+            var existingId = ""
+            var candidateContent = ""
+            var candidateSource = ""
+            var oldLayer = MemoryLayer.SEMANTIC_FACT.value
+            var oldRev = 1
+            var oldCreated = now
+
+            db.rawQuery(
+                """SELECT c.existing_node_id, c.candidate_content, c.candidate_source,
+                          n.layer, n.revision, n.created_at
+                   FROM memory_conflicts c
+                   JOIN memory_nodes n ON c.existing_node_id = n.id
+                   WHERE c.id=? AND n.scope_user=? AND n.scope_client=? AND c.resolution_status='unresolved'""",
+                arrayOf(conflictId, userId, clientId),
+            ).use { cur ->
+                if (!cur.moveToFirst()) return@withContext false
+                existingId = cur.getString(0)
+                candidateContent = cur.getString(1)
+                candidateSource = cur.getString(2)
+                oldLayer = cur.getString(3)
+                oldRev = cur.getInt(4)
+                oldCreated = cur.getLong(5)
+            }
+
+            val newId = UUID.randomUUID().toString()
+            val newCv = ContentValues().apply {
+                put("id", newId)
+                put("layer", oldLayer)
+                put("scope_user", userId)
+                put("scope_client", clientId)
+                put("content", candidateContent)
+                put("confidence", 1.0)
+                put("source_type", "explicit_user")
+                put("source_uri", candidateSource)
+                put("provenance_sha256", MemoryScopePolicy.sha256(candidateContent))
+                put("status", "active")
+                putNull("superseded_by")
+                put("created_at", oldCreated)
+                put("last_confirmed_at", now)
+                put("revision", oldRev + 1)
+            }
+            db.insertOrThrow("memory_nodes", null, newCv)
+            storeEmbeddingInTx(db, newId, candidateContent, now)
+
+            val oldCv = ContentValues().apply {
+                put("status", "historical")
+                put("superseded_by", newId)
+            }
+            db.update("memory_nodes", oldCv, "id=?", arrayOf(existingId))
+
+            val confCv = ContentValues().apply {
+                put("resolution_status", "user_confirmed_new")
+                put("resolved_at", now)
+            }
+            db.update("memory_conflicts", confCv, "id=?", arrayOf(conflictId))
+            recordAuditEntry(db, "SUPERSEDE", newId, """{"conflict_id":"$conflictId","replaced":"$existingId"}""")
+            db.setTransactionSuccessful()
+            true
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    suspend fun resolveConflictRetainOld(
+        userId: String,
+        clientId: String,
+        conflictId: String,
+    ): Boolean = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val db = writableDatabase
+        val now = System.currentTimeMillis()
+        db.beginTransaction()
+        try {
+            var existingId = ""
+            db.rawQuery(
+                """SELECT c.existing_node_id
+                   FROM memory_conflicts c
+                   JOIN memory_nodes n ON c.existing_node_id = n.id
+                   WHERE c.id=? AND n.scope_user=? AND n.scope_client=? AND c.resolution_status='unresolved'""",
+                arrayOf(conflictId, userId, clientId),
+            ).use { cur ->
+                if (!cur.moveToFirst()) return@withContext false
+                existingId = cur.getString(0)
+            }
+
+            val nodeCv = ContentValues().apply {
+                put("status", "active")
+                put("last_confirmed_at", now)
+            }
+            db.update("memory_nodes", nodeCv, "id=?", arrayOf(existingId))
+
+            val confCv = ContentValues().apply {
+                put("resolution_status", "user_retained_old")
+                put("resolved_at", now)
+            }
+            db.update("memory_conflicts", confCv, "id=?", arrayOf(conflictId))
+            recordAuditEntry(db, "UPDATE", existingId, """{"conflict_id":"$conflictId","resolution":"retained_old"}""")
+            db.setTransactionSuccessful()
+            true
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    suspend fun buildInterferenceSafePromptContext(
+        userId: String,
+        clientId: String,
+        query: String,
+    ): String {
+        verifyScope(userId, clientId)
+        val constraints = listNodes(userId, clientId, layer = MemoryLayer.INSTRUCTION_CONSTRAINT, status = "active", limit = 20)
+        val identities = listNodes(userId, clientId, layer = MemoryLayer.IDENTITY_PROFILE, status = "active", limit = 10)
+        val semanticMatches = searchSemantic(query, userId, clientId, topK = 5)
+            .filter { it.first.layer == MemoryLayer.SEMANTIC_FACT.value }
+            .ifEmpty {
+                listNodes(userId, clientId, layer = MemoryLayer.SEMANTIC_FACT, status = "active", limit = 5)
+                    .map { it to 1.0 }
+            }
+
+        if (constraints.isEmpty() && identities.isEmpty() && semanticMatches.isEmpty()) {
+            return ""
+        }
+
+        return buildString {
+            appendLine("=== ACTIVE USER MEMORY CONTEXT (LOCAL-ONLY) ===")
+            if (constraints.isNotEmpty()) {
+                appendLine("[EXPLICIT INSTRUCTION CONSTRAINTS]:")
+                constraints.forEach { appendLine("- RULE: ${it.content}") }
+            }
+            if (identities.isNotEmpty()) {
+                appendLine("[IDENTITY PROFILE]:")
+                identities.forEach { appendLine("- IDENTITY: ${it.content}") }
+            }
+            if (semanticMatches.isNotEmpty()) {
+                appendLine("[CONFIRMED FACTS]:")
+                semanticMatches.forEach { (node, _) ->
+                    appendLine("- FACT (${node.sourceType}): ${node.content}")
+                }
+            }
+            append("=== END MEMORY CONTEXT ===")
+        }
+    }
+
+    suspend fun importPortableMemoryJson(
+        userId: String,
+        clientId: String,
+        jsonText: String,
+    ): Int = withContext(Dispatchers.IO) {
+        verifyScope(userId, clientId)
+        val root = org.json.JSONObject(jsonText)
+        val format = root.optString("format", "")
+        require(format.startsWith("zalmoxis-portable-export")) {
+            "Unrecognized portable export format."
+        }
+        val factsArr = root.optJSONArray("facts") ?: org.json.JSONArray()
+        var imported = 0
+        for (i in 0 until factsArr.length()) {
+            val obj = factsArr.optJSONObject(i) ?: continue
+            val text = obj.optString("text", "").trim()
+            if (!MemoryScopePolicy.validFactText(text)) continue
+            val layerStr = obj.optString("layer", MemoryLayer.SEMANTIC_FACT.value)
+            val sourceRef = obj.optString("source_ref", "").takeIf { it.isNotBlank() }
+            saveNode(
+                layer = MemoryLayer.fromValue(layerStr),
+                userId = userId,
+                clientId = clientId,
+                content = text,
+                sourceType = "document_import",
+                sourceUri = sourceRef ?: "portable-import",
+            )
+            imported += 1
+        }
+        imported
     }
 
     // --- V3 Commitment Lifecycle API ---
