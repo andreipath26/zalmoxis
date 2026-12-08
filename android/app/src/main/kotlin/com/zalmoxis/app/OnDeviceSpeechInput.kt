@@ -34,7 +34,8 @@ class OnDeviceSpeechInput(
     private var recognizer: SpeechRecognizer? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var finished = false
-    private var requestedLanguage = Locale.getDefault().toLanguageTag()
+    private var retriedFallback = false
+    private var requestedLanguage = SpeechLocaleNormalizer.normalize(Locale.getDefault().toLanguageTag())
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var googleJob: Job? = null
@@ -45,7 +46,8 @@ class OnDeviceSpeechInput(
         recognizer?.destroy()
         recognizer = null
         finished = false
-        requestedLanguage = languageTag ?: Locale.getDefault().toLanguageTag()
+        retriedFallback = false
+        requestedLanguage = SpeechLocaleNormalizer.normalize(languageTag ?: Locale.getDefault().toLanguageTag())
         googleJob = scope.launch {
             for (mode in listOf(SpeechRecognizerOptions.Mode.MODE_ADVANCED, SpeechRecognizerOptions.Mode.MODE_BASIC)) {
                 val result = try {
@@ -87,7 +89,7 @@ class OnDeviceSpeechInput(
             }
             if (!finished) {
                 if (duplex) { finished = true; onError("Echo-cancelled interruption recognition unavailable."); return@launch }
-                try { startPlatform() } catch (e: Exception) {
+                try { startPlatform(requestedLanguage) } catch (e: Exception) {
                     finished = true
                     onError(e.message ?: "Offline recognition unavailable.")
                 }
@@ -95,7 +97,7 @@ class OnDeviceSpeechInput(
         }
     }
 
-    private fun startPlatform() {
+    private fun startPlatform(overrideLocale: String? = null) {
         check(Looper.myLooper() == Looper.getMainLooper()) {
             "Speech recognition must start on the main thread."
         }
@@ -111,7 +113,8 @@ class OnDeviceSpeechInput(
         val service = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
         recognizer = service
         service.setRecognitionListener(this)
-        val locale = languageTag?.takeIf { it.isNotBlank() } ?: Locale.getDefault().toLanguageTag()
+        val locale = overrideLocale?.takeIf { it.isNotBlank() }
+            ?: SpeechLocaleNormalizer.normalize(languageTag?.takeIf { it.isNotBlank() } ?: Locale.getDefault().toLanguageTag())
         requestedLanguage = locale
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -150,6 +153,22 @@ class OnDeviceSpeechInput(
 
     override fun onError(error: Int) {
         if (finished) return
+        if ((error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) &&
+            !retriedFallback &&
+            !requestedLanguage.equals("en-US", ignoreCase = true)
+        ) {
+            retriedFallback = true
+            mainHandler.post {
+                try {
+                    startPlatform("en-US")
+                } catch (e: Exception) {
+                    finished = true
+                    close()
+                    onError(e.message ?: "Offline dictation error $error for $requestedLanguage.")
+                }
+            }
+            return
+        }
         finished = true
         close()
         val message = when (error) {
@@ -183,4 +202,24 @@ class OnDeviceSpeechInput(
         if (!finished) partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let(onPartial)
     }
     override fun onEvent(eventType: Int, params: Bundle?) {}
+}
+
+internal object SpeechLocaleNormalizer {
+    private val supportedEnglishRegions = setOf("US", "GB", "AU", "CA", "IN", "IE", "NZ", "SG", "ZA")
+
+    fun normalize(rawTag: String): String {
+        val clean = rawTag.trim().replace('_', '-')
+        if (clean.isEmpty() || clean.equals("und", ignoreCase = true)) return "en-US"
+        val parts = clean.split('-')
+        val lang = parts[0].lowercase(Locale.US)
+        val region = parts.getOrNull(1)?.uppercase(Locale.US)
+        return when (lang) {
+            "en" -> if (region != null && supportedEnglishRegions.contains(region)) "en-$region" else "en-US"
+            "de" -> if (region != null) "de-$region" else "de-DE"
+            "fr" -> if (region != null) "fr-$region" else "fr-FR"
+            "es" -> if (region != null) "es-$region" else "es-ES"
+            "ro" -> if (region != null) "ro-$region" else "ro-RO"
+            else -> clean
+        }
+    }
 }
