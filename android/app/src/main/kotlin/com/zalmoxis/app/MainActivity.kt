@@ -1407,6 +1407,53 @@ private fun ZalmoxisHome(
                                                      return@Button
                                                  }
 
+                                                 // 2a. Phase 2.5 Scoped Delegation Workflows ("summarize folder", "organize notes")
+                                                 val submittedLower = submitted.trim().lowercase(Locale.US)
+                                                 if (selectedImage == null && (submittedLower == "summarize folder" || submittedLower == "organize notes")) {
+                                                     val delegationStore = com.zalmoxis.app.security.ScopedDelegationStore(context)
+                                                     val grants = delegationStore.listGrants()
+                                                     val cap = if (submittedLower == "summarize folder") {
+                                                         com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS
+                                                     } else {
+                                                         com.zalmoxis.app.security.DelegationCapability.ORGANIZE_LOCAL_NOTES
+                                                     }
+                                                     val check = com.zalmoxis.app.security.ScopedDelegationPolicy.check(
+                                                         capability = cap,
+                                                         grants = grants,
+                                                         emergencyStopActive = emergencyStopActive,
+                                                     )
+                                                     if (!check.allowed) {
+                                                         status = "${check.reason} Grant a 1h scoped permission in Workspace → Safety & Audit Controls."
+                                                     } else {
+                                                         val dir = com.zalmoxis.app.skills.NativeDeviceSkillsBridge.workspaceFilesDir(context)
+                                                         val resultText = if (cap == com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS) {
+                                                             com.zalmoxis.app.execution.DeviceWorkflows.summarizeFolder(dir)
+                                                         } else {
+                                                             val moved = com.zalmoxis.app.execution.DeviceWorkflows.organizeNotes(
+                                                                 dir,
+                                                                 mapOf("finance" to listOf("invoice", "tax", "pay"), "work" to listOf("meeting", "project", "deadline")),
+                                                             )
+                                                             "Organized $moved local note(s) in workspace_files."
+                                                         }
+                                                         val outcome = com.zalmoxis.app.security.ScopedDelegationPolicy.recordOutcome(
+                                                             grantId = check.grantId,
+                                                             capability = cap,
+                                                             authorized = true,
+                                                             executionSucceeded = true,
+                                                             outcomeSummary = resultText,
+                                                         )
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         response = "$resultText\n[Verified outcome sha ${outcome.verificationSha256.take(12)}]"
+                                                         metrics = "Scoped Grant ${check.grantId} · 0 tokens"
+                                                         status = "Executed under active scoped delegation grant."
+                                                     }
+                                                     return@Button
+                                                 }
+
                                                  // 2b. Native Device Skills Routing & Scoped Personas
                                                  val secPrefs = context.getSharedPreferences("zalmoxis_security", Context.MODE_PRIVATE)
                                                  val activePersona = when (secPrefs.getString("active_persona", com.zalmoxis.app.skills.SkillPersona.FRIDAY.name)) {

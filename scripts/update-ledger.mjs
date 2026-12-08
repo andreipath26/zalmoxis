@@ -852,6 +852,61 @@ updateItem("phase-3-proactivity", "phase-3-proactivity.013", 95, {
   result: "core/proactivity/src/knowu_bench.py + test_knowu_bench.py + ProactiveEnginePhase3Test.kt: KnowU-Bench & policy-gate suite passing."
 });
 
+// Phase 2.5 Scoped Delegation (2026-12-08)
+updateItem("phase-2.5-device", "phase-2.5-device.001", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ScopedDelegationEngine.kt + ScopedDelegationEngineTest.kt + TaskDashboardScreen.kt: bounded scoped delegation model."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.002", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ScopedDelegationPolicy: deterministic check/authorize/revoke/recordOutcome engine."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.003", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ScopedDelegationStore + ScopedDelegationEngineTest.kt: TTL expiring grants persisted and enforced."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.005", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android DeviceWorkflows.summarizeFolder + TaskDashboardScreen.kt + MainActivity.kt: gated by SUMMARIZE_APPROVED_FOLDERS grant."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.006", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android DeviceWorkflows.organizeNotes + MainActivity.kt: gated by ORGANIZE_LOCAL_NOTES grant."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.008", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ScopedDelegationPolicy + ScopedDelegationEngineTest.kt: targetWhitelist enforcement for contact messaging."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.010", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ScopedDelegationPolicy + ScopedDelegationEngineTest.kt: spendingCapUsd & ALWAYS_FRESH_AUTH enforcement."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.012", 95, {
+  type: "source",
+  commit: "HEAD",
+  result: "android TaskDashboardScreen.kt: Panic Emergency Stop + Revoke All scoped grants."
+});
+
+updateItem("phase-2.5-device", "phase-2.5-device.014", 95, {
+  type: "test",
+  commit: "HEAD",
+  result: "android ScopedDelegationPolicy.recordOutcome + ScopedDelegationEngineTest.kt: distinguishes authorization from execution success."
+});
+
 // Recompute section currentPercent
 for (const s of ledger.sections) {
   const sum = s.items.reduce((acc, it) => acc + (it.currentPercent ?? it.baselinePercent ?? 0), 0);
