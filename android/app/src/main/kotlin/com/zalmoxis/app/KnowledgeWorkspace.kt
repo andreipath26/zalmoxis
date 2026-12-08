@@ -301,7 +301,7 @@ internal object LocalKnowledgeVault {
         return mime.startsWith("text/") ||
             mime == "application/pdf" ||
             mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf")
+            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf", "vtt", "srt")
     }
 }
 

@@ -262,6 +262,7 @@ internal fun V2Workspace(
     onResearch: () -> Unit,
     onAgentBridge: () -> Unit,
     onTaskDashboard: () -> Unit = {},
+    onStarterWorkflow: (String) -> Unit = {},
     offlineReport: OfflineContractReport? = null,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -303,6 +304,10 @@ internal fun V2Workspace(
                 }
             }
         }
+        Text("10-Second Starter Workflows", style = MaterialTheme.typography.titleMedium)
+        V2QuickAction("Run Daily Brief (zero LLM, audited)", "▸", { onStarterWorkflow("run daily brief") })
+        V2QuickAction("Check Offline Capability Matrix", "▸", { onStarterWorkflow("offline status") })
+        V2QuickAction("Summarize Scoped Workspace Folder", "▸", { onStarterWorkflow("summarize folder") })
         Text("More tools", style = MaterialTheme.typography.titleMedium)
         V2QuickAction("Manage local AI models (.litertlm)", "⬡", onModels)
         V2QuickAction("Agent Bridge · keyless handoff & local MCP", "◇", onAgentBridge)
