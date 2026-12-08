@@ -300,17 +300,18 @@ internal object NativeResearch {
             .replace("&nbsp;", " ")
             .replace(Regex("\\s+"), " ")
             .trim()
+        val sanitized = com.zalmoxis.app.expansion.PromptInjectionSanitizer.sanitizeUntrustedText(cleaned)
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
         return ResearchResult(
             adapter = "public_web_article",
             requestedUrl = url,
             canonicalUrl = url,
             title = title,
-            text = cleaned.take(16_000),
+            text = sanitized.take(16_000),
             fetchedAtMillis = System.currentTimeMillis(),
             sha256 = sha,
             bytesRead = bytes.size,
-            truncated = cleaned.length > 16_000,
+            truncated = sanitized.length > 16_000,
         )
     }
 }

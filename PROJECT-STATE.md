@@ -2,7 +2,23 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/competitor-parity-complete` (based on `c3c4c22`)
+**Commit hash at time of this entry:** `feat/50-point-expansion` (based on `a3cca26`)
+
+## 2026-12-08 — 50-Point Expansion (#1–#50 Across AI/Voice, Memory/Knowledge, Proactive/Commitments, Ecosystem/Sync, Security/UX/Release)
+
+### What changed
+1. **Batch 1 — On-Device AI & Voice (`OnDeviceAiAndVoiceExpansion.kt`):**
+   - Added `NativeRuntimeBridge` (`libllama.so` ABI/discovery), `GpuDelegatePolicy` (QNN/Vulkan/CPU), `ResumableModelDownloader` (HTTP `Range` + SHA-256), `PromptPrefixCache`, `SpeculativeDecodingPolicy`, `NeuralVoicePackManager` (Kokoro/Piper/Moonshine/Whisper), `WakeWordAndTilePolicy`, `StreamingVoiceChunker`, `ThermalBatteryGovernor`, and `CustomPersonaRegistry`.
+2. **Batch 2 — Memory, Knowledge & Retrieval (`MemoryAndKnowledgeExpansion.kt`):**
+   - Added `OnDeviceVectorIndex` (cosine + RRF fusion), `OcrVisionIngestionPipeline`, `ObsidianVaultSyncEngine`, `MemoryInspectorEngine`, `ContradictionResolver`, `NightlyMemoryCompactor`, `EphemeralIncognitoSession`, `EntityTimelineBuilder`, `AudioDiarizationPipeline`, and `CitationFormatter`.
+3. **Batch 3 — Proactive Agency & Commitments (`ProactiveCommitmentsExpansion.kt`, `AndroidManifest.xml`, `Commitments.kt`):**
+   - Added `NotificationCommitmentExtractor` + `CommitmentSourceType.NOTIFICATION_CAPTURE`, `CalendarContractSyncAdapter`, `RecurrenceRuleEngine`, `WaitingOnTracker`, `ContextTriggerEngine`, `BriefNotificationActionHandler`, `FocusTimerController`, `MeetingPrepGenerator`, `TodayWidgetSnapshotProvider`, and `ShareSheetRouter` (expanded `ACTION_SEND` MIME types).
+4. **Batch 4 — Ecosystem, MCP & Multi-Device (`EcosystemAndSyncExpansion.kt`, `server/headless_cli.py`, `server/Dockerfile`):**
+   - Added `McpServerCatalogManager`, `SignedSkillVerifier` (Ed25519), `NoCodeWorkflowEngine`, `MailCalendarAccountConfig`, `MessagingBridgeAllowlist`, `PeerToPeerLanSync`, `PwaCompanionBridge`, `AccessibilityMacroGuard`, `WearOsBriefPayload`, and self-hosted headless Docker CLI.
+5. **Batch 5 — Security, Privacy, UX & Release (`SecurityUxReleaseExpansion.kt`, `NativeResearch.kt`, `metadata/android/en-US/`, `Expansion50PointTest.kt`):**
+   - Added `BiometricGatePolicy`, `EncryptedVaultBackup` (PBKDF2 + AES-256-GCM `.zalmoxis` archive), `ProviderCostCircuitBreaker`, `PromptInjectionSanitizer` (wired into `NativeResearch.parsePublicWebContent`), `OfflineAuditLog`, `OnboardingWizardState`, `LocalCrashFreeTelemetry`, F-Droid/Play metadata, and unit tests.
+
+---
 
 ## 2026-12-08 — Competitor Parity Complete (Web/RSS Reader, Focus Time-Block Planner, 1-Tap Follow-Up, Brain Dump, Persona Chips, Encrypted Sync)
 

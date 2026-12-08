@@ -1,0 +1,1 @@
+Zalmoxis is a local-first, privacy-sovereign AI executive assistant for Android. It captures commitments, organizes focus time blocks, indexes local documents and meeting transcripts, and guards every outbound action behind explicit user preview and SSRF/taint policies.
