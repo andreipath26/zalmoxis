@@ -94,7 +94,7 @@ internal fun TaskDashboardScreen(
         certificates = store.listDeletionCertificates(limit = 10)
     }
 
-    LaunchedEffect(store, emergencyStopActive, selectedTier) { refresh() }
+    LaunchedEffect(store, emergencyStopActive, selectedTier) { runCatching { refresh() } }
 
     val timeFmt = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
 

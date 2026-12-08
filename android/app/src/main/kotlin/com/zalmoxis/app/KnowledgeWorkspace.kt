@@ -334,7 +334,7 @@ internal fun KnowledgeWorkspace(
             MemoryScopePolicy.PERSONAL_CLIENT,
         )
     }
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) { runCatching { refresh() } }
     LaunchedEffect(query, items) {
         delay(250)
         matches = LocalKnowledgeVault.search(context, query)

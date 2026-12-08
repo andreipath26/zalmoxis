@@ -68,7 +68,7 @@ internal fun MemoryFactsPanel() {
             MemoryScopePolicy.PERSONAL_CLIENT,
         )
     }
-    LaunchedEffect(store) { refresh() }
+    LaunchedEffect(store) { runCatching { refresh() } }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("My confirmed memories", style = MaterialTheme.typography.titleMedium)

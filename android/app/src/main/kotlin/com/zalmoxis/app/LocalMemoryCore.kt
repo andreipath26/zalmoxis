@@ -711,7 +711,7 @@ internal class LocalMemoryCore(context: Context) :
             db.delete("memory_conflicts", "existing_node_id=?", arrayOf(nodeId))
             db.delete("memory_edges", "source_node_id=? OR target_node_id=?", arrayOf(nodeId, nodeId))
             db.delete("memory_embeddings", "node_id=?", arrayOf(nodeId))
-            db.delete("memory_fts", "node_id=?", arrayOf(nodeId))
+            runCatching { db.delete("memory_fts", "node_id=?", arrayOf(nodeId)) }
             val deleted = db.delete("memory_nodes", "id=? AND scope_user=? AND scope_client=?", arrayOf(nodeId, userId, clientId))
             check(deleted == 1) { "Node deletion failed." }
 
