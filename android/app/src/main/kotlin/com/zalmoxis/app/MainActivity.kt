@@ -72,18 +72,24 @@ import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private val incomingShare = mutableStateOf<String?>(null)
+    private val incomingQuickAction = mutableStateOf<String?>(null)
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingShare.value = AgentBridgeHandoff.extractIncoming(intent)
+        incomingQuickAction.value = intent.getStringExtra("zalmoxis_quick_action")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         incomingShare.value = AgentBridgeHandoff.extractIncoming(intent)
-        window.statusBarColor = ZalmoxisDarkColors.background.toArgb()
-        window.navigationBarColor = ZalmoxisDarkColors.background.toArgb()
+        incomingQuickAction.value = intent?.getStringExtra("zalmoxis_quick_action")
+        @Suppress("DEPRECATION")
+        run {
+            window.statusBarColor = ZalmoxisDarkColors.background.toArgb()
+            window.navigationBarColor = ZalmoxisDarkColors.background.toArgb()
+        }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -96,6 +102,8 @@ class MainActivity : ComponentActivity() {
                 ) { ZalmoxisHome(
                     incomingSharedText = incomingShare.value,
                     onSharedTextHandled = { incomingShare.value = null },
+                    incomingQuickAction = incomingQuickAction.value,
+                    onQuickActionHandled = { incomingQuickAction.value = null },
                 ) }
             }
         }
@@ -138,6 +146,8 @@ private enum class HomeTab(val title: String) {
 private fun ZalmoxisHome(
     incomingSharedText: String?,
     onSharedTextHandled: () -> Unit,
+    incomingQuickAction: String? = null,
+    onQuickActionHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1736,6 +1746,10 @@ private fun ZalmoxisHome(
                                                      val cloudSettings = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
                                                      if (!cloudSettings.enabled) {
                                                          status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
+                                                         return@Button
+                                                     }
+                                                     if (submitted.contains("Confidential", ignoreCase = true)) {
+                                                         status = "Blocked by ConfidentialContactGuard: prompts marked Confidential stay local-only."
                                                          return@Button
                                                      }
                                                      if (activePrompt.isNotBlank()) {
