@@ -1,0 +1,296 @@
+package com.zalmoxis.app
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.security.KeyStore
+import java.util.UUID
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+/**
+ * Durable, app-private chat history. Titles and message bodies are encrypted with an
+ * Android Keystore AES-GCM key; only ids, role labels, and timestamps remain queryable.
+ */
+internal class ConversationStore(context: Context) : SQLiteOpenHelper(
+    context.applicationContext,
+    "zalmoxis_conversations.db",
+    null,
+    DATABASE_VERSION,
+) {
+    override fun onConfigure(db: SQLiteDatabase) {
+        super.onConfigure(db)
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE conversations (
+                id TEXT PRIMARY KEY NOT NULL,
+                title_cipher TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                archived INTEGER NOT NULL DEFAULT 0,
+                pinned INTEGER NOT NULL DEFAULT 0
+            )""",
+        )
+        db.execSQL(
+            """CREATE TABLE messages (
+                id TEXT PRIMARY KEY NOT NULL,
+                conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+                role TEXT NOT NULL,
+                content_cipher TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )""",
+        )
+        db.execSQL("CREATE INDEX messages_by_conversation_time ON messages(conversation_id, created_at)")
+        db.execSQL("CREATE INDEX conversations_by_updated ON conversations(archived, pinned DESC, updated_at DESC)")
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 1 || newVersion != DATABASE_VERSION) {
+            error("Unsupported conversation database migration: $oldVersion -> $newVersion")
+        }
+    }
+
+    suspend fun createConversation(title: String = DEFAULT_TITLE): StoredConversation =
+        withContext(Dispatchers.IO) { createConversationBlocking(title) }
+
+    suspend fun listConversations(includeArchived: Boolean = false): List<StoredConversation> =
+        withContext(Dispatchers.IO) { listConversationsBlocking(includeArchived) }
+
+    suspend fun getMessages(conversationId: String): List<StoredConversationMessage> =
+        withContext(Dispatchers.IO) { getMessagesBlocking(conversationId) }
+
+    suspend fun renameConversation(conversationId: String, title: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val cleanTitle = title.trim().take(MAX_TITLE_LENGTH)
+            if (cleanTitle.isEmpty()) return@withContext false
+            writableDatabase.update(
+                "conversations",
+                ContentValues().apply { put("title_cipher", encrypt("conversation", conversationId, "title", cleanTitle)) },
+                "id = ?",
+                arrayOf(conversationId),
+            ) == 1
+        }
+
+    suspend fun setPinned(conversationId: String, pinned: Boolean): Boolean =
+        withContext(Dispatchers.IO) {
+            writableDatabase.update(
+                "conversations",
+                ContentValues().apply {
+                    put("pinned", if (pinned) 1 else 0)
+                    put("updated_at", System.currentTimeMillis())
+                },
+                "id = ?",
+                arrayOf(conversationId),
+            ) == 1
+        }
+
+    suspend fun setArchived(conversationId: String, archived: Boolean): Boolean =
+        withContext(Dispatchers.IO) {
+            writableDatabase.update(
+                "conversations",
+                ContentValues().apply {
+                    put("archived", if (archived) 1 else 0)
+                    put("updated_at", System.currentTimeMillis())
+                },
+                "id = ?",
+                arrayOf(conversationId),
+            ) == 1
+        }
+
+    suspend fun deleteConversation(conversationId: String): Boolean =
+        withContext(Dispatchers.IO) {
+            writableDatabase.delete("conversations", "id = ?", arrayOf(conversationId)) == 1
+        }
+
+    suspend fun appendMessage(
+        conversationId: String,
+        role: String,
+        content: String,
+        createdAtMillis: Long = System.currentTimeMillis(),
+    ): StoredConversationMessage = withContext(Dispatchers.IO) {
+        val normalizedRole = role.trim().lowercase()
+        require(normalizedRole in ALLOWED_ROLES) { "Unsupported conversation message role." }
+        require(content.isNotBlank()) { "Conversation messages cannot be empty." }
+        require(content.length <= MAX_MESSAGE_LENGTH) { "Conversation message exceeds the storage limit." }
+
+        val id = UUID.randomUUID().toString()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            check(db.query("conversations", arrayOf("id"), "id = ?", arrayOf(conversationId), null, null, null).use { it.moveToFirst() }) {
+                "Conversation no longer exists."
+            }
+            db.insertOrThrow(
+                "messages",
+                null,
+                ContentValues().apply {
+                    put("id", id)
+                    put("conversation_id", conversationId)
+                    put("role", normalizedRole)
+                    put("content_cipher", encrypt("message", id, "content", content))
+                    put("created_at", createdAtMillis)
+                },
+            )
+            db.update(
+                "conversations",
+                ContentValues().apply { put("updated_at", createdAtMillis) },
+                "id = ?",
+                arrayOf(conversationId),
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        StoredConversationMessage(id, conversationId, normalizedRole, content, createdAtMillis)
+    }
+
+    private fun createConversationBlocking(title: String): StoredConversation {
+        val cleanTitle = title.trim().take(MAX_TITLE_LENGTH).ifEmpty { DEFAULT_TITLE }
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        writableDatabase.insertOrThrow(
+            "conversations",
+            null,
+            ContentValues().apply {
+                put("id", id)
+                put("title_cipher", encrypt("conversation", id, "title", cleanTitle))
+                put("created_at", now)
+                put("updated_at", now)
+            },
+        )
+        return StoredConversation(id, cleanTitle, now, now, archived = false, pinned = false)
+    }
+
+    private fun listConversationsBlocking(includeArchived: Boolean): List<StoredConversation> {
+        val where = if (includeArchived) null else "archived = 0"
+        return readableDatabase.query(
+            "conversations",
+            arrayOf("id", "title_cipher", "created_at", "updated_at", "archived", "pinned"),
+            where,
+            null,
+            null,
+            null,
+            "pinned DESC, updated_at DESC",
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(0)
+                    add(
+                        StoredConversation(
+                            id = id,
+                            title = decrypt("conversation", id, "title", cursor.getString(1)),
+                            createdAtMillis = cursor.getLong(2),
+                            updatedAtMillis = cursor.getLong(3),
+                            archived = cursor.getInt(4) != 0,
+                            pinned = cursor.getInt(5) != 0,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun getMessagesBlocking(conversationId: String): List<StoredConversationMessage> =
+        readableDatabase.query(
+            "messages",
+            arrayOf("id", "conversation_id", "role", "content_cipher", "created_at"),
+            "conversation_id = ?",
+            arrayOf(conversationId),
+            null,
+            null,
+            "created_at ASC, rowid ASC",
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(0)
+                    add(
+                        StoredConversationMessage(
+                            id = id,
+                            conversationId = cursor.getString(1),
+                            role = cursor.getString(2),
+                            content = decrypt("message", id, "content", cursor.getString(3)),
+                            createdAtMillis = cursor.getLong(4),
+                        ),
+                    )
+                }
+            }
+        }
+
+    private fun encrypt(table: String, id: String, field: String, value: String): String {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, key())
+        cipher.updateAAD("$table:$id:$field".toByteArray(Charsets.UTF_8))
+        val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        val packed = cipher.iv + encrypted
+        return Base64.encodeToString(packed, Base64.NO_WRAP)
+    }
+
+    private fun decrypt(table: String, id: String, field: String, packedValue: String): String {
+        val packed = Base64.decode(packedValue, Base64.NO_WRAP)
+        require(packed.size > GCM_IV_BYTES) { "Stored conversation content is invalid." }
+        val iv = packed.copyOfRange(0, GCM_IV_BYTES)
+        val ciphertext = packed.copyOfRange(GCM_IV_BYTES, packed.size)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(GCM_TAG_BITS, iv))
+        cipher.updateAAD("$table:$id:$field".toByteArray(Charsets.UTF_8))
+        return String(cipher.doFinal(ciphertext), Charsets.UTF_8)
+    }
+
+    private fun key(): SecretKey {
+        val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
+        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE)
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build(),
+        )
+        return generator.generateKey()
+    }
+
+    companion object {
+        const val DEFAULT_TITLE = "New conversation"
+        const val MAX_TITLE_LENGTH = 160
+        const val MAX_MESSAGE_LENGTH = 1_000_000
+        private const val DATABASE_VERSION = 1
+        private const val ANDROID_KEY_STORE = "AndroidKeyStore"
+        private const val KEY_ALIAS = "zalmoxis.conversation-history.aes-gcm.v1"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val GCM_IV_BYTES = 12
+        private const val GCM_TAG_BITS = 128
+        private val ALLOWED_ROLES = setOf("user", "assistant", "system", "tool")
+    }
+}
+
+internal data class StoredConversation(
+    val id: String,
+    val title: String,
+    val createdAtMillis: Long,
+    val updatedAtMillis: Long,
+    val archived: Boolean,
+    val pinned: Boolean,
+)
+
+internal data class StoredConversationMessage(
+    val id: String,
+    val conversationId: String,
+    val role: String,
+    val content: String,
+    val createdAtMillis: Long,
+)
