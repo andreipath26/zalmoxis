@@ -105,7 +105,17 @@ internal object AgentBridgeClient {
                     else->"Relay request failed (HTTP $response)."
                 }
             }
-            val body=conn.inputStream.bufferedReader().use{it.readText().take(200000)}
+            val body=conn.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                val result = StringBuilder()
+                val buffer = CharArray(4096)
+                while (true) {
+                    val count = reader.read(buffer)
+                    if (count < 0) break
+                    require(result.length + count <= 200000) { "Relay response exceeds size limit." }
+                    result.append(buffer, 0, count)
+                }
+                result.toString()
+            }
             JSONObject(body)
         }finally{conn.disconnect()}
     }

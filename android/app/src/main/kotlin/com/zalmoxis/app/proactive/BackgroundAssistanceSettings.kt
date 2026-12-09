@@ -19,7 +19,16 @@ internal fun BackgroundAssistanceSettings() {
         BackgroundCommitmentWorker.setEnabled(context, granted)
         enabled = granted
     }
+    var settings by remember { mutableStateOf(ProactivePreferences.load(context)) }
     Text("Background assistance")
+    Text("Last background decision: " + settings.lastPulseSummary.ifBlank { "No recorded check yet" })
+    Button(onClick = { settings = ProactivePreferences.load(context) }) { Text("Refresh background status") }
+    androidx.compose.material3.Switch(checked = settings.quietHoursEnabled, onCheckedChange = { value ->
+        settings = ProactivePreferences.load(context).copy(quietHoursEnabled = value)
+        ProactivePreferences.save(context, settings)
+    })
+    Text("Quiet hours: " + if (settings.quietHoursEnabled) "Enabled, 22:00–07:00 by default" else "Disabled")
+
     Text("Checks confirmed personal commitments approximately every 30 minutes, subject to Android scheduling, battery limits and quiet hours. No network access or automatic external actions.")
     Button(onClick = {
         if (enabled) {
