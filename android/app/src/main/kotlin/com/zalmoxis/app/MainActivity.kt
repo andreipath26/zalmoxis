@@ -1122,183 +1122,40 @@ private fun ZalmoxisHome(
                     )
                 }
                 HomeTab.DOWNLOADS -> {
-                    Text("Models", style = MaterialTheme.typography.headlineMedium)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = { modelPicker.launch(arrayOf("*/*")) },
-                enabled = !busy,
-            ) { Text("Import model") }
-            modelName?.let {
-                Text("Active: $it", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-        if (models.isNotEmpty()) {
-            Text("Models on this device", style = MaterialTheme.typography.titleMedium)
-            models.forEach { model ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text("⬡", style = MaterialTheme.typography.headlineMedium,
-                                color = MaterialTheme.colorScheme.primary)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(model.name, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    "${formatBytes(model.sizeBytes)} · " +
-                                        if (model.provenanceValid) "Verified local digest" else "Needs reimport",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (model.provenanceValid)
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    else MaterialTheme.colorScheme.error,
-                                )
+                    ModelsManagementScreen(
+                        models = models,
+                        activeModelName = modelName,
+                        deviceSnapshot = deviceSnapshot,
+                        onImportModel = {
+                            if (!busy) modelPicker.launch(arrayOf("*/*"))
+                        },
+                        onLoadModel = { model -> loadModel(model.file) },
+                        onDeleteModel = { model -> pendingDeleteModel = model },
+                        onDownloadModel = { entry ->
+                            status = if (ModelDownloadCoordinator.start(context, entry.id)) {
+                                "Download queued for ${entry.displayName}."
+                            } else {
+                                "Could not start the download. Retry from Models."
                             }
-                            if (model.name == modelName) {
-                                Text("ACTIVE", color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelSmall)
+                        },
+                        onCancelDownload = { entry ->
+                            ModelDownloadCoordinator.cancel(context, entry.id)
+                            status = "Download cancelled for ${entry.displayName}."
+                        },
+                        onRetryDownload = { entry ->
+                            status = if (ModelDownloadCoordinator.start(context, entry.id)) {
+                                "Retry queued for ${entry.displayName}."
+                            } else {
+                                "Could not retry the download. Try again."
                             }
-                        }
-                        TextButton(onClick = {
-                            expandedModel = if (expandedModel == model.name) null else model.name
-                        }) { Text(if (expandedModel == model.name) "Hide details" else "Show details") }
-                        if (expandedModel == model.name) {
-                            Text(
-                                "SHA-256 ${model.sha256.take(16)}…\n" +
-                                    "${model.sourceDescription} · Imported ${formatTimestamp(model.importedAtEpochMs)}\n" +
-                                    "License: ${model.licenseStatus}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { loadModel(model.file) },
-                            enabled = !busy && model.name != modelName && model.provenanceValid,
-                        ) { Text(if (model.name == modelName) "Loaded" else "Load") }
-                        Button(
-                            onClick = { pendingDeleteModel = model },
-                            enabled = !busy,
-                        ) { Text("Delete") }
-                        }
-                    }
-                }
-            }
-        }
-
-
-        Text("Available models", style = MaterialTheme.typography.titleMedium)
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    "Device Qualification: ${inferenceBudget.ramTier.label} (${"%.1f".format(deviceSnapshot.totalRamGb)} GB total · ${deviceSnapshot.availableRamMb} MB available)",
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    "Thermal: ${deviceSnapshot.thermalTier.label} · Battery: ${deviceSnapshot.batteryPercent?.let { "$it%" } ?: "Unknown"}" +
-                        if (deviceSnapshot.isCharging) " (Charging)" else "" +
-                        " · Max turn tokens: ${inferenceBudget.recommendedMaxTokens}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                inferenceBudget.warningReason?.let { warn ->
-                    Text(
-                        warn,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        },
+                        onDownloadCompleted = { entry ->
+                            scope.launch {
+                                models = withContext(Dispatchers.IO) { LocalModelCatalog.list(context) }
+                                status = "${entry.displayName} downloaded and verified. Choose Load when ready."
+                            }
+                        },
                     )
-                }
-                lastInferenceRecord?.let { rec ->
-                    Text(
-                        "Last run (${rec.modelName}): first token ${rec.firstTokenMs ?: 0} ms · total ${rec.totalMs} ms · ${rec.outputChars} chars (${rec.thermalTier.label})",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-        Text(
-            "Catalog downloads contact Hugging Face. Prompts and inference stay on this device. " +
-                "Review the license and device guidance; downloading does not verify runtime compatibility.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-        val provisioningStatus = remember(models) {
-            ModelProvisioningManager.inspectStatus(models)
-        }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    "Required Models Bundle (${provisioningStatus.installedIds.size}/${provisioningStatus.requiredEntries.size} installed)",
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                provisioningStatus.capabilityReadiness.forEach { (cap, ready) ->
-                    Text(
-                        "${if (ready) "✓" else "○"} ${cap.label}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Button(
-                    enabled = !provisioningStatus.allRequiredInstalled,
-                    onClick = {
-                        val res = ModelProvisioningManager.installRequiredModels(
-                            context = context,
-                            deviceSnapshot = deviceSnapshot,
-                            includeIncompatible = false,
-                        )
-                        status = when {
-                            res.startedIds.isNotEmpty() ->
-                                "Downloading & installing required models: ${res.startedIds.joinToString(", ")}"
-                            res.skippedIncompatibleIds.isNotEmpty() ->
-                                "Skipped ${res.skippedIncompatibleIds.joinToString(", ")} (device RAM below recommended minimum); use individual cards to override."
-                            else -> "All compatible required models are already installed."
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        if (provisioningStatus.allRequiredInstalled) "All Required Models Installed"
-                        else "Download & Install All Required Models",
-                    )
-                }
-            }
-        }
-        ModelCatalog.entries.forEach { entry ->
-            CatalogDownloadCard(
-                entry = entry,
-                installed = models.any { ModelProvisioningManager.isVerifiedInstall(entry, it) },
-                recommended = entry.id == inferenceBudget.recommendedCatalogEntryId,
-                compatible = DeviceQualificationPolicy.isModelCompatible(entry, deviceSnapshot),
-                onInstalled = {
-                    scope.launch {
-                        models = withContext(Dispatchers.IO) { LocalModelCatalog.list(context) }
-                        status = "${entry.displayName} downloaded and verified. Choose Load when ready."
-                    }
-                },
-            )
-        }
                 }
                 HomeTab.WORKSPACE -> {
                     var showDashboard by rememberSaveable { mutableStateOf(false) }
@@ -1357,19 +1214,18 @@ private fun ZalmoxisHome(
                                 runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false),
                             offlineTtsReady = speechOutputReady,
                         )
-                        V2Workspace(
+                        WorkspaceHubScreen(
                             onToday = { selectedTab = HomeTab.TODAY },
                             onKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
                             onModels = { selectedTab = HomeTab.DOWNLOADS },
                             onResearch = { selectedTab = HomeTab.RESEARCH },
-                            onAgentBridge = { selectedTab = HomeTab.AGENT_BRIDGE },
-                            onTaskDashboard = { showDashboard = true },
-                            onStarterWorkflow = { cmd ->
-                                prompt = cmd
+                            onConnections = { selectedTab = HomeTab.AGENT_BRIDGE },
+                            onSafety = { showDashboard = true },
+                            onStarterWorkflow = { command ->
+                                prompt = command
                                 selectedTab = HomeTab.CHAT
                                 status = "Starter workflow loaded. Tap Send to run locally."
                             },
-                            offlineReport = offlineReport,
                         )
                     }
                 }
