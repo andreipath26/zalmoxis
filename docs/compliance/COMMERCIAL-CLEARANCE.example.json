@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "artifact_sha256": null,
+  "inventory_sha256": null,
+  "source_revision": null,
+  "approved_by": null,
+  "approval_date": null,
+  "approval_reference": null,
+  "checks": {
+    "source_rights": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "prior_grants": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "dependencies": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "native_code": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "models_and_assets": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "notices": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "consumer_terms": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "trademark": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "release_channel_policy": {
+      "status": "pending",
+      "evidence": ""
+    }
+  }
+}

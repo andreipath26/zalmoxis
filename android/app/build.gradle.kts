@@ -78,3 +78,40 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
 }
+
+tasks.register("exportRuntimeLicenseInventory") {
+    val output = layout.buildDirectory.file("reports/licensing/runtime-artifacts.json")
+    outputs.file(output)
+    outputs.upToDateWhen { false }
+    doLast {
+        val records = listOf("debugRuntimeClasspath", "releaseRuntimeClasspath").flatMap { name ->
+            configurations.getByName(name).resolvedConfiguration.resolvedArtifacts.map { artifact ->
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                artifact.file.inputStream().use { stream ->
+                    val buffer = ByteArray(65536)
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
+                mapOf("configuration" to name, "component" to artifact.moduleVersion.id.toString(),
+                    "filename" to artifact.file.name,
+                    "sha256" to digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) })
+            }
+        }.sortedBy { it["configuration"] + ":" + it["component"] + ":" + it["filename"] }
+        val destination = output.get().asFile
+        destination.parentFile.mkdirs()
+        destination.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(records)))
+    }
+}
+
+val bundleLegalNotices by tasks.registering(Sync::class) {
+    from(rootProject.projectDir.parentFile) {
+        include("LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/Apache-2.0.txt",
+            "LICENSES/third-party/**", "android/VOICE_MODEL_ATTRIBUTION.md")
+    }
+    into(layout.buildDirectory.dir("generated/legalAssets/legal"))
+}
+android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/legalAssets"))
+tasks.named("preBuild").configure { dependsOn(bundleLegalNotices) }

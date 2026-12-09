@@ -7,6 +7,11 @@ on:
       - codex/gallery-android-foundation
     paths:
       - "android/**"
+      - "LICENSE"
+      - "LICENSES/**"
+      - "THIRD_PARTY_NOTICES.md"
+      - "scripts/license_inventory.py"
+      - "scripts/commercial_license_gate.py"
       - ".github/workflows/android-build.yml"
   pull_request:
     branches:
@@ -14,6 +19,11 @@ on:
       - "batch3/**"
     paths:
       - "android/**"
+      - "LICENSE"
+      - "LICENSES/**"
+      - "THIRD_PARTY_NOTICES.md"
+      - "scripts/license_inventory.py"
+      - "scripts/commercial_license_gate.py"
       - ".github/workflows/android-build.yml"
   workflow_dispatch:
 
@@ -87,6 +97,20 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$RELEASE_APK"
           rm -f "$EPHEMERAL_KS" "$RELEASE_APK"
 
+      - name: Inventory resolved Android runtime artifacts
+        run: ./gradlew :app:exportRuntimeLicenseInventory --console=plain
+
+      - name: Generate debug artifact license inventory
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/license_inventory.py --apk android/app/build/outputs/apk/debug/app-debug.apk --gradle-report android/app/build/reports/licensing/runtime-artifacts.json --output build/licensing/android-debug.json
+
+      - name: Upload Android license inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-license-inventory
+          path: build/licensing/android-debug.json
+          if-no-files-found: error
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -136,47 +160,16 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
           cp "$apk" "$RUNNER_TEMP/zalmoxis-update.apk"
+          python3 scripts/license_inventory.py --apk "$apk" --gradle-report android/app/build/reports/licensing/runtime-artifacts.json --output "$RUNNER_TEMP/zalmoxis-license-inventory.json"
 
       - name: Upload signed update for release job
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: zalmoxis-signed-update
-          path: ${{ runner.temp }}/zalmoxis-update.apk
+          path: |
+            ${{ runner.temp }}/zalmoxis-update.apk
+            ${{ runner.temp }}/zalmoxis-license-inventory.json
           if-no-files-found: error
-          retention-days: 2
+          retention-days: 30
 
-  publish_update:
-    name: Publish signed Android update
-    needs: assemble
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.assemble.outputs.signed_update_ready == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download signed APK from build job
-        uses: actions/download-artifact@v4
-        with:
-          name: zalmoxis-signed-update
-          path: signed-update
-
-      - name: Publish GitHub pre-release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          apk="signed-update/zalmoxis-update.apk"
-          test -s "$apk"
-          sha256sum "$apk"
-          tag="android-build-$GITHUB_RUN_NUMBER"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$tag" "$apk" --repo "$GITHUB_REPOSITORY" --clobber
-          else
-            gh release create "$tag" "$apk" \
-              --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" \
-              --title "Zalmoxis Android build $GITHUB_RUN_NUMBER" \
-              --notes "Signed Android update from successful main build. Installation requires explicit Android user approval and matching signing identity." \
-              --prerelease
-          fi
