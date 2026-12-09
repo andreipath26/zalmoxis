@@ -195,15 +195,17 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 while (true) {
                     var state = conversationKey?.let { conversations[it] }
                     val imageReserve = if (imageFile == null) 0 else 256
-                    var occupiedTokens = if (state == null) 0 else runCatching {
-                        state.native.getTokenCount()
+                    val stateForTokenCount = state
+                    var occupiedTokens = if (stateForTokenCount == null) 0 else runCatching {
+                        stateForTokenCount.native.getTokenCount()
                     }.getOrElse {
                         conversationKey?.let(::removeConversation)
                         state = null
                         0
                     }
                     val minimumRequestBytes =
-                        ConversationPromptBudget.utf8Size("User request:\\n" + prompt) + imageReserve
+                        ConversationPromptBudget.utf8Size("User request:\n") +
+                            ConversationPromptBudget.utf8Size(prompt) + imageReserve
                     var remainingInputBudget =
                         contextTokenLimit - occupiedTokens - 512 - imageReserve
                     if (state != null && remainingInputBudget < minimumRequestBytes) {
