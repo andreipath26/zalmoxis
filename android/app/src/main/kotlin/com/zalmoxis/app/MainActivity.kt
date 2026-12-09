@@ -270,8 +270,12 @@ private fun ZalmoxisHome(
     var busy by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
     var previousSettingsTab by rememberSaveable { mutableStateOf(HomeTab.TODAY.name) }
+    var showSettingsDiagnostics by rememberSaveable { mutableStateOf(false) }
+    var settingsDestinationActive by rememberSaveable { mutableStateOf(false) }
     val openSettings = {
         if (selectedTab != HomeTab.SETTINGS) previousSettingsTab = selectedTab.name
+        showSettingsDiagnostics = false
+        settingsDestinationActive = false
         selectedTab = HomeTab.SETTINGS
     }
     val deviceSnapshot = remember(selectedTab, busy) {
@@ -286,7 +290,12 @@ private fun ZalmoxisHome(
     // The app uses Compose tabs rather than navigation destinations, so without
     // this handler Android finishes the Activity even when another tab is visible.
     BackHandler(enabled = true) {
-        if (selectedTab == HomeTab.TODAY) {
+        if (selectedTab == HomeTab.SETTINGS && showSettingsDiagnostics) {
+            showSettingsDiagnostics = false
+        } else if (settingsDestinationActive) {
+            selectedTab = HomeTab.SETTINGS
+            settingsDestinationActive = false
+        } else if (selectedTab == HomeTab.TODAY) {
             confirmExit = true
         } else {
             selectedTab = runCatching {
@@ -875,6 +884,7 @@ private fun ZalmoxisHome(
             HomeTab.DOWNLOADS -> downloadsScrollState
             HomeTab.WORKSPACE, HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE, HomeTab.SETTINGS -> settingsScrollState
         }
+        if (selectedTab != HomeTab.SETTINGS || showSettingsDiagnostics) {
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -1248,6 +1258,11 @@ private fun ZalmoxisHome(
                     )
                 }
                 HomeTab.SETTINGS -> {
+                    if (showSettingsDiagnostics) {
+                        androidx.compose.material3.TextButton(
+                            onClick = { showSettingsDiagnostics = false },
+                        ) { Text("‹ Back to Settings") }
+                    }
                     Text("Settings", style = MaterialTheme.typography.headlineMedium)
                     androidx.compose.material3.OutlinedButton(
                         onClick = { selectedTab = HomeTab.DOWNLOADS },
@@ -2141,9 +2156,39 @@ private fun ZalmoxisHome(
                 }
             }
         }
+        }
+        if (selectedTab == HomeTab.SETTINGS && !showSettingsDiagnostics) {
+            SettingsHubScreen(
+                onBack = {
+                    selectedTab = runCatching { HomeTab.valueOf(previousSettingsTab) }
+                        .getOrDefault(HomeTab.TODAY)
+                },
+                onModels = { settingsDestinationActive = true; selectedTab = HomeTab.DOWNLOADS },
+                onKnowledge = { settingsDestinationActive = true; selectedTab = HomeTab.KNOWLEDGE },
+                onResearch = { settingsDestinationActive = true; selectedTab = HomeTab.RESEARCH },
+                onConnections = { settingsDestinationActive = true; selectedTab = HomeTab.AGENT_BRIDGE },
+                onDiagnostics = { showSettingsDiagnostics = true },
+                onWorkspace = { settingsDestinationActive = true; selectedTab = HomeTab.WORKSPACE },
+                themeMode = themeMode.name,
+                onThemeChange = { value ->
+                    appearance.setThemeMode(ZalmoxisThemeMode.fromStoredValue(value))
+                },
+                memoryCore = memoryCore,
+                onVoiceSettingsChanged = { snapshot ->
+                    voiceMode = VoiceMode.entries.firstOrNull { it.name.equals(snapshot.voiceMode, ignoreCase = true) } ?: voiceMode
+                    preferredPack = snapshot.voicePack
+                    preferKokoro = snapshot.preferKokoro
+                    kokoroVoiceId = snapshot.kokoroVoiceId
+                    dictationLanguage = snapshot.dictationLanguage
+                },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            )
+        }
         V2Navigation(
             selected = selectedTab.name,
             onNavigate = { key ->
+                settingsDestinationActive = false
+                showSettingsDiagnostics = false
                 selectedTab = runCatching { HomeTab.valueOf(key) }.getOrDefault(HomeTab.CHAT)
             },
         )
