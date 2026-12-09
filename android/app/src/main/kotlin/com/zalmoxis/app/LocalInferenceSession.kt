@@ -87,7 +87,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override var promptByteBudget: Int = 512
         private set
     private var contextTokenLimit: Int = 1024
-    private data class ConversationState(val native: Conversation, var estimatedContextBytes: Int = 0)
+    private data class ConversationState(val native: Conversation)
     private val conversations = LinkedHashMap<String, ConversationState>()
     companion object {
         private const val MAX_ACTIVE_CONVERSATIONS = 8
@@ -195,17 +195,31 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 while (true) {
                     var state = conversationKey?.let { conversations[it] }
                     val imageReserve = if (imageFile == null) 0 else 256
-                    if (state != null && state.estimatedContextBytes +
-                        ConversationPromptBudget.utf8Size(prompt) + imageReserve > contextTokenLimit - 512
-                    ) {
+                    var occupiedTokens = if (state == null) 0 else runCatching {
+                        state.native.getTokenCount()
+                    }.getOrElse {
                         conversationKey?.let(::removeConversation)
                         state = null
+                        0
+                    }
+                    val minimumRequestBytes =
+                        ConversationPromptBudget.utf8Size("User request:\\n" + prompt) + imageReserve
+                    var remainingInputBudget =
+                        contextTokenLimit - occupiedTokens - 512 - imageReserve
+                    if (state != null && remainingInputBudget < minimumRequestBytes) {
+                        conversationKey?.let(::removeConversation)
+                        state = null
+                        occupiedTokens = 0
+                        remainingInputBudget = contextTokenLimit - 512 - imageReserve
                     }
                     val isNewConversation = state == null
                     val boundedPrompt = ConversationPromptBudget.compose(
                         currentRequest = prompt,
                         historyContext = if (isNewConversation) initialContext.orEmpty() else "",
-                        maxUtf8Bytes = (promptByteBudget - imageReserve).coerceAtLeast(128),
+                        maxUtf8Bytes = minOf(
+                            promptByteBudget - imageReserve,
+                            remainingInputBudget,
+                        ).coerceAtLeast(0),
                     )
                     val turn = state ?: ConversationState(createConversation(activeEngine))
                     if (conversationKey != null && isNewConversation) {
@@ -220,14 +234,10 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         imageFile?.let { add(Content.ImageFile(it.absolutePath)) }
                         add(Content.Text(boundedPrompt))
                     }
-                    var generatedBytes = 0
                     try {
                         turn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
-                            val piece = message.toString()
-                            generatedBytes += ConversationPromptBudget.utf8Size(piece)
-                            emit(piece)
+                            emit(message.toString())
                         }
-                        turn.estimatedContextBytes += ConversationPromptBudget.utf8Size(boundedPrompt) + generatedBytes + imageReserve
                         if (conversationKey == null) {
                             runCatching { turn.native.close() }
                         } else {
