@@ -93,13 +93,13 @@ internal class OfflineSpeechOutput(
                 val client = SpeechSynthesis.getClient(speechSynthesizerOptions(locale))
                 neural = client
                 val voices = client.getSupportedVoices()
-                val voice = voices.firstOrNull { client.checkStatus(it).status == FeatureStatus.AVAILABLE }
-                    ?: if (mode == VoiceMode.QUALITY) voices.firstOrNull { client.checkStatus(it).status == FeatureStatus.DOWNLOADABLE } else null
-                if (voice != null && client.checkStatus(voice).status == FeatureStatus.DOWNLOADABLE) {
+                val voice = voices.firstOrNull { client.checkStatus(it) == FeatureStatus.AVAILABLE }
+                    ?: if (mode == VoiceMode.QUALITY) voices.firstOrNull { client.checkStatus(it) == FeatureStatus.DOWNLOADABLE } else null
+                if (voice != null && client.checkStatus(voice) == FeatureStatus.DOWNLOADABLE) {
                     onState(false, "Preparing Google on-device neural voice…")
                     client.download(voice).collect { }
                 }
-                if (voice != null && client.checkStatus(voice).status == FeatureStatus.AVAILABLE) {
+                if (voice != null && client.checkStatus(voice) == FeatureStatus.AVAILABLE) {
                     neuralVoice = voice
                     true
                 } else false
