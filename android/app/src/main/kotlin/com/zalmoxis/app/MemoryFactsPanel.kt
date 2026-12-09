@@ -37,16 +37,18 @@ import kotlinx.coroutines.withContext
 private fun quotePortableJson(value: String): String = buildString {
     append('"')
     value.forEach { char ->
-        when (char) {
-            '"' -> append("\\\"")
-            '\\\\' -> append("\\\\\\\\")
-            '\\b' -> append("\\b")
-            '\\u000C' -> append("\\f")
-            '\\n' -> append("\\n")
-            '\\r' -> append("\\r")
-            '\\t' -> append("\\t")
+        when (char.code) {
+            0x22 -> { append('\\\\'); append('"') }
+            0x5c -> { append('\\\\'); append('\\\\') }
+            0x08 -> { append('\\\\'); append('b') }
+            0x0c -> { append('\\\\'); append('f') }
+            0x0a -> { append('\\\\'); append('n') }
+            0x0d -> { append('\\\\'); append('r') }
+            0x09 -> { append('\\\\'); append('t') }
             else -> if (char.code < 0x20) {
-                append("\\u").append(char.code.toString(16).padStart(4, '0'))
+                append('\\\\')
+                append('u')
+                append(char.code.toString(16).padStart(4, '0'))
             } else append(char)
         }
     }
