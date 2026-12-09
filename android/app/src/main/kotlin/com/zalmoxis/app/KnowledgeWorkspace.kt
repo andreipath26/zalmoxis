@@ -629,6 +629,14 @@ internal fun KnowledgeWorkspace(
         }
     }
 
+    val visibleReviewCount = claimGroups.sumOf { group ->
+        group.observations.count { observation ->
+            val decision = ReachClaimReview.decision(context, observation)
+            if (reviewedOnly) decision != ClaimReviewDecision.PENDING
+            else ReachClaimReview.shouldShowInNeedsReview(decision)
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -641,7 +649,7 @@ internal fun KnowledgeWorkspace(
                     when (activeSubTab) {
                         "wiki" -> "${wikiConcepts.size} saved knowledge pages"
                         "memory" -> "Personal memory"
-                        "review" -> if (reviewedOnly) "${ReachClaimReview.records(context).size} reviewed decisions" else "${claimGroups.sumOf { group -> group.observations.count { ReachClaimReview.shouldShowInNeedsReview(ReachClaimReview.decision(context, it)) } }} observations to review"
+                        "review" -> if (reviewedOnly) "$visibleReviewCount reviewed observations" else "$visibleReviewCount observations to review"
                         else -> "${items.size} saved sources"
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -839,9 +847,10 @@ internal fun KnowledgeWorkspace(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (claimGroups.isEmpty()) {
+            if (visibleReviewCount == 0) {
                 Text(
-                    "Nothing needs review yet. Imported and researched material will appear here when the system detects observations or possible conflicts.",
+                    if (reviewedOnly) "No reviewed observations yet. Confirmed and dismissed items will appear here and can be reopened."
+                    else "Nothing needs review yet. Imported and researched material will appear here when the system detects observations or possible conflicts.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
