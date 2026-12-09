@@ -97,7 +97,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     companion object {
         private const val MAX_ACTIVE_CONVERSATIONS = 2
         private const val DEFAULT_MAX_TOKENS = 1024
-        private const val DEFAULT_MAX_OUTPUT_TOKENS = 1024
 
     }
     private var engine: Engine? = null
@@ -202,10 +201,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         add(Content.Text(boundedPrompt))
                     }
                     try {
-                        turn.native.sendMessageAsync(
-                            Contents.of(contents),
-                            maxOutputToken = DEFAULT_MAX_OUTPUT_TOKENS,
-                        ).collect { message ->
+                        turn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
                             val text = message.toString()
                             if (text.isNotEmpty()) {
                                 emit(text)
