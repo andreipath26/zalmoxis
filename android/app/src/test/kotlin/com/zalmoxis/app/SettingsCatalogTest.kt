@@ -36,4 +36,10 @@ class SettingsCatalogTest {
         assertEquals("1.0 MB", settingsSizeLabel(1024L * 1024L))
     }
 
+    @Test fun permissionSummaryDistinguishesUnrequestedFromDenied() {
+        assertEquals("Not requested by this build", permissionStateLabel(requested = false, granted = false))
+        assertEquals("Not allowed", permissionStateLabel(requested = true, granted = false))
+        assertEquals("Allowed", permissionStateLabel(requested = true, granted = true))
+    }
+
 }
