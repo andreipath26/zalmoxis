@@ -493,14 +493,14 @@ internal class WorkspaceReminderWorker(
         try {
             val reminder = store.getReminder(reminderId) ?: return@withContext Result.success()
             if (!reminder.enabled || reminder.status != WorkspaceReminderStatus.SCHEDULED) return@withContext Result.success()
+            val running = store.claimScheduledReminder(reminderId) ?: return@withContext Result.success()
             val runAt = System.currentTimeMillis()
-            if (!isValidAutomationConfiguration(reminder.trigger, reminder.action, reminder.intervalMinutes, reminder.approved)) {
+            if (!isValidAutomationConfiguration(running.trigger, running.action, running.intervalMinutes, running.approved)) {
                 val reason = "This automation is not approved or uses an unsupported trigger or action."
                 store.recordRun(reminder.id, runAt, WorkspaceReminderStatus.FAILED, reason)
-                store.saveReminder(reminder.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = runAt, lastError = reason))
+                store.finishRunningReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = runAt, lastError = reason))
                 return@withContext Result.failure(workDataOf("error" to reason))
             }
-            val running = store.claimScheduledReminder(reminderId) ?: return@withContext Result.success()
             try {
                 val permissionGranted = Build.VERSION.SDK_INT < 33 ||
                     ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) ==
