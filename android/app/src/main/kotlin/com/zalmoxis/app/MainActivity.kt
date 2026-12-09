@@ -72,6 +72,14 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.zalmoxis.app.ui.AssistantActivity
+import com.zalmoxis.app.ui.ChatConversationScreen
+import com.zalmoxis.app.ui.ChatScreenMessage
+import com.zalmoxis.app.ui.ConversationHistoryScreen
+import com.zalmoxis.app.ui.ImmersiveVoiceScreen
+import com.zalmoxis.app.ui.assistantActivityForRuntime
+import com.zalmoxis.app.ui.toChatScreenMessage
+import com.zalmoxis.app.ui.voiceSessionStateFromRuntime
 
 class MainActivity : ComponentActivity() {
     private val incomingShare = mutableStateOf<String?>(null)
@@ -199,6 +207,8 @@ private fun ZalmoxisHome(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val appearance = remember(context) { ZalmoxisAppearancePreferences.get(context) }
+    val themeMode by appearance.themeMode
     var session by remember { mutableStateOf<OnDeviceInferenceRuntime?>(null) }
     var models by remember { mutableStateOf(emptyList<LocalModel>()) }
     var modelName by remember { mutableStateOf<String?>(null) }
@@ -206,9 +216,24 @@ private fun ZalmoxisHome(
     var status by remember { mutableStateOf("Choose a compatible .litertlm or .gguf file stored on this device.") }
     var prompt by rememberSaveable { mutableStateOf("") }
     var imageFile by remember { mutableStateOf<File?>(null) }
+    val conversationStore = remember(context) { ConversationStore(context) }
+    var activeConversationId by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeConversationTitle by rememberSaveable { mutableStateOf(ConversationStore.DEFAULT_TITLE) }
+    var chatScreenMessages by remember { mutableStateOf(emptyList<ChatScreenMessage>()) }
+    var availableConversations by remember { mutableStateOf(emptyList<StoredConversation>()) }
+    var conversationHistoryQuery by rememberSaveable { mutableStateOf("") }
+    var includeArchivedConversations by rememberSaveable { mutableStateOf(false) }
+    var showConversationHistory by rememberSaveable { mutableStateOf(false) }
+    var editingConversationMessageId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingAssistantMessageId by remember { mutableStateOf<String?>(null) }
+    var pendingAssistantConversationId by remember { mutableStateOf<String?>(null) }
+    var assistantResponseBaseline by remember { mutableStateOf("") }
+    var returnToChatFromModels by rememberSaveable { mutableStateOf(false) }
+    var settingsInitialCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var speechInput by remember { mutableStateOf<OnDeviceSpeechInput?>(null) }
     var speechActive by remember { mutableStateOf(false) }
     var liveVoice by remember { mutableStateOf(false) }
+    var liveVoiceError by remember { mutableStateOf<String?>(null) }
     var livePhase by remember { mutableStateOf("Idle") }
     var liveTranscript by remember { mutableStateOf("") }
     var liveJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -276,6 +301,7 @@ private fun ZalmoxisHome(
         if (selectedTab != HomeTab.SETTINGS) previousSettingsTab = selectedTab.name
         showSettingsDiagnostics = false
         settingsDestinationActive = false
+        settingsInitialCategory = null
         selectedTab = HomeTab.SETTINGS
     }
     val deviceSnapshot = remember(selectedTab, busy) {
@@ -290,11 +316,16 @@ private fun ZalmoxisHome(
     // The app uses Compose tabs rather than navigation destinations, so without
     // this handler Android finishes the Activity even when another tab is visible.
     BackHandler(enabled = true) {
-        if (selectedTab == HomeTab.SETTINGS && showSettingsDiagnostics) {
+        if (showConversationHistory) {
+            showConversationHistory = false
+        } else if (selectedTab == HomeTab.SETTINGS && showSettingsDiagnostics) {
             showSettingsDiagnostics = false
         } else if (settingsDestinationActive) {
             selectedTab = HomeTab.SETTINGS
             settingsDestinationActive = false
+        } else if (returnToChatFromModels) {
+            selectedTab = HomeTab.CHAT
+            returnToChatFromModels = false
         } else if (selectedTab == HomeTab.TODAY) {
             confirmExit = true
         } else {
@@ -387,6 +418,7 @@ private fun ZalmoxisHome(
     }
 
     fun stopLiveVoice() {
+        liveVoiceError = null
         if (!liveVoice) return
         liveEpoch++
         liveVoice = false
@@ -408,10 +440,12 @@ private fun ZalmoxisHome(
 
     fun beginLiveVoice() {
         if (emergencyStopActive) {
-            status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls first."
+            liveVoiceError = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls first."
+            status = liveVoiceError!!
             return
         }
         if (busy || session == null || liveVoice || liveJob?.isCompleted == false) return
+        liveVoiceError = null
         speechInput?.close()
         speechInput = null
         speechActive = false
@@ -420,7 +454,11 @@ private fun ZalmoxisHome(
         speechOutputReady = false
         speechOutputInitializing = false
         if(liveBackgroundEnabled) {
-            try { LiveVoiceService.start(context) } catch(e:Exception) { status = "Cannot start background microphone: "+e.message; return }
+            try { LiveVoiceService.start(context) } catch(e:Exception) {
+                liveVoiceError = "Cannot start background microphone: " + e.message
+                status = liveVoiceError!!
+                return
+            }
         }
         liveMuted = false
         liveDetectedLanguage = null
@@ -476,6 +514,14 @@ private fun ZalmoxisHome(
                     var firstText: Long? = null
                     var firstSpeech: Long? = null
                     liveTranscript = heard
+                    val voiceConversationId = activeConversationId ?: conversationStore.createConversation(
+                        conversationTitleFromFirstMessage(heard),
+                    ).let { created ->
+                        activeConversationId = created.id
+                        activeConversationTitle = created.title
+                        created.id
+                    }
+                    conversationStore.appendMessage(voiceConversationId, "user", heard)
                     if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                     activePrompt = heard
                     response = ""
@@ -572,12 +618,18 @@ private fun ZalmoxisHome(
                                 speaker.cancel()
                             }
                         }
+                        if (response.isNotBlank()) {
+                            conversationStore.appendMessage(voiceConversationId, "assistant", response)
+                        }
                     } finally { busy = false }
                     liveMetrics = "First text: ${firstText ?: 0} ms · Speech queued: ${firstSpeech ?: 0} ms · Turn: ${android.os.SystemClock.elapsedRealtime() - turnStarted} ms"
                     kotlinx.coroutines.delay(150)
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-            catch (error: Exception) { status = error.message ?: "Voice conversation failed." }
+            catch (error: Exception) {
+                liveVoiceError = error.message ?: "Voice conversation failed."
+                status = liveVoiceError!!
+            }
             finally {
                 if (liveEpoch == epoch) {
                     speechInput?.close()
@@ -650,7 +702,10 @@ private fun ZalmoxisHome(
 
     val livePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted && selectedTab == HomeTab.VOICE) beginLiveVoice()
-        else status = "Microphone permission is required for live voice."
+        else {
+            liveVoiceError = "Microphone permission is required for live voice."
+            status = liveVoiceError!!
+        }
     }
 
     val microphonePermission = rememberLauncherForActivityResult(
@@ -877,6 +932,794 @@ private fun ZalmoxisHome(
                 maxLines = 3,
             )
         }
+        val submitPrompt: (String, File?) -> Unit = submitPrompt@{ rawText, selectedImage ->
+            val submitted = rawText.trim().ifEmpty {
+                                            if (selectedImage != null) "Describe this image." else ""
+                                        }
+                                        if (submitted.isNotEmpty()) {
+                                            if (emergencyStopActive) {
+                                                status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before executing requests."
+                                                return@submitPrompt
+                                            }
+                                            val researchRequest = if (selectedImage == null)
+                                                ReachPolicy.topic(context,submitted) else null
+                                            if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
+                                                if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                activePrompt = submitted
+                                                prompt = ""
+                                                response = ""
+                                                busy = true
+                                                status = "Searching public web sources…"
+                                                val runtime = session
+                                                activeInferenceJob = scope.launch {
+                                                    val reqStartMs = System.currentTimeMillis()
+                                                    try {
+                                                        response = GeneralWebResearch.brief(researchRequest, runtime, context)
+                                                        com.zalmoxis.app.air.AirTelemetryStore.recordRemoteCall("public-web-research", System.currentTimeMillis() - reqStartMs)
+                                                        status = "Research complete. Review sources."
+                                                        metrics = "Public web research"
+                                                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                                    catch (e: Exception) {
+                                                        response = e.message ?: "Web research unavailable."
+                                                        status = "Research failed."
+                                                    } finally {
+                                                        busy = false
+                                                        activeInferenceJob = null
+                                                    }
+                                                }
+                                            } else if (researchRequest != null) {
+                                                researchTopic = researchRequest
+                                                researchSaveRequested = hasResearchSaveDirective(submitted)
+                                                researchGithubOnly = ReachChannels.explicitRepositoryRequest(submitted)
+                                                prompt = ""
+                                                selectedTab = HomeTab.RESEARCH
+                                            } else {
+                                                // 1. Tier 1 Instant Skills Check (D.U.M.-E)
+                                                val instant = if (selectedImage == null) com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted) else null
+                                                if (instant != null) {
+                                                    com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit(instant.skillName, instant.executionTimeMs)
+                                                    if (activePrompt.isNotBlank()) {
+                                                        priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                    }
+                                                    activePrompt = submitted
+                                                    prompt = ""
+                                                    imageFile = null
+                                                    response = instant.resultText
+                                                    metrics = "Instant Skill: ${instant.skillName} · Execution: ${instant.executionTimeMs} ms · 0 tokens"
+                                                    status = "Executed deterministically via Tier 1 Instant Skill."
+                                                    busy = false
+                                                    return@submitPrompt
+                                                }
+
+                                                 // 2. Tier 2 Deterministic Workflows (zero LLM, audited)
+                                                 val workflowIntent = if (selectedImage == null)
+                                                     com.zalmoxis.app.execution.DeterministicWorkflowCatalog.matchIntent(submitted) else null
+                                                 if (workflowIntent != null) {
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     imageFile = null
+                                                     busy = true
+                                                     scope.launch {
+                                                         val wfStartMs = System.currentTimeMillis()
+                                                         try {
+                                                             val runner = com.zalmoxis.app.execution.DeterministicWorkflowRunner()
+                                                             when (workflowIntent) {
+                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.DailyBriefDigest -> {
+                                                                     val wf = com.zalmoxis.app.execution.DeterministicWorkflowCatalog.buildDailyBriefWorkflow()
+                                                                     val commitments = memoryCore.listCommitments(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         includeClosed = false,
+                                                                     )
+                                                                     val report = runner.execute(wf) { step ->
+                                                                         when (step.stepId) {
+                                                                             "load-commitments" -> com.zalmoxis.app.execution.StepExecutionResult.Success(
+                                                                                 step.stepId, "${commitments.size} open commitments"
+                                                                             )
+                                                                             else -> com.zalmoxis.app.execution.StepExecutionResult.Success(
+                                                                                 step.stepId,
+                                                                                 if (commitments.isEmpty()) "No open commitments in Today."
+                                                                                 else commitments.joinToString("\n") { "• ${it.title}${it.dueLabel?.let { d -> " ($d)" } ?: ""}" }
+                                                                             )
+                                                                         }
+                                                                     }
+                                                                     val digest = (report.stepResults.lastOrNull() as? com.zalmoxis.app.execution.StepExecutionResult.Success)?.output ?: ""
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit("wf-daily-brief", System.currentTimeMillis() - wfStartMs)
+                                                                     response = "Daily Brief Workflow (${report.status}):\n$digest"
+                                                                     metrics = "Tier 2 Workflow: ${report.workflowId} · audit ${report.auditHash.take(12)} · 0 tokens"
+                                                                     status = "Executed deterministically via Tier 2 Workflow."
+                                                                 }
+                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.OfflineContractCheck -> {
+                                                                     val speechAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                                                         runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
+                                                                     val report = OfflineContractEvaluator.evaluate(
+                                                                         networkConnected = OfflineContractInspector.isNetworkConnected(context),
+                                                                         modelLoaded = session != null,
+                                                                         loadedModelName = modelName,
+                                                                         speechRecognitionAvailable = speechAvailable,
+                                                                         offlineTtsReady = speechOutputReady,
+                                                                     )
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit("offline-contract", System.currentTimeMillis() - wfStartMs)
+                                                                     response = buildString {
+                                                                         appendLine("Offline Contract Status (Telemetry: None · Crash logs: Local-only)")
+                                                                         report.capabilities.forEach { cap ->
+                                                                             appendLine("• ${cap.name}: ${cap.status.label}")
+                                                                         }
+                                                                     }.trim()
+                                                                     metrics = "Offline Contract Inspector · 0 tokens"
+                                                                     status = "Offline capability matrix inspected."
+                                                                 }
+                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.MemoryBackupExport -> {
+                                                                     val wf = com.zalmoxis.app.execution.DeterministicWorkflowCatalog.buildMemoryBackupWorkflow()
+                                                                     val report = runner.execute(wf, userApprovedSteps = emptySet()) { step ->
+                                                                         com.zalmoxis.app.execution.StepExecutionResult.Success(step.stepId, "Exported")
+                                                                     }
+                                                                     response = "Memory export workflow is gated (${report.status}). Approve in Memory → Export JSON or confirm below."
+                                                                     metrics = "Tier 2 Workflow: ${report.workflowId} · audit ${report.auditHash.take(12)} · gated"
+                                                                     status = "Approval required before exporting portable memory."
+                                                                 }
+                                                             }
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
+                                                     return@submitPrompt
+                                                 }
+
+                                                 // 2a. Phase 2.5 Scoped Delegation Workflows ("summarize folder", "organize notes")
+                                                 val submittedLower = submitted.trim().lowercase(Locale.US)
+                                                 if (selectedImage == null && (submittedLower.startsWith("brain dump:") || submittedLower.startsWith("tasks:") || submittedLower.startsWith("todo:"))) {
+                                                     val proposals = CommitmentEngine.parseBrainDump(submitted)
+                                                     if (proposals.isNotEmpty()) {
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         busy = true
+                                                         scope.launch {
+                                                             try {
+                                                                 proposals.forEach { prop ->
+                                                                     memoryCore.saveCommitment(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         proposal = prop,
+                                                                     )
+                                                                 }
+                                                                 commitmentsVersion += 1
+                                                                 response = "Captured ${proposals.size} commitment(s) into Today:\n" +
+                                                                     proposals.joinToString("\n") { "• ${it.title}${it.dueLabel?.let { d -> " ($d)" } ?: ""}" }
+                                                                 metrics = "Brain Dump Parser · ${proposals.size} tasks · 0 tokens"
+                                                                 status = "Saved ${proposals.size} brain-dump tasks to Today."
+                                                             } finally {
+                                                                 busy = false
+                                                             }
+                                                         }
+                                                         return@submitPrompt
+                                                     }
+                                                 }
+                                                 if (selectedImage == null && (submittedLower == "plan my day" || submittedLower == "focus schedule")) {
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     busy = true
+                                                     scope.launch {
+                                                         try {
+                                                             val open = memoryCore.listCommitments(
+                                                                 MemoryScopePolicy.PERSONAL_USER,
+                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 includeClosed = false,
+                                                             )
+                                                             val ranked = CommitmentEngine.rankForToday(open)
+                                                             val blocks = FocusTimePlanner.planDay(ranked)
+                                                             response = if (blocks.isEmpty()) {
+                                                                 "No open commitments to schedule. Add a task or try \"brain dump: ...\" first."
+                                                             } else {
+                                                                 "Today Focus Time-Block Plan:\n" + blocks.joinToString("\n") {
+                                                                     "• ${it.timeRangeLabel} — ${it.title} (${it.priority.name})"
+                                                                 }
+                                                             }
+                                                             metrics = "FocusTimePlanner · ${blocks.size} blocks · 0 tokens"
+                                                             status = "Generated focus time-block schedule."
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
+                                                     return@submitPrompt
+                                                 }
+                                                 if (selectedImage == null && (submittedLower.startsWith("meeting note:") || submittedLower.startsWith("transcript:"))) {
+                                                     val rawTranscript = submitted.substringAfter(":").trim()
+                                                     if (rawTranscript.isNotBlank()) {
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         busy = true
+                                                         scope.launch {
+                                                             try {
+                                                                 val capture = MeetingCaptureEngine.summarizeAndExtract(rawTranscript)
+                                                                 var queued = 0
+                                                                 for (prop in capture.extractedCommitments) {
+                                                                     memoryCore.saveCommitment(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         proposal = prop,
+                                                                     )
+                                                                     queued += 1
+                                                                 }
+                                                                 if (queued > 0) commitmentsVersion += 1
+                                                                 response = "${capture.markdownTranscript}\n\nExtracted $queued commitment(s) into Today for review."
+                                                                 metrics = "Meeting Capture · ${capture.speakerCount} speaker(s) · 0 tokens"
+                                                                 status = "Meeting transcript parsed locally."
+                                                             } finally {
+                                                                 busy = false
+                                                             }
+                                                         }
+                                                         return@submitPrompt
+                                                     }
+                                                 }
+                                                 if (selectedImage == null && (submittedLower == "summarize folder" || submittedLower == "organize notes")) {
+                                                     val delegationStore = com.zalmoxis.app.security.ScopedDelegationStore(context)
+                                                     val grants = delegationStore.listGrants()
+                                                     val cap = if (submittedLower == "summarize folder") {
+                                                         com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS
+                                                     } else {
+                                                         com.zalmoxis.app.security.DelegationCapability.ORGANIZE_LOCAL_NOTES
+                                                     }
+                                                     val check = com.zalmoxis.app.security.ScopedDelegationPolicy.check(
+                                                         capability = cap,
+                                                         grants = grants,
+                                                         emergencyStopActive = emergencyStopActive,
+                                                     )
+                                                     if (!check.allowed) {
+                                                         status = "${check.reason} Grant a 1h scoped permission in Workspace → Safety & Audit Controls."
+                                                     } else {
+                                                         val dir = com.zalmoxis.app.skills.NativeDeviceSkillsBridge.workspaceFilesDir(context)
+                                                         val resultText = if (cap == com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS) {
+                                                             com.zalmoxis.app.execution.DeviceWorkflows.summarizeFolder(dir)
+                                                         } else {
+                                                             val moved = com.zalmoxis.app.execution.DeviceWorkflows.organizeNotes(
+                                                                 dir,
+                                                                 mapOf("finance" to listOf("invoice", "tax", "pay"), "work" to listOf("meeting", "project", "deadline")),
+                                                             )
+                                                             "Organized $moved local note(s) in workspace_files."
+                                                         }
+                                                         val outcome = com.zalmoxis.app.security.ScopedDelegationPolicy.recordOutcome(
+                                                             grantId = check.grantId,
+                                                             capability = cap,
+                                                             authorized = true,
+                                                             executionSucceeded = true,
+                                                             outcomeSummary = resultText,
+                                                         )
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         response = "$resultText\n[Verified outcome sha ${outcome.verificationSha256.take(12)}]"
+                                                         metrics = "Scoped Grant ${check.grantId} · 0 tokens"
+                                                         status = "Executed under active scoped delegation grant."
+                                                     }
+                                                     return@submitPrompt
+                                                 }
+
+                                                 // 2b. Native Device Skills Routing & Scoped Personas
+                                                 val secPrefs = context.getSharedPreferences("zalmoxis_security", Context.MODE_PRIVATE)
+                                                 val activePersona = when (secPrefs.getString("active_persona", com.zalmoxis.app.skills.SkillPersona.FRIDAY.name)) {
+                                                     com.zalmoxis.app.skills.SkillPersona.KAREN.name -> com.zalmoxis.app.skills.SkillPersona.KAREN
+                                                     com.zalmoxis.app.skills.SkillPersona.DUME.name -> com.zalmoxis.app.skills.SkillPersona.DUME
+                                                     else -> com.zalmoxis.app.skills.SkillPersona.FRIDAY
+                                                 }
+                                                 val skillProposal = if (selectedImage == null)
+                                                     com.zalmoxis.app.skills.NativeDeviceSkillsBridge.parseSkillIntent(submitted, activePersona) else null
+                                                 if (skillProposal != null) {
+                                                     if (!com.zalmoxis.app.skills.NativeDeviceSkillsBridge.isPersonaAllowed(activePersona, skillProposal.requiredCapability)) {
+                                                         status = "Blocked by active persona '${activePersona.name}': capability '${skillProposal.requiredCapability}' is not allowed."
+                                                         return@submitPrompt
+                                                     }
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     imageFile = null
+                                                     if (skillProposal.previewRequest == null) {
+                                                         val res = runCatching {
+                                                             com.zalmoxis.app.skills.NativeDeviceSkillsBridge.executeApproved(context, skillProposal)
+                                                         }.getOrElse { err ->
+                                                             com.zalmoxis.app.skills.ActionResult(false, err.message ?: "Skill failed.", "error")
+                                                         }
+                                                         response = res.message
+                                                         metrics = "Native Skill (${activePersona.name}) · 0 tokens"
+                                                         status = if (res.success) "Executed locally." else res.message
+                                                     } else {
+                                                         pendingSkillProposal = skillProposal
+                                                         response = "Prepared ${skillProposal.title}. Review and confirm in the approval dialog."
+                                                         metrics = "Native Skill (${activePersona.name}) · awaiting approval"
+                                                         status = "Review required before executing '${skillProposal.title}'."
+                                                     }
+                                                     return@submitPrompt
+                                                 }
+
+                                                 // 3. Offline Commitment Capture (works without any model loaded)
+                                                 val capturedCommitment = if (selectedImage == null)
+                                                     CommitmentEngine.parseFromChat(submitted) else null
+                                                 if (capturedCommitment != null) {
+                                                     if (activePrompt.isNotBlank()) {
+                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                     }
+                                                     activePrompt = submitted
+                                                     prompt = ""
+                                                     imageFile = null
+                                                     busy = true
+                                                     scope.launch {
+                                                         try {
+                                                             val existing = memoryCore.listCommitments(
+                                                                 MemoryScopePolicy.PERSONAL_USER,
+                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 includeClosed = false,
+                                                             )
+                                                             val conflict = CommitmentEngine.detectDuplicateOrConflict(capturedCommitment, existing)
+                                                             val saved = memoryCore.saveCommitment(
+                                                                 MemoryScopePolicy.PERSONAL_USER,
+                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 proposal = if (conflict != null) {
+                                                                     capturedCommitment.copy(uncertaintyNote = conflict.reason)
+                                                                 } else capturedCommitment,
+                                                                 conflictWithId = conflict?.existingId,
+                                                             )
+                                                             commitmentsVersion += 1
+                                                             val duePart = saved.dueLabel?.let { "\nDue: $it" } ?: ""
+                                                             val notePart = saved.uncertaintyNote?.let { "\nNote: $it" } ?: ""
+                                                             val stateLabel = if (saved.userConfirmed) "Saved to Today (Active)" else "Queued in Today for review"
+                                                             response = "$stateLabel: ${saved.title}$duePart$notePart"
+                                                             metrics = "Local commitment store · SQLite v4 · 0 tokens · id ${saved.id.take(8)}"
+                                                             status = if (conflict != null) {
+                                                                 "Saved for review in Today — conflict detected."
+                                                             } else {
+                                                                 "Commitment saved locally. Open Today to manage it."
+                                                             }
+                                                         } catch (error: Exception) {
+                                                             status = error.message ?: "Could not save commitment."
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
+                                                     return@submitPrompt
+                                                 }
+
+                                                 if (emergencyStopActive) {
+                                                     status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before running model inference."
+                                                     return@submitPrompt
+                                                 }
+
+                                                 if (session == null) {
+                                                     val cloudSettings = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
+                                                     busy = true
+                                                     scope.launch {
+                                                         try {
+                                                             if (selectedImage == null) {
+                                                                 val confirmedFacts = withContext(Dispatchers.IO) {
+                                                                     memoryCore.listFacts(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                     )
+                                                                 }
+                                                                 when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
+                                                                     query = submitted,
+                                                                     facts = confirmedFacts,
+                                                                 )) {
+                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
+                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
+                                                                             airOutcome.solverTier,
+                                                                             airOutcome.latencyMs,
+                                                                         )
+                                                                         if (activePrompt.isNotBlank()) {
+                                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                                         }
+                                                                         activePrompt = submitted
+                                                                         prompt = ""
+                                                                         imageFile = null
+                                                                         response = airOutcome.answerText
+                                                                         metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
+                                                                         status = "Solved locally via AIR reasoning."
+                                                                         return@launch
+                                                                     }
+                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
+                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
+                                                                             airOutcome.reason,
+                                                                             airOutcome.latencyMs,
+                                                                         )
+                                                                     }
+                                                                 }
+                                                             }
+                                                             if (!cloudSettings.enabled) {
+                                                                 status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
+                                                                 return@launch
+                                                             }
+                                                             val privacyTags = buildSet {
+                                                                 if (submitted.contains("Confidential", ignoreCase = true) ||
+                                                                     submitted.contains("Private", ignoreCase = true) ||
+                                                                     submitted.contains("Secret", ignoreCase = true)
+                                                                 ) {
+                                                                     add("Confidential")
+                                                                 }
+                                                             }
+                                                             if (!com.zalmoxis.app.expansion.ConfidentialContactGuard().allowCloudRouting(privacyTags, contactIdentifier = null)) {
+                                                                 status = "Blocked by ConfidentialContactGuard: prompts marked Confidential stay local-only."
+                                                                 return@launch
+                                                             }
+                                                             val (egressOk, egressReason) = com.zalmoxis.app.security.EgressGuardPolicy.validateOutboundUrl(
+                                                                 cloudSettings.resolvedEndpointUrl()
+                                                             )
+                                                             if (!egressOk) {
+                                                                 status = "Blocked by EgressGuardPolicy: $egressReason"
+                                                                 return@launch
+                                                             }
+                                                             if (activePrompt.isNotBlank()) {
+                                                                 priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                             }
+                                                             activePrompt = submitted
+                                                             prompt = ""
+                                                             imageFile = null
+                                                             response = ""
+                                                             metrics = ""
+                                                             val cloudStartNs = System.nanoTime()
+                                                             val result = com.zalmoxis.app.cloud.CloudLlmProviderClient.complete(
+                                                                 context = context,
+                                                                 settings = cloudSettings,
+                                                                 systemPrompt = "You are Zalmoxis, a concise private assistant.",
+                                                                 userPrompt = submitted,
+                                                             )
+                                                             val cloudElapsedMs = ((System.nanoTime() - cloudStartNs) / 1_000_000L).coerceAtLeast(0L)
+                                                             com.zalmoxis.app.air.AirTelemetryStore.recordRemoteCall(
+                                                                 result.provider.displayName,
+                                                                 cloudElapsedMs,
+                                                             )
+                                                             response = result.text
+                                                             metrics = "Cloud: ${result.provider.displayName} (${result.modelName}) · ${cloudElapsedMs} ms"
+                                                             status = "Answered via ${result.provider.displayName}."
+                                                         } catch (err: Exception) {
+                                                             status = err.message ?: "Cloud provider request failed."
+                                                         } finally {
+                                                             busy = false
+                                                         }
+                                                     }
+                                                     return@submitPrompt
+                                                 }
+
+                                                 val cloudSettingsUnusedCheck = inferenceBudget
+                                                 // 4. Tier 2 AIR pre-SLM check + Prompt Injection Scanning (Pipelock) + Local SLM
+                                                 val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
+                                                 busy = true
+                                                 activeInferenceJob = scope.launch {
+                                                     var startedInference = false
+                                                     try {
+                                                         if (selectedImage == null) {
+                                                             val confirmedFacts = withContext(Dispatchers.IO) {
+                                                                 memoryCore.listFacts(
+                                                                     MemoryScopePolicy.PERSONAL_USER,
+                                                                     MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 )
+                                                             }
+                                                             when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
+                                                                 query = submitted,
+                                                                 facts = confirmedFacts,
+                                                             )) {
+                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
+                                                                         airOutcome.solverTier,
+                                                                         airOutcome.latencyMs,
+                                                                     )
+                                                                     if (activePrompt.isNotBlank()) {
+                                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                                     }
+                                                                     activePrompt = submitted
+                                                                     prompt = ""
+                                                                     imageFile = null
+                                                                     response = airOutcome.answerText
+                                                                     metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
+                                                                     status = "Solved locally via AIR reasoning."
+                                                                     return@launch
+                                                                 }
+                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
+                                                                         airOutcome.reason,
+                                                                         airOutcome.latencyMs,
+                                                                     )
+                                                                 }
+                                                             }
+                                                         }
+
+                                                         if (!cloudSettingsUnusedCheck.allowHeavyInference) {
+                                                             status = cloudSettingsUnusedCheck.warningReason
+                                                                 ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
+                                                             return@launch
+                                                         }
+
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         imageFile = null
+                                                         response = ""
+                                                         metrics = ""
+                                                         startedInference = true
+                                                         val startedAt = System.nanoTime()
+                                                         var firstOutputMs: Long? = null
+                                                         var outputChunks = 0
+                                                         val memoryContext = memoryCore.buildInterferenceSafePromptContext(
+                                                             MemoryScopePolicy.PERSONAL_USER,
+                                                             MemoryScopePolicy.PERSONAL_CLIENT,
+                                                             submitted,
+                                                         )
+                                                         val contextualPrompt = if (memoryContext.isNotBlank()) {
+                                                             "$memoryContext\n\nUser request:\n${scan.sanitizedText}"
+                                                         } else {
+                                                             scan.sanitizedText
+                                                         }
+                                                         val activeSession = checkNotNull(session) { "Load a local model first." }
+                                                         activeSession
+                                                             .stream(contextualPrompt, selectedImage)
+                                                             .flowOn(Dispatchers.Default)
+                                                             .collect { piece ->
+                                                                 if (firstOutputMs == null) {
+                                                                     firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L
+                                                                 }
+                                                                 outputChunks += 1
+                                                                 response += piece
+                                                             }
+                                                         val totalMs = ((System.nanoTime() - startedAt) / 1_000_000L).coerceAtLeast(0L)
+                                                         com.zalmoxis.app.air.AirTelemetryStore.recordLocalSlmCall(
+                                                             activeSession.runtimeName,
+                                                             totalMs,
+                                                         )
+                                                         lastInferenceRecord = InferenceBenchmarkRecord(
+                                                             modelName = modelName ?: "local-model",
+                                                             firstTokenMs = firstOutputMs,
+                                                             totalMs = totalMs,
+                                                             outputChars = response.length,
+                                                             thermalTier = deviceSnapshot.thermalTier,
+                                                             recordedAtEpochMs = System.currentTimeMillis(),
+                                                         )
+                                                         metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks · ${deviceSnapshot.thermalTier.label}" +
+                                                             if (memoryContext.isNotBlank()) {
+                                                                 val truth = com.zalmoxis.app.security.AletheiaTruthCompiler.compileAndVerifyTruth(
+                                                                     candidateText = response,
+                                                                     groundTruthFacts = memoryContext.lines().filter { it.isNotBlank() },
+                                                                 )
+                                                                 " · Grounded: ${"%.0f".format(truth.groundedScore * 100)}%"
+                                                             } else ""
+
+                                                         // 5. Tier 3 Tool Call Parsing (never self-authorizing)
+                                                         val parsedCalls = com.zalmoxis.app.execution.FunctionGemmaToolParser.parse(response)
+                                                         val firstToolPair = parsedCalls.asSequence()
+                                                             .filter { it.valid }
+                                                             .mapNotNull { call ->
+                                                                 com.zalmoxis.app.execution.FunctionGemmaToolParser.defaultTools
+                                                                     .firstOrNull { it.name == call.toolName }
+                                                                     ?.let { call to it }
+                                                             }
+                                                             .firstOrNull()
+                                                         val firstValidCall = firstToolPair?.first
+                                                         if (firstValidCall != null) {
+                                                             val toolDef = firstToolPair.second
+                                                             val proposal = com.zalmoxis.app.execution.ProposedToolAction(
+                                                                 toolName = firstValidCall.toolName,
+                                                                 tier = toolDef.tier,
+                                                                 parameters = firstValidCall.parameters,
+                                                                 explanation = "Model proposed tool '${firstValidCall.toolName}'",
+                                                             )
+                                                             val loop = com.zalmoxis.app.execution.AgentReasoningLoop { emergencyStopActive }
+                                                             val granted = when (autonomyTier) {
+                                                                 com.zalmoxis.app.execution.AutonomyTier.ASSIST -> setOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST)
+                                                                 com.zalmoxis.app.execution.AutonomyTier.ACT -> setOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST, com.zalmoxis.app.execution.AutonomyTier.ACT)
+                                                                 com.zalmoxis.app.execution.AutonomyTier.DELEGATE -> com.zalmoxis.app.execution.AutonomyTier.entries.toSet()
+                                                             }
+                                                             if (scan.isSafe &&
+                                                                 toolDef.tier == com.zalmoxis.app.execution.AutonomyTier.ASSIST &&
+                                                                 loop.authorizeAction(proposal, granted) is com.zalmoxis.app.execution.AuthorizationDecision.Allowed
+                                                             ) {
+                                                                 val toolOutput = when (proposal.toolName) {
+                                                                     "search_web" -> {
+                                                                         val authorized = ReachPolicy.topic(context,submitted)
+                                                                         if (authorized == null) "Web access requires an explicit research request; ask Search the web for a topic."
+                                                                         else GeneralWebResearch.brief(authorized, context = context)
+                                                                     }
+                                                                     "search_memory" -> memoryCore.buildInterferenceSafePromptContext(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                         proposal.parameters["query"].orEmpty(),
+                                                                     ).ifBlank { "No matching local memory found." }
+                                                                     "run_instant_skill" -> com.zalmoxis.app.execution.InstantSkills.tryExecute(
+                                                                         proposal.parameters["expression"].orEmpty()
+                                                                     )?.resultText ?: "Expression not supported by Instant Skills."
+                                                                     else -> ""
+                                                                 }
+                                                                 if (toolOutput.isNotBlank()) {
+                                                                     response += "\n\n[Local Tool: ${proposal.toolName}]\n$toolOutput"
+                                                                 }
+                                                                 status = "Response complete. Executed read-only ASSIST tool '${proposal.toolName}'."
+                                                             } else {
+                                                                 pendingToolProposal = proposal
+                                                                 val actionType = when (proposal.toolName) {
+                                                                     "create_calendar_event" -> com.zalmoxis.app.security.ConsequentialActionType.SCHEDULE_CALENDAR
+                                                                     "draft_email" -> com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT
+                                                                     else -> com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER
+                                                                 }
+                                                                 pendingToolApproval = com.zalmoxis.app.security.ActionPreviewRequest(
+                                                                     actionType = actionType,
+                                                                     title = "Model proposed: ${proposal.toolName}",
+                                                                     destination = proposal.parameters["to"] ?: proposal.parameters["when"] ?: "Local Today",
+                                                                     payloadSummary = proposal.parameters.entries.joinToString(", ") { "${it.key}=${it.value}" },
+                                                                     scopeDescription = "${toolDef.tier.name} · ${proposal.toolName}",
+                                                                     expectedEffect = toolDef.description,
+                                                                     undoOrCompensatingAction = "Cancel or delete from Today / drafts",
+                                                                 )
+                                                                 status = if (!scan.isSafe) {
+                                                                     "Suspicious prompt content detected; explicit approval required for '${proposal.toolName}'."
+                                                                 } else {
+                                                                     "Model proposed '${proposal.toolName}'. Explicit user approval required before execution."
+                                                                 }
+                                                             }
+                                                         } else {
+                                                             status = "Response complete."
+                                                         }
+                                                     } catch (error: kotlinx.coroutines.CancellationException) {
+                                                         status = "Inference cancelled."
+                                                         throw error
+                                                     } catch (error: Exception) {
+                                                         status = error.message ?: "Inference failed."
+                                                     } finally {
+                                                        if (startedInference) {
+                                                            withContext(Dispatchers.IO) { selectedImage?.delete() }
+                                                        }
+                                                        activeInferenceJob = null
+                                                        busy = false
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    
+        }
+
+        fun sourceUrlsFrom(text: String): List<String> =
+            Regex("""https://[^\s<>()]+""").findAll(text)
+                .map { it.value.trimEnd('.', ',', ';', ':', ')', ']', '"') }
+                .filter { GeneralWebResearch.validUrl(it) }
+                .distinct()
+                .take(8)
+                .toList()
+
+        fun shareText(title: String, text: String, mimeType: String = "text/plain") {
+            val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = mimeType
+                putExtra(android.content.Intent.EXTRA_SUBJECT, title)
+                putExtra(android.content.Intent.EXTRA_TEXT, text)
+                addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            runCatching {
+                context.startActivity(android.content.Intent.createChooser(sendIntent, title))
+            }.onFailure { error ->
+                status = error.message ?: "Could not open the Android share sheet."
+            }
+        }
+
+        suspend fun refreshConversation(conversationId: String) {
+            val storedConversation = conversationStore.listConversations(includeArchived = true)
+                .firstOrNull { it.id == conversationId }
+            val storedMessages = conversationStore.getMessages(conversationId)
+            if (activeConversationId == conversationId) {
+                storedConversation?.let { activeConversationTitle = it.title }
+                chatScreenMessages = storedMessages.map { message ->
+                    message.toChatScreenMessage().copy(citations = sourceUrlsFrom(message.content))
+                }
+            }
+            if (showConversationHistory) {
+                availableConversations = if (conversationHistoryQuery.isBlank()) {
+                    conversationStore.listConversations(includeArchivedConversations)
+                } else {
+                    conversationStore.searchConversations(
+                        conversationHistoryQuery,
+                        includeArchived = includeArchivedConversations,
+                    )
+                }
+            }
+        }
+
+        LaunchedEffect(conversationStore) {
+            val restored = conversationStore.listConversations().firstOrNull()
+            if (restored != null) {
+                activeConversationId = restored.id
+                activeConversationTitle = restored.title
+                chatScreenMessages = conversationStore.getMessages(restored.id).map { message ->
+                    message.toChatScreenMessage().copy(citations = sourceUrlsFrom(message.content))
+                }
+            }
+        }
+
+        LaunchedEffect(activeConversationId, selectedTab) {
+            val conversationId = activeConversationId
+            if (selectedTab == HomeTab.CHAT && conversationId != null) {
+                refreshConversation(conversationId)
+            }
+        }
+
+        LaunchedEffect(showConversationHistory, conversationHistoryQuery, includeArchivedConversations) {
+            if (showConversationHistory) {
+                availableConversations = if (conversationHistoryQuery.isBlank()) {
+                    conversationStore.listConversations(includeArchivedConversations)
+                } else {
+                    conversationStore.searchConversations(
+                        conversationHistoryQuery,
+                        includeArchived = includeArchivedConversations,
+                    )
+                }
+            }
+        }
+
+        LaunchedEffect(busy, response, pendingAssistantMessageId) {
+            val messageId = pendingAssistantMessageId ?: return@LaunchedEffect
+            if (busy) return@LaunchedEffect
+            val conversationId = pendingAssistantConversationId
+            val answer = response
+            if (conversationId != null && answer.isNotBlank() && answer != assistantResponseBaseline) {
+                runCatching { conversationStore.appendMessage(conversationId, "assistant", answer) }
+                    .onSuccess { refreshConversation(conversationId) }
+                    .onFailure { error ->
+                        status = error.message ?: "Could not save this response to conversation history."
+                    }
+            }
+            if (pendingAssistantMessageId == messageId) {
+                pendingAssistantMessageId = null
+                pendingAssistantConversationId = null
+            }
+        }
+
+        val handleChatSend: (String, File?) -> Unit = { rawText, attachment ->
+            val submittedText = rawText.trim().ifEmpty {
+                if (attachment != null) "Describe this image." else ""
+            }
+            if (submittedText.isNotEmpty() && !busy) {
+                scope.launch {
+                    val conversationId = activeConversationId ?: conversationStore.createConversation(
+                        conversationTitleFromFirstMessage(submittedText),
+                    ).let { created ->
+                        activeConversationId = created.id
+                        activeConversationTitle = created.title
+                        created.id
+                    }
+                    val editingId = editingConversationMessageId
+                    val userMessage = if (editingId != null) {
+                        val beforeEdit = conversationStore.getMessages(conversationId)
+                        val editIndex = beforeEdit.indexOfFirst { it.id == editingId }
+                        if (editIndex >= 0 && conversationStore.updateMessage(editingId, submittedText)) {
+                            beforeEdit.drop(editIndex + 1).forEach { conversationStore.deleteMessage(it.id) }
+                            editingConversationMessageId = null
+                            conversationStore.getMessages(conversationId).firstOrNull { it.id == editingId }
+                        } else {
+                            editingConversationMessageId = null
+                            conversationStore.appendMessage(conversationId, "user", submittedText)
+                        }
+                    } else {
+                        conversationStore.appendMessage(conversationId, "user", submittedText)
+                    }
+                    refreshConversation(conversationId)
+                    pendingAssistantConversationId = conversationId
+                    pendingAssistantMessageId = userMessage?.id
+                    assistantResponseBaseline = response
+                    submitPrompt(submittedText, attachment)
+                }
+            }
+        }
+
         val activeScroll = when (selectedTab) {
             HomeTab.TODAY -> todayScrollState
             HomeTab.CHAT, HomeTab.VOICE -> chatScrollState
@@ -884,7 +1727,10 @@ private fun ZalmoxisHome(
             HomeTab.DOWNLOADS -> downloadsScrollState
             HomeTab.WORKSPACE, HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE, HomeTab.SETTINGS -> settingsScrollState
         }
-        if (selectedTab != HomeTab.SETTINGS || showSettingsDiagnostics) {
+        if (selectedTab != HomeTab.CHAT &&
+            selectedTab != HomeTab.VOICE &&
+            (selectedTab != HomeTab.SETTINGS || showSettingsDiagnostics)
+        ) {
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -1480,663 +2326,7 @@ private fun ZalmoxisHome(
                                 Button(
                                     modifier = Modifier.size(44.dp),
                                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                                    onClick = {
-                                        val selectedImage = imageFile
-                                        val submitted = prompt.trim().ifEmpty {
-                                            if (selectedImage != null) "Describe this image." else ""
-                                        }
-                                        if (submitted.isNotEmpty()) {
-                                            if (emergencyStopActive) {
-                                                status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before executing requests."
-                                                return@Button
-                                            }
-                                            val researchRequest = if (selectedImage == null)
-                                                ReachPolicy.topic(context,submitted) else null
-                                            if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
-                                                if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                activePrompt = submitted
-                                                prompt = ""
-                                                response = ""
-                                                busy = true
-                                                status = "Searching public web sources…"
-                                                val runtime = session
-                                                activeInferenceJob = scope.launch {
-                                                    val reqStartMs = System.currentTimeMillis()
-                                                    try {
-                                                        response = GeneralWebResearch.brief(researchRequest, runtime, context)
-                                                        com.zalmoxis.app.air.AirTelemetryStore.recordRemoteCall("public-web-research", System.currentTimeMillis() - reqStartMs)
-                                                        status = "Research complete. Review sources."
-                                                        metrics = "Public web research"
-                                                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                                                    catch (e: Exception) {
-                                                        response = e.message ?: "Web research unavailable."
-                                                        status = "Research failed."
-                                                    } finally {
-                                                        busy = false
-                                                        activeInferenceJob = null
-                                                    }
-                                                }
-                                            } else if (researchRequest != null) {
-                                                researchTopic = researchRequest
-                                                researchSaveRequested = hasResearchSaveDirective(submitted)
-                                                researchGithubOnly = ReachChannels.explicitRepositoryRequest(submitted)
-                                                prompt = ""
-                                                selectedTab = HomeTab.RESEARCH
-                                            } else {
-                                                // 1. Tier 1 Instant Skills Check (D.U.M.-E)
-                                                val instant = if (selectedImage == null) com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted) else null
-                                                if (instant != null) {
-                                                    com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit(instant.skillName, instant.executionTimeMs)
-                                                    if (activePrompt.isNotBlank()) {
-                                                        priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                    }
-                                                    activePrompt = submitted
-                                                    prompt = ""
-                                                    imageFile = null
-                                                    response = instant.resultText
-                                                    metrics = "Instant Skill: ${instant.skillName} · Execution: ${instant.executionTimeMs} ms · 0 tokens"
-                                                    status = "Executed deterministically via Tier 1 Instant Skill."
-                                                    busy = false
-                                                    return@Button
-                                                }
-
-                                                 // 2. Tier 2 Deterministic Workflows (zero LLM, audited)
-                                                 val workflowIntent = if (selectedImage == null)
-                                                     com.zalmoxis.app.execution.DeterministicWorkflowCatalog.matchIntent(submitted) else null
-                                                 if (workflowIntent != null) {
-                                                     if (activePrompt.isNotBlank()) {
-                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                     }
-                                                     activePrompt = submitted
-                                                     prompt = ""
-                                                     imageFile = null
-                                                     busy = true
-                                                     scope.launch {
-                                                         val wfStartMs = System.currentTimeMillis()
-                                                         try {
-                                                             val runner = com.zalmoxis.app.execution.DeterministicWorkflowRunner()
-                                                             when (workflowIntent) {
-                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.DailyBriefDigest -> {
-                                                                     val wf = com.zalmoxis.app.execution.DeterministicWorkflowCatalog.buildDailyBriefWorkflow()
-                                                                     val commitments = memoryCore.listCommitments(
-                                                                         MemoryScopePolicy.PERSONAL_USER,
-                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                         includeClosed = false,
-                                                                     )
-                                                                     val report = runner.execute(wf) { step ->
-                                                                         when (step.stepId) {
-                                                                             "load-commitments" -> com.zalmoxis.app.execution.StepExecutionResult.Success(
-                                                                                 step.stepId, "${commitments.size} open commitments"
-                                                                             )
-                                                                             else -> com.zalmoxis.app.execution.StepExecutionResult.Success(
-                                                                                 step.stepId,
-                                                                                 if (commitments.isEmpty()) "No open commitments in Today."
-                                                                                 else commitments.joinToString("\n") { "• ${it.title}${it.dueLabel?.let { d -> " ($d)" } ?: ""}" }
-                                                                             )
-                                                                         }
-                                                                     }
-                                                                     val digest = (report.stepResults.lastOrNull() as? com.zalmoxis.app.execution.StepExecutionResult.Success)?.output ?: ""
-                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit("wf-daily-brief", System.currentTimeMillis() - wfStartMs)
-                                                                     response = "Daily Brief Workflow (${report.status}):\n$digest"
-                                                                     metrics = "Tier 2 Workflow: ${report.workflowId} · audit ${report.auditHash.take(12)} · 0 tokens"
-                                                                     status = "Executed deterministically via Tier 2 Workflow."
-                                                                 }
-                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.OfflineContractCheck -> {
-                                                                     val speechAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                                                                         runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
-                                                                     val report = OfflineContractEvaluator.evaluate(
-                                                                         networkConnected = OfflineContractInspector.isNetworkConnected(context),
-                                                                         modelLoaded = session != null,
-                                                                         loadedModelName = modelName,
-                                                                         speechRecognitionAvailable = speechAvailable,
-                                                                         offlineTtsReady = speechOutputReady,
-                                                                     )
-                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit("offline-contract", System.currentTimeMillis() - wfStartMs)
-                                                                     response = buildString {
-                                                                         appendLine("Offline Contract Status (Telemetry: None · Crash logs: Local-only)")
-                                                                         report.capabilities.forEach { cap ->
-                                                                             appendLine("• ${cap.name}: ${cap.status.label}")
-                                                                         }
-                                                                     }.trim()
-                                                                     metrics = "Offline Contract Inspector · 0 tokens"
-                                                                     status = "Offline capability matrix inspected."
-                                                                 }
-                                                                 is com.zalmoxis.app.execution.DeterministicWorkflowIntent.MemoryBackupExport -> {
-                                                                     val wf = com.zalmoxis.app.execution.DeterministicWorkflowCatalog.buildMemoryBackupWorkflow()
-                                                                     val report = runner.execute(wf, userApprovedSteps = emptySet()) { step ->
-                                                                         com.zalmoxis.app.execution.StepExecutionResult.Success(step.stepId, "Exported")
-                                                                     }
-                                                                     response = "Memory export workflow is gated (${report.status}). Approve in Memory → Export JSON or confirm below."
-                                                                     metrics = "Tier 2 Workflow: ${report.workflowId} · audit ${report.auditHash.take(12)} · gated"
-                                                                     status = "Approval required before exporting portable memory."
-                                                                 }
-                                                             }
-                                                         } finally {
-                                                             busy = false
-                                                         }
-                                                     }
-                                                     return@Button
-                                                 }
-
-                                                 // 2a. Phase 2.5 Scoped Delegation Workflows ("summarize folder", "organize notes")
-                                                 val submittedLower = submitted.trim().lowercase(Locale.US)
-                                                 if (selectedImage == null && (submittedLower.startsWith("brain dump:") || submittedLower.startsWith("tasks:") || submittedLower.startsWith("todo:"))) {
-                                                     val proposals = CommitmentEngine.parseBrainDump(submitted)
-                                                     if (proposals.isNotEmpty()) {
-                                                         if (activePrompt.isNotBlank()) {
-                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                         }
-                                                         activePrompt = submitted
-                                                         prompt = ""
-                                                         busy = true
-                                                         scope.launch {
-                                                             try {
-                                                                 proposals.forEach { prop ->
-                                                                     memoryCore.saveCommitment(
-                                                                         MemoryScopePolicy.PERSONAL_USER,
-                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                         proposal = prop,
-                                                                     )
-                                                                 }
-                                                                 commitmentsVersion += 1
-                                                                 response = "Captured ${proposals.size} commitment(s) into Today:\n" +
-                                                                     proposals.joinToString("\n") { "• ${it.title}${it.dueLabel?.let { d -> " ($d)" } ?: ""}" }
-                                                                 metrics = "Brain Dump Parser · ${proposals.size} tasks · 0 tokens"
-                                                                 status = "Saved ${proposals.size} brain-dump tasks to Today."
-                                                             } finally {
-                                                                 busy = false
-                                                             }
-                                                         }
-                                                         return@Button
-                                                     }
-                                                 }
-                                                 if (selectedImage == null && (submittedLower == "plan my day" || submittedLower == "focus schedule")) {
-                                                     if (activePrompt.isNotBlank()) {
-                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                     }
-                                                     activePrompt = submitted
-                                                     prompt = ""
-                                                     busy = true
-                                                     scope.launch {
-                                                         try {
-                                                             val open = memoryCore.listCommitments(
-                                                                 MemoryScopePolicy.PERSONAL_USER,
-                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                 includeClosed = false,
-                                                             )
-                                                             val ranked = CommitmentEngine.rankForToday(open)
-                                                             val blocks = FocusTimePlanner.planDay(ranked)
-                                                             response = if (blocks.isEmpty()) {
-                                                                 "No open commitments to schedule. Add a task or try \"brain dump: ...\" first."
-                                                             } else {
-                                                                 "Today Focus Time-Block Plan:\n" + blocks.joinToString("\n") {
-                                                                     "• ${it.timeRangeLabel} — ${it.title} (${it.priority.name})"
-                                                                 }
-                                                             }
-                                                             metrics = "FocusTimePlanner · ${blocks.size} blocks · 0 tokens"
-                                                             status = "Generated focus time-block schedule."
-                                                         } finally {
-                                                             busy = false
-                                                         }
-                                                     }
-                                                     return@Button
-                                                 }
-                                                 if (selectedImage == null && (submittedLower.startsWith("meeting note:") || submittedLower.startsWith("transcript:"))) {
-                                                     val rawTranscript = submitted.substringAfter(":").trim()
-                                                     if (rawTranscript.isNotBlank()) {
-                                                         if (activePrompt.isNotBlank()) {
-                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                         }
-                                                         activePrompt = submitted
-                                                         prompt = ""
-                                                         busy = true
-                                                         scope.launch {
-                                                             try {
-                                                                 val capture = MeetingCaptureEngine.summarizeAndExtract(rawTranscript)
-                                                                 var queued = 0
-                                                                 for (prop in capture.extractedCommitments) {
-                                                                     memoryCore.saveCommitment(
-                                                                         MemoryScopePolicy.PERSONAL_USER,
-                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                         proposal = prop,
-                                                                     )
-                                                                     queued += 1
-                                                                 }
-                                                                 if (queued > 0) commitmentsVersion += 1
-                                                                 response = "${capture.markdownTranscript}\n\nExtracted $queued commitment(s) into Today for review."
-                                                                 metrics = "Meeting Capture · ${capture.speakerCount} speaker(s) · 0 tokens"
-                                                                 status = "Meeting transcript parsed locally."
-                                                             } finally {
-                                                                 busy = false
-                                                             }
-                                                         }
-                                                         return@Button
-                                                     }
-                                                 }
-                                                 if (selectedImage == null && (submittedLower == "summarize folder" || submittedLower == "organize notes")) {
-                                                     val delegationStore = com.zalmoxis.app.security.ScopedDelegationStore(context)
-                                                     val grants = delegationStore.listGrants()
-                                                     val cap = if (submittedLower == "summarize folder") {
-                                                         com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS
-                                                     } else {
-                                                         com.zalmoxis.app.security.DelegationCapability.ORGANIZE_LOCAL_NOTES
-                                                     }
-                                                     val check = com.zalmoxis.app.security.ScopedDelegationPolicy.check(
-                                                         capability = cap,
-                                                         grants = grants,
-                                                         emergencyStopActive = emergencyStopActive,
-                                                     )
-                                                     if (!check.allowed) {
-                                                         status = "${check.reason} Grant a 1h scoped permission in Workspace → Safety & Audit Controls."
-                                                     } else {
-                                                         val dir = com.zalmoxis.app.skills.NativeDeviceSkillsBridge.workspaceFilesDir(context)
-                                                         val resultText = if (cap == com.zalmoxis.app.security.DelegationCapability.SUMMARIZE_APPROVED_FOLDERS) {
-                                                             com.zalmoxis.app.execution.DeviceWorkflows.summarizeFolder(dir)
-                                                         } else {
-                                                             val moved = com.zalmoxis.app.execution.DeviceWorkflows.organizeNotes(
-                                                                 dir,
-                                                                 mapOf("finance" to listOf("invoice", "tax", "pay"), "work" to listOf("meeting", "project", "deadline")),
-                                                             )
-                                                             "Organized $moved local note(s) in workspace_files."
-                                                         }
-                                                         val outcome = com.zalmoxis.app.security.ScopedDelegationPolicy.recordOutcome(
-                                                             grantId = check.grantId,
-                                                             capability = cap,
-                                                             authorized = true,
-                                                             executionSucceeded = true,
-                                                             outcomeSummary = resultText,
-                                                         )
-                                                         if (activePrompt.isNotBlank()) {
-                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                         }
-                                                         activePrompt = submitted
-                                                         prompt = ""
-                                                         response = "$resultText\n[Verified outcome sha ${outcome.verificationSha256.take(12)}]"
-                                                         metrics = "Scoped Grant ${check.grantId} · 0 tokens"
-                                                         status = "Executed under active scoped delegation grant."
-                                                     }
-                                                     return@Button
-                                                 }
-
-                                                 // 2b. Native Device Skills Routing & Scoped Personas
-                                                 val secPrefs = context.getSharedPreferences("zalmoxis_security", Context.MODE_PRIVATE)
-                                                 val activePersona = when (secPrefs.getString("active_persona", com.zalmoxis.app.skills.SkillPersona.FRIDAY.name)) {
-                                                     com.zalmoxis.app.skills.SkillPersona.KAREN.name -> com.zalmoxis.app.skills.SkillPersona.KAREN
-                                                     com.zalmoxis.app.skills.SkillPersona.DUME.name -> com.zalmoxis.app.skills.SkillPersona.DUME
-                                                     else -> com.zalmoxis.app.skills.SkillPersona.FRIDAY
-                                                 }
-                                                 val skillProposal = if (selectedImage == null)
-                                                     com.zalmoxis.app.skills.NativeDeviceSkillsBridge.parseSkillIntent(submitted, activePersona) else null
-                                                 if (skillProposal != null) {
-                                                     if (!com.zalmoxis.app.skills.NativeDeviceSkillsBridge.isPersonaAllowed(activePersona, skillProposal.requiredCapability)) {
-                                                         status = "Blocked by active persona '${activePersona.name}': capability '${skillProposal.requiredCapability}' is not allowed."
-                                                         return@Button
-                                                     }
-                                                     if (activePrompt.isNotBlank()) {
-                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                     }
-                                                     activePrompt = submitted
-                                                     prompt = ""
-                                                     imageFile = null
-                                                     if (skillProposal.previewRequest == null) {
-                                                         val res = runCatching {
-                                                             com.zalmoxis.app.skills.NativeDeviceSkillsBridge.executeApproved(context, skillProposal)
-                                                         }.getOrElse { err ->
-                                                             com.zalmoxis.app.skills.ActionResult(false, err.message ?: "Skill failed.", "error")
-                                                         }
-                                                         response = res.message
-                                                         metrics = "Native Skill (${activePersona.name}) · 0 tokens"
-                                                         status = if (res.success) "Executed locally." else res.message
-                                                     } else {
-                                                         pendingSkillProposal = skillProposal
-                                                         response = "Prepared ${skillProposal.title}. Review and confirm in the approval dialog."
-                                                         metrics = "Native Skill (${activePersona.name}) · awaiting approval"
-                                                         status = "Review required before executing '${skillProposal.title}'."
-                                                     }
-                                                     return@Button
-                                                 }
-
-                                                 // 3. Offline Commitment Capture (works without any model loaded)
-                                                 val capturedCommitment = if (selectedImage == null)
-                                                     CommitmentEngine.parseFromChat(submitted) else null
-                                                 if (capturedCommitment != null) {
-                                                     if (activePrompt.isNotBlank()) {
-                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                     }
-                                                     activePrompt = submitted
-                                                     prompt = ""
-                                                     imageFile = null
-                                                     busy = true
-                                                     scope.launch {
-                                                         try {
-                                                             val existing = memoryCore.listCommitments(
-                                                                 MemoryScopePolicy.PERSONAL_USER,
-                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                 includeClosed = false,
-                                                             )
-                                                             val conflict = CommitmentEngine.detectDuplicateOrConflict(capturedCommitment, existing)
-                                                             val saved = memoryCore.saveCommitment(
-                                                                 MemoryScopePolicy.PERSONAL_USER,
-                                                                 MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                 proposal = if (conflict != null) {
-                                                                     capturedCommitment.copy(uncertaintyNote = conflict.reason)
-                                                                 } else capturedCommitment,
-                                                                 conflictWithId = conflict?.existingId,
-                                                             )
-                                                             commitmentsVersion += 1
-                                                             val duePart = saved.dueLabel?.let { "\nDue: $it" } ?: ""
-                                                             val notePart = saved.uncertaintyNote?.let { "\nNote: $it" } ?: ""
-                                                             val stateLabel = if (saved.userConfirmed) "Saved to Today (Active)" else "Queued in Today for review"
-                                                             response = "$stateLabel: ${saved.title}$duePart$notePart"
-                                                             metrics = "Local commitment store · SQLite v4 · 0 tokens · id ${saved.id.take(8)}"
-                                                             status = if (conflict != null) {
-                                                                 "Saved for review in Today — conflict detected."
-                                                             } else {
-                                                                 "Commitment saved locally. Open Today to manage it."
-                                                             }
-                                                         } catch (error: Exception) {
-                                                             status = error.message ?: "Could not save commitment."
-                                                         } finally {
-                                                             busy = false
-                                                         }
-                                                     }
-                                                     return@Button
-                                                 }
-
-                                                 if (emergencyStopActive) {
-                                                     status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before running model inference."
-                                                     return@Button
-                                                 }
-
-                                                 if (session == null) {
-                                                     val cloudSettings = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
-                                                     busy = true
-                                                     scope.launch {
-                                                         try {
-                                                             if (selectedImage == null) {
-                                                                 val confirmedFacts = withContext(Dispatchers.IO) {
-                                                                     memoryCore.listFacts(
-                                                                         MemoryScopePolicy.PERSONAL_USER,
-                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                     )
-                                                                 }
-                                                                 when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
-                                                                     query = submitted,
-                                                                     facts = confirmedFacts,
-                                                                 )) {
-                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
-                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
-                                                                             airOutcome.solverTier,
-                                                                             airOutcome.latencyMs,
-                                                                         )
-                                                                         if (activePrompt.isNotBlank()) {
-                                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                                         }
-                                                                         activePrompt = submitted
-                                                                         prompt = ""
-                                                                         imageFile = null
-                                                                         response = airOutcome.answerText
-                                                                         metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
-                                                                         status = "Solved locally via AIR reasoning."
-                                                                         return@launch
-                                                                     }
-                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
-                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
-                                                                             airOutcome.reason,
-                                                                             airOutcome.latencyMs,
-                                                                         )
-                                                                     }
-                                                                 }
-                                                             }
-                                                             if (!cloudSettings.enabled) {
-                                                                 status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
-                                                                 return@launch
-                                                             }
-                                                             val privacyTags = buildSet {
-                                                                 if (submitted.contains("Confidential", ignoreCase = true) ||
-                                                                     submitted.contains("Private", ignoreCase = true) ||
-                                                                     submitted.contains("Secret", ignoreCase = true)
-                                                                 ) {
-                                                                     add("Confidential")
-                                                                 }
-                                                             }
-                                                             if (!com.zalmoxis.app.expansion.ConfidentialContactGuard().allowCloudRouting(privacyTags, contactIdentifier = null)) {
-                                                                 status = "Blocked by ConfidentialContactGuard: prompts marked Confidential stay local-only."
-                                                                 return@launch
-                                                             }
-                                                             val (egressOk, egressReason) = com.zalmoxis.app.security.EgressGuardPolicy.validateOutboundUrl(
-                                                                 cloudSettings.resolvedEndpointUrl()
-                                                             )
-                                                             if (!egressOk) {
-                                                                 status = "Blocked by EgressGuardPolicy: $egressReason"
-                                                                 return@launch
-                                                             }
-                                                             if (activePrompt.isNotBlank()) {
-                                                                 priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                             }
-                                                             activePrompt = submitted
-                                                             prompt = ""
-                                                             imageFile = null
-                                                             response = ""
-                                                             metrics = ""
-                                                             val cloudStartNs = System.nanoTime()
-                                                             val result = com.zalmoxis.app.cloud.CloudLlmProviderClient.complete(
-                                                                 context = context,
-                                                                 settings = cloudSettings,
-                                                                 systemPrompt = "You are Zalmoxis, a concise private assistant.",
-                                                                 userPrompt = submitted,
-                                                             )
-                                                             val cloudElapsedMs = ((System.nanoTime() - cloudStartNs) / 1_000_000L).coerceAtLeast(0L)
-                                                             com.zalmoxis.app.air.AirTelemetryStore.recordRemoteCall(
-                                                                 result.provider.displayName,
-                                                                 cloudElapsedMs,
-                                                             )
-                                                             response = result.text
-                                                             metrics = "Cloud: ${result.provider.displayName} (${result.modelName}) · ${cloudElapsedMs} ms"
-                                                             status = "Answered via ${result.provider.displayName}."
-                                                         } catch (err: Exception) {
-                                                             status = err.message ?: "Cloud provider request failed."
-                                                         } finally {
-                                                             busy = false
-                                                         }
-                                                     }
-                                                     return@Button
-                                                 }
-
-                                                 val cloudSettingsUnusedCheck = inferenceBudget
-                                                 // 4. Tier 2 AIR pre-SLM check + Prompt Injection Scanning (Pipelock) + Local SLM
-                                                 val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
-                                                 busy = true
-                                                 activeInferenceJob = scope.launch {
-                                                     var startedInference = false
-                                                     try {
-                                                         if (selectedImage == null) {
-                                                             val confirmedFacts = withContext(Dispatchers.IO) {
-                                                                 memoryCore.listFacts(
-                                                                     MemoryScopePolicy.PERSONAL_USER,
-                                                                     MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                 )
-                                                             }
-                                                             when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
-                                                                 query = submitted,
-                                                                 facts = confirmedFacts,
-                                                             )) {
-                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
-                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
-                                                                         airOutcome.solverTier,
-                                                                         airOutcome.latencyMs,
-                                                                     )
-                                                                     if (activePrompt.isNotBlank()) {
-                                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                                     }
-                                                                     activePrompt = submitted
-                                                                     prompt = ""
-                                                                     imageFile = null
-                                                                     response = airOutcome.answerText
-                                                                     metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
-                                                                     status = "Solved locally via AIR reasoning."
-                                                                     return@launch
-                                                                 }
-                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
-                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
-                                                                         airOutcome.reason,
-                                                                         airOutcome.latencyMs,
-                                                                     )
-                                                                 }
-                                                             }
-                                                         }
-
-                                                         if (!cloudSettingsUnusedCheck.allowHeavyInference) {
-                                                             status = cloudSettingsUnusedCheck.warningReason
-                                                                 ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
-                                                             return@launch
-                                                         }
-
-                                                         if (activePrompt.isNotBlank()) {
-                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                         }
-                                                         activePrompt = submitted
-                                                         prompt = ""
-                                                         imageFile = null
-                                                         response = ""
-                                                         metrics = ""
-                                                         startedInference = true
-                                                         val startedAt = System.nanoTime()
-                                                         var firstOutputMs: Long? = null
-                                                         var outputChunks = 0
-                                                         val memoryContext = memoryCore.buildInterferenceSafePromptContext(
-                                                             MemoryScopePolicy.PERSONAL_USER,
-                                                             MemoryScopePolicy.PERSONAL_CLIENT,
-                                                             submitted,
-                                                         )
-                                                         val contextualPrompt = if (memoryContext.isNotBlank()) {
-                                                             "$memoryContext\n\nUser request:\n${scan.sanitizedText}"
-                                                         } else {
-                                                             scan.sanitizedText
-                                                         }
-                                                         val activeSession = checkNotNull(session) { "Load a local model first." }
-                                                         activeSession
-                                                             .stream(contextualPrompt, selectedImage)
-                                                             .flowOn(Dispatchers.Default)
-                                                             .collect { piece ->
-                                                                 if (firstOutputMs == null) {
-                                                                     firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L
-                                                                 }
-                                                                 outputChunks += 1
-                                                                 response += piece
-                                                             }
-                                                         val totalMs = ((System.nanoTime() - startedAt) / 1_000_000L).coerceAtLeast(0L)
-                                                         com.zalmoxis.app.air.AirTelemetryStore.recordLocalSlmCall(
-                                                             activeSession.runtimeName,
-                                                             totalMs,
-                                                         )
-                                                         lastInferenceRecord = InferenceBenchmarkRecord(
-                                                             modelName = modelName ?: "local-model",
-                                                             firstTokenMs = firstOutputMs,
-                                                             totalMs = totalMs,
-                                                             outputChars = response.length,
-                                                             thermalTier = deviceSnapshot.thermalTier,
-                                                             recordedAtEpochMs = System.currentTimeMillis(),
-                                                         )
-                                                         metrics = "First text: ${firstOutputMs ?: 0} ms · Total: ${totalMs} ms · Stream events: $outputChunks · ${deviceSnapshot.thermalTier.label}" +
-                                                             if (memoryContext.isNotBlank()) {
-                                                                 val truth = com.zalmoxis.app.security.AletheiaTruthCompiler.compileAndVerifyTruth(
-                                                                     candidateText = response,
-                                                                     groundTruthFacts = memoryContext.lines().filter { it.isNotBlank() },
-                                                                 )
-                                                                 " · Grounded: ${"%.0f".format(truth.groundedScore * 100)}%"
-                                                             } else ""
-
-                                                         // 5. Tier 3 Tool Call Parsing (never self-authorizing)
-                                                         val parsedCalls = com.zalmoxis.app.execution.FunctionGemmaToolParser.parse(response)
-                                                         val firstToolPair = parsedCalls.asSequence()
-                                                             .filter { it.valid }
-                                                             .mapNotNull { call ->
-                                                                 com.zalmoxis.app.execution.FunctionGemmaToolParser.defaultTools
-                                                                     .firstOrNull { it.name == call.toolName }
-                                                                     ?.let { call to it }
-                                                             }
-                                                             .firstOrNull()
-                                                         val firstValidCall = firstToolPair?.first
-                                                         if (firstValidCall != null) {
-                                                             val toolDef = firstToolPair.second
-                                                             val proposal = com.zalmoxis.app.execution.ProposedToolAction(
-                                                                 toolName = firstValidCall.toolName,
-                                                                 tier = toolDef.tier,
-                                                                 parameters = firstValidCall.parameters,
-                                                                 explanation = "Model proposed tool '${firstValidCall.toolName}'",
-                                                             )
-                                                             val loop = com.zalmoxis.app.execution.AgentReasoningLoop { emergencyStopActive }
-                                                             val granted = when (autonomyTier) {
-                                                                 com.zalmoxis.app.execution.AutonomyTier.ASSIST -> setOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST)
-                                                                 com.zalmoxis.app.execution.AutonomyTier.ACT -> setOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST, com.zalmoxis.app.execution.AutonomyTier.ACT)
-                                                                 com.zalmoxis.app.execution.AutonomyTier.DELEGATE -> com.zalmoxis.app.execution.AutonomyTier.entries.toSet()
-                                                             }
-                                                             if (scan.isSafe &&
-                                                                 toolDef.tier == com.zalmoxis.app.execution.AutonomyTier.ASSIST &&
-                                                                 loop.authorizeAction(proposal, granted) is com.zalmoxis.app.execution.AuthorizationDecision.Allowed
-                                                             ) {
-                                                                 val toolOutput = when (proposal.toolName) {
-                                                                     "search_web" -> {
-                                                                         val authorized = ReachPolicy.topic(context,submitted)
-                                                                         if (authorized == null) "Web access requires an explicit research request; ask Search the web for a topic."
-                                                                         else GeneralWebResearch.brief(authorized, context = context)
-                                                                     }
-                                                                     "search_memory" -> memoryCore.buildInterferenceSafePromptContext(
-                                                                         MemoryScopePolicy.PERSONAL_USER,
-                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
-                                                                         proposal.parameters["query"].orEmpty(),
-                                                                     ).ifBlank { "No matching local memory found." }
-                                                                     "run_instant_skill" -> com.zalmoxis.app.execution.InstantSkills.tryExecute(
-                                                                         proposal.parameters["expression"].orEmpty()
-                                                                     )?.resultText ?: "Expression not supported by Instant Skills."
-                                                                     else -> ""
-                                                                 }
-                                                                 if (toolOutput.isNotBlank()) {
-                                                                     response += "\n\n[Local Tool: ${proposal.toolName}]\n$toolOutput"
-                                                                 }
-                                                                 status = "Response complete. Executed read-only ASSIST tool '${proposal.toolName}'."
-                                                             } else {
-                                                                 pendingToolProposal = proposal
-                                                                 val actionType = when (proposal.toolName) {
-                                                                     "create_calendar_event" -> com.zalmoxis.app.security.ConsequentialActionType.SCHEDULE_CALENDAR
-                                                                     "draft_email" -> com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT
-                                                                     else -> com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER
-                                                                 }
-                                                                 pendingToolApproval = com.zalmoxis.app.security.ActionPreviewRequest(
-                                                                     actionType = actionType,
-                                                                     title = "Model proposed: ${proposal.toolName}",
-                                                                     destination = proposal.parameters["to"] ?: proposal.parameters["when"] ?: "Local Today",
-                                                                     payloadSummary = proposal.parameters.entries.joinToString(", ") { "${it.key}=${it.value}" },
-                                                                     scopeDescription = "${toolDef.tier.name} · ${proposal.toolName}",
-                                                                     expectedEffect = toolDef.description,
-                                                                     undoOrCompensatingAction = "Cancel or delete from Today / drafts",
-                                                                 )
-                                                                 status = if (!scan.isSafe) {
-                                                                     "Suspicious prompt content detected; explicit approval required for '${proposal.toolName}'."
-                                                                 } else {
-                                                                     "Model proposed '${proposal.toolName}'. Explicit user approval required before execution."
-                                                                 }
-                                                             }
-                                                         } else {
-                                                             status = "Response complete."
-                                                         }
-                                                     } catch (error: kotlinx.coroutines.CancellationException) {
-                                                         status = "Inference cancelled."
-                                                         throw error
-                                                     } catch (error: Exception) {
-                                                         status = error.message ?: "Inference failed."
-                                                     } finally {
-                                                        if (startedInference) {
-                                                            withContext(Dispatchers.IO) { selectedImage?.delete() }
-                                                        }
-                                                        activeInferenceJob = null
-                                                        busy = false
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    },
+                                    onClick = { handleChatSend(prompt, imageFile) },
                                     enabled = (prompt.isNotBlank() || imageFile != null) && !busy,
                                 ) {
                                     V2Icon("Send", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimary)
@@ -2157,9 +2347,357 @@ private fun ZalmoxisHome(
             }
         }
         }
+        if (selectedTab == HomeTab.CHAT || selectedTab == HomeTab.VOICE) {
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                when (selectedTab) {
+                    HomeTab.CHAT -> {
+                        if (showConversationHistory) {
+                            ConversationHistoryScreen(
+                                conversations = availableConversations,
+                                query = conversationHistoryQuery,
+                                includeArchived = includeArchivedConversations,
+                                onQueryChanged = { conversationHistoryQuery = it },
+                                onIncludeArchivedChanged = { includeArchivedConversations = it },
+                                onSelectConversation = { conversationId ->
+                                    scope.launch {
+                                        activeConversationId = conversationId
+                                        refreshConversation(conversationId)
+                                        showConversationHistory = false
+                                    }
+                                },
+                                onNewConversation = {
+                                    scope.launch {
+                                        val created = conversationStore.createConversation()
+                                        activeConversationId = created.id
+                                        activeConversationTitle = created.title
+                                        chatScreenMessages = emptyList()
+                                        prompt = ""
+                                        response = ""
+                                        activePrompt = ""
+                                        priorTurns = emptyList()
+                                        editingConversationMessageId = null
+                                        showConversationHistory = false
+                                    }
+                                },
+                                onPinConversation = { conversation ->
+                                    scope.launch {
+                                        conversationStore.setPinned(conversation.id, !conversation.pinned)
+                                        availableConversations = if (conversationHistoryQuery.isBlank()) {
+                                            conversationStore.listConversations(includeArchivedConversations)
+                                        } else {
+                                            conversationStore.searchConversations(
+                                                conversationHistoryQuery,
+                                                includeArchived = includeArchivedConversations,
+                                            )
+                                        }
+                                    }
+                                },
+                                onArchiveConversation = { conversation ->
+                                    scope.launch {
+                                        conversationStore.setArchived(conversation.id, !conversation.archived)
+                                        availableConversations = if (conversationHistoryQuery.isBlank()) {
+                                            conversationStore.listConversations(includeArchivedConversations)
+                                        } else {
+                                            conversationStore.searchConversations(
+                                                conversationHistoryQuery,
+                                                includeArchived = includeArchivedConversations,
+                                            )
+                                        }
+                                    }
+                                },
+                                onRenameConversation = { conversation, title ->
+                                    scope.launch {
+                                        conversationStore.renameConversation(conversation.id, title)
+                                        if (activeConversationId == conversation.id) activeConversationTitle = title
+                                        availableConversations = if (conversationHistoryQuery.isBlank()) {
+                                            conversationStore.listConversations(includeArchivedConversations)
+                                        } else {
+                                            conversationStore.searchConversations(
+                                                conversationHistoryQuery,
+                                                includeArchived = includeArchivedConversations,
+                                            )
+                                        }
+                                    }
+                                },
+                                onDeleteConversation = { conversation ->
+                                    scope.launch {
+                                        conversationStore.deleteConversation(conversation.id)
+                                        if (activeConversationId == conversation.id) {
+                                            activeConversationId = null
+                                            activeConversationTitle = ConversationStore.DEFAULT_TITLE
+                                            chatScreenMessages = emptyList()
+                                            response = ""
+                                            activePrompt = ""
+                                            priorTurns = emptyList()
+                                        }
+                                        availableConversations = conversationStore.listConversations(includeArchivedConversations)
+                                    }
+                                },
+                                onExportConversation = { conversation ->
+                                    scope.launch {
+                                        val exported = conversationStore.exportConversation(conversation.id)
+                                        if (exported == null) {
+                                            status = "This conversation is no longer available to export."
+                                        } else {
+                                            val payload = JSONObject()
+                                                .put("title", exported.conversation.title)
+                                                .put(
+                                                    "messages",
+                                                    JSONArray().apply {
+                                                        exported.messages.forEach { item ->
+                                                            put(
+                                                                JSONObject()
+                                                                    .put("role", item.role)
+                                                                    .put("content", item.content)
+                                                                    .put("createdAtMillis", item.createdAtMillis),
+                                                            )
+                                                        }
+                                                    },
+                                                )
+                                                .toString(2)
+                                            shareText(exported.conversation.title, payload, "application/json")
+                                        }
+                                    }
+                                },
+                                onBack = { showConversationHistory = false },
+                            )
+                        } else {
+                            ChatConversationScreen(
+                                conversationTitle = activeConversationTitle,
+                                messages = chatScreenMessages,
+                                composerText = prompt,
+                                activity = assistantActivityForRuntime(
+                                    searching = busy && status.contains("search", ignoreCase = true),
+                                    readingDocuments = busy && status.contains("reading", ignoreCase = true),
+                                    retrievingMemory = busy && status.contains("memory", ignoreCase = true),
+                                    waitingForApproval = pendingToolApproval != null ||
+                                        pendingSkillProposal?.previewRequest != null,
+                                    generating = busy,
+                                    error = !busy && listOf("failed", "error", "could not").any {
+                                        status.contains(it, ignoreCase = true)
+                                    },
+                                    cancelled = !busy && status.contains("cancelled", ignoreCase = true),
+                                ),
+                                modelLabel = modelName?.let { "Local model · $it" } ?: "No local model loaded",
+                                busy = busy,
+                                onComposerTextChanged = { prompt = it },
+                                onSend = { handleChatSend(prompt, imageFile) },
+                                onStop = {
+                                    activeInferenceJob?.cancel()
+                                    activeInferenceJob = null
+                                    liveTurnJob?.cancel()
+                                    busy = false
+                                    status = "Inference cancelled."
+                                },
+                                onNewConversation = {
+                                    if (busy) {
+                                        status = "Stop the current response before starting a new conversation."
+                                    } else {
+                                        scope.launch {
+                                            val created = conversationStore.createConversation()
+                                            activeConversationId = created.id
+                                            activeConversationTitle = created.title
+                                            chatScreenMessages = emptyList()
+                                            prompt = ""
+                                            response = ""
+                                            activePrompt = ""
+                                            priorTurns = emptyList()
+                                            editingConversationMessageId = null
+                                            status = "New conversation ready."
+                                        }
+                                    }
+                                },
+                                onOpenHistory = {
+                                    conversationHistoryQuery = ""
+                                    includeArchivedConversations = false
+                                    showConversationHistory = true
+                                },
+                                onOpenModelPicker = {
+                                    returnToChatFromModels = true
+                                    selectedTab = HomeTab.DOWNLOADS
+                                },
+                                onStartVoice = { selectedTab = HomeTab.VOICE },
+                                onAttach = {
+                                    if (modelName == null) {
+                                        status = "Load a local model before attaching an image."
+                                    } else if (!busy) {
+                                        imagePicker.launch(arrayOf("image/*"))
+                                    }
+                                },
+                                onCopyMessage = { message ->
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
+                                        as? android.content.ClipboardManager
+                                    clipboard?.setPrimaryClip(
+                                        android.content.ClipData.newPlainText("Zalmoxis message", message.content),
+                                    )
+                                    status = "Message copied."
+                                },
+                                onEditUserMessage = { message ->
+                                    editingConversationMessageId = message.id
+                                    prompt = message.content
+                                },
+                                onRegenerateMessage = { message ->
+                                    scope.launch {
+                                        val conversationId = activeConversationId ?: return@launch
+                                        val persisted = conversationStore.getMessages(conversationId)
+                                        val assistantIndex = persisted.indexOfFirst { it.id == message.id }
+                                        val sourceQuestion = persisted.take(assistantIndex.coerceAtLeast(0))
+                                            .lastOrNull { it.role == "user" }
+                                        if (sourceQuestion == null) {
+                                            status = "The source question for this response is no longer available."
+                                        } else {
+                                            editingConversationMessageId = sourceQuestion.id
+                                            handleChatSend(sourceQuestion.content, null)
+                                        }
+                                    }
+                                },
+                                onShareMessage = { message -> shareText("Share Zalmoxis message", message.content) },
+                                onSpeakMessage = { message ->
+                                    val current = speechOutput
+                                    if (current != null && speechOutputReady) {
+                                        current.speak(message.content)
+                                    } else if (!speechOutputInitializing) {
+                                        speechOutputReady = false
+                                        speechOutputInitializing = true
+                                        speechOutput = OfflineSpeechOutput(
+                                            context,
+                                            locale = dictationLanguage.takeUnless { it == "system" }
+                                                ?.let(Locale::forLanguageTag) ?: Locale.getDefault(),
+                                            preferKokoro = preferKokoro,
+                                            kokoroVoiceId = kokoroVoiceId,
+                                            mode = voiceMode,
+                                            preferredPack = preferredPack,
+                                        ) { ready, messageText ->
+                                            speechOutputReady = ready
+                                            speechOutputInitializing = false
+                                            status = messageText
+                                            if (ready) speechOutput?.speak(message.content)
+                                        }
+                                    }
+                                },
+                                onSaveMessageToKnowledge = { message ->
+                                    val citations = (message.citations + sourceUrlsFrom(message.content))
+                                        .map { it.trimEnd('.', ',', ';', ':', ')', ']') }
+                                        .filter { GeneralWebResearch.validUrl(it) }
+                                        .distinct()
+                                        .take(8)
+                                    if (citations.isEmpty()) {
+                                        status = "This response has no verifiable source URL to save as a provenance-backed research draft."
+                                    } else {
+                                        scope.launch {
+                                            try {
+                                                LocalKnowledgeVault.importResearchDraft(
+                                                    context,
+                                                    activeConversationTitle,
+                                                    message.content,
+                                                    citations,
+                                                )
+                                                status = "Saved as an unverified, source-linked research draft in Knowledge."
+                                            } catch (error: Exception) {
+                                                status = error.message ?: "Could not save this response to Knowledge."
+                                            }
+                                        }
+                                    }
+                                },
+                                onCitationSelected = { citation ->
+                                    val safeUrl = citation.trimEnd('.', ',', ';', ':', ')', ']')
+                                    if (GeneralWebResearch.validUrl(safeUrl)) {
+                                        runCatching {
+                                            context.startActivity(
+                                                android.content.Intent(
+                                                    android.content.Intent.ACTION_VIEW,
+                                                    Uri.parse(safeUrl),
+                                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                            )
+                                        }.onFailure { error ->
+                                            status = error.message ?: "Could not open this source."
+                                        }
+                                    } else {
+                                        status = "This citation does not contain a valid HTTPS source URL."
+                                    }
+                                },
+                            )
+                        }
+                    }
+                    HomeTab.VOICE -> {
+                        ImmersiveVoiceScreen(
+                            state = voiceSessionStateFromRuntime(
+                                active = liveVoice,
+                                phase = livePhase,
+                                muted = liveMuted,
+                                permissionRequired = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO,
+                                ) != PackageManager.PERMISSION_GRANTED,
+                                hasError = liveVoiceError != null,
+                            ),
+                            transcript = liveTranscript,
+                            assistantReply = response,
+                            captionsVisible = liveCaptions,
+                            outputRouteLabel = null,
+                            errorMessage = liveVoiceError,
+                            onStart = {
+                                if (emergencyStopActive) {
+                                    liveVoiceError = "Emergency Stop is active. Reset Safety & Audit Controls before starting Voice."
+                                    status = liveVoiceError!!
+                                } else if (session == null || busy) {
+                                    liveVoiceError = "Load a local model before starting a conversation."
+                                    status = liveVoiceError!!
+                                } else if (ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.RECORD_AUDIO,
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    beginLiveVoice()
+                                } else {
+                                    livePermission.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            },
+                            onEnd = { stopLiveVoice() },
+                            onToggleMute = {
+                                liveMuted = !liveMuted
+                                if (liveMuted) {
+                                    speechInput?.close()
+                                    liveListenResult?.complete("")
+                                    liveBargeInput?.close()
+                                    liveInterrupted = true
+                                    speechOutput?.stop()
+                                    liveTurnJob?.cancel()
+                                    livePhase = "Microphone muted"
+                                } else {
+                                    livePhase = "Listening"
+                                }
+                            },
+                            onInterrupt = {
+                                liveInterrupted = true
+                                speechOutput?.stop()
+                                liveTurnJob?.cancel()
+                                livePhase = "Listening to interruption"
+                            },
+                            onToggleCaptions = { liveCaptions = !liveCaptions },
+                            onReturnToChat = {
+                                stopLiveVoice()
+                                selectedTab = HomeTab.CHAT
+                            },
+                            onOpenVoiceSettings = {
+                                previousSettingsTab = HomeTab.VOICE.name
+                                settingsInitialCategory = "voice"
+                                showSettingsDiagnostics = false
+                                settingsDestinationActive = false
+                                selectedTab = HomeTab.SETTINGS
+                            },
+                        )
+                    }
+                    else -> Unit
+                }
+            }
+        }
         if (selectedTab == HomeTab.SETTINGS && !showSettingsDiagnostics) {
             SettingsHubScreen(
                 onBack = {
+                    settingsInitialCategory = null
                     selectedTab = runCatching { HomeTab.valueOf(previousSettingsTab) }
                         .getOrDefault(HomeTab.TODAY)
                 },
@@ -2170,6 +2708,7 @@ private fun ZalmoxisHome(
                 onDiagnostics = { showSettingsDiagnostics = true },
                 onWorkspace = { settingsDestinationActive = true; selectedTab = HomeTab.WORKSPACE },
                 themeMode = themeMode.name,
+                initialCategory = settingsInitialCategory,
                 onThemeChange = { value ->
                     appearance.setThemeMode(ZalmoxisThemeMode.fromStoredValue(value))
                 },
@@ -2188,7 +2727,9 @@ private fun ZalmoxisHome(
             selected = selectedTab.name,
             onNavigate = { key ->
                 settingsDestinationActive = false
+                returnToChatFromModels = false
                 showSettingsDiagnostics = false
+                settingsInitialCategory = null
                 selectedTab = runCatching { HomeTab.valueOf(key) }.getOrDefault(HomeTab.CHAT)
             },
         )
