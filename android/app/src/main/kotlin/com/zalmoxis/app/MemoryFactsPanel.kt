@@ -34,21 +34,42 @@ import kotlinx.coroutines.withContext
  * Uses a fixed owner/personal scope until identity onboarding is implemented.
  */
 /** Portable JSON matches the existing fact-only import contract; tasks/rules are excluded explicitly. */
-internal fun memoryFactsExportJson(facts: List<MemoryFact>, exportedAtMillis: Long): String =
-    org.json.JSONObject()
-        .put("format", "zalmoxis-portable-export-v1")
-        .put("exported_at_ms", exportedAtMillis)
-        .put("facts", org.json.JSONArray(facts.map { fact ->
-            org.json.JSONObject()
-                .put("id", fact.id)
-                .put("text", fact.text)
-                .put("source_type", fact.sourceType)
-                .put("source_ref", fact.sourceRef ?: "")
-                .put("revision", fact.revision)
-                .put("created_at", fact.createdAt)
-                .put("modified_at", fact.modifiedAt)
-        }))
-        .toString(2)
+private fun quotePortableJson(value: String): String = buildString {
+    append('"')
+    value.forEach { char ->
+        when (char) {
+            '"' -> append("\\\"")
+            '\\\\' -> append("\\\\\\\\")
+            '\\b' -> append("\\b")
+            '\\u000C' -> append("\\f")
+            '\\n' -> append("\\n")
+            '\\r' -> append("\\r")
+            '\\t' -> append("\\t")
+            else -> if (char.code < 0x20) {
+                append("\\u").append(char.code.toString(16).padStart(4, '0'))
+            } else append(char)
+        }
+    }
+    append('"')
+}
+
+internal fun memoryFactsExportJson(facts: List<MemoryFact>, exportedAtMillis: Long): String = buildString {
+    append("{\"format\":\"zalmoxis-portable-export-v1\",\"exported_at_ms\":")
+    append(exportedAtMillis)
+    append(",\"facts\":[")
+    facts.forEachIndexed { index, fact ->
+        if (index > 0) append(',')
+        append("{\"id\":").append(quotePortableJson(fact.id))
+        append(",\"text\":").append(quotePortableJson(fact.text))
+        append(",\"source_type\":").append(quotePortableJson(fact.sourceType))
+        append(",\"source_ref\":").append(quotePortableJson(fact.sourceRef.orEmpty()))
+        append(",\"revision\":").append(fact.revision)
+        append(",\"created_at\":").append(fact.createdAt)
+        append(",\"modified_at\":").append(fact.modifiedAt)
+        append('}')
+    }
+    append("]}")
+}
 
 @Composable
 internal fun MemoryFactsPanel() {
