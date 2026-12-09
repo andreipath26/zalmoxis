@@ -46,12 +46,15 @@ internal fun permissionStatus(context: Context, permission: String, label: Strin
         context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
             .requestedPermissions?.contains(permission) == true
     }.getOrDefault(false)
-    if (!requested) return PermissionStatus(label, "Not requested by this build")
-    return PermissionStatus(
-        label,
-        if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) "Allowed"
-        else "Not allowed",
-    )
+    val granted = requested &&
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+    return PermissionStatus(label, permissionStateLabel(requested, granted))
+}
+
+internal fun permissionStateLabel(requested: Boolean, granted: Boolean): String = when {
+    !requested -> "Not requested by this build"
+    granted -> "Allowed"
+    else -> "Not allowed"
 }
 
 internal fun settingsSizeLabel(bytes: Long): String = when {
