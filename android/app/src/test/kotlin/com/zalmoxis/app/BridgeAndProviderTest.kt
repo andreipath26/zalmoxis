@@ -45,6 +45,25 @@ class BridgeAndProviderTest {
     }
 
     @Test
+    fun unavailableLocalProviderDoesNotBecomeExecutable() {
+        val cloud = ProviderEndpoint("cloud", "Cloud", ProviderTier.HOSTED_MCP_BRIDGE, true, true, "HOSTED_ISOLATED")
+        val missing = ProviderRouter.resolveRoute("cloud", true, false, true, listOf(cloud))
+        assertEquals(ProviderTier.ON_DEVICE, missing.selectedEndpoint.tier)
+        assertTrue(!missing.canExecute)
+    }
+
+    @Test
+    fun selectsCompatibleAvailableLocalModel() {
+        val unavailable = ProviderEndpoint("missing", "Missing", ProviderTier.ON_DEVICE, false, true, "AIR_GAPPED")
+        val text = ProviderEndpoint("text", "Text", ProviderTier.ON_DEVICE, true, false, "AIR_GAPPED")
+        val vision = ProviderEndpoint("vision", "Vision", ProviderTier.ON_DEVICE, true, true, "AIR_GAPPED")
+        val result = ProviderRouter.resolveRoute(null, false, true, false, listOf(unavailable, text, vision))
+        assertEquals("vision", result.selectedEndpoint.id)
+        assertTrue(result.canExecute)
+        assertTrue(!ProviderRouter.resolveRoute(null, false, true, false, listOf(text)).canExecute)
+    }
+
+    @Test
     fun testProviderRouterOfflineFallback() {
         val localEndpoint = ProviderEndpoint("local-litert", "On-Device", ProviderTier.ON_DEVICE, true, true, "AIR_GAPPED")
         val cloudEndpoint = ProviderEndpoint("hosted-claude", "Cloud Claude", ProviderTier.HOSTED_MCP_BRIDGE, true, true, "HOSTED_ISOLATED")
