@@ -107,7 +107,6 @@ internal object LiteRtContextBudget {
 }
 
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
-/** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
 class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"
     override var backendName: String = "CPU"
@@ -178,6 +177,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 } catch (error: Exception) {
                     runCatching { candidate?.close() }
                     failures += "$label: ${error.message ?: error.javaClass.simpleName}"
+                }
             }
             throw IllegalStateException(
                 "LiteRT-LM initialization failed (${failures.joinToString("; ")})."
