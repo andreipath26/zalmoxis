@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,6 +31,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,11 +62,10 @@ internal fun V2Header(
         ZalmoxisMark(Modifier.size(28.dp))
         Text("ZALMOXIS", style = MaterialTheme.typography.titleMedium, letterSpacing = 2.8.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
-        Text("● LOCAL", color = ZalmoxisV2.accent, style = MaterialTheme.typography.labelSmall)
         if (onVoice != null) {
             Box(
                 modifier = Modifier
-                    .background(Color(0xFF25341B), RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(18.dp))
                     .clickable(onClickLabel = "Start voice session", onClick = onVoice)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             ) {
@@ -69,17 +73,17 @@ internal fun V2Header(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    V2Icon("Voice", modifier = Modifier.size(16.dp), tint = ZalmoxisV2.accent)
+                    V2Icon("Voice", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                     Text("Voice", color = ZalmoxisV2.accent, style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
-        Text(
-            "⚙",
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.clickable(onClickLabel = "Open settings", onClick = onSettings).padding(7.dp),
-            style = MaterialTheme.typography.titleLarge,
-        )
+        IconButton(
+            onClick = onSettings,
+            modifier = Modifier.size(48.dp).semantics { contentDescription = "Open settings" },
+        ) {
+            Text("⚙", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+        }
     }
 }
 
@@ -126,12 +130,14 @@ internal fun V2Navigation(
     val items = listOf(
         Triple("Today", "Today", "TODAY"),
         Triple("Chat", "Chat", "CHAT"),
+        Triple("Voice", "Voice", "VOICE"),
         Triple("Knowledge", "Knowledge", "KNOWLEDGE"),
         Triple("Workspace", "Workspace", "WORKSPACE"),
     )
+    val selectedPrimary = AppNavigationPolicy.primarySelection(selected)
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = ZalmoxisV2.background,
+        color = MaterialTheme.colorScheme.background,
         tonalElevation = 0.dp,
     ) {
         Row(
@@ -139,9 +145,14 @@ internal fun V2Navigation(
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             items.forEach { (title, glyph, key) ->
-                val active = selected == key
+                val active = selectedPrimary == key
                 Column(
-                    modifier = Modifier.weight(1f).clickable(onClickLabel = "Open $title") { onNavigate(key) }.padding(vertical = 3.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .sizeIn(minHeight = 52.dp)
+                        .clickable(onClickLabel = "Open $title") { onNavigate(key) }
+                        .semantics { this.selected = active }
+                        .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
@@ -150,7 +161,7 @@ internal fun V2Navigation(
                             .background(if (active) Color(0xFF25341B) else Color.Transparent, RoundedCornerShape(30.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        V2Icon(glyph, modifier = Modifier.size(22.dp), tint = if (active) ZalmoxisV2.accent else ZalmoxisV2.muted)
+                        V2Icon(glyph, modifier = Modifier.size(22.dp), tint = if (active) ZalmoxisV2.accent else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(
                         title,
@@ -171,9 +182,9 @@ internal fun V2QuickAction(label: String, glyph: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        color = ZalmoxisV2.panel,
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, ZalmoxisV2.stroke),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),

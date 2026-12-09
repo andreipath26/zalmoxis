@@ -55,6 +55,13 @@ internal fun V2Icon(name: String, modifier: Modifier = Modifier, tint: Color = Z
                 drawPath(right, tint, style = Stroke(1.7f * u))
                 line(12f, 6f, 12f, 19f)
             }
+            "Voice" -> {
+                circle(12f, 9f, 3.2f)
+                line(12f, 12.5f, 12f, 20f)
+                line(8f, 20f, 16f, 20f)
+                line(6.5f, 12f, 6.5f, 14f)
+                line(17.5f, 12f, 17.5f, 14f)
+            }
             "Models" -> {
                 val hex = Path()
                 for (i in 0..6) {
