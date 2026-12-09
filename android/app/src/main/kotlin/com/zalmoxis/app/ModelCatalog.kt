@@ -45,6 +45,10 @@ object ModelCatalog {
             minimumMemoryGb = 6,
             modalities = setOf("text"),
             summary = "Compact text model prepared for LiteRT-LM.",
+            maxTokens = 4096,
+            topK = 20,
+            topP = 0.8f,
+            temperature = 0.7f,
         ),
         ModelCatalogEntry(
             id = "gemma-4-e2b-it",
