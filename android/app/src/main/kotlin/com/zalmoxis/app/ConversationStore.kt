@@ -99,6 +99,21 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
             ConversationExport(conversation, getMessagesBlocking(conversationId))
         }
 
+    /** Snapshot every local conversation, including archived entries, in one read transaction. */
+    suspend fun exportAllConversations(): List<ConversationExport> = withContext(Dispatchers.IO) {
+        val db = readableDatabase
+        db.beginTransaction()
+        try {
+            val snapshot = listConversationsBlocking(includeArchived = true).map { conversation ->
+                ConversationExport(conversation, getMessagesBlocking(conversation.id))
+            }
+            db.setTransactionSuccessful()
+            snapshot
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     suspend fun updateMessage(messageId: String, content: String): Boolean =
         withContext(Dispatchers.IO) {
             require(content.isNotBlank()) { "Conversation messages cannot be empty." }
@@ -210,6 +225,19 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
         withContext(Dispatchers.IO) {
             writableDatabase.delete("conversations", "id = ?", arrayOf(conversationId)) == 1
         }
+
+    /** Atomically delete local conversation history; foreign-key cascade removes each message. */
+    suspend fun deleteAllConversations(): Int = withContext(Dispatchers.IO) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val deleted = db.delete("conversations", null, null)
+            db.setTransactionSuccessful()
+            deleted
+        } finally {
+            db.endTransaction()
+        }
+    }
 
     suspend fun appendMessage(
         conversationId: String,
