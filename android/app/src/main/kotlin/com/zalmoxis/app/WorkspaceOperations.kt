@@ -53,20 +53,22 @@ internal enum class WorkspaceReminderStatus(val label: String) {
 
 internal enum class WorkspaceAutomationTrigger(val label: String) {
     ONE_TIME("One time"),
-    INTERVAL("Repeating interval");
+    INTERVAL("Repeating interval"),
+    UNSUPPORTED("Unsupported trigger");
 
     companion object {
         fun fromStored(value: String): WorkspaceAutomationTrigger =
-            entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: ONE_TIME
+            entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: UNSUPPORTED
     }
 }
 
 internal enum class WorkspaceAutomationAction(val label: String) {
-    LOCAL_NOTIFICATION("Local Android notification");
+    LOCAL_NOTIFICATION("Local Android notification"),
+    UNSUPPORTED("Unsupported action");
 
     companion object {
         fun fromStored(value: String): WorkspaceAutomationAction =
-            entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: LOCAL_NOTIFICATION
+            entries.firstOrNull { it.name.equals(value, ignoreCase = true) } ?: UNSUPPORTED
     }
 }
 
@@ -125,6 +127,7 @@ internal fun isValidAutomationConfiguration(
     return when (trigger) {
         WorkspaceAutomationTrigger.ONE_TIME -> intervalMinutes == null
         WorkspaceAutomationTrigger.INTERVAL -> intervalMinutes != null && intervalMinutes in 15..43_200
+        WorkspaceAutomationTrigger.UNSUPPORTED -> false
     }
 }
 
@@ -405,8 +408,9 @@ internal object WorkspaceReminderScheduler {
     private fun uniqueName(id: String) = "workspace-user-reminder-$id"
 
     fun schedule(context: Context, reminder: WorkspaceReminderAutomation): String {
-        require(reminder.approved) { "Approve this automation before scheduling it." }
-        require(reminder.action == WorkspaceAutomationAction.LOCAL_NOTIFICATION) { "Only local notifications are supported." }
+        require(isValidAutomationConfiguration(reminder.trigger, reminder.action, reminder.intervalMinutes, reminder.approved)) {
+            "Approve a supported automation trigger and action before scheduling it."
+        }
         val manager = WorkManager.getInstance(context.applicationContext)
         if (isRecurringReminder(reminder)) {
             val interval = requireNotNull(reminder.intervalMinutes)
