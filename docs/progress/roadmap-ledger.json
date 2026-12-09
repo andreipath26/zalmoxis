@@ -32,53 +32,57 @@
           "id": "foundation.001",
           "name": "Product thesis and technical architecture",
           "baselinePercent": 90,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.002",
           "name": "Threat model",
           "baselinePercent": 80,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.003",
           "name": "Recovery plan",
           "baselinePercent": 70,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.004",
           "name": "Kill criteria",
           "baselinePercent": 85,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.005",
@@ -205,14 +209,15 @@
           "id": "foundation.014",
           "name": "Licensing and contributor agreements",
           "baselinePercent": 5,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.015",
@@ -248,17 +253,18 @@
           "id": "foundation.017",
           "name": "Public engineering documentation",
           "baselinePercent": 70,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         }
       ],
-      "currentPercent": 86
+      "currentPercent": 84
     },
     {
       "id": "phase-0-memory",
@@ -4104,27 +4110,29 @@
           "id": "strategic.001",
           "name": "Product positioning and value proposition",
           "baselinePercent": 80,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.002",
           "name": "Competitive landscape research",
           "baselinePercent": 60,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.003",
@@ -4145,40 +4153,43 @@
           "id": "strategic.004",
           "name": "Individual pricing hypothesis",
           "baselinePercent": 70,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.005",
           "name": "Small-team pricing hypothesis",
           "baselinePercent": 50,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.006",
           "name": "Enterprise pricing hypothesis",
           "baselinePercent": 50,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.007",
@@ -4259,40 +4270,43 @@
           "id": "strategic.012",
           "name": "Small-team product offering",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.013",
           "name": "Enterprise product offering",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.014",
           "name": "Defense partnership strategy",
           "baselinePercent": 35,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "strategic.015",
@@ -4341,17 +4355,18 @@
           "id": "strategic.018",
           "name": "Operational Aletheia interoperability",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+            "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+            "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         }
       ],
-      "currentPercent": 68
+      "currentPercent": 65
     },
     {
       "id": "requirements",

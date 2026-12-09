@@ -280,7 +280,7 @@ Before contributing code, review the roadmap and project security boundaries. Ne
 
 ## Licensing
 
-**No repository-wide license has been published at this time.** Public source visibility does not itself grant permission to copy, modify or redistribute this repository. Dependencies and model weights may have separate licenses.
+**Component-specific licensing.** See [LICENSE](LICENSE), [LICENSE-SCOPE.md](LICENSE-SCOPE.md), and [third-party notices](THIRD_PARTY_NOTICES.md). Newly designated community material uses Apache 2.0; other original material is reserved unless separately licensed. Prior grants and upstream licenses remain effective. Commercial and consumer agreements are drafts pending clearance. Public visibility alone does not authorize redistribution of reserved code.
 
 ---
 

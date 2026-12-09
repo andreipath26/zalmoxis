@@ -5,7 +5,7 @@
   "rows": [
     {
       "id": "ADD-001",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Audit upstream architecture, threat model, license and reproducibility; record adoption/rejection decisions.",
       "status": "partial",
       "evidence": [
@@ -30,7 +30,7 @@
     },
     {
       "id": "ADD-002",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Translate requirements into executable contracts, invariants and acceptance criteria; use bounded model checking where appropriate and report its limits.",
       "status": "verified",
       "evidence": [
@@ -57,7 +57,7 @@
     },
     {
       "id": "ADD-003",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Implement mutation and adversarial tests, cross-component integration verification and independent review with explicit findings and remediation.",
       "status": "verified",
       "evidence": [
@@ -80,7 +80,7 @@
     },
     {
       "id": "ADD-004",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Maintain an authenticated evidence ledger bound to source/dependency/configuration hashes and CI run artifacts; invalidate stale results and distinguish unchecked, failed, stale and verified evidence.",
       "status": "verified",
       "evidence": [
@@ -103,7 +103,7 @@
     },
     {
       "id": "ADD-005",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Enforce non-bypassable CI completion gates for required evidence; sandbox verification commands, protect against fabricated results, and record exceptions explicitly without silently marking work complete.",
       "status": "verified",
       "evidence": [
@@ -126,7 +126,7 @@
     },
     {
       "id": "ADD-006",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Use isolated parallel workstreams, incremental verification/caching, resource-aware local reviewers where suitable, and reproducible release reports. Evaluate SMT/TLA+ only where justified.",
       "status": "verified",
       "evidence": [
@@ -148,7 +148,7 @@
     },
     {
       "id": "ADD-007",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Project-specific scope: Verify MCP permissions, agent execution, local data isolation, voice turn-taking, Android lifecycle and UI; require GitHub-built APK plus device evidence. Keep local-first and avoid bundling developer tooling in APK.",
       "status": "partial",
       "evidence": [
@@ -173,7 +173,7 @@
     },
     {
       "id": "ADD-008",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT \u2014 100x Engineer verification and completion discipline",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Acceptance: demonstrate that intentional defects and stale/missing evidence block completion, independent findings are resolved, and all existing project acceptance gates pass. Record exact commit, environment, test results and limitations; no unsupported readiness claims.",
       "status": "verified",
       "evidence": [
@@ -196,7 +196,7 @@
     },
     {
       "id": "ADD-009",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 \u2014 PentAGI architectural reference and evaluation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 — PentAGI architectural reference and evaluation",
       "requirement": "Review upstream source, architecture, licensing (including NOTICE and separately licensed components), dependency footprint and security claims; document reproducible findings and adoption/rejection decisions.",
       "status": "partial",
       "evidence": [
@@ -221,7 +221,7 @@
     },
     {
       "id": "ADD-010",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 \u2014 PentAGI architectural reference and evaluation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 — PentAGI architectural reference and evaluation",
       "requirement": "Project-specific scope: Evaluate general-purpose agent supervision, permission-scoped delegation, local-first memory, provider abstraction and failover, traceability and human approval. Benchmark mobile resource cost; avoid mandatory Docker, graph database or cloud dependencies.",
       "status": "partial",
       "evidence": [
@@ -248,7 +248,7 @@
     },
     {
       "id": "ADD-011",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 \u2014 PentAGI architectural reference and evaluation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 — PentAGI architectural reference and evaluation",
       "requirement": "Evaluate least-privilege access, explicit approval, isolation, data retention and redaction, and auditable failure handling wherever applicable. Use synthetic or authorized test data only.",
       "status": "verified",
       "evidence": [
@@ -273,7 +273,7 @@
     },
     {
       "id": "ADD-012",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 \u2014 PentAGI architectural reference and evaluation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 — PentAGI architectural reference and evaluation",
       "requirement": "Compare lightweight native alternatives against upstream design; measure resource cost and reliability before adoption. Do not blindly fork the stack.",
       "status": "partial",
       "evidence": [
@@ -298,7 +298,7 @@
     },
     {
       "id": "ADD-013",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 \u2014 PentAGI architectural reference and evaluation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 — PentAGI architectural reference and evaluation",
       "requirement": "Apply the existing 100x Engineer evidence discipline: source-bound test evidence, independent review, negative tests, stale-evidence invalidation and existing release gates. No unsupported readiness claims.",
       "status": "verified",
       "evidence": [
@@ -321,8 +321,8 @@
     },
     {
       "id": "ADD-014",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / External architecture research \u2014 consolidated references (2026-11-28)",
-      "requirement": "**P1 \u2014 https://github.com/mksglu/context-mode:** Evaluate bounded local context assembly, searchable tool results and session recovery, preserving user consent and provenance. Measure Android memory, battery, prompt tokens and task success; avoid bundling unnecessary desktop runtimes.",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / External architecture research — consolidated references (2026-11-28)",
+      "requirement": "**P1 — https://github.com/mksglu/context-mode:** Evaluate bounded local context assembly, searchable tool results and session recovery, preserving user consent and provenance. Measure Android memory, battery, prompt tokens and task success; avoid bundling unnecessary desktop runtimes.",
       "status": "partial",
       "evidence": [
         "Software implemented & tested (digest 7fbf795bfe7a); handset measurement or runtime benchmark outstanding."
@@ -346,7 +346,7 @@
     },
     {
       "id": "ADD-015",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Define a canonical Commitment record that can represent promises, requests, agreements, handoffs, decisions, action items, deadlines, blockers, and recurring obligations.",
       "status": "verified",
       "evidence": [
@@ -371,7 +371,7 @@
     },
     {
       "id": "ADD-016",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Store the responsible person, counterparty, task, due date/time and timezone when known, source connector and source identifier, evidence excerpt, observed timestamp, confidence, confirmation state, status, dependencies, next proposed action, and action authorization.",
       "status": "verified",
       "evidence": [
@@ -394,7 +394,7 @@
     },
     {
       "id": "ADD-017",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Preserve the distinction between an explicit statement, a model inference, and a user-confirmed correction. Never silently convert an inferred date, owner, or obligation into a fact.",
       "status": "verified",
       "evidence": [
@@ -421,7 +421,7 @@
     },
     {
       "id": "ADD-018",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Link each record to its source and related customer, project, conversation, document, calendar event, or prior commitment. Provide a direct path to inspect the supporting evidence.",
       "status": "verified",
       "evidence": [
@@ -444,7 +444,7 @@
     },
     {
       "id": "ADD-019",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Support correction, rejection, merge, duplicate handling, conflict quarantine, historical marking, export, and verified deletion through the existing Phase 0 memory contract.",
       "status": "verified",
       "evidence": [
@@ -466,8 +466,8 @@
     },
     {
       "id": "ADD-020",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
-      "requirement": "Build one end-to-end path: capture \u2192 extract \u2192 request confirmation when needed \u2192 save with provenance \u2192 prioritize \u2192 propose a next step \u2192 obtain action-bound approval \u2192 execute or hand off \u2192 record the result \u2192 close or reopen the commitment.",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
+      "requirement": "Build one end-to-end path: capture → extract → request confirmation when needed → save with provenance → prioritize → propose a next step → obtain action-bound approval → execute or hand off → record the result → close or reopen the commitment.",
       "status": "verified",
       "evidence": [
         "Verified against source & test suite digest 6a7a36bce3fe (android/app/src/test/kotlin/com/zalmoxis/app/CommitmentEngineTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt)."
@@ -491,8 +491,8 @@
     },
     {
       "id": "ADD-021",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
-      "requirement": "Keep retrieval and follow-through distinct: answer \u201cwhat did we agree?\u201d with source evidence, and separately identify what remains open and what would close it.",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
+      "requirement": "Keep retrieval and follow-through distinct: answer “what did we agree?” with source evidence, and separately identify what remains open and what would close it.",
       "status": "verified",
       "evidence": [
         "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
@@ -514,7 +514,7 @@
     },
     {
       "id": "ADD-022",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Complete, source-backed commitment loop",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Verify the workflow across sessions, after app restart, offline, after correction, after source deletion, and after permission revocation.",
       "status": "verified",
       "evidence": [
@@ -541,7 +541,7 @@
     },
     {
       "id": "ADD-023",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Daily brief, prioritization, and proactive control",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Add a concise daily brief for the Android task dashboard: the few commitments most likely to slip, who is waiting, relevant deadline, evidence, reason for priority, and suggested next action.",
       "status": "verified",
       "evidence": [
@@ -564,7 +564,7 @@
     },
     {
       "id": "ADD-024",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Daily brief, prioritization, and proactive control",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Show what can wait as well as what needs attention. Distinguish urgency from importance and identify when the evidence is weak or conflicting.",
       "status": "verified",
       "evidence": [
@@ -587,7 +587,7 @@
     },
     {
       "id": "ADD-025",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Daily brief, prioritization, and proactive control",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Let the user act, edit, defer, dismiss, snooze, correct the underlying memory, or disable a class of suggestion. Preserve these choices with provenance and an undo/review path.",
       "status": "verified",
       "evidence": [
@@ -612,7 +612,7 @@
     },
     {
       "id": "ADD-026",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Daily brief, prioritization, and proactive control",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Add quiet hours, notification budgets, timezone handling, relevance thresholds, and explicit controls for proactive notifications. Respect Phase 3 battery and relevance budgets.",
       "status": "verified",
       "evidence": [
@@ -634,7 +634,7 @@
     },
     {
       "id": "ADD-027",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Daily brief, prioritization, and proactive control",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Detect overdue, at-risk, blocked, unanswered, and waiting-on-someone-else commitments; recommend a nudge with its reason and evidence. Do not repeatedly notify after dismissal or completion.",
       "status": "verified",
       "evidence": [
@@ -657,7 +657,7 @@
     },
     {
       "id": "ADD-028",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Daily brief, prioritization, and proactive control",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Support user-configured recurring reminders only after the user sees the schedule, recipient, message, expiration, and cancellation path.",
       "status": "verified",
       "evidence": [
@@ -679,7 +679,7 @@
     },
     {
       "id": "ADD-029",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Permissioned drafts and action closure",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Implement explicit action modes using Zamolxis's existing Assist / Act / Delegate posture model. Show the effective mode per skill, connector, destination, and action; a global posture must not silently expand a tool's access.",
       "status": "verified",
       "evidence": [
@@ -702,7 +702,7 @@
     },
     {
       "id": "ADD-030",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Permissioned drafts and action closure",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Provide Draft-only and Ask-before-action as the safe defaults. Any future scoped delegation must have an allowlisted action and destination, user-set limits, an expiry, a visible audit trail, and immediate revocation.",
       "status": "verified",
       "evidence": [
@@ -727,7 +727,7 @@
     },
     {
       "id": "ADD-031",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Permissioned drafts and action closure",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Bind each approval to the exact action, parameters, destination, data sources, and material consequences. Reconfirm if any of these change before execution.",
       "status": "verified",
       "evidence": [
@@ -752,7 +752,7 @@
     },
     {
       "id": "ADD-032",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Permissioned drafts and action closure",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Keep send, publish, spend, delete, permission change, external sharing, and other irreversible actions behind explicit approval unless a narrowly scoped, expiring authorization has been separately granted.",
       "status": "verified",
       "evidence": [
@@ -777,7 +777,7 @@
     },
     {
       "id": "ADD-033",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Permissioned drafts and action closure",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Make execution idempotent where possible. Record proposal, approval, execution result, error, retry, cancellation, and rollback status.",
       "status": "verified",
       "evidence": [
@@ -802,7 +802,7 @@
     },
     {
       "id": "ADD-034",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Permissioned drafts and action closure",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Support edit, approve, reject, and discard for drafts. Never describe a draft as sent or a workflow as completed without an execution receipt or verified result.",
       "status": "verified",
       "evidence": [
@@ -827,7 +827,7 @@
     },
     {
       "id": "ADD-035",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Permissioned drafts and action closure",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Ensure a revoked grant aborts pending and active work, including queued jobs and child processes where relevant.",
       "status": "verified",
       "evidence": [
@@ -852,7 +852,7 @@
     },
     {
       "id": "ADD-036",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Low-friction capture and context",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
       "requirement": "Make Android share-in the first external capture path: accept user-selected text, links, messages, PDFs, images, and supported document types without asking for broad device access.",
       "status": "verified",
       "evidence": [
@@ -879,7 +879,7 @@
     },
     {
       "id": "ADD-037",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Low-friction capture and context",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
       "requirement": "Support deliberate voice-note capture with clear microphone state, foreground/consent boundary, stop control, transcription status, and a review step for uncertain extraction.",
       "status": "verified",
       "evidence": [
@@ -906,7 +906,7 @@
     },
     {
       "id": "ADD-038",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Low-friction capture and context",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
       "requirement": "Preserve source, timestamp, and media/document reference through transcription, OCR, extraction, and memory creation.",
       "status": "verified",
       "evidence": [
@@ -928,8 +928,8 @@
     },
     {
       "id": "ADD-039",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Low-friction capture and context",
-      "requirement": "Offer a fast \u201cwhat did I promise / what is waiting / prepare a reply\u201d interaction backed by the same commitment records, rather than a separate, ungrounded chat memory.",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
+      "requirement": "Offer a fast “what did I promise / what is waiting / prepare a reply” interaction backed by the same commitment records, rather than a separate, ungrounded chat memory.",
       "status": "verified",
       "evidence": [
         "Verified against source & test suite digest 6a7a36bce3fe (android/app/src/test/kotlin/com/zalmoxis/app/CommitmentEngineTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt)."
@@ -953,7 +953,7 @@
     },
     {
       "id": "ADD-040",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P0 \u2014 Low-friction capture and context",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
       "requirement": "Keep accessibility automation, notification reading, background microphone use, and other broad capture sources disabled until each has a documented threat model, capability-state check, least-privilege consent, revocation, and separate acceptance tests.",
       "status": "partial",
       "evidence": [
@@ -982,7 +982,7 @@
     },
     {
       "id": "ADD-041",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Meeting and conversation lifecycle",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Provide pre-meeting preparation from authorized calendar events and linked prior commitments, decisions, messages, and documents.",
       "status": "verified",
       "evidence": [
@@ -1007,7 +1007,7 @@
     },
     {
       "id": "ADD-042",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Meeting and conversation lifecycle",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Provide post-meeting minutes or a concise recap, decisions, owners, action items, deadlines, and follow-up drafts, each linked to transcript or note evidence.",
       "status": "verified",
       "evidence": [
@@ -1030,7 +1030,7 @@
     },
     {
       "id": "ADD-043",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Meeting and conversation lifecycle",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Do not join or record calls as a bot by default. Prefer user-provided notes/transcripts and explicit, visible opt-in recording only if separately approved and lawful.",
       "status": "verified",
       "evidence": [
@@ -1052,7 +1052,7 @@
     },
     {
       "id": "ADD-044",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Meeting and conversation lifecycle",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Mark ambiguity in speakers, owners, deadlines, and decisions for user review instead of asserting them.",
       "status": "verified",
       "evidence": [
@@ -1074,7 +1074,7 @@
     },
     {
       "id": "ADD-045",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Meeting and conversation lifecycle",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Reconcile new meeting commitments with existing records and show conflicts before creating duplicate obligations.",
       "status": "verified",
       "evidence": [
@@ -1099,7 +1099,7 @@
     },
     {
       "id": "ADD-046",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Context-aware writing and reusable skills/templates",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Context-aware writing and reusable skills/templates",
       "requirement": "Extend the existing skill registry with user-reviewable workflows for meeting follow-up, customer reply, quote/proposal draft, onboarding checklist, project/client status, action-item summary, decision log, invoice reminder, weekly/monthly report, and recurring personal reminder.",
       "status": "verified",
       "evidence": [
@@ -1124,7 +1124,7 @@
     },
     {
       "id": "ADD-047",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Context-aware writing and reusable skills/templates",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Context-aware writing and reusable skills/templates",
       "requirement": "Use only authorized, relevant context. Attach source references to facts in drafts and flag missing information, assumptions, and numbers that require confirmation.",
       "status": "verified",
       "evidence": [
@@ -1149,7 +1149,7 @@
     },
     {
       "id": "ADD-048",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Context-aware writing and reusable skills/templates",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Context-aware writing and reusable skills/templates",
       "requirement": "Let users define and inspect tone preferences, business profile, customers, suppliers, services, and prioritization preferences. Keep these records editable, provenance-backed, scoped, and deletable.",
       "status": "verified",
       "evidence": [
@@ -1176,7 +1176,7 @@
     },
     {
       "id": "ADD-049",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Context-aware writing and reusable skills/templates",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Context-aware writing and reusable skills/templates",
       "requirement": "Provide template previews and editable outputs; do not transmit or publish a generated artifact without the appropriate action approval.",
       "status": "verified",
       "evidence": [
@@ -1201,7 +1201,7 @@
     },
     {
       "id": "ADD-050",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Context-aware writing and reusable skills/templates",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Context-aware writing and reusable skills/templates",
       "requirement": "Treat family and personal templates (shared calendar, school dates, holidays, renewals, birthdays) as a later opt-in pack only if discovery validates them and identity boundaries can be enforced.",
       "status": "verified",
       "evidence": [
@@ -1228,7 +1228,7 @@
     },
     {
       "id": "ADD-051",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Small, governed connector set; expand only from evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Design a connector contract for scoped read access, optional write actions, source identity, incremental sync, stale data, rate limits, retries, audit, disconnect, token deletion, and data deletion.",
       "status": "verified",
       "evidence": [
@@ -1250,7 +1250,7 @@
     },
     {
       "id": "ADD-052",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Small, governed connector set; expand only from evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "After the local capture workflow passes, select only the first one to three connectors based on interview and pilot evidence. Candidate categories include mail, calendar, task/project tracking, meeting notes, and one communication channel; do not implement every category by default.",
       "status": "externally blocked",
       "evidence": [
@@ -1275,7 +1275,7 @@
     },
     {
       "id": "ADD-053",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Small, governed connector set; expand only from evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Scope access to selected accounts, calendars, mailboxes or labels, spaces, folders, and channels wherever the provider permits it. Display permissions in human language and explain the purpose before authorization.",
       "status": "verified",
       "evidence": [
@@ -1297,7 +1297,7 @@
     },
     {
       "id": "ADD-054",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Small, governed connector set; expand only from evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Make disconnect/revoke immediately stop new reads and pending actions. Document what derived data remains, let users delete it, and verify deletion.",
       "status": "verified",
       "evidence": [
@@ -1322,7 +1322,7 @@
     },
     {
       "id": "ADD-055",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Small, governed connector set; expand only from evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Keep the core workflow useful offline and without cloud credentials. Cloud providers or remote services must be optional, disclosed, and subject to existing provider routing, privacy, and egress policy.",
       "status": "verified",
       "evidence": [
@@ -1349,7 +1349,7 @@
     },
     {
       "id": "ADD-056",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Small, governed connector set; expand only from evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Measure each connector independently for supported operations, source coverage, sync delay, errors, revocation, isolation, and resource cost. A connector catalog entry is not evidence that the connector passed acceptance.",
       "status": "externally blocked",
       "evidence": [
@@ -1374,7 +1374,7 @@
     },
     {
       "id": "ADD-057",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Business and project working memory",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Create a compact, user-controlled profile for people/organizations, roles, active projects, services/products, preferences, writing style, recurring processes, and decision history when these are supported by authorized sources.",
       "status": "verified",
       "evidence": [
@@ -1401,7 +1401,7 @@
     },
     {
       "id": "ADD-058",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Business and project working memory",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Track temporal validity, source, confidence, last confirmed time, and the identity/client/project scope for every profile fact.",
       "status": "verified",
       "evidence": [
@@ -1428,8 +1428,8 @@
     },
     {
       "id": "ADD-059",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Business and project working memory",
-      "requirement": "Provide \u201cwhy does Zamolxis believe this?\u201d and \u201cwhere did this come from?\u201d inspection, plus correction and forget controls.",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
+      "requirement": "Provide “why does Zamolxis believe this?” and “where did this come from?” inspection, plus correction and forget controls.",
       "status": "verified",
       "evidence": [
         "Verified against source & test suite digest 58350305eca2 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
@@ -1450,7 +1450,7 @@
     },
     {
       "id": "ADD-060",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Business and project working memory",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Prevent memory from one client, user, workspace, or posture from leaking into another. Do not use shared memories or customer data to train or improve a model without separate, informed authorization.",
       "status": "verified",
       "evidence": [
@@ -1477,7 +1477,7 @@
     },
     {
       "id": "ADD-061",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P1 \u2014 Business and project working memory",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Reuse existing Phase 0/5 memory architecture; do not create a second business-memory store or weaken canonical identity, provenance, validity, deletion, or rollback requirements.",
       "status": "verified",
       "evidence": [
@@ -1499,7 +1499,7 @@
     },
     {
       "id": "ADD-062",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P2 \u2014 Further delivery channels and recurring delegation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Further delivery channels and recurring delegation",
       "requirement": "Evaluate laptop/web, email, messaging, and Slack-style delivery only after Android MVP validation and user demand. Do not promise phone-call, WhatsApp, email, Slack, or web behavior until the specific integration and supported actions are implemented and tested.",
       "status": "externally blocked",
       "evidence": [
@@ -1523,7 +1523,7 @@
     },
     {
       "id": "ADD-063",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P2 \u2014 Further delivery channels and recurring delegation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Further delivery channels and recurring delegation",
       "requirement": "Add recurring delegated workflows only with clear schedule, scope, destinations, spending/action limits where relevant, expiry, notifications, cancellation, and a recovery path.",
       "status": "verified",
       "evidence": [
@@ -1546,7 +1546,7 @@
     },
     {
       "id": "ADD-064",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P2 \u2014 Further delivery channels and recurring delegation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Further delivery channels and recurring delegation",
       "requirement": "Keep every channel attached to the same identity-scoped commitment store and authorization engine; do not create parallel or less-governed memory/action paths.",
       "status": "verified",
       "evidence": [
@@ -1571,7 +1571,7 @@
     },
     {
       "id": "ADD-065",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P2 \u2014 Further delivery channels and recurring delegation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Further delivery channels and recurring delegation",
       "requirement": "If adding background operation, document battery/network behavior, consent, data retention, and user-visible pause controls. No covert recording, employee monitoring, emotion inference, or productivity scoring.",
       "status": "partial",
       "evidence": [
@@ -1595,7 +1595,7 @@
     },
     {
       "id": "ADD-066",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P2 \u2014 Team and administrative controls, only after demand",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Team and administrative controls, only after demand",
       "requirement": "Validate whether target users need shared workspaces, roles, team handoffs, and admin controls before building them.",
       "status": "externally blocked",
       "evidence": [
@@ -1624,7 +1624,7 @@
     },
     {
       "id": "ADD-067",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P2 \u2014 Team and administrative controls, only after demand",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Team and administrative controls, only after demand",
       "requirement": "If validated, provide per-person and per-client permissions, selected-source access, audit and export, member removal, access revocation, retention policy, and tenant-isolation evidence.",
       "status": "verified",
       "evidence": [
@@ -1647,7 +1647,7 @@
     },
     {
       "id": "ADD-068",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / P2 \u2014 Team and administrative controls, only after demand",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Team and administrative controls, only after demand",
       "requirement": "Preserve the roadmap's rule that autonomy does not silently expand permissions or memory ownership. Biometric presence is not approval of a particular consequential action.",
       "status": "verified",
       "evidence": [
@@ -1672,7 +1672,7 @@
     },
     {
       "id": "ADD-069",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
       "requirement": "Validate each proposed Zamolxis workflow with target users; do not infer product-market fit from ReadyWhen's category or testimonials.",
       "status": "externally blocked",
       "evidence": [
@@ -1696,7 +1696,7 @@
     },
     {
       "id": "ADD-070",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
       "requirement": "Verify current ReadyWhen connector behavior, channel availability, beta terms, data retention, subprocessors, and security evidence before recommending it for sensitive data or adopting it as an external dependency.",
       "status": "externally blocked",
       "evidence": [
@@ -1721,7 +1721,7 @@
     },
     {
       "id": "ADD-071",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
       "requirement": "Record explicit adopt/adapt/defer/reject decisions for any ReadyWhen-inspired capability and link each decision to implementation evidence and an existing phase gate.",
       "status": "partial",
       "evidence": [
@@ -1746,7 +1746,7 @@
     },
     {
       "id": "ADD-072",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
       "requirement": "Keep ReadyWhen's cloud-connected operating model out of Zamolxis's default architecture. Adopt its user-facing commitment loop, concise prioritization, context-aware preparation, reusable workflows, and understandable controls while preserving local-first operation, user sovereignty, provenance, and explicit authorization.",
       "status": "verified",
       "evidence": [
@@ -1771,7 +1771,7 @@
     },
     {
       "id": "ADD-073",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark \u2014 ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
       "requirement": "Do not claim feature parity, production readiness, independent security validation, or performance equivalence without reproducible evidence.",
       "status": "verified",
       "evidence": [
@@ -1794,7 +1794,7 @@
     },
     {
       "id": "ADD-074",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 First-run flow and useful default",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Define a no-account, no-API-key first-run path with a working local-first default and no required visit to Settings.",
       "status": "verified",
       "evidence": [
@@ -1821,7 +1821,7 @@
     },
     {
       "id": "ADD-075",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 First-run flow and useful default",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Resolve the current model-selection barrier. Provide a usable initial path through either a suitably small, licensed default model or a device-aware, one-action recommended model setup. Do not ask a new user to choose runtime, model family, quantization, threads, context length, or provider. If model acquisition is still in progress, provide useful deterministic/local functions and clear progress, cancellation, retry, and storage requirements.",
       "status": "verified",
       "evidence": [
@@ -1848,7 +1848,7 @@
     },
     {
       "id": "ADD-076",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 First-run flow and useful default",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Detect device capability and storage, select the safest compatible defaults automatically, and keep model/backend controls under an optional Advanced area.",
       "status": "verified",
       "evidence": [
@@ -1875,7 +1875,7 @@
     },
     {
       "id": "ADD-077",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 First-run flow and useful default",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Start with Assist posture, minimal permissions, local processing, microphone off unless explicitly invoked, and no connected external account. Request access only when a user invokes a feature that needs it, with a plain-language explanation.",
       "status": "verified",
       "evidence": [
@@ -1900,7 +1900,7 @@
     },
     {
       "id": "ADD-078",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 First-run flow and useful default",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Provide a short first-use path that lets the user ask a question, share a document/message, or capture a deliberate voice note and see one useful result without connecting a provider or tuning preferences.",
       "status": "verified",
       "evidence": [
@@ -1927,7 +1927,7 @@
     },
     {
       "id": "ADD-079",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 First-run flow and useful default",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Offer optional sample content or a guided example only when clearly labeled as synthetic/demo content; never mix example data with the user's real memory.",
       "status": "verified",
       "evidence": [
@@ -1949,7 +1949,7 @@
     },
     {
       "id": "ADD-080",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Task-first home and navigation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "Design the default landing screen as Today/Brief, not an empty chat or settings surface. It must work with zero connected integrations and zero recorded commitments.",
       "status": "verified",
       "evidence": [
@@ -1974,7 +1974,7 @@
     },
     {
       "id": "ADD-081",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Task-first home and navigation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "Show the user's next useful step, open commitments, deadlines, waiting items, and items that can wait, with source, evidence, reason, confidence and a safe next action when available.",
       "status": "verified",
       "evidence": [
@@ -1997,7 +1997,7 @@
     },
     {
       "id": "ADD-082",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Task-first home and navigation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "When there is no information yet, show a clear empty state with immediate actions: ask, share/capture, or create a reminder. Do not show invented commitments.",
       "status": "verified",
       "evidence": [
@@ -2022,7 +2022,7 @@
     },
     {
       "id": "ADD-083",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Task-first home and navigation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "Reduce the primary navigation to the few jobs users perform regularly. Evaluate Today, Chat, Knowledge, and Workspace as primary destinations; make voice capture a prominent contextual action. Keep model management, diagnostics, provider configuration, research connectors, MCP, and advanced settings discoverable inside Workspace or Advanced.",
       "status": "verified",
       "evidence": [
@@ -2047,7 +2047,7 @@
     },
     {
       "id": "ADD-084",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Task-first home and navigation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "Preserve direct access to essential controls: stop voice, revoke a permission, inspect a source, correct/delete a memory, and review or cancel a pending action.",
       "status": "verified",
       "evidence": [
@@ -2072,7 +2072,7 @@
     },
     {
       "id": "ADD-085",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Task-first home and navigation",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "Keep local/offline/model status visible but secondary. Do not make runtime diagnostics the primary experience for ordinary users.",
       "status": "verified",
       "evidence": [
@@ -2099,7 +2099,7 @@
     },
     {
       "id": "ADD-086",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Progressive disclosure and safe customization",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Use sensible defaults for language, voice, response length, local model, privacy, notifications, and autonomy. Explain or offer customization when the user's task requires it or after the first useful result.",
       "status": "verified",
       "evidence": [
@@ -2126,7 +2126,7 @@
     },
     {
       "id": "ADD-087",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Progressive disclosure and safe customization",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Separate everyday controls from advanced configuration. Users who want to tune models, providers, prompts, personas, connectors, proactive behavior, and workflows can do so without making these choices mandatory.",
       "status": "verified",
       "evidence": [
@@ -2153,7 +2153,7 @@
     },
     {
       "id": "ADD-088",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Progressive disclosure and safe customization",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Do not run a long onboarding questionnaire. Learn optional preferences from user corrections and ask concise, contextual questions only when needed.",
       "status": "verified",
       "evidence": [
@@ -2180,7 +2180,7 @@
     },
     {
       "id": "ADD-089",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Progressive disclosure and safe customization",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Keep autonomy explicit: Assist is the default. Action approvals and scoped delegation remain understandable and action-specific even when the rest of the interface is simplified.",
       "status": "verified",
       "evidence": [
@@ -2205,7 +2205,7 @@
     },
     {
       "id": "ADD-090",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P0 \u2014 Progressive disclosure and safe customization",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Make offline, missing-model, denied-permission, unsupported-device, low-storage, and provider-unavailable states explain what still works and offer a next step rather than a dead end.",
       "status": "verified",
       "evidence": [
@@ -2232,7 +2232,7 @@
     },
     {
       "id": "ADD-091",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P1 \u2014 Polished, accessible everyday interactions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Use one consistent visual hierarchy for Today cards, source/evidence, suggested action, approval, status, and dismissal. Avoid presenting every capability as an equal-weight dashboard tile.",
       "status": "verified",
       "evidence": [
@@ -2255,7 +2255,7 @@
     },
     {
       "id": "ADD-092",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P1 \u2014 Polished, accessible everyday interactions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Keep Chat, Voice, Knowledge, Models, Workspace, Research and Agent Bridge as coordinated parts of one product; prevent parallel memory, identity, or approval paths between screens.",
       "status": "verified",
       "evidence": [
@@ -2280,7 +2280,7 @@
     },
     {
       "id": "ADD-093",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P1 \u2014 Polished, accessible everyday interactions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Support screen readers, large text, keyboard/switch access where applicable, contrast, touch targets, localization, and graceful narrow-screen layouts.",
       "status": "partial",
       "evidence": [
@@ -2304,7 +2304,7 @@
     },
     {
       "id": "ADD-094",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P1 \u2014 Polished, accessible everyday interactions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Make voice a natural continuation of Chat: one clear microphone action, visible listening state, transcription/caption controls, interrupt/stop, and no hidden background listening.",
       "status": "verified",
       "evidence": [
@@ -2331,7 +2331,7 @@
     },
     {
       "id": "ADD-095",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / P1 \u2014 Polished, accessible everyday interactions",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Ensure quick actions create real outcomes. A card or button must not imply a feature is operational when its backend is a stub or simulated behavior.",
       "status": "verified",
       "evidence": [
@@ -2353,7 +2353,7 @@
     },
     {
       "id": "ADD-096",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
       "requirement": "Test first-use with people who have not seen the product. They must complete one meaningful local task without opening Settings, selecting a model/backend, configuring a prompt, or entering an API key.",
       "status": "externally blocked",
       "evidence": [
@@ -2382,7 +2382,7 @@
     },
     {
       "id": "ADD-097",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
       "requirement": "Measure time to first useful result, first-task completion, setup abandonment, settings visits before first result, permission comprehension, model setup failures, empty-state success, and user confidence.",
       "status": "externally blocked",
       "evidence": [
@@ -2411,7 +2411,7 @@
     },
     {
       "id": "ADD-098",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
       "requirement": "Observe users completing these tasks: ask a local question; share and inspect a source; create/correct a commitment; review a daily brief; approve or reject a draft; stop voice; find and revoke a permission; delete a memory.",
       "status": "externally blocked",
       "evidence": [
@@ -2438,7 +2438,7 @@
     },
     {
       "id": "ADD-099",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
       "requirement": "Include low-storage, unsupported-model, offline, denied-permission, interrupted-download, and device-restart scenarios in usability and reliability testing.",
       "status": "partial",
       "evidence": [
@@ -2467,7 +2467,7 @@
     },
     {
       "id": "ADD-100",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction \u2014 Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / Acceptance and usability evidence",
       "requirement": "Set numerical UX targets after discovery and baseline testing. Do not mark the zero-setup requirement complete based on a designer walkthrough alone.",
       "status": "externally blocked",
       "evidence": [
@@ -2491,7 +2491,7 @@
     },
     {
       "id": "ADD-101",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Close the loop on user commitments",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Close the loop on user commitments",
       "requirement": "Define a clear commitment lifecycle from capture to confirmation, active/waiting/blocked state, due date, completion, cancellation, or correction.",
       "status": "verified",
       "evidence": [
@@ -2516,7 +2516,7 @@
     },
     {
       "id": "ADD-102",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Close the loop on user commitments",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Close the loop on user commitments",
       "requirement": "Preserve the source and extraction evidence for every commitment. Distinguish user-confirmed facts from inferred suggestions and unresolved ambiguity.",
       "status": "verified",
       "evidence": [
@@ -2539,7 +2539,7 @@
     },
     {
       "id": "ADD-103",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Close the loop on user commitments",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Close the loop on user commitments",
       "requirement": "Let the user complete, defer, edit, dismiss, or correct an item in place. Carry the updated state through Today, Chat, Knowledge, reminders, and any enabled integration.",
       "status": "verified",
       "evidence": [
@@ -2564,7 +2564,7 @@
     },
     {
       "id": "ADD-104",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Close the loop on user commitments",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Close the loop on user commitments",
       "requirement": "Detect stale, changed, or conflicting commitments conservatively; show the supporting evidence and propose a next step instead of silently rewriting history.",
       "status": "verified",
       "evidence": [
@@ -2587,7 +2587,7 @@
     },
     {
       "id": "ADD-105",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make proactive help calm and explainable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make proactive help calm and explainable",
       "requirement": "Rank Today items by user impact and timing, and show why an item is surfaced now, its source, and a useful next action.",
       "status": "verified",
       "evidence": [
@@ -2612,7 +2612,7 @@
     },
     {
       "id": "ADD-106",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make proactive help calm and explainable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make proactive help calm and explainable",
       "requirement": "Provide simple item-level controls: act, remind later, snooze, dismiss, mark complete, and correct. Learn from explicit feedback without hiding or deleting source history.",
       "status": "verified",
       "evidence": [
@@ -2637,7 +2637,7 @@
     },
     {
       "id": "ADD-107",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make proactive help calm and explainable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make proactive help calm and explainable",
       "requirement": "Provide quiet hours, notification frequency limits, and a way to pause proactive behavior. Keep the Today brief useful when notifications are disabled.",
       "status": "verified",
       "evidence": [
@@ -2662,7 +2662,7 @@
     },
     {
       "id": "ADD-108",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make proactive help calm and explainable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make proactive help calm and explainable",
       "requirement": "Avoid fabricating urgency or commitments when evidence is weak; mark uncertainty and ask a short question only when it changes the recommended action.",
       "status": "verified",
       "evidence": [
@@ -2685,7 +2685,7 @@
     },
     {
       "id": "ADD-109",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make every consequential action reviewable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make every consequential action reviewable",
       "requirement": "Before an external or consequential action, preview the exact content, destination, scope, and expected effect in plain language.",
       "status": "verified",
       "evidence": [
@@ -2710,7 +2710,7 @@
     },
     {
       "id": "ADD-110",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make every consequential action reviewable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make every consequential action reviewable",
       "requirement": "Bind approval to the specific action and payload being reviewed; require fresh approval if the payload or destination changes.",
       "status": "verified",
       "evidence": [
@@ -2735,7 +2735,7 @@
     },
     {
       "id": "ADD-111",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make every consequential action reviewable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make every consequential action reviewable",
       "requirement": "Provide cancel/stop controls, an activity history, and undo or a clearly explained compensating action wherever technically possible.",
       "status": "verified",
       "evidence": [
@@ -2757,7 +2757,7 @@
     },
     {
       "id": "ADD-112",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Make every consequential action reviewable",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make every consequential action reviewable",
       "requirement": "Keep read, draft, and execute permissions distinct. The default remains Assist; integrations and autonomous execution are opt-in and scoped.",
       "status": "verified",
       "evidence": [
@@ -2782,7 +2782,7 @@
     },
     {
       "id": "ADD-113",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Treat voice, chat, sharing, and files as one task flow",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Treat voice, chat, sharing, and files as one task flow",
       "requirement": "Allow users to start a task by typing, speaking, or sharing text/files into Zamolxis, then continue it in another supported input mode without losing context or provenance.",
       "status": "verified",
       "evidence": [
@@ -2804,7 +2804,7 @@
     },
     {
       "id": "ADD-114",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Treat voice, chat, sharing, and files as one task flow",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Treat voice, chat, sharing, and files as one task flow",
       "requirement": "Make listening, transcription, interruption, stop, and resume states obvious. Never use hidden background listening.",
       "status": "verified",
       "evidence": [
@@ -2826,7 +2826,7 @@
     },
     {
       "id": "ADD-115",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Treat voice, chat, sharing, and files as one task flow",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Treat voice, chat, sharing, and files as one task flow",
       "requirement": "Ensure a voice note, shared document, or chat turn can feed the same commitment, plan, and knowledge workflow when the user confirms the result.",
       "status": "verified",
       "evidence": [
@@ -2851,7 +2851,7 @@
     },
     {
       "id": "ADD-116",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Personalize transparently",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Personalize transparently",
       "requirement": "Let users inspect, edit, correct, and delete remembered facts and preferences, and see which source supports them.",
       "status": "verified",
       "evidence": [
@@ -2878,7 +2878,7 @@
     },
     {
       "id": "ADD-117",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Personalize transparently",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Personalize transparently",
       "requirement": "Offer to remember a stable preference after a repeated correction; do not silently turn uncertain inferences into durable instructions.",
       "status": "verified",
       "evidence": [
@@ -2905,7 +2905,7 @@
     },
     {
       "id": "ADD-118",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P1 \u2014 Personalize transparently",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Personalize transparently",
       "requirement": "Make personalization optional and reversible, with no persona or setup questionnaire required before the first useful task.",
       "status": "verified",
       "evidence": [
@@ -2927,7 +2927,7 @@
     },
     {
       "id": "ADD-119",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P2 \u2014 Keep device adaptation and integrations out of the user's way",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P2 — Keep device adaptation and integrations out of the user's way",
       "requirement": "Automatically select a compatible local model and resource settings based on device capability, storage, and thermal/resource constraints; explain any required download or limitation in user language.",
       "status": "verified",
       "evidence": [
@@ -2954,7 +2954,7 @@
     },
     {
       "id": "ADD-120",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P2 \u2014 Keep device adaptation and integrations out of the user's way",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P2 — Keep device adaptation and integrations out of the user's way",
       "requirement": "Degrade gracefully when a model, network, permission, or connector is unavailable. State what remains available and let the user retry, cancel, or continue with supported local functions.",
       "status": "verified",
       "evidence": [
@@ -2981,7 +2981,7 @@
     },
     {
       "id": "ADD-121",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P2 \u2014 Keep device adaptation and integrations out of the user's way",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P2 — Keep device adaptation and integrations out of the user's way",
       "requirement": "Prioritize Android share-in and local documents before broad connector expansion. Add connectors only when research shows a high-value user workflow; make connection optional and explain data scope before authorization.",
       "status": "verified",
       "evidence": [
@@ -3008,7 +3008,7 @@
     },
     {
       "id": "ADD-122",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / P2 \u2014 Keep device adaptation and integrations out of the user's way",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P2 — Keep device adaptation and integrations out of the user's way",
       "requirement": "If calendar or focus-aware planning is added, make it an opt-in enhancement. The core capture, commitment, and Today workflows must work without calendar access.",
       "status": "verified",
       "evidence": [
@@ -3033,7 +3033,7 @@
     },
     {
       "id": "ADD-123",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / Competitive validation and release evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / Competitive validation and release evidence",
       "requirement": "Validate the product hypotheses through comparative usability sessions: time to first useful result, first-task completion, discoverability, trust in recommendations, permission comprehension, and recovery from failure.",
       "status": "externally blocked",
       "evidence": [
@@ -3057,7 +3057,7 @@
     },
     {
       "id": "ADD-124",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / Competitive validation and release evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / Competitive validation and release evidence",
       "requirement": "Compare the complete first-use and common-task flows against ReadyWhen and relevant planning/agent products, not feature checklists alone. Record observed strengths, friction, and evidence; treat published vendor claims as claims until independently tested.",
       "status": "externally blocked",
       "evidence": [
@@ -3082,7 +3082,7 @@
     },
     {
       "id": "ADD-125",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / Competitive validation and release evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / Competitive validation and release evidence",
       "requirement": "Keep the core differentiator focused on immediate usefulness, local-first continuity, explainable recommendations, and reviewable actions. Do not add connector breadth or autonomous behavior solely to match a competitor.",
       "status": "partial",
       "evidence": [
@@ -3106,7 +3106,7 @@
     },
     {
       "id": "ADD-126",
-      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements \u2014 Ready-to-use by default / Competitive validation and release evidence",
+      "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / Competitive validation and release evidence",
       "requirement": "Set numerical success thresholds after baseline research. The zero-setup invariant remains: no settings, model/backend selection, API key, or integration is required before the first meaningful local task.",
       "status": "externally blocked",
       "evidence": [
