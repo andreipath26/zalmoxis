@@ -220,10 +220,10 @@ internal fun voiceSessionStateFromRuntime(
     if (muted || phase.equals("Microphone muted", ignoreCase = true)) return VoiceSessionState.MUTED
     return when {
         phase.contains("speak", ignoreCase = true) -> VoiceSessionState.SPEAKING
+        phase.contains("interrupt", ignoreCase = true) ||
+            phase.contains("paused", ignoreCase = true) -> VoiceSessionState.INTERRUPTED
         phase.contains("think", ignoreCase = true) ||
-            phase.contains("prepar", ignoreCase = true) ||
-            phase.contains("paused", ignoreCase = true) -> VoiceSessionState.THINKING
-        phase.contains("interrupt", ignoreCase = true) -> VoiceSessionState.INTERRUPTED
+            phase.contains("prepar", ignoreCase = true) -> VoiceSessionState.THINKING
         phase.contains("listen", ignoreCase = true) -> VoiceSessionState.LISTENING
         else -> VoiceSessionState.LISTENING
     }
