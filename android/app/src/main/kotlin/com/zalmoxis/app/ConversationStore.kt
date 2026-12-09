@@ -104,8 +104,21 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
         val db = readableDatabase
         db.beginTransaction()
         try {
-            val snapshot = listConversationsBlocking(includeArchived = true).map { conversation ->
-                ConversationExport(conversation, getMessagesBlocking(conversation.id))
+            val conversations = listConversationsBlocking(includeArchived = true)
+            require(conversations.size <= MAX_EXPORT_CONVERSATIONS) { "Too many conversations to export safely." }
+            var messagesRemaining = MAX_EXPORT_MESSAGES
+            var textBytesRemaining = MAX_EXPORT_TEXT_BYTES
+            val snapshot = conversations.map { conversation ->
+                val titleBytes = conversation.title.toByteArray(Charsets.UTF_8).size
+                require(titleBytes <= textBytesRemaining) { "Conversation export exceeds the supported size limit." }
+                val messages = getMessagesBlocking(
+                    conversation.id,
+                    maxMessages = messagesRemaining,
+                    maxUtf8Bytes = textBytesRemaining - titleBytes,
+                )
+                messagesRemaining -= messages.size
+                textBytesRemaining -= titleBytes + messages.sumOf { it.content.toByteArray(Charsets.UTF_8).size.toLong() }
+                ConversationExport(conversation, messages)
             }
             db.setTransactionSuccessful()
             snapshot
@@ -348,7 +361,11 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
         }
     }
 
-    private fun getMessagesBlocking(conversationId: String): List<StoredConversationMessage> =
+    private fun getMessagesBlocking(
+        conversationId: String,
+        maxMessages: Int = Int.MAX_VALUE,
+        maxUtf8Bytes: Long = Long.MAX_VALUE,
+    ): List<StoredConversationMessage> =
         readableDatabase.query(
             "messages",
             arrayOf("id", "conversation_id", "role", "content_cipher", "created_at"),
@@ -359,14 +376,19 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
             "created_at ASC, rowid ASC",
         ).use { cursor ->
             buildList {
+                var textBytes = 0L
                 while (cursor.moveToNext()) {
+                    require(size < maxMessages) { "Conversation export contains too many messages." }
                     val id = cursor.getString(0)
+                    val content = decrypt("message", id, "content", cursor.getString(3))
+                    textBytes += content.toByteArray(Charsets.UTF_8).size
+                    require(textBytes <= maxUtf8Bytes) { "Conversation export exceeds the supported size limit." }
                     add(
                         StoredConversationMessage(
                             id = id,
                             conversationId = cursor.getString(1),
                             role = cursor.getString(2),
-                            content = decrypt("message", id, "content", cursor.getString(3)),
+                            content = content,
                             createdAtMillis = cursor.getLong(4),
                         ),
                     )
@@ -416,6 +438,9 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
         const val MAX_TITLE_LENGTH = 160
         const val MAX_MESSAGE_LENGTH = 1_000_000
         private const val DATABASE_VERSION = 1
+        private const val MAX_EXPORT_CONVERSATIONS = 1_000
+        private const val MAX_EXPORT_MESSAGES = 20_000
+        private const val MAX_EXPORT_TEXT_BYTES = 15L * 1024 * 1024
         private const val ANDROID_KEY_STORE = "AndroidKeyStore"
         private const val KEY_ALIAS = "zalmoxis.conversation-history.aes-gcm.v1"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
