@@ -222,6 +222,10 @@ internal fun ResearchWorkspace(
             onClick = { searchJob = scope.launch { search(topic.trim()) } },
         ) { Text(if (loading) "Researching…" else "Search public sources") }
         TextButton(
+            enabled = loading,
+            onClick = { searchJob?.cancel() },
+        ) { Text("Stop research") }
+        TextButton(
             onClick = { showAdvancedResearchSettings = !showAdvancedResearchSettings },
             enabled = !loading && !saving,
         ) { Text(if (showAdvancedResearchSettings) "Hide research options" else "Research options") }
