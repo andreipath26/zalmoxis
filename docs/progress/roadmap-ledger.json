@@ -1206,7 +1206,8 @@
           "verification": "partial-evidence-revalidation",
           "evidence": [
             "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
-            "Prior evidence retained; referenced files changed. No automatic verification asserted."
+            "Prior evidence retained; referenced files changed. No automatic verification asserted.",
+            "PR #62 adds accurate requested/granted permission status and scoped authorization revoke controls. Targeted settings tests and Android assemble/unit tests pass in CI run 48385788614. Broader dashboard and device acceptance remain outstanding; status and 94% estimate unchanged."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
