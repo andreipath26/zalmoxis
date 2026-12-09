@@ -3,8 +3,8 @@
   "generatedAt": "2026-12-09T15:10:00Z",
   "totalRows": 415,
   "summary": {
-    "verified": 302,
-    "partial": 69,
+    "verified": 249,
+    "partial": 122,
     "notStarted": 0,
     "externallyBlocked": 44
   },
@@ -327,8 +327,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 95,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Android debug build pipeline",
@@ -350,15 +350,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1"
+      "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+        ],
+        "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "foundation.010",
@@ -405,8 +415,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 65,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for In-app GitHub update checker and installer",
@@ -428,15 +438,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1"
+      "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+        ],
+        "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "foundation.012",
@@ -483,8 +503,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 15,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Rollback recovery and key-compromise procedures",
@@ -506,15 +526,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1"
+      "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+        ],
+        "evidenceDigest": "a114de7cb17e67b8e77293613f5ce8224fc28b1c3afb9ea0d76cdebeed9de0e1",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "foundation.014",
@@ -2500,8 +2530,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 90,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2521,15 +2551,25 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8"
+      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        ],
+        "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.002",
@@ -2537,8 +2577,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 80,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2558,15 +2598,25 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8"
+      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        ],
+        "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.003",
@@ -2574,8 +2624,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 70,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2599,15 +2649,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/VoiceExperiencePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6383ab0754e4754e58467c86bd21a334b99a84f95551e2dcd8c92552cc3bdd4f"
+      "evidenceDigest": "6383ab0754e4754e58467c86bd21a334b99a84f95551e2dcd8c92552cc3bdd4f",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites)."
+        ],
+        "evidenceDigest": "6383ab0754e4754e58467c86bd21a334b99a84f95551e2dcd8c92552cc3bdd4f",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.004",
@@ -2615,8 +2675,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 80,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2640,15 +2700,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/VoiceExperiencePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6383ab0754e4754e58467c86bd21a334b99a84f95551e2dcd8c92552cc3bdd4f"
+      "evidenceDigest": "6383ab0754e4754e58467c86bd21a334b99a84f95551e2dcd8c92552cc3bdd4f",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites)."
+        ],
+        "evidenceDigest": "6383ab0754e4754e58467c86bd21a334b99a84f95551e2dcd8c92552cc3bdd4f",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.005",
@@ -2691,8 +2761,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 45,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2712,15 +2782,25 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8"
+      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        ],
+        "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.007",
@@ -2728,8 +2808,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 70,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2749,15 +2829,25 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8"
+      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        ],
+        "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.008",
@@ -2810,8 +2900,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2837,15 +2927,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.010",
@@ -2853,8 +2953,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2880,15 +2980,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.011",
@@ -2896,8 +3006,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2923,15 +3033,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.012",
@@ -2939,8 +3059,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -2966,15 +3086,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.013",
@@ -2982,8 +3112,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3009,15 +3139,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.014",
@@ -3025,8 +3165,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3052,15 +3192,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.015",
@@ -3068,8 +3218,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3095,15 +3245,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.016",
@@ -3111,8 +3271,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3138,15 +3298,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b"
+      "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "23267ff7c2dfe5c3378968ac393bde7e3065ef5533e30fb28690db5697a36f1b",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.017",
@@ -3154,8 +3324,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 15,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3175,15 +3345,25 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8"
+      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        ],
+        "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.018",
@@ -3191,8 +3371,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3218,15 +3398,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724"
+      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.019",
@@ -3234,8 +3424,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3261,15 +3451,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724"
+      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.020",
@@ -3277,8 +3477,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3304,15 +3504,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724"
+      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.021",
@@ -3320,8 +3530,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3353,15 +3563,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest aa44f8ba193b across 10 source files and 8 test suites)."
+        "Source-bound software & automated test verification passed (digest aa44f8ba193b across 10 source files and 8 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "aa44f8ba193b71113dd3bfda7b6549eb127c02966c2f7897a19600ac49dc6c21"
+      "evidenceDigest": "aa44f8ba193b71113dd3bfda7b6549eb127c02966c2f7897a19600ac49dc6c21",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest aa44f8ba193b across 10 source files and 8 test suites)."
+        ],
+        "evidenceDigest": "aa44f8ba193b71113dd3bfda7b6549eb127c02966c2f7897a19600ac49dc6c21",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.022",
@@ -3412,8 +3632,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3439,15 +3659,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724"
+      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.024",
@@ -3455,8 +3685,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3482,15 +3712,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724"
+      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.025",
@@ -3498,8 +3738,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 10,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3525,15 +3765,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724"
+      "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+        ],
+        "evidenceDigest": "5744d9b4eed08166fef5b08211d52aba0fdb087bcc1dbaef13f7ea4cf4d69724",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.026",
@@ -3541,8 +3791,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3562,15 +3812,25 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8"
+      "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+        ],
+        "evidenceDigest": "8d0d0002da2690d46007cb9a720070aed85c4a0ec2b834e7822722ff7a0c86e8",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.027",
@@ -3578,8 +3838,8 @@
       "section": "phase-2-android",
       "roadmapLocation": "Part Four: Phase 2 Android Layer (ROADMAP.md line 416)",
       "baselinePercent": 65,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-2-android"
       ],
@@ -3602,15 +3862,25 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6d2c639fb9e7 across 6 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 6d2c639fb9e7 across 6 source files and 3 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6d2c639fb9e7e48518d7879b7ec9446d5e10d77b294f63c735273b2005b934ab"
+      "evidenceDigest": "6d2c639fb9e7e48518d7879b7ec9446d5e10d77b294f63c735273b2005b934ab",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 6d2c639fb9e7 across 6 source files and 3 test suites)."
+        ],
+        "evidenceDigest": "6d2c639fb9e7e48518d7879b7ec9446d5e10d77b294f63c735273b2005b934ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-2-android.028",
@@ -7618,8 +7888,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 100,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -7652,15 +7922,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.002",
@@ -7668,8 +7948,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 90,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -7702,15 +7982,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.003",
@@ -7718,8 +8008,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 95,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -7752,15 +8042,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.004",
@@ -7768,8 +8068,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 95,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -7802,15 +8102,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.005",
@@ -7970,8 +8280,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -8004,15 +8314,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.009",
@@ -8176,8 +8496,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -8210,15 +8530,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.013",
@@ -8226,8 +8556,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -8260,15 +8590,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.014",
@@ -8276,8 +8616,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -8310,15 +8650,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.015",
@@ -8326,8 +8676,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -8360,15 +8710,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.016",
@@ -8480,8 +8840,8 @@
       "section": "phase-7-launch",
       "roadmapLocation": "Part Four: Phase 7 Launch & Iteration (ROADMAP.md line 578)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-7-launch"
       ],
@@ -8514,15 +8874,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-7-launch.019",
@@ -8634,8 +9004,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -8668,15 +9038,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.002",
@@ -8684,8 +9064,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -8718,15 +9098,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.003",
@@ -8734,8 +9124,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -8768,15 +9158,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.004",
@@ -8784,8 +9184,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -8818,15 +9218,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.005",
@@ -8834,8 +9244,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -8868,15 +9278,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.006",
@@ -8984,8 +9404,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9018,15 +9438,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.009",
@@ -9034,8 +9464,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9068,15 +9498,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.010",
@@ -9084,8 +9524,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9118,15 +9558,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.011",
@@ -9134,8 +9584,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9168,15 +9618,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.012",
@@ -9184,8 +9644,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9218,15 +9678,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.013",
@@ -9234,8 +9704,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9268,15 +9738,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.014",
@@ -9284,8 +9764,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9318,15 +9798,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.015",
@@ -9334,8 +9824,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9368,15 +9858,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-8-cross-platform.016",
@@ -9384,8 +9884,8 @@
       "section": "phase-8-cross-platform",
       "roadmapLocation": "Part Four: Phase 8 Platform & Hardware Agnosticism (ROADMAP.md line 603)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-8-cross-platform"
       ],
@@ -9418,15 +9918,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-9-defense.001",
@@ -9434,8 +9944,8 @@
       "section": "phase-9-defense",
       "roadmapLocation": "Part Four: Phase 9 Defense Partnership (ROADMAP.md line 615)",
       "baselinePercent": 10,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-9-defense"
       ],
@@ -9468,15 +9978,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-9-defense.002",
@@ -9690,8 +10210,8 @@
       "section": "phase-9-defense",
       "roadmapLocation": "Part Four: Phase 9 Defense Partnership (ROADMAP.md line 615)",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [
         "dep-phase-9-defense"
       ],
@@ -9724,15 +10244,25 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+        "Prior evidence retained; referenced files changed. No automatic verification asserted."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23"
+      "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+        ],
+        "evidenceDigest": "0e811d786985f3b69f51114298d1b41ce73f2cbd719e19b8b871ac2e716b8e23",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "phase-9-defense.007",

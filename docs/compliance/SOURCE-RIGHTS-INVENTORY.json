@@ -1,0 +1,2461 @@
+{
+  "schema": 1,
+  "baseline": "d40b2c8c3f910e3dba09e8b2162194de901c66b5",
+  "policy": "File-specific review; no automatic grant. Existing licenses remain effective.",
+  "files": [
+    {
+      "path": ".github/workflows/android-build.yml",
+      "git_blob": "5077bed08f86570bc5ae592df95ef888ef06e668",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": ".github/workflows/bridge-check.yml",
+      "git_blob": "cfbf473911e77297a3d0043bfaa6298ec4c46182",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": ".github/workflows/bridge-deploy.yml",
+      "git_blob": "c06cc80d6ccd7ea71875a936ee8b7f8ba863aad4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": ".github/workflows/publish-cleared-android.yml",
+      "git_blob": "1f1530e33586cc68ddac04a8a87559305cfdc611",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": ".github/workflows/roadmap-ledger-check.yml",
+      "git_blob": "c4efd2f515cbcee79fad1f9bfae4f4844213dc54",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": ".github/workflows/sbom-security.yml",
+      "git_blob": "65995d55f7501eefb2aa975890c4d1d218eaa8f7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": ".gitignore",
+      "git_blob": "67959ed3d85afcc6a44d17f57df5b7571c9c7805",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "git_blob": "c3e5b3dc36d203adbc7c20d1ae7ef4adde7ab19a",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "KILL-CRITERIA.md",
+      "git_blob": "c233af242f2fcd140a27b3aa68c87508a620449e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSE",
+      "git_blob": "d58175e4546edce360dd7689271775658fafd719",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSE-SCOPE.md",
+      "git_blob": "37ebe7027744228bb7faa9cf0aed32375a71fc71",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/Apache-2.0.txt",
+      "git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/ZALMOXIS-COMMERCIAL-DRAFT.md",
+      "git_blob": "e9672dc3d9f874505337c86ee24f74d4628744d5",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/ZALMOXIS-CONTRIBUTOR-DRAFT.md",
+      "git_blob": "76842eca1b808a1f32dd30238e885457acd2ab21",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/ZALMOXIS-END-USER-DRAFT.md",
+      "git_blob": "2b2d04408b0c26dbfb1348eb56100f46d73472dd",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/third-party/Agent-Reach-MIT.txt",
+      "git_blob": "85cfac9168cbcc87f55dc3939311e7f612e5c648",
+      "classification": "upstream-license-reference",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/third-party/Aletheia-Framework-MIT.txt",
+      "git_blob": "2e7114839d7d10b745778122dd1f2ca16aa1282d",
+      "classification": "upstream-license-reference",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/third-party/KILN-MIT.txt",
+      "git_blob": "b9cdb66f234b3cafdac3b4a83ed176a52806d446",
+      "classification": "upstream-license-reference",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/third-party/MCP-Kotlin-upstream-reference.txt",
+      "git_blob": "185054bef9dfb083b7ab2db43908ffa173a0f48e",
+      "classification": "upstream-license-reference",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/third-party/MCP-TypeScript-upstream-reference.txt",
+      "git_blob": "4a93985763241755401a10678395303de4e720ba",
+      "classification": "upstream-license-reference",
+      "clearance": "pending"
+    },
+    {
+      "path": "LICENSES/third-party/llama.cpp-MIT.txt",
+      "git_blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+      "classification": "upstream-license-reference",
+      "clearance": "pending"
+    },
+    {
+      "path": "PROJECT-STATE.md",
+      "git_blob": "d23650b7ea4fa367f7e7f3399b96b59f3bb4c511",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "README.md",
+      "git_blob": "502cf9ccfbb3b4d22d5958e90565e63f1192a5d4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "RECOVERY-PLAN.md",
+      "git_blob": "9516160c9260fea30410fb9617470f118bd7de50",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "ROADMAP.md",
+      "git_blob": "2d806b2f311c0776855a165b8cc0e58ac6a79b28",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "git_blob": "e1e53c785af58873932b43fe3ac1a2854027f491",
+      "classification": "licensing-document",
+      "clearance": "pending"
+    },
+    {
+      "path": "THREAT-MODEL.md",
+      "git_blob": "2b0b3a853198f11071e6c769176bdbd628b59293",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/LIVE_VOICE_ACCEPTANCE.md",
+      "git_blob": "9b2b85f13624d13f7ed0e83675617ef66a899254",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/README.md",
+      "git_blob": "3766fdbcf5ccae73bf8b547a95e0a535baf5da99",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/VOICE_MODEL_ATTRIBUTION.md",
+      "git_blob": "002aa3ca6816b1efc6b818ceacd30620d66c9bbf",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/build.gradle.kts",
+      "git_blob": "50ff34d377adbc1b48074f5e8dfcf512c84dd593",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt",
+      "git_blob": "7db31d9f1517ffcb7ad3fd214a01645e71291af3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "git_blob": "5477c398b59b497e1b76dc98a7e3284faf31e393",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/cpp/CMakeLists.txt",
+      "git_blob": "db345dc363705b874d3501f37f4985f260439383",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/cpp/gguf_jni.cpp",
+      "git_blob": "30acb25b9a73f61f5241fb27bff32421ce1e77d0",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/AdaptiveModelLoadPolicy.kt",
+      "git_blob": "9c2c431cdefb224fa78fe3bb036b6acbece991e3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/AdaptiveVoiceGate.kt",
+      "git_blob": "cdc946ddf3b21b28c3f8f01e75d06ca3159c4616",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/AgentBridgeClient.kt",
+      "git_blob": "4752275fbfc9062163ef95fc2a5748639ed12b81",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/AgentBridgeHandoff.kt",
+      "git_blob": "51fac1349ed0a2ed02a55741c82747ef7c9ea33e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/AgentBridgeWorkspace.kt",
+      "git_blob": "a2a2634175d2b79a72e7075d0100c4368774c32c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/AppUpdateSettings.kt",
+      "git_blob": "28ca7c879b9586bf7d7461a4e09e519d5a347a02",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/BetaFeedbackExporter.kt",
+      "git_blob": "26b179af2b43340b2d73209ab223b8dc46cd586e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/Commitments.kt",
+      "git_blob": "562e9dd027180c1b6186d4e59786c1d2a6234bf6",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/DeviceQualification.kt",
+      "git_blob": "e7dc6920c55272d065ea58a7c90adbf1cb6247d3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/DocumentIngestion.kt",
+      "git_blob": "0397dbdb3c375a9655d4c4dbff2e2c1a84f34b89",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/DuplexMicrophone.kt",
+      "git_blob": "660cf7b2b588a7befde45795e9f8d2b8240d3a5e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/EmbeddedKokoro.kt",
+      "git_blob": "d23972caa8390fc0b3bb46eba842031cccb8066e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ExtraVoicePacks.kt",
+      "git_blob": "fb8dc4b069e656fb30045698003bcaddf5cc9ac9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/GeneralWebResearch.kt",
+      "git_blob": "2fe0d0170ded3c99f1464330ca8c2cc2c2d156e2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/GitHubAppUpdates.kt",
+      "git_blob": "1f215611fcafca28c5bc1659cbbd2e6d31b314aa",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/KnowledgeWorkspace.kt",
+      "git_blob": "090ff4417d7bce31a2b9abe416fa8c439c18bfb1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/KokoroPack.kt",
+      "git_blob": "7621e0bb78ad3f49f2edcafba37c810cee606e91",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/KokoroSettings.kt",
+      "git_blob": "e2e69ed9bce0ba941b19b7a68b63f9e617665aad",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/KokoroVoicePolicy.kt",
+      "git_blob": "04e2af90c2f6b98edd85871f8698e0703763e178",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/KokoroVoices.kt",
+      "git_blob": "608ff1c51594050257f84338059b661b2e2cd537",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/LegalNoticesSettings.kt",
+      "git_blob": "943aa7ebb01b191d4530ee0a58841be831d09fa4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/LiveVoiceService.kt",
+      "git_blob": "5f038259c582fe0296e3580c9cd1c1de5dcdd56e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/LocalInferenceSession.kt",
+      "git_blob": "02c3a2c250bfe7b875ed457e4d9d3184b1d24c2c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/LocalMcpPanel.kt",
+      "git_blob": "f41c710f6d9e44a539ad719159743ccedfc7132f",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/LocalMcpServerService.kt",
+      "git_blob": "a18140e60374080301caf414d3d353b76a7d011c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
+      "git_blob": "a883a0d08391d00b1a2b14a55d9f9176f94f7b70",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/LocalModelCatalog.kt",
+      "git_blob": "655f353e42aef8caabf79f62aad2bc096fbee733",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
+      "git_blob": "5b24bf24bb332920e827d87eb91c790d225a9b0b",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/MeetingCaptureEngine.kt",
+      "git_blob": "c087b872e49e9fc87c123ebe69576e8649871a77",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/MemoryFactsPanel.kt",
+      "git_blob": "788be856b4b47e5d984e1323a070ac544e412a8d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/MemoryVectorAndContract.kt",
+      "git_blob": "5d2c21963d07f97995758292ab4f326a8ecaa3c1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ModelCatalog.kt",
+      "git_blob": "0bfb5a937d42d7846ba06c81e4013e28c33e6b35",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ModelDownloadCoordinator.kt",
+      "git_blob": "38a57d73b2ea81908a657f8ea22f103b8114c3db",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ModelDownloadJobService.kt",
+      "git_blob": "766156083e004460d642cadc8df9b857fdb45e71",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ModelDownloadWorker.kt",
+      "git_blob": "e16399bad736393442aac1097a9a5d3ae97e9355",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ModelProvisioningManager.kt",
+      "git_blob": "e39949b4e9276441b274f901c37a0712f27e6656",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ModelTransferEngine.kt",
+      "git_blob": "d933bc7964af70a8966a08a0d8bacad85065788b",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/NativeGguf.kt",
+      "git_blob": "00c9f5e897d44bcecc749e5b12c9a28958f1e9d2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/NativeResearch.kt",
+      "git_blob": "8f49cc84a3c899e38ba534a4ec9345e29cfe6e34",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/OfflineContract.kt",
+      "git_blob": "7e5d2ac2b17ade67080941810a40fb3f7722d63e",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/OfflineSpeechOutput.kt",
+      "git_blob": "d5ccdec033ea17728a6a4fc8294650a8eaac5576",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/OnDeviceSpeechInput.kt",
+      "git_blob": "dae87e6edc91f62edd3e808c7bc71f92384eb560",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachArchive.kt",
+      "git_blob": "e027e63e062af7e2c7e1ff23b516d2020b73c9da",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachBrowserHandoff.kt",
+      "git_blob": "d6dee304fd8307a13ebe21748edaaecfb67a71da",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachBrowserNavigation.kt",
+      "git_blob": "a8f9b81e755c6895265f1d032278d66e982af914",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachChannels.kt",
+      "git_blob": "532595760eb1b01dd34648b97f633c66f701ac7e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachCheckpoint.kt",
+      "git_blob": "85f64ac682a798e5e247b52f8546d396d246f7c4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimIndex.kt",
+      "git_blob": "3cf7d30ba5d6c87f2e1b2f06ceb0590ebb7658d9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachEvidence.kt",
+      "git_blob": "a50198118d5d7e3cbe1f1a4ed859bae2be051ee3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachKnowledgeHistory.kt",
+      "git_blob": "f175e4ab811b8a8a2038567e75240b36ae35d6c3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachKnowledgeIndex.kt",
+      "git_blob": "a8b0a92200ae1d94eefc1548d5a35f7ec4f03678",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachNeuralEmbedding.kt",
+      "git_blob": "7a1f0f7f44f401145277bbfafd6e2be7e66e8525",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachOcr.kt",
+      "git_blob": "d410c17cd3c708eda6e947066022bb704d632e8a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachOfflineBrowser.kt",
+      "git_blob": "a98646528c206fd4aa1182a0f411012e9dcde1d9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachPersistence.kt",
+      "git_blob": "7425ec84b2c1edfd8e897c95f651ee15e8015edb",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachPlanner.kt",
+      "git_blob": "77873212008632324d53c8c6e4ff005043488144",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachPolicy.kt",
+      "git_blob": "cbf79a5544050bb454883a70a5e698528d3a1db3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachRemote.kt",
+      "git_blob": "77bd41eec5c4679f2ae39bf970a103ccc994b084",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ReachValidity.kt",
+      "git_blob": "09bd6b8e3160707c49f08cf996aeb3a5de1cc71c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ResearchWorkspace.kt",
+      "git_blob": "0b2bb0e3bdfbe9dbed5997d6a362a45c78e50600",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/VoiceAssetIntegrity.kt",
+      "git_blob": "56e293bbe58d78191e08f223038d46f85dbe8f60",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/VoiceAudioRoute.kt",
+      "git_blob": "bffbbb2b65176f94a6b7723f2cc4b46e60510774",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/VoiceDevicePolicy.kt",
+      "git_blob": "5f427561b46bcc6468a2178aebe57b5a213f5703",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/VoiceExperienceSettings.kt",
+      "git_blob": "e4e061698abd8b504b997a01f1c894c484bb84cf",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/VoiceInteractionPolicy.kt",
+      "git_blob": "c680ced2f436c9144e09b6b8d62b6c51dcef8d0d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/VoicePhraseBuffer.kt",
+      "git_blob": "42cbefa094001e9c8ed65d978c0b044500773533",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/VoiceTools.kt",
+      "git_blob": "d24228e9ee396a3610f0339464cbc3ef45ee89c5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ZalmoxisTheme.kt",
+      "git_blob": "c30b1b36091349c2316b296af53b420707596e4b",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ZalmoxisV2Components.kt",
+      "git_blob": "60fb36b0b304e29d21b44a72b457a752653c8774",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ZalmoxisV2Icons.kt",
+      "git_blob": "8017e6fd9cf4b17818b567b90235f53a34209d60",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/air/AirCognitiveAndSymbolicEngine.kt",
+      "git_blob": "c2125e534628a4c63ffb01e1d8b5c6bf91f82a00",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/air/AirNeuralPrimitives.kt",
+      "git_blob": "4ec85d3de1adde3c2f5c71047c26d4a546f0c802",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/air/AirPackagingAndRuntimeSafety.kt",
+      "git_blob": "1778ca06c555f6e035733df0e1c150ecbf50353d",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/air/AirRuntimeOrchestrator.kt",
+      "git_blob": "f0a281e21fc73eb978803d18a9114871cd884b98",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/bridge/BridgeRoutingEngine.kt",
+      "git_blob": "816d401668bdfda079ab42a67079c62ee0afafc1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/bridge/EcoAgentPlanner.kt",
+      "git_blob": "0c46f8959e784a2e4e18c2453c796bd5922b11c4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/bridge/NectarLinkEnvelope.kt",
+      "git_blob": "babed49057c12b597d05d803759a2d870577ef18",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/bridge/ProviderRouter.kt",
+      "git_blob": "5d26bfcd0a6767ed19848727dcc1df7c9158b3d3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/cloud/CloudLlmProviderClient.kt",
+      "git_blob": "b30a28b3ec49153a321f45fdc80a213f28804f4d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/execution/AgentReasoningLoop.kt",
+      "git_blob": "107b48731d5a8c6768d6a24e699cd350da678679",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/execution/DeterministicWorkflows.kt",
+      "git_blob": "2a633ccee28d5ac909ddc5e2aba6781ef35256b7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/execution/DeviceWorkflows.kt",
+      "git_blob": "1546bcb70c61a04cd61e4854f3d3869296d5432a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/execution/InstantSkills.kt",
+      "git_blob": "1506fa251d86a36d50e61ca074bbd34de6b289d2",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/execution/ThreeTierExecutionEngine.kt",
+      "git_blob": "8ce46cc9637b733effb1df66c2520902a7fea95c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/AutonomousWorkflowsAndOsExpansion.kt",
+      "git_blob": "8875019b5cf4d4491febdeeb3710531b60e5cc7f",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/CompetitorComplaintPolish.kt",
+      "git_blob": "c01e24e25a5237910d32a7c94a46bf41081da41e",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/EcosystemAndSyncExpansion.kt",
+      "git_blob": "e98a20973479edfb724054f4ac65f40f0524d16c",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/ExecutiveProactiveLoopExpansion.kt",
+      "git_blob": "6407ec5d2fa7339c125ebeac81bcd6dc28eb4557",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/GraphReasoningUpgrades.kt",
+      "git_blob": "88204f11a3deea74444326800f620dd31d427222",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/LifeOsProactiveFeatures.kt",
+      "git_blob": "78e3b43fc3e3865f36ef34d4004c8e6e38c8fcd9",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/MemoryAndKnowledgeExpansion.kt",
+      "git_blob": "d40866f3bb29cde15b5f7b74d824b4f7d8b7bf82",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/OnDeviceAiAndVoiceExpansion.kt",
+      "git_blob": "ba276047af5b48c41a982ca48d098981ebbcf94c",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/PkmCaptureAndMemoryEvolutionExpansion.kt",
+      "git_blob": "d09cd18f90a9a9ef0bb3b483be7f6780d0a74de8",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/PowerUserEcosystemExpansion.kt",
+      "git_blob": "b2a4dead42405d8e0cf77365bf0e7b635eacc291",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/ProactiveCommitmentsExpansion.kt",
+      "git_blob": "7765159a812b090a6c99bb9b8ac150760117f5c1",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/ResearchSynthesisAndVoiceExpansion.kt",
+      "git_blob": "254983b360888e7cd7dbcda61a4f9315cc428184",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/SecurityUxReleaseExpansion.kt",
+      "git_blob": "68037ac590e968d9d9bb4f7e7dc1a7d69465ab8c",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/TrustCostAndPortabilityExpansion.kt",
+      "git_blob": "317f8ca60855038a71c843297feb450fada055c0",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/TrustGovernanceScaleExpansion.kt",
+      "git_blob": "2dbfb6255015c6c6fde8bf965063bf07f7267bbb",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/expansion/VoiceVisionInteractionExpansion.kt",
+      "git_blob": "1be719ecee8ab49b1b19ba9861da2f8e249fd6be",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/federated/FederatedDeltaPackager.kt",
+      "git_blob": "6f76b478d145600cf8e55313901b6fa66a902871",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/federated/LocalPreferenceTrainer.kt",
+      "git_blob": "3e1280c3055413b102404b1e40a4b8c144f1481a",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/fusion/MultimodalContextFusionEngine.kt",
+      "git_blob": "706549dd0d35b40aa0858c766a9ecbb453f7ccb4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/DeepIngestionFormats.kt",
+      "git_blob": "c8b0fe9293881ef5e2e92bf998b29ed57175053d",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
+      "git_blob": "336d13cbb5c6cc4f9cd9e79431a7f8fb6919308a",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
+      "git_blob": "e3a34cf96bede097ced707cf1877cbbbaa6acb08",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
+      "git_blob": "7de04057883a8ae8f4469d28a6b23d54c3256f71",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/OfficeAndArchiveIngestion.kt",
+      "git_blob": "b6bad4166f40ff1063f24dd233ed143e274c67f9",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/PersonalTakeoutAndFeedIngestion.kt",
+      "git_blob": "e938c174c1e35b96d01024d1dcbd68e936d38ef7",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/platform/PlatformContracts.kt",
+      "git_blob": "95a45fc43136d546fd97d07e15bf953e07f6246c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/AgentReachObserver.kt",
+      "git_blob": "8de2458e9c7a3fb4ba0ea2f317bf184146055ecc",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/BackgroundAssistanceSettings.kt",
+      "git_blob": "7a555cbbbf23345e12b66ccb5da8ba38ddf77c8a",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/BackgroundCommitmentPolicy.kt",
+      "git_blob": "e1ed092f523483a938a933c97a66b43231736ba0",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/BackgroundCommitmentWorker.kt",
+      "git_blob": "a635a26ee6ba5e8b63175f6a8d1e03a47b6ba5b3",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/LiveCalendarContractReader.kt",
+      "git_blob": "db8437a0d11a9477075b8069547887526b7dfb8f",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/ProactiveEngine.kt",
+      "git_blob": "73e31de2826677f48af32f20f83c21c8e94f4638",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/ProactivePolicy.kt",
+      "git_blob": "91548d7600a2ad5c7068f9b48a231193ca47d979",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/ProjectSueHeartbeat.kt",
+      "git_blob": "1779f3c9da964e2dcd063bcb194eda458afaf7ce",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/proactive/SentinelWatchEngine.kt",
+      "git_blob": "6d71c77b50d235d8e1c0d88be0a4dc6a7daad157",
+      "classification": "premium-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/security/ActionApproval.kt",
+      "git_blob": "6f3e4b2a8398d77f05d09e382fce7a99a0de4599",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/security/AletheiaTruthCompiler.kt",
+      "git_blob": "1615699ddd2f67a6472e5c211cfd7d10327f33a7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/security/BiometricAuthManager.kt",
+      "git_blob": "a107799ba635b5958b5672ca02c143c683250fde",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/security/FinalLedgerCompletion.kt",
+      "git_blob": "5ea8adac3f8123dc8ac3935201336f63f20fa909",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/security/PromptInjectionDefense.kt",
+      "git_blob": "46b317c64c293d53f9444b003e5b3b19d73f5d29",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/security/ScopedDelegationEngine.kt",
+      "git_blob": "2ea492615819d71f4a38c647af8b4013cea7dc05",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt",
+      "git_blob": "a106d821c0edff94dec4c415374302414f8a10de",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/service/ZalmoxisAccessibilityService.kt",
+      "git_blob": "095a3128da3579896856f2c997592b0a6104faab",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/service/ZalmoxisNotificationListenerService.kt",
+      "git_blob": "07d0161285e02e90d7f1306864530ddf397b2e4b",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/service/ZalmoxisVoiceTileService.kt",
+      "git_blob": "3ac93667855dcd4236c75e5b40895afc37b60d7f",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/skills/NativeActionSkills.kt",
+      "git_blob": "6248c8bd53a372a281dee851aeee276e3e481238",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/skills/NativeDeviceSkillsBridge.kt",
+      "git_blob": "ff40d01272b5a9957646a48346d55e3d6d7ee013",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
+      "git_blob": "6dacc756d35300f59640e8c4d80068d2acfdba66",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+      "git_blob": "25fffa35c8d049c5d3f79ef6d52180490b6b3103",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ui/TaskDashboardScreen.kt",
+      "git_blob": "6fffd6b02c02315946456aa28e921d5536e1f95a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ui/TodayScreen.kt",
+      "git_blob": "b04268ba0f75da2e276c5ebe4869bbe899b921bc",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/com/zalmoxis/app/ui/ZalmoxisTodayWidgetProvider.kt",
+      "git_blob": "7797db2e2a4c320148e76aa9db8576922d265ad2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/services/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/skills/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/kotlin/ui/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/res/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/res/layout/zalmoxis_today_widget.xml",
+      "git_blob": "b8ae36180906c4e82fba68d8402e872763187452",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/res/xml/update_file_paths.xml",
+      "git_blob": "5c925fd80873057b9f9e95bcf00401d7b22c6144",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/res/xml/zalmoxis_accessibility_config.xml",
+      "git_blob": "8dffd97e9b828e808a587ddc28fce5057711e641",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/main/res/xml/zalmoxis_today_widget_info.xml",
+      "git_blob": "843f858c9fb2721f489b2f8152921c86f7608223",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/AccessibilityPolicyTest.kt",
+      "git_blob": "e30198f6dc7bdffa0f604a730a21f2aaf6518d3d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/AdaptiveModelLoadPolicyTest.kt",
+      "git_blob": "af8ff435a6ccb38a664278daee8431ba614d6fa5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/AdaptiveVoiceGateTest.kt",
+      "git_blob": "4817e2a961d5c9ca75b4d355594a9099aaffc70a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
+      "git_blob": "71abe85a723183f0efe89a9dab38f530c8c7e010",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt",
+      "git_blob": "00908028ca59e82fa9d10fc031f45f4331c431a2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt",
+      "git_blob": "441642137ba77d531d29728f4750618ca09928cd",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+      "git_blob": "f27bf132736173b834d804358324f29d4fa6c283",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndProviderTest.kt",
+      "git_blob": "2144f0ee2cd84f9a96008acd044b2ab821b12a85",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/BridgeRoutingEngineTest.kt",
+      "git_blob": "fc1eabdc024116c15ee41c1a01afda27fbef22ef",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/CloudLlmProviderTest.kt",
+      "git_blob": "eed1ed15d6dc3eac86c13343ca3700ab4b65c8a3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/CommitmentEngineTest.kt",
+      "git_blob": "07edecd4afd25f1f83ba443d479b140132d9c991",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/CompetitiveParityUpgradesTest.kt",
+      "git_blob": "df4659dcdafa1bf93b927396fe90ab5052d8ad92",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/CompetitorComplaintPolishTest.kt",
+      "git_blob": "76ae65dfb1bef4e9d9f4eaeecce0e4c946b74c98",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/CompetitorParityFinalTest.kt",
+      "git_blob": "0ccbe4eeeb2478ec134113a5245be32030f4355c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
+      "git_blob": "2671c9c1155413aa82a0a3a1ab95f51a3cca74d6",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/DeviceAutomationTest.kt",
+      "git_blob": "aa0aada143131abc107e95dfd590b76a62296e66",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
+      "git_blob": "7d1e13ff1397efab21bf4cf7f6a2575897880d94",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/DocumentIngestionPhase2Test.kt",
+      "git_blob": "663daf4821ecfbbd54ecdf7207c55142eb98f24a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/DocumentIngestionTest.kt",
+      "git_blob": "3729e00762fcc86a7b8d67c157b59fa5062017f7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt",
+      "git_blob": "1a1767e41fbc6b8f0cecd066eeecd173d636fcc9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/Expansion100PointTest.kt",
+      "git_blob": "a95c4f6e60eb227b280e1b3b3f6bacf8d6a02a85",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/Expansion50PointTest.kt",
+      "git_blob": "4380a7ea835194ad62d7bcc7ce8f57ced7732f46",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/Expansion60PointTest.kt",
+      "git_blob": "2350053534cb9bdd7f252137806817eff1dabcf5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ExpansionUiIntegrationTest.kt",
+      "git_blob": "5cf6b5bfb84e54a740ce9b93db8676602c45ddc9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/FinalLedgerCompletionTest.kt",
+      "git_blob": "bd028d37eddb2d998256252290520bec66232545",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
+      "git_blob": "aebe10dfa543d2f9533d204d7219db1dc5e86be8",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
+      "git_blob": "521e9419aa4b62097bc3e2b26dfa22c5a2cc3a07",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
+      "git_blob": "4d40308c01c160b20010c4ea775d0c395e769fc5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeIngestionExpansionTest.kt",
+      "git_blob": "6d72bcdf5647acd7112cddb69a56d402e184eaac",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/KokoroVoicePolicyTest.kt",
+      "git_blob": "7111923193e9055c6cc8d4148047cc9de045deb1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/KokoroVoicesTest.kt",
+      "git_blob": "f1a56589943636416cad2b1e898a64e059aa7cfe",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt",
+      "git_blob": "6d3966273df3920257b839577bc431f5ba1b0584",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
+      "git_blob": "6c50f580d68b35718435c687776e44276f544f9d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/MemoryVectorAndContractTest.kt",
+      "git_blob": "a846a9c323db82f9c95a26d40c120262d79c6295",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt",
+      "git_blob": "e7ba3f65fb43b538c53c1f7efb0729f2c1dac7b4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt",
+      "git_blob": "1580936f4ccd7a6fe9b43f8f4b2cc5a545a7db5f",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt",
+      "git_blob": "d611cd16f358c69cb5db4484585ddf148305a919",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/NativeDeviceSkillsBridgeTest.kt",
+      "git_blob": "4c0dee87585d62737a85abb3dfa568638aad5c4c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt",
+      "git_blob": "25045f8c8e6a902af77986a8b468ba7cd2ad6f25",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
+      "git_blob": "80c5f8a0171800c52bddd4ea14cfc64855e4652e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt",
+      "git_blob": "8e78787ac4e5bd522ee32dc792a13d3acdfe48f0",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/NativeSkillsAndWorkflowsTest.kt",
+      "git_blob": "edf36f504e129dbe4dbe2317e24b2591069459a2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt",
+      "git_blob": "30f2d758851953be6c61639370c055ca45e8f355",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/OnDeviceSpeechLocaleTest.kt",
+      "git_blob": "89d5e637d5af3e579fb9c89668263f91bd400301",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/Phase789PlatformTest.kt",
+      "git_blob": "beabc9441f312c97f783dc8af5c5a41f65a1562d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt",
+      "git_blob": "a2cf69531425a3e7503c9dbd6d110d05d7c9e0f5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
+      "git_blob": "fe893fb6a285ff9073e0a6e1aaf01ac3f3c74d5b",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ProjectSueTest.kt",
+      "git_blob": "2e2d53bdf4281cd519861ddc5128c63447cd6e0e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/PromptInjectionDefenseTest.kt",
+      "git_blob": "5de7bb3ba31911b2f46ef8ae3c251533fda17d8e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
+      "git_blob": "af9cf08b820d355c632acc08a1d4604a56276bed",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchTwoTest.kt",
+      "git_blob": "4738b40d009c6aca73d9f9e2a99b6f73dfb064c1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachBrowserNavigationTest.kt",
+      "git_blob": "7d84a4435cea9c6cf8be4268655664f4873e34d3",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachBrowserReviewTest.kt",
+      "git_blob": "e43647d21e2b6aa0787ed73f8ed72e24e85f2b33",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachChannelsTest.kt",
+      "git_blob": "c9d5f72252b1cf9c22d73c2f238c06759dad3fa1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachEvidenceTest.kt",
+      "git_blob": "071de3e7ca9ef9f248d6b2e65b54174c0bb7ef2e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachFinalBatchTwoTest.kt",
+      "git_blob": "3be2a67c0ca9c5e479430b9ee5bafa8c2c0f8977",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachKnowledgeHistoryTest.kt",
+      "git_blob": "1c120df68aede8369f41f0b6a0bbf5fdf4166aed",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachKnowledgeIndexTest.kt",
+      "git_blob": "6edcafaf0fce6314f8d1813c6c8c69e6b6835653",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachOfficeLimitsTest.kt",
+      "git_blob": "405ff693ff82dc01ab06681495234d5d00070c40",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachPersistenceTest.kt",
+      "git_blob": "27c8a7dad3386cb69b9645103e38506d9a403593",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ReachPlannerTest.kt",
+      "git_blob": "05e8f88e89245f0a9ee26a1cdeec2aca09b061b1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/RealDevicePolishTest.kt",
+      "git_blob": "c2defe542e2e1fe214dcabd530ab49745fb8d7c0",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ScopedDelegationEngineTest.kt",
+      "git_blob": "0ae5005f4fa48de87f1bedc9492a38e7df9607d8",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
+      "git_blob": "3f0d36b43606c9eac4dd7caac935ff78f8d1827f",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/SecurityHardeningPhase6Test.kt",
+      "git_blob": "68e1e73b2f02e5b6f00a2d9b0aa4b8a84185d14e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
+      "git_blob": "fb7d9fb8a9c00f97004c48c44c6a9a445637a4b6",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/ThreeTierExecutionEngineTest.kt",
+      "git_blob": "4ec20ebd2506691a3355d9badac0ea1ab2a995e0",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/TruthAndSecurityTest.kt",
+      "git_blob": "5f94ebcf77fdf139fa713edbb06c11751e55e4df",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/VoiceAssetIntegrityTest.kt",
+      "git_blob": "43e5a26146a3afbd246c675419567597d133143c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/VoiceExperiencePolicyTest.kt",
+      "git_blob": "b3b8991d5000a41861c36571e0460bdbb53582ed",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/VoiceInteractionPolicyTest.kt",
+      "git_blob": "4fad70905edd02a720f3a28826798edd0c3c5324",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/VoicePhraseBufferTest.kt",
+      "git_blob": "bf2c5ef57d7a8d6db72d0c9e8507459f1fae35d7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/VoiceTurnStressTest.kt",
+      "git_blob": "aaec862b313abf1e0ed4d8474a05bab91366993c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
+      "git_blob": "12094cffa4dc7e74d021865db7977cdb192a3b45",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/build.gradle.kts",
+      "git_blob": "bfd934bd21ce53d5bc40b4aeca2e1cf603f7b3a2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/gradle.properties",
+      "git_blob": "6c5ec4ed4945ec59113f3815a200b99475f83e8a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.jar",
+      "git_blob": "5097068a8d375f5bf0d15693fb5b3615c972a801",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.properties",
+      "git_blob": "4f78c0addd0b32a88a9b6332a9cda966996b04a4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/gradlew",
+      "git_blob": "4f906e0c811fc9e230eb44819f509cd0627f2600",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/gradlew.bat",
+      "git_blob": "ac1b06f93825db68fb0c0b5150917f340eaa5d02",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "android/settings.gradle.kts",
+      "git_blob": "8639b5fbf6811a9d349a61b9e60987e00c8ecea9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/README.md",
+      "git_blob": "d7a3d0198dc79a5f641d2123e6ee05a5c3b9e0c1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/auth-server/package.json",
+      "git_blob": "202be2d11736e8513f20f5df8ac4cedce4d14896",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/auth-server/src/index.ts",
+      "git_blob": "944bc6559a611d6b3d60bae713eccc1c9e2dedc2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/auth-server/tsconfig.json",
+      "git_blob": "15fe4646d7c31e1a825750d5442970a58babede5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/auth-server/wrangler.example.jsonc",
+      "git_blob": "f929dccba114e04222715b6c225748db079bcbe7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/deepseek/README.md",
+      "git_blob": "834d6862b8f16e396e2fdc01ad8c90f1fe6f052e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/package.json",
+      "git_blob": "bc65c764783c68439231982a6e0fa41c16f39b9a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/src/index.ts",
+      "git_blob": "e10230dd444f5eeba780f4b4264ba4c71c926b44",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/src/phone.ts",
+      "git_blob": "15d563ca3e945395708bb1339c5898ac0a916f4a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/tests/federated_and_deepseek.test.mjs",
+      "git_blob": "88c20e11293980403ddfcee15ac3a20e065bb9db",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/tests/nectarlink.test.mjs",
+      "git_blob": "91bc6ab5c74c8ea3556eae23217b3b51e5905564",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/tests/phone.test.mjs",
+      "git_blob": "6554e4435f07909b2829a9c781565f193c49ff6a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/tests/sse_transport.test.mjs",
+      "git_blob": "4682909bec6fd8337a652d448a3b1e092d6f6f22",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/tests/tealkit.test.mjs",
+      "git_blob": "202b61328d92005c9087da1bfb157a03ccdbc322",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/tsconfig.json",
+      "git_blob": "15fe4646d7c31e1a825750d5442970a58babede5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/mcp-server/wrangler.example.jsonc",
+      "git_blob": "0b28eb0493ce3c92b0fcb4199607256918f175ce",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/migrations/0001_init.sql",
+      "git_blob": "597d3e87415e044e844986cd514795cf00e0132d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/migrations/0002_oauth_pairing.sql",
+      "git_blob": "dfa76272f9b712fb2af5e6bd90bb68a83e5631e9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/migrations/0003_client_isolation.sql",
+      "git_blob": "f8e2068c377ac99acdfab66d090abe7b81507325",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/src/federated_aggregator.mjs",
+      "git_blob": "01737fa1ac8fb897c6511f3bea556f637e2d68fb",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/src/index.js",
+      "git_blob": "715a3e1549809337c138225c02dd6cdc23e9d505",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/src/nectarlink_crypto.mjs",
+      "git_blob": "fb843700e19e9a5a5e327a7c8da7c1d63f9cfb39",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/src/sse_transport.mjs",
+      "git_blob": "aeb89b774237ec6d58651d74813e8215b912b2dc",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "bridge/src/tealkit_headless.mjs",
+      "git_blob": "63cfa6d8b701c112d56ce125d106e806e43a7a62",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "clipper/manifest.json",
+      "git_blob": "bd7d2025345597ab92d6bd6bc4daaf86280a0180",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "clipper/popup.html",
+      "git_blob": "66f7363a7db9dc081f01481811d57023f38c6348",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "clipper/popup.js",
+      "git_blob": "14ccfc023177b8ca08e1220984845ac7a501430d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "clipper/tests/clipper.test.mjs",
+      "git_blob": "a12d382ce1519642df74e2a99c2e3ba21f97bdb6",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/audit/contracts/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/audit/contracts/AUDIT_LEDGER_CONTRACT.md",
+      "git_blob": "844538e6b238de4e2688b213d1befc782ac79957",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/audit/src/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/audit/tests/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/audit/tests/test_audit_ledger.py",
+      "git_blob": "d2d9392e34343ebe61e1fae7687a07a735e1538b",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/brain/src/evaluation_engine.py",
+      "git_blob": "806048ab9c6e0d4171a9c463b7035b00c28ae5e7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/brain/tests/test_brain_evaluations.py",
+      "git_blob": "a541748ba58e59966b36a61fc8eeff0cb6448bc0",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/identity/contracts/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/identity/contracts/IDENTITY_CONTRACT.md",
+      "git_blob": "3402b1f316bcf8b82056e99a1878118e51dacbbb",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/identity/src/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/identity/tests/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/ingestion/contracts/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/ingestion/contracts/INGESTION_CONTRACT.md",
+      "git_blob": "4f62eab1b223ff20d71459114564366b20839863",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/ingestion/src/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/ingestion/src/ingestion_engine.py",
+      "git_blob": "efb4f3c750927438e4a45dbb232fded3724a6e36",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/ingestion/tests/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/ingestion/tests/test_ingestion_pipeline.py",
+      "git_blob": "24dbd9d8e28fe4245f2ae00c486f4c30009a5a33",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/contracts/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/contracts/MEMORY_CONTRACT.md",
+      "git_blob": "d7af8ac8ac5271d3c12a3e5db14361fb538cec08",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/schema/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/schema/memory_v2.sql",
+      "git_blob": "d7a46f93b92867fcca1b03f95e0a149361f99598",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/src/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/src/memory_engine.py",
+      "git_blob": "7037181cbbee9145a5ec1f15a07b479209ed05ff",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/tests/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/tests/test_longmemeval_benchmark.py",
+      "git_blob": "77f3244501f2d401f23b2a43f12b8e770ed36e29",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/tests/test_longmemeval_reliability.py",
+      "git_blob": "4131a6f7bbd19201fe065997616c6f8923a380c4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/tests/test_memory_advanced.py",
+      "git_blob": "2e88d96e0dfcb09337ff2b8534710efc08d71463",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/memory/tests/test_memory_contract.py",
+      "git_blob": "b2fcbb74e5709084251ecd18c3c7ca9f1f8190df",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/contracts/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/contracts/PERMISSIONS_CONTRACT.md",
+      "git_blob": "727fa25b1a75352226d549fac98a54a06be86cee",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/contracts/SKILLS_CONTRACT.md",
+      "git_blob": "f546316067996f58338ab3e8f36797d3748e46c6",
+      "classification": "community-candidate-unverified",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/src/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/src/permission_firewall.py",
+      "git_blob": "f7390375828290e645c4d47514d3ea7a7701a90a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/tests/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/tests/test_permission_firewall.py",
+      "git_blob": "d76bc79aa88c84dffaed9bd84d18db633522a4db",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/permissions/tests/test_skills_contract.py",
+      "git_blob": "3576b75d1c218a2de07df2f80909d2ff92d49928",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/proactivity/src/knowu_bench.py",
+      "git_blob": "659a278ba2252a23445fb9f78075d82d331b8a54",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/proactivity/tests/test_knowu_bench.py",
+      "git_blob": "6e2f325dd6b892d599532912f3b108201e7607b6",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/research/connectors/research_connectors.py",
+      "git_blob": "d7fcf9dc5f065e473e48bf9b7f1836e9a15509cf",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "core/research/tests/test_research_connectors.py",
+      "git_blob": "fe85fbf3cffd763f2e380ec93ff541d9dd45f501",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "desktop/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "desktop/src/zalmoxis_cli.py",
+      "git_blob": "fe6d2f14d62fb390624bf3b12c660756ce442057",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "desktop/tests/test_desktop_cli.py",
+      "git_blob": "5e4543d0e11529f93ce45eabf179a0d6295958e5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/ROADMAP-REITERATION.md",
+      "git_blob": "4c0344939e81567ea1e036511f3b5428c34178b7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/architecture/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/architecture/CROSS-PLATFORM-KMP-EXTRACTION.md",
+      "git_blob": "9323cd94819e6f16fb9cc803bde59bc467a76ca7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/architecture/DEFENSE-AIRGAP-TACTICAL-EDGE.md",
+      "git_blob": "09d6e3191302ba74227ee0313ee3371c765175ba",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/assets/zalmoxis-v2-mockup.svg",
+      "git_blob": "9e91801e2ec2591b525d325529ea3f88765fb56c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/commercial/CUSTOMER-DISCOVERY-AND-PRICING.md",
+      "git_blob": "5367197d21314be16d0f755c01471522bd806f9d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/community/STATUS-EXAMPLE.md",
+      "git_blob": "d06183e4a5d668f41baa93f2763e1fa72c615fba",
+      "classification": "explicit-community-Apache-2.0",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/compliance/ARTIFACT-CLEARANCE-RUNBOOK.md",
+      "git_blob": "3b59c37a401d3407ab9fa8948c69f944f4655bec",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/compliance/COMMERCIAL-CLEARANCE.example.json",
+      "git_blob": "904a494e7d75d6b674c369e55bd1945c3724efb6",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/compliance/LICENSING-AND-CONTRIBUTOR-AGREEMENTS.md",
+      "git_blob": "1bd03e733e8b1c83b72bb3e184ad2a278cc20639",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/AI-ASSISTANT-REUSE-MAP.md",
+      "git_blob": "9d87b5cfa466ead3f80a4029e4b5602658c80197",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/GOOGLE-AI-EDGE-GALLERY-ADOPTION.md",
+      "git_blob": "2323a7f2e7bd77a2618f060354ff852c9c1ef931",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/GOOGLE-SKILLS-ARCHITECTURE-ASSESSMENT.md",
+      "git_blob": "c2154ab66926633d7fcd94e966b5065019f1d907",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md",
+      "git_blob": "3a93176bdd00836c0288857147d85edaebc655bd",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/MCP-BRIDGE-REUSE-ASSESSMENT.md",
+      "git_blob": "4abd8f7d5a7fba8ec435dc8fd26d0369028e183c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/NECTARLINK-LOCAL-TRANSPORT-ASSESSMENT.md",
+      "git_blob": "d673a0c31e09f0614fba01616d95062c30787769",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/OFFLINE-CAPABILITY-CONTRACT.md",
+      "git_blob": "7e3234f2784b6ab416383dd1aa16d5a570b97368",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/decisions/SECURITY-ACCEPTANCE-REPORT.md",
+      "git_blob": "66ea4e277908c591142c73d49797f689bb74750d",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/defense/TACTICAL-EDGE-PROCUREMENT.md",
+      "git_blob": "773a53d55f78fdeb4543028c650a02d75cc33859",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/progress/addendum-ledger.json",
+      "git_blob": "28ee18439c6b83e3ca7054ae5e3d623bd8d885c1",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/progress/baseline-lock.json",
+      "git_blob": "6d15fa438e3610aed2ee95778e6bf2204b4dc405",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/progress/execution-ledger.json",
+      "git_blob": "b128278cb9b1819cd5ae43e787d7005502cabf51",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/progress/gap-map.md",
+      "git_blob": "e84ba66e9e17e9673e624fbd748b849e03b7d934",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/progress/roadmap-ledger.json",
+      "git_blob": "97c8c3050d92cb154d1de67f9f229ee93b7646b4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/MULTI-DEVICE-TEST-MATRIX.md",
+      "git_blob": "93f9773e8caca035d074dd10a985291bcd666c11",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-0-MEMORY-VALIDATION.md",
+      "git_blob": "45dcb96f0dd583b8a1f2611a6d454299686e0427",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-1-BRAIN-VALIDATION.md",
+      "git_blob": "cefa263d8efd1687bffdc26a09f6e8bc8ef40b1a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-2-5-DELEGATION-VALIDATION.md",
+      "git_blob": "e3ad23627470ca5a5581da1bfe0421ee0770107f",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-2-ANDROID-VALIDATION.md",
+      "git_blob": "e3946d65357199bfcce1a3b57e4d9c3e2a98a227",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-3-PROACTIVITY-VALIDATION.md",
+      "git_blob": "c96255d8199d2440c5ba13abc8cef638c6ae0826",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-4-BRIDGE-VALIDATION.md",
+      "git_blob": "e536aaea4f055462b923bcc4543f396f7e63add7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-5-EVOLUTION-VALIDATION.md",
+      "git_blob": "07dc6007e3441fd9056f68acf558ff88888beeb9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-6-SECURITY-ACCEPTANCE.md",
+      "git_blob": "f1f0dab12787bc4628e4d66c5fdbb16abdaf4328",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/qa/PHASE-7-8-9-READINESS.md",
+      "git_blob": "a835d8ac4be6d6aa59015514733ee40a59527b9a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/research/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/research/REACH-RELAY.md",
+      "git_blob": "b40d7b50bb6208b1926b590472e5f9f2c8ea2392",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/security/OWASP-MASVS-ASSESSMENT.md",
+      "git_blob": "0bc1779831c09aaaa94af36eface659206ecd642",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/security/PRE-SHIP-SAFETY-CHECKLIST.md",
+      "git_blob": "f4ccdd804b170a356763ddcfb1810aacf2ededf8",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "metadata/android/en-US/full_description.txt",
+      "git_blob": "b9c6d845f4dad38b71b2b2ba0aa51b8ecbc7286c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "metadata/android/en-US/short_description.txt",
+      "git_blob": "fbed2467cb104aa322a8aa1a5e0cf79ae3f72332",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "metadata/android/en-US/title.txt",
+      "git_blob": "53097f33a69c034b2e550327b183ccbfcdd11eae",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "ota/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "ota/ota_manifest.json",
+      "git_blob": "8699fc228a3c50a39673e531c41ca7f22cc8a7fa",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "ota/tests/test_ota_pipeline.py",
+      "git_blob": "f32035ebd928a091945e22cbcdb51a749a128882",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "ota/verify_ota.py",
+      "git_blob": "e2fb127d3a4d84e38400b58d0d13ee75cebd239c",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "pwa/app.js",
+      "git_blob": "56f325e0aa9187a0d56cd46ecbc2fa31cf847acf",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "pwa/index.html",
+      "git_blob": "12d10952c8345dfcd0558539be717ada4bd932d2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "pwa/manifest.json",
+      "git_blob": "b32e7daa7602a14701fd412844afc4f0d0842bd4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "pwa/math_eval.mjs",
+      "git_blob": "6c0b6ecd0cc24ea7ff59b315bc20478465b8ba7f",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "pwa/sw.js",
+      "git_blob": "c5763c524f65438fa314d48a00bcca3d1432e2cc",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "pwa/tests/pwa.test.mjs",
+      "git_blob": "fc67f94f5d243ef5ad6f9082823b66a127e30a7e",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/build-execution-ledger.mjs",
+      "git_blob": "0bfbab85b813765d41307a4be80fb7f57f7fc2b9",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/commercial_license_gate.py",
+      "git_blob": "18cd9005e4b3fa3e2b04bdc0c4d81be23d6b0d61",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/configure-android-update-signing.sh",
+      "git_blob": "fecbc9f785ccf2092978e8836c0b48d67f105f90",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/license_inventory.py",
+      "git_blob": "2f38fe6d33264825039f6258043a10dd596d4d56",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/reconcile-evidence.py",
+      "git_blob": "1486bddc51d8fbf8927061570ca3257080de50a7",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/sync-gap-map.mjs",
+      "git_blob": "75d9ea5aaf71d8c610edaa8367e51a5424086964",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/update-ledger.mjs",
+      "git_blob": "998f7679d3608a24e7886bdc57e560f89c9a2bd5",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/validate-execution-ledger.mjs",
+      "git_blob": "cf5f79b23f9eec87fa94d1b37481fab3af0e8971",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/validate-roadmap-ledger.mjs",
+      "git_blob": "8b8c27aaace67bb8e18589f3e7518361b21e74d0",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "scripts/zalmoxis_evidence_gate.py",
+      "git_blob": "45568b56f569c43e52632e9888b1d1eb62a43eaa",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/Dockerfile",
+      "git_blob": "d75c4f1208fa77980644b954f51e13a75a59641b",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/headless_cli.py",
+      "git_blob": "b9a80780d0f31725d80075ebf813c518a0d01d75",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/src/federated_aggregator.py",
+      "git_blob": "6d1ed2fe58529f987c30e13d32c31e15bbc244af",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/src/reach_relay.py",
+      "git_blob": "6c9eb139ef7ee51722a44ddf177b90fd66555c10",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/src/wyoming_bridge.py",
+      "git_blob": "fa2c8bc739a2d47cf7d1cfe7833944cb33ac5cd2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/src/zalmoxis_server.py",
+      "git_blob": "f03923dc7f4c043e431a5a9324409e26b193feb2",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/tests/test_federated_aggregator.py",
+      "git_blob": "a6f7b6926b1bbf9ac25843e008fc2ebb4fc6c74a",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/tests/test_reach_relay.py",
+      "git_blob": "0dc5139ea92367772010e040e55e98bdc0f55d13",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/tests/test_server_daemon.py",
+      "git_blob": "6415e7bebeff9b20b4500cba34393d66a18d4100",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "server/tests/test_wyoming_bridge.py",
+      "git_blob": "a28b1b56b66b1a94124a8f93a6283a0668862513",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "tests/.gitkeep",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "tests/benchmark_recall.py",
+      "git_blob": "5e22cd9941744f94c50e47fd2819a15f00872cc4",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "tests/test_commercial_license_gate.py",
+      "git_blob": "d9c5332d8fc500da23fc4e0892f13e8b828c7556",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    },
+    {
+      "path": "tests/test_evidence_gate.py",
+      "git_blob": "c5c0af3b85464e1a897ef3c4d923c4a828ad18df",
+      "classification": "unclassified-review-required",
+      "clearance": "pending"
+    }
+  ]
+}
