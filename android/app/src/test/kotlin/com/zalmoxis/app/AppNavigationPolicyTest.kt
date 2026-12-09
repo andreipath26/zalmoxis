@@ -1,6 +1,7 @@
 package com.zalmoxis.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AppNavigationPolicyTest {
@@ -22,8 +23,17 @@ class AppNavigationPolicyTest {
 
     @Test
     fun settingsAndUnknownRoutesDoNotMisleadWithASelectedTab() {
-        assertEquals(null, AppNavigationPolicy.primarySelection("SETTINGS"))
-        assertEquals(null, AppNavigationPolicy.primarySelection("unknown"))
+        assertNull(AppNavigationPolicy.primarySelection("SETTINGS"))
+        assertNull(AppNavigationPolicy.primarySelection("unknown"))
+    }
+
+    @Test
+    fun backNavigationUsesSecondaryParentAndSettingsHistory() {
+        assertEquals("WORKSPACE", AppNavigationPolicy.backDestination("DOWNLOADS", "CHAT"))
+        assertEquals("WORKSPACE", AppNavigationPolicy.backDestination("RESEARCH", "CHAT"))
+        assertEquals("CHAT", AppNavigationPolicy.backDestination("SETTINGS", "CHAT"))
+        assertEquals("TODAY", AppNavigationPolicy.backDestination("SETTINGS", "SETTINGS"))
+        assertEquals("CHAT", AppNavigationPolicy.backDestination("VOICE", "TODAY"))
     }
 
     @Test
