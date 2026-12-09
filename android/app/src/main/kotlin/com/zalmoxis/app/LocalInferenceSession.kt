@@ -142,6 +142,8 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     val config = EngineConfig(
                         modelPath = modelFile.absolutePath,
                         backend = backend,
+                        visionBackend = if ("image" in model?.modalities.orEmpty()) Backend.GPU() else null,
+                        audioBackend = if ("audio" in model?.modalities.orEmpty()) Backend.CPU() else null,
                         maxNumTokens = maxTokens,
                         cacheDir = null,
                     )
