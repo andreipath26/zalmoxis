@@ -3761,24 +3761,28 @@
         "Execute automated test suites to verify compliance"
       ],
       "sourceFiles": [
+        "android/app/src/main/kotlin/com/zalmoxis/app/Commitments.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/SettingsExtendedSections.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/SettingsHubScreen.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/ZalmoxisV2Components.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/TodayScreen.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/TaskDashboardScreen.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/skills/NativeActionSkills.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/service/ZalmoxisAccessibilityService.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/Commitments.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/skills/NativeActionSkills.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/TaskDashboardScreen.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/TodayScreen.kt"
       ],
       "requiredTests": [
-        "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/NativeSkillsAndWorkflowsTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AccessibilityPolicyTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/NativeSkillsAndWorkflowsTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/SettingsCatalogTest.kt"
       ],
       "evidence": [
         "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
-        "Prior evidence retained; referenced files changed. No automatic verification asserted."
+        "Prior evidence retained; referenced files changed. No automatic verification asserted.",
+        "Settings controls in PR #62 now distinguish permissions not requested by this build from denied permissions, show/revoke active scoped authorizations, and link to Android permission controls. Targeted coverage in SettingsCatalogTest; Android assemble and unit-test steps passed in run 48385788614. Requirement remains partial pending broader route/device acceptance."
       ],
       "blockers": [],
       "remainingAction": "Revalidate requirement-specific evidence after runtime/build licensing changes.",
