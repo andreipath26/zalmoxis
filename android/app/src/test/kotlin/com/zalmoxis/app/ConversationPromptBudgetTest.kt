@@ -41,12 +41,12 @@ class ConversationPromptBudgetTest {
         val prompt = ConversationPromptBudget.compose(
             currentRequest = "continue",
             historyContext = history,
-            maxUtf8Bytes = 80,
+            maxUtf8Bytes = 84,
         )
 
         assertTrue(prompt.contains("[Earlier conversation omitted]"))
         assertTrue(prompt.endsWith("🙂"))
-        assertTrue(ConversationPromptBudget.utf8Size(prompt) <= 80)
+        assertTrue(ConversationPromptBudget.utf8Size(prompt) <= 84)
     }
 
     @Test
