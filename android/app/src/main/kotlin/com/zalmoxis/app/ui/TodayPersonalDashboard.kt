@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +41,7 @@ import com.zalmoxis.app.proactive.KnowledgeGapPrompt
 import com.zalmoxis.app.proactive.ProperKnowledgeGapDetector
 import com.zalmoxis.app.proactive.ActiveFocusTracker
 import com.zalmoxis.app.security.ScopedDelegationStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
