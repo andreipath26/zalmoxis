@@ -35,6 +35,13 @@ import java.util.Date
  * Explicit scope: public GitHub discovery and reading. Search results are untrusted.
  * The LLM does not own the network or persistence interfaces.
  */
+internal fun canStartPublicResearch(
+    permissionEnabled: Boolean,
+    query: String,
+    loading: Boolean,
+    saving: Boolean,
+): Boolean = permissionEnabled && !loading && !saving && query.trim().length in 3..160
+
 @Composable
 internal fun ResearchWorkspace(
     onBack: () -> Unit,
@@ -52,6 +59,7 @@ internal fun ResearchWorkspace(
     var autoResearch by remember { mutableStateOf(ReachPolicy.automaticEnabled(context)) }
     var backgroundResearch by remember { mutableStateOf(ReachPolicy.backgroundEnabled(context)) }
     var multilingualResearch by remember { mutableStateOf(ReachPolicy.multilingualEnabled(context)) }
+    var showAdvancedResearchSettings by rememberSaveable { mutableStateOf(false) }
     var searchJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var depthName by rememberSaveable { mutableStateOf(ReachDepth.STANDARD.name) }
     var githubOnly by rememberSaveable { mutableStateOf(initialGithubOnly) }
@@ -168,8 +176,8 @@ internal fun ResearchWorkspace(
             TextButton(onClick = onBack) { Text("Workspace") }
         }
         Text(
-            "Tell Zalmoxis what to investigate. Searches public web sources by default; " +
-                "no links need to be pasted. The topic is sent to public search services, not to a cloud AI model.",
+            "Ask a question to search public sources. Research only runs when public access is enabled and you tap Search. " +
+                "Your query goes to public search services; source search does not contact a cloud AI model.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -193,45 +201,75 @@ internal fun ResearchWorkspace(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
-        Text("Research privacy",style = MaterialTheme.typography.titleMedium)
-        Row { Checkbox(checked = publicResearch, onCheckedChange = {
-            publicResearch = it; ReachPolicy.setPublic(context,it)
-            if (!it) { searchJob?.cancel(); ReachWatch.stop(context); watchTopic = "" }
-        }); Text("Allow public network research") }
-        Row { Checkbox(checked = autoResearch,onCheckedChange = { autoResearch = it; ReachPolicy.setAutomatic(context,it) }); Text("Automatically research current questions") }
-        Row { Checkbox(checked = backgroundResearch,onCheckedChange = {
-            backgroundResearch = it; ReachPolicy.setBackground(context,it)
-            if (!it) { ReachWatch.stop(context); watchTopic = "" }
-        }); Text("Allow scheduled public research") }
-        Row { Checkbox(checked = multilingualResearch,onCheckedChange = { multilingualResearch = it; ReachPolicy.setMultilingual(context,it) }); Text("Expand searches with multilingual terms") }
-        Row {
-            TextButton(enabled = loading,onClick = { searchJob?.cancel() }) { Text("Pause search") }
-            TextButton(enabled = !loading && publicResearch,onClick = {
-                val saved = ReachCheckpoint.load(context)
-                if (saved != null) {
-                    topic = saved.topic; depthName = saved.depth.name; githubOnly = false
-                    searchJob = scope.launch { search(saved.topic,true) }
-                } else status = "No resumable investigation."
-            }) { Text("Resume saved search") }
-            TextButton(enabled = !loading,onClick = { ReachCheckpoint.clear(context); status = "Checkpoint deleted." }) { Text("Discard checkpoint") }
-        }
-        Text("Research depth: "+depthName.lowercase())
-        Row {
-            ReachDepth.entries.forEach { depth ->
-                TextButton(enabled = !loading,onClick = { depthName = depth.name }) { Text(depth.name.lowercase()) }
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Checkbox(checked = publicResearch, onCheckedChange = {
+                publicResearch = it
+                ReachPolicy.setPublic(context, it)
+                if (!it) { searchJob?.cancel(); ReachWatch.stop(context); watchTopic = "" }
+            })
+            Column {
+                Text("Allow public research", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    if (publicResearch) "Public searches are enabled."
+                    else "Public search is off. Your query stays on this device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        Row {
-            Checkbox(checked = githubOnly, onCheckedChange = { githubOnly = it }, enabled = !loading)
-            Text("GitHub repositories only")
-        }
         Button(
-            enabled = !loading && !saving && topic.trim().length in 3..160,
+            enabled = canStartPublicResearch(publicResearch, topic, loading, saving),
             onClick = { searchJob = scope.launch { search(topic.trim()) } },
-        ) { Text(if (loading) "Researching…" else "Search for sources") }
+        ) { Text(if (loading) "Researching…" else "Search public sources") }
+        TextButton(
+            onClick = { showAdvancedResearchSettings = !showAdvancedResearchSettings },
+            enabled = !loading && !saving,
+        ) { Text(if (showAdvancedResearchSettings) "Hide research options" else "Research options") }
+        if (showAdvancedResearchSettings) {
+            Text("Search preferences", style = MaterialTheme.typography.titleSmall)
+            Row { Checkbox(checked = autoResearch,onCheckedChange = {
+                autoResearch = it
+                ReachPolicy.setAutomatic(context, it)
+            }); Text("Allow automatic research") }
+            Row { Checkbox(checked = backgroundResearch,onCheckedChange = {
+                backgroundResearch = it
+                ReachPolicy.setBackground(context, it)
+                if (!it) { ReachWatch.stop(context); watchTopic = "" }
+            }); Text("Allow scheduled public research") }
+            Row { Checkbox(checked = multilingualResearch,onCheckedChange = {
+                multilingualResearch = it
+                ReachPolicy.setMultilingual(context, it)
+            }); Text("Include multilingual search terms") }
+            Text("Research depth: " + depthName.lowercase())
+            Row {
+                ReachDepth.entries.forEach { depth ->
+                    TextButton(enabled = !loading,onClick = { depthName = depth.name }) { Text(depth.name.lowercase()) }
+                }
+            }
+            Row {
+                Checkbox(checked = githubOnly, onCheckedChange = { githubOnly = it }, enabled = !loading)
+                Text("GitHub repositories only")
+            }
+            Row {
+                TextButton(enabled = loading,onClick = { searchJob?.cancel() }) { Text("Pause search") }
+                TextButton(enabled = !loading && publicResearch,onClick = {
+                    val checkpoint = ReachCheckpoint.load(context)
+                    if (checkpoint != null) {
+                        topic = checkpoint.topic
+                        depthName = checkpoint.depth.name
+                        githubOnly = false
+                        searchJob = scope.launch { search(checkpoint.topic, true) }
+                    } else status = "No resumable investigation."
+                }) { Text("Resume saved search") }
+                TextButton(enabled = !loading,onClick = {
+                    ReachCheckpoint.clear(context)
+                    status = "Saved search checkpoint deleted."
+                }) { Text("Discard checkpoint") }
+            }
+        }
 
         Row {
-            Button(enabled = publicResearch && backgroundResearch && !loading && topic.trim().length in 3..160, onClick = {
+            Button(enabled = canStartPublicResearch(publicResearch && backgroundResearch, topic, loading, saving), onClick = {
                 ReachWatch.schedule(context,topic); watchTopic = ReachWatch.topic(context); watchReport = ReachWatch.report(context)
             }) { Text("Watch topic daily") }
             TextButton(onClick = { ReachWatch.stop(context); watchTopic = ""; watchReport = ReachWatch.report(context) }) { Text("Stop watch") }
@@ -241,6 +279,7 @@ internal fun ResearchWorkspace(
             TextButton(onClick = { watchReport = ReachWatch.report(context) }) { Text("Refresh watch results") }
             Text(watchReport)
         }
+        if (showAdvancedResearchSettings) {
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = url,
@@ -251,7 +290,7 @@ internal fun ResearchWorkspace(
             singleLine = true,
         )
         Button(
-            enabled = !loading && !saving && url.trim().startsWith("https://"),
+            enabled = publicResearch && !loading && !saving && url.trim().startsWith("https://"),
             onClick = {
                 scope.launch {
                     val target = url.trim()
@@ -279,7 +318,8 @@ internal fun ResearchWorkspace(
                 }
             },
         ) { Text("Fetch Article / URL") }
-        if (adapterStats.isNotEmpty()) {
+        }
+        if (showAdvancedResearchSettings && adapterStats.isNotEmpty()) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.small,
@@ -447,6 +487,7 @@ internal fun ResearchWorkspace(
             ) { Text(if (draftSaved) "Draft saved" else "Save reviewed draft to Knowledge") }
         }
 
+        if (showAdvancedResearchSettings) {
         Text("Or open a specific source", style = MaterialTheme.typography.titleSmall)
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
@@ -467,13 +508,12 @@ internal fun ResearchWorkspace(
             style = MaterialTheme.typography.bodySmall)
         if (directHost != null) {
             Button(
-                enabled = !loading && !saving,
+                enabled = publicResearch && !loading && !saving,
                 onClick = { scope.launch { fetch(url.trim()) } },
             ) { Text("Read URL") }
         }
 
-        Text(status, style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+
 
         OutlinedTextField(value = archiveDate,onValueChange = { archiveDate=it.take(8) },label = { Text("Historical snapshot date (YYYYMMDD)") })
         Button(enabled = publicResearch && !loading && GeneralWebResearch.validUrl(url.trim()) && archiveDate.matches(Regex("[0-9]{8}")),onClick = {
@@ -532,6 +572,10 @@ internal fun ResearchWorkspace(
                 status="User-provided excerpt staged locally. Review provenance before saving."
             }) { Text("Stage excerpt for review") }
         }
+        }
+        Text(status, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+
         current?.let { source ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -593,7 +637,8 @@ internal fun ResearchWorkspace(
             }
         }
 
-        Text("Optional Agent Reach relay",style = MaterialTheme.typography.titleMedium)
+        if (showAdvancedResearchSettings) {
+        Text("Optional research relay",style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(value = relayOrigin,onValueChange = { relayOrigin = it },label = { Text("HTTPS relay origin") })
         OutlinedTextField(value = relayToken,onValueChange = { relayToken = it },label = { Text("Relay access token") },
             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
@@ -615,10 +660,11 @@ internal fun ResearchWorkspace(
             }
         }) { Text("Search via optional relay") }
         Text(
-            "Search sources are unverified. Provider availability varies; saving requires review.",
+            "Relay providers may require their own credentials. Results remain unverified and require review.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        }
     }
 
     if (confirmingBulkSave) {
