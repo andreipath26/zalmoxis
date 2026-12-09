@@ -4,6 +4,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -41,6 +43,35 @@ internal val ZalmoxisDarkColors = darkColorScheme(
     scrim = Color(0x99000000),
 )
 
+private val ZalmoxisLightColors = lightColorScheme(
+    primary = Color(0xFF456515),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFE0EDC9),
+    onPrimaryContainer = Color(0xFF26380B),
+    secondary = Color(0xFF526344),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFE2E9D9),
+    onSecondaryContainer = Color(0xFF20291A),
+    tertiary = Color(0xFF5C641F),
+    onTertiary = Color(0xFFFFFFFF),
+    background = Color(0xFFF7F9F4),
+    onBackground = Color(0xFF191D17),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF191D17),
+    surfaceVariant = Color(0xFFEBEFE6),
+    onSurfaceVariant = Color(0xFF454B40),
+    inverseSurface = Color(0xFF2E332B),
+    inverseOnSurface = Color(0xFFF0F2EB),
+    inversePrimary = Color(0xFFC2FA59),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    outline = Color(0xFF74796F),
+    outlineVariant = Color(0xFFD0D6CA),
+    scrim = Color(0x99000000),
+)
+
 private val ZalmoxisShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(8.dp),
@@ -50,9 +81,17 @@ private val ZalmoxisShapes = Shapes(
 )
 
 @Composable
-internal fun ZalmoxisTheme(content: @Composable () -> Unit) {
+internal fun ZalmoxisTheme(
+    themeMode: ZalmoxisThemeMode = ZalmoxisThemeMode.SYSTEM,
+    content: @Composable () -> Unit,
+) {
+    val useDarkColors = when (themeMode) {
+        ZalmoxisThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ZalmoxisThemeMode.LIGHT -> false
+        ZalmoxisThemeMode.DARK -> true
+    }
     MaterialTheme(
-        colorScheme = ZalmoxisDarkColors,
+        colorScheme = if (useDarkColors) ZalmoxisDarkColors else ZalmoxisLightColors,
         shapes = ZalmoxisShapes,
         content = content,
     )
