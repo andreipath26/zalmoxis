@@ -21,9 +21,9 @@ permissions:
 jobs:
   connected-android-tests:
     name: Execute Android instrumentation tests
-    # The app currently packages ARM64 native code. Run an ARM64 Android image so
-    # tests exercise the same ABI instead of silently omitting native coverage.
-    runs-on: ubuntu-24.04-arm
+    # The Android SDK emulator and adb tools currently run on x86_64 hosted runners.
+    # Select x86_64 only for this debug test build; release/default ABI stays ARM64.
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Check out source
@@ -43,16 +43,16 @@ jobs:
       - name: Install compile and native toolchains
         run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
 
-      - name: Execute instrumentation tests on Android 35 ARM64
+      - name: Execute instrumentation tests on Android 35 x86_64
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
           disable-animations: true
-          script: cd android && ./gradlew :app:connectedDebugAndroidTest --console=plain --stacktrace
+          script: cd android && ./gradlew :app:connectedDebugAndroidTest -Pzalmoxis.instrumentationAbi=x86_64 --console=plain --stacktrace
 
       - name: Upload instrumentation results
         if: always()
