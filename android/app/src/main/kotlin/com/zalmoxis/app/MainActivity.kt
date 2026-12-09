@@ -546,8 +546,9 @@ private fun ZalmoxisHome(
     }
 
     fun loadModel(file: File) {
+        if (busy) return
+        busy = true
         scope.launch {
-            busy = true
             val newRuntime = try {
                 LocalInferenceRuntimeFactory.createFor(file)
             } catch (error: Exception) {
@@ -560,10 +561,16 @@ private fun ZalmoxisHome(
                 val verifiedSha256 = withContext(Dispatchers.IO) {
                     LocalModelCatalog.verify(context, file)
                 }
-                newRuntime.load(context, file)
+                // Verify before unloading; never hold two large inference engines at once.
                 val previousRuntime = session
+                session = null
+                modelName = null
+                modelSha256 = null
+                context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
+                    .edit().remove("last_model_name").apply()
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { previousRuntime?.close() }
+                newRuntime.load(context, file)
                 session = newRuntime
-                withContext(Dispatchers.IO) { previousRuntime?.close() }
                 modelName = file.name
                 modelSha256 = verifiedSha256
                 context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
@@ -576,8 +583,14 @@ private fun ZalmoxisHome(
                 latestBenchmarkFile = null
                 status = "Ready. Inference stays on this device."
             } catch (error: Exception) {
-                withContext(Dispatchers.IO) { newRuntime.close() }
-                status = error.message ?: "Could not load this model."
+                if (session === newRuntime) {
+                    session = null
+                    modelName = null
+                    modelSha256 = null
+                }
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { runCatching { newRuntime.close() } }
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                status = error.message ?: "Could not load this model. Choose a compatible model to retry."
             } finally {
                 busy = false
             }
@@ -595,20 +608,26 @@ private fun ZalmoxisHome(
         if (savedFile != null) {
             busy = true
             status = "Restoring the last local model…"
+            var restoringRuntime: OnDeviceInferenceRuntime? = null
             try {
                 val restoredRuntime = LocalInferenceRuntimeFactory.createFor(savedFile)
+                restoringRuntime = restoredRuntime
                 modelSha256 = withContext(Dispatchers.IO) {
                     LocalModelCatalog.verify(context, savedFile)
                 }
                 restoredRuntime.load(context, savedFile)
                 session = restoredRuntime
+                restoringRuntime = null
                 modelName = savedFile.name
                 status = "Ready. Inference stays on this device."
             } catch (error: Exception) {
-                session?.close()
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                    runCatching { restoringRuntime?.close() }
+                }
                 session = null
                 modelName = null
                 modelSha256 = null
+                if (error is kotlinx.coroutines.CancellationException) throw error
                 status = error.message ?: "Could not restore the local model."
             } finally {
                 busy = false
@@ -733,6 +752,34 @@ private fun ZalmoxisHome(
                         onStatus = { status = it; commitmentsVersion += 1 },
                         onOpenKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
                     )
+                    Button(onClick = { selectedTab = HomeTab.CHAT }, enabled = !busy) {
+                        Text("Ask Zalmoxis")
+                    }
+                    if (modelName == null) {
+                        val recommendedEntry = inferenceBudget.recommendedCatalogEntryId?.let { ModelCatalog.find(it) }
+                        if (recommendedEntry != null) {
+                            Text("Local chat is optional. Today, knowledge and offline skills work without setup.",
+                                style = MaterialTheme.typography.bodySmall)
+                            val installedModel = models.firstOrNull {
+                                ModelProvisioningManager.isVerifiedInstall(recommendedEntry, it)
+                            }
+                            Button(
+                                enabled = !busy && inferenceBudget.allowHeavyInference,
+                                onClick = {
+                                    if (installedModel != null) loadModel(installedModel.file)
+                                    else {
+                                        status = if (ModelDownloadCoordinator.start(context, recommendedEntry.id))
+                                            "Recommended model download started. Progress is available in Models."
+                                        else "Could not start the download. Retry in Models."
+                                        selectedTab = HomeTab.DOWNLOADS
+                                    }
+                                },
+                            ) {
+                                Text(if (installedModel == null) "Set up local chat (" + formatBytes(recommendedEntry.sizeBytes) + ")"
+                                    else "Activate recommended local model")
+                            }
+                        }
+                    }
                 }
                 HomeTab.CHAT -> {
                     if (activePrompt.isEmpty() && priorTurns.isEmpty()) {
@@ -1103,7 +1150,7 @@ private fun ZalmoxisHome(
         ModelCatalog.entries.forEach { entry ->
             CatalogDownloadCard(
                 entry = entry,
-                installed = models.any { it.name == entry.fileName },
+                installed = models.any { ModelProvisioningManager.isVerifiedInstall(entry, it) },
                 recommended = entry.id == inferenceBudget.recommendedCatalogEntryId,
                 compatible = DeviceQualificationPolicy.isModelCompatible(entry, deviceSnapshot),
                 onInstalled = {
