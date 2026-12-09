@@ -174,7 +174,7 @@ internal object SettingsBackupCodec {
 
     internal fun validate(document: SettingsBackupDocument) {
         require(document.createdAtEpochMs > 0) { "Invalid settings backup timestamp." }
-        require(document.persona in setOf(com.zalmoxis.app.skills.SkillPersona.FRIDAY.name, com.zalmoxis.app.skills.SkillPersona.DUME.name, com.zalmoxis.app.skills.SkillPersona.KAREN.name)) { "Unsupported assistant persona." }
+        require(document.persona in setOf("FRIDAY", "DUME", "KAREN")) { "Unsupported assistant persona." }
         require(document.themeMode in setOf("SYSTEM", "LIGHT", "DARK")) { "Unsupported theme setting." }
         require(VoiceMode.values().any { it.name == document.voiceMode }) { "Unsupported voice mode." }
         require(document.voicePack == null || isSafePreferenceLabel(document.voicePack)) { "Invalid voice pack setting." }
