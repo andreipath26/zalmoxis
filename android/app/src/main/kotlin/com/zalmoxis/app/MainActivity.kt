@@ -172,12 +172,28 @@ private val RESEARCH_SAVE_DIRECTIVE = Regex(
 )
 
 internal fun researchTopicFromChat(message: String): String? {
-    val match = Regex(
-        "^(?:research|search(?: the web)? for|find (?:github )?repositories (?:for|about)|look up)\\s+(.{3,160})$",
-        RegexOption.IGNORE_CASE,
-    ).matchEntire(message.trim()) ?: return null
-    return match.groupValues[1].replace(RESEARCH_SAVE_DIRECTIVE, "").trim()
+    val normalized = message.trim().trimEnd('.', '?', '!').trim()
+    val patterns = listOf(
+        Regex(
+            "^(?:please\\s+)?(?:research|search(?:(?:\\s+the)?\\s+(?:web|internet)|\\s+online)?\\s+for|find (?:github )?repositories (?:for|about)|look up)\\s+(.{3,160})$",
+            RegexOption.IGNORE_CASE,
+        ),
+        Regex(
+            "^(?:can|could|would) you (?:please\\s+)?(?:search|research|look up)\\s+(?:the\\s+)?(?:web|internet|online)\\s+for\\s+(.{3,160})$",
+            RegexOption.IGNORE_CASE,
+        ),
+    )
+    val topic = patterns.firstNotNullOfOrNull { it.matchEntire(normalized)?.groupValues?.get(1) } ?: return null
+    return topic.replace(RESEARCH_SAVE_DIRECTIVE, "").trim()
         .takeIf { it.length in 3..160 }
+}
+
+internal fun isWebSearchCapabilityQuestion(message: String): Boolean {
+    val normalized = message.trim().trimEnd('.', '?', '!').trim()
+    return Regex(
+        "^(?:(?:can|could|would) you|are you able to) (?:please )?(?:search|research|look up) (?:the )?(?:internet|web|online)$",
+        RegexOption.IGNORE_CASE,
+    ).matches(normalized)
 }
 
 internal fun hasResearchSaveDirective(message: String): Boolean =
@@ -490,8 +506,8 @@ private fun ZalmoxisHome(
                     }
                 }
                 speechOutput = output
-                kotlinx.coroutines.withTimeout(120_000) {
-                    while (!speechOutputReady) kotlinx.coroutines.delay(100)
+                check(output.awaitReady()) {
+                    "No compatible offline voice is ready. Install an offline voice or voice pack and try again."
                 }
                 var nextTurn: String? = null
                 while (liveVoice && liveEpoch == epoch) {
@@ -588,14 +604,20 @@ private fun ZalmoxisHome(
                                 val recentContext = priorTurns.takeLast(3).joinToString("\n") { (u, a) ->
                                     "User: ${u.take(180)}\nAssistant: ${a.take(220)}"
                                 }
-                                val spokenPrompt = if (recentContext.isNotBlank()) {
-                                    "Recent conversation:\n$recentContext\n\n$baseSpokenPrompt"
-                                } else {
-                                    baseSpokenPrompt
-                                }
+                                val activeSession = checkNotNull(session) { "Load a local model first." }
+                                val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
+                                val spokenPrompt = ConversationPromptBudget.compose(
+                                    currentRequest = baseSpokenPrompt,
+                                    historyContext = recentContext.takeUnless { usesStatefulLiteRt }.orEmpty(),
+                                    maxUtf8Bytes = activeSession.promptByteBudget,
+                                )
                                 val toolAnswer = if (liveToolsAllowed) VoiceTools.execute(context, heard) else null
                                 if (toolAnswer != null) commitmentsVersion += 1
-                                val stream = if (toolAnswer != null) kotlinx.coroutines.flow.flowOf(toolAnswer) else checkNotNull(session).stream(spokenPrompt).flowOn(Dispatchers.Default)
+                                val stream = if (toolAnswer != null) kotlinx.coroutines.flow.flowOf(toolAnswer) else activeSession.stream(
+                                    prompt = spokenPrompt,
+                                    conversationId = voiceConversationId.takeIf { usesStatefulLiteRt },
+                                    initialContext = recentContext.takeIf { usesStatefulLiteRt },
+                                ).flowOn(Dispatchers.Default)
                                 stream.collect { piece ->
                                     if (firstText == null && piece.isNotBlank()) {
                                         firstText = android.os.SystemClock.elapsedRealtime() - turnStarted
@@ -946,6 +968,19 @@ private fun ZalmoxisHome(
                                         if (submitted.isNotEmpty()) {
                                             if (emergencyStopActive) {
                                                 status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before executing requests."
+                                                return@submitPrompt
+                                            }
+                                            if (selectedImage == null && isWebSearchCapabilityQuestion(submitted)) {
+                                                if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                activePrompt = submitted
+                                                prompt = ""
+                                                response = if (ReachPolicy.publicEnabled(context)) {
+                                                    "Yes. I can search public web sources and summarize the results with source links. What topic should I search for?"
+                                                } else {
+                                                    "Public web research is turned off in Research settings. Enable it there, then ask me to search a topic."
+                                                }
+                                                status = if (ReachPolicy.publicEnabled(context)) "Ready for a public web search." else "Public web research is disabled."
+                                                metrics = ""
                                                 return@submitPrompt
                                             }
                                             val researchRequest = if (selectedImage == null)
@@ -1472,18 +1507,21 @@ private fun ZalmoxisHome(
                                                              messages = historyMessages,
                                                              currentUserMessageId = currentUserMessageId,
                                                          )
-                                                         val contextualPrompt = buildString {
-                                                             if (memoryContext.isNotBlank()) {
-                                                                 append(memoryContext).append("\n\n")
-                                                             }
-                                                             if (historyContext.isNotBlank()) {
-                                                                 append(historyContext).append("\n\n")
-                                                             }
-                                                             append("User request:\n").append(scan.sanitizedText)
-                                                         }
                                                          val activeSession = checkNotNull(session) { "Load a local model first." }
+                                                         val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
+                                                         val contextualPrompt = ConversationPromptBudget.compose(
+                                                             currentRequest = scan.sanitizedText,
+                                                             additionalContext = memoryContext,
+                                                             historyContext = if (usesStatefulLiteRt) "" else historyContext,
+                                                             maxUtf8Bytes = activeSession.promptByteBudget,
+                                                         )
                                                          activeSession
-                                                             .stream(contextualPrompt, selectedImage)
+                                                             .stream(
+                                                                 prompt = contextualPrompt,
+                                                                 imageFile = selectedImage,
+                                                                 conversationId = conversationIdForPrompt.takeIf { usesStatefulLiteRt },
+                                                                 initialContext = historyContext.takeIf { usesStatefulLiteRt },
+                                                             )
                                                              .flowOn(Dispatchers.Default)
                                                              .collect { piece ->
                                                                  if (firstOutputMs == null) {
