@@ -31,10 +31,6 @@ import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
-/**
- * Explicit scope: public GitHub discovery and reading. Search results are untrusted.
- * The LLM does not own the network or persistence interfaces.
- */
 internal fun canStartPublicResearch(
     permissionEnabled: Boolean,
     query: String,
@@ -42,6 +38,10 @@ internal fun canStartPublicResearch(
     saving: Boolean,
 ): Boolean = permissionEnabled && !loading && !saving && query.trim().length in 3..160
 
+/**
+ * Explicit scope: public GitHub discovery and reading. Search results are untrusted.
+ * The LLM does not own the network or persistence interfaces.
+ */
 @Composable
 internal fun ResearchWorkspace(
     onBack: () -> Unit,
