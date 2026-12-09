@@ -39,7 +39,8 @@ class Expansion50PointTest {
         val spec = SpeculativeDecodingPolicy.evaluatePair("qwen-0.5b", "qwen", 0.5, "qwen-3b", "qwen", 3.0)
         assertTrue(spec.compatible)
 
-        assertEquals("Kokoro-ONNX", NeuralVoicePackManager.activeTtsEngine(setOf("kokoro-en-v0.19")))
+        assertEquals("Android-System-TTS", NeuralVoicePackManager.activeTtsEngine(setOf("kokoro-en-v0.19")))
+        assertTrue(NeuralVoicePackManager.defaultCatalog(setOf("kokoro-en-v0.19", "piper-en-amy-low", "moonshine-tiny-en", "whisper-tiny-q5")).none { it.installed })
         assertTrue(WakeWordAndTilePolicy.canEnableAlwaysOnWakeWord(50, false, true))
 
         val (chunks, rem) = StreamingVoiceChunker.extractSpeakableChunks("Hello world. Next sentence! Partial")

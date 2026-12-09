@@ -19,6 +19,8 @@ internal object KokoroPack {
     fun cache(context: Context) = File(context.cacheDir, "kokoro-litert")
     fun installed(context: Context) = model(context).isFile && model(context).length() in 200_000_000L..MAX_BYTES &&
         runCatching { File(root(context), ".verified").readText() == SHA }.getOrDefault(false)
+    fun verifyForPlayback(context: Context): Boolean =
+        installed(context) && VoiceAssetIntegrity.matches(model(context), SHA)
     suspend fun install(context: Context, progress: (Long) -> Unit) = lock.withLock {
         withContext(Dispatchers.IO) {
             if (installed(context)) return@withContext
