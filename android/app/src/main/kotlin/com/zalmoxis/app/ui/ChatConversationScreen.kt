@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zalmoxis.app.StoredConversationMessage
 
 internal enum class AssistantActivity(val label: String) {
     IDLE("Ready"),
@@ -312,3 +313,15 @@ internal fun assistantActivityForRuntime(
     generating -> AssistantActivity.GENERATING
     else -> AssistantActivity.IDLE
 }
+
+
+internal fun StoredConversationMessage.toChatScreenMessage(): ChatScreenMessage =
+    ChatScreenMessage(
+        id = id,
+        role = when (role.lowercase()) {
+            "user" -> ChatMessageRole.USER
+            "assistant" -> ChatMessageRole.ASSISTANT
+            else -> ChatMessageRole.TOOL
+        },
+        content = content,
+    )
