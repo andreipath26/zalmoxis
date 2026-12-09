@@ -92,7 +92,13 @@ internal fun LocalMcpPanel(hostedConnected: Boolean, localRuntime: OnDeviceInfer
                 Text(token, style = MaterialTheme.typography.labelSmall)
                 TextButton(onClick = {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Zalmoxis local MCP token", token))
+                    val clip = ClipData.newPlainText("Zalmoxis local MCP token", token)
+                    if (android.os.Build.VERSION.SDK_INT >= 24) {
+                        clip.description.extras = android.os.PersistableBundle().apply {
+                            putBoolean("android.content.extra.IS_SENSITIVE", true)
+                        }
+                    }
+                    clipboard?.setPrimaryClip(clip)
                 }) { Text("Copy token") }
             }
         }
@@ -101,6 +107,10 @@ internal fun LocalMcpPanel(hostedConnected: Boolean, localRuntime: OnDeviceInfer
             style = MaterialTheme.typography.titleMedium)
         @Suppress("UNUSED_VARIABLE") val observedRevision = revision
         val tasks = LocalMcpState.inbox()
+        val answered = LocalMcpState.all().count { it.reply != null }
+        if (answered > 0) {
+            TextButton(onClick = { LocalMcpState.clearAnswered() }) { Text("Clear $answered completed tasks") }
+        }
         if (tasks.isEmpty()) Text(
             "No pending tasks. Local clients can call submit_task after authenticating.",
             style = MaterialTheme.typography.bodySmall,
