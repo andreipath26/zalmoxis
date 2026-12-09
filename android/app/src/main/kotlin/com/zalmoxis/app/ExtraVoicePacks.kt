@@ -23,6 +23,8 @@ internal object ExtraVoicePacks {
     private fun dir(c:Context,p:VoicePack)=File(c.filesDir,"voice-packs/"+p.id)
     fun model(c:Context,p:VoicePack)=File(dir(c,p),p.file)
     fun installed(c:Context,p:VoicePack)=model(c,p).isFile && model(c,p).length() in 1L..(p.mb+5L)*1000000 && runCatching { File(dir(c,p),".verified").readText()==p.sha }.getOrDefault(false)
+    fun verifyForPlayback(c: Context, p: VoicePack): Boolean =
+        installed(c, p) && VoiceAssetIntegrity.matches(model(c, p), p.sha)
     suspend fun install(c:Context,p:VoicePack,progress:(Long)->Unit)=lock.withLock {
         withContext(Dispatchers.IO) {
             if(installed(c,p)) return@withContext
