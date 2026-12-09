@@ -3290,20 +3290,23 @@
       "requirement": "Allow users to start a task by typing, speaking, or sharing text/files into Zamolxis, then continue it in another supported input mode without losing context or provenance.",
       "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
-        "Prior evidence retained; referenced files changed. Revalidation required."
+        "Implemented persisted conversation context projection from encrypted ConversationStore into the local inference prompt; the current request remains separately sanitized. Policy tests cover ordering, current-turn exclusion, message/character budgets, empty history, and untrusted boundaries.",
+        "Android build now passes assembly; a policy test assertion was corrected to distinguish structural closing tags from injected ones. Android CI rerun pending. Physical-device restart flow remains unverified."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/Commitments.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ConversationStore.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ConversationContextProjection.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ConversationContextProjectionTest.kt",
+        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ConversationStoreInstrumentedTest.kt"
       ],
-      "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
