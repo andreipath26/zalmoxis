@@ -1,6 +1,7 @@
 package com.zalmoxis.app
 
 import android.content.Context
+import android.os.Build
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
@@ -124,10 +125,15 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
 
             val speculativeDecodingEnabled = supportsSpeculativeDecoding && model?.speculativeDecodingEnabled == true
 
-            // Match Gallery's default accelerator preference and initialization flags. Gallery
-            // exposes model/device-specific accelerator choice in its allowlist and settings;
-            // this adapter defaults to GPU, with CPU as an initialization fallback.
-            val backends = listOf(Backend.GPU() to "GPU", Backend.CPU() to "CPU")
+            // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
+            // compatible accelerator set on Pixel 10 flagship devices. Other devices follow the
+            // model's normal GPU-first order, with CPU retained as a fallback.
+            val isPixel10Flagship = isPixel10Flagship(context)
+            val backends = if (isPixel10Flagship) {
+                listOf(Backend.CPU() to "CPU")
+            } else {
+                listOf(Backend.GPU() to "GPU", Backend.CPU() to "CPU")
+            }
             val failures = mutableListOf<String>()
             for ((backend, label) in backends) {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -283,6 +289,26 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 ),
             )
         )
+
+
+    private fun isPixel10Flagship(context: Context): Boolean {
+        val packageManager = context.packageManager
+        val hasPixelExperienceFlags = listOf(
+            "com.google.android.feature.PIXEL_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2024_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2025_MIDYEAR_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2025_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE",
+            "com.google.android.feature.PIXEL_2026_EXPERIENCE",
+        ).any(packageManager::hasSystemFeature)
+        if (hasPixelExperienceFlags) {
+            return packageManager.hasSystemFeature("com.google.android.feature.PIXEL_2025_EXPERIENCE") &&
+                !packageManager.hasSystemFeature("com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE") &&
+                !packageManager.hasSystemFeature("com.google.android.feature.PIXEL_2026_EXPERIENCE")
+        }
+        val model = Build.MODEL.orEmpty().lowercase()
+        return "pixel 10" in model && "pixel 10a" !in model
+    }
 
     private fun removeConversation(key: String) {
         conversations.remove(key)?.let { state -> runCatching { state.native.close() } }
