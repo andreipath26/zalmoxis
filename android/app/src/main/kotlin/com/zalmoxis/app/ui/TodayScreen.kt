@@ -149,6 +149,32 @@ internal fun TodayScreen(
             modifier = Modifier.padding(bottom = 2.dp),
         )
 
+        TodayPersonalDashboard(
+            commitments = allCommitments,
+            pendingApprovals = pendingApprovals,
+            refreshSignal = refreshSignal,
+            onEditCommitment = { record ->
+                editing = record
+                editTitle = record.title
+                editDue = record.dueLabel.orEmpty()
+                editNotes = record.notes.orEmpty()
+                editCounterparty = record.counterparty.orEmpty()
+                editResponsible = record.responsiblePerson.orEmpty()
+                editRecurrence = record.recurrenceRule.orEmpty()
+            },
+            onRequestReminder = ::requestReminderApproval,
+            onRequestFollowUp = { record ->
+                followUpRecipientTarget = record
+                followUpRecipient = ""
+            },
+            onReviewApproval = { pendingActionPreview = it },
+            onDismissApproval = {
+                approvalInbox.remove(it.id)
+                pendingApprovals = approvalInbox.listPending()
+            },
+            onRevokeDelegation = { onStatus("Standing delegation revoked.") },
+        )
+
         // Quick Capture Card — works offline on first launch
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -165,8 +191,9 @@ internal fun TodayScreen(
                     onValueChange = { quickInput = it.take(240) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Capture a commitment") },
-                    placeholder = { Text("e.g. Pay invoice by Friday or Follow up with Alex tomorrow") },
-                    singleLine = true,
+                    placeholder = { Text("Capture tasks, deadlines, or follow-ups. One item per line.") },
+                    minLines = 2,
+                    maxLines = 4,
                     enabled = !busy,
                 )
                 Row(
@@ -181,36 +208,45 @@ internal fun TodayScreen(
                             scope.launch {
                                 busy = true
                                 try {
-                                    val parsed = CommitmentEngine.parseFromChat("remind me to $raw")
-                                        ?: CommitmentCaptureProposal(
-                                            title = raw.replaceFirstChar { it.uppercaseChar() },
-                                            priority = CommitmentPriority.NORMAL,
+                                    val parsedItems = CommitmentEngine.parseBrainDump(raw)
+                                    val proposals = parsedItems.ifEmpty {
+                                        listOf(
+                                            CommitmentEngine.parseFromChat("remind me to $raw")
+                                                ?: CommitmentCaptureProposal(
+                                                    title = raw.replaceFirstChar { it.uppercaseChar() },
+                                                    priority = CommitmentPriority.NORMAL,
+                                                    sourceType = CommitmentSourceType.MANUAL_TODAY,
+                                                    sourceRef = "Today",
+                                                    sourceExcerpt = raw,
+                                                    explicitCapture = true,
+                                                )
+                                        )
+                                    }.map { proposal ->
+                                        proposal.copy(
                                             sourceType = CommitmentSourceType.MANUAL_TODAY,
                                             sourceRef = "Today",
                                             sourceExcerpt = raw,
                                             explicitCapture = true,
                                         )
-                                    val proposal = parsed.copy(
-                                        sourceType = CommitmentSourceType.MANUAL_TODAY,
-                                        sourceRef = "Today",
-                                        sourceExcerpt = raw,
-                                        explicitCapture = true,
-                                    )
-                                    val conflict = CommitmentEngine.detectDuplicateOrConflict(proposal, allCommitments)
-                                    store.saveCommitment(
-                                        MemoryScopePolicy.PERSONAL_USER,
-                                        MemoryScopePolicy.PERSONAL_CLIENT,
-                                        proposal = if (conflict != null) proposal.copy(uncertaintyNote = conflict.reason) else proposal,
-                                        conflictWithId = conflict?.existingId,
-                                    )
+                                    }
+                                    var savedCount = 0
+                                    var reviewCount = 0
+                                    for (proposal in proposals) {
+                                        val conflict = CommitmentEngine.detectDuplicateOrConflict(proposal, allCommitments)
+                                        store.saveCommitment(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            proposal = if (conflict != null) proposal.copy(uncertaintyNote = conflict.reason) else proposal,
+                                            conflictWithId = conflict?.existingId,
+                                        )
+                                        savedCount++
+                                        if (conflict != null) reviewCount++
+                                    }
                                     quickInput = ""
                                     refresh()
                                     onStatus(
-                                        if (conflict != null) {
-                                            "Saved for review — ${conflict.reason}"
-                                        } else {
-                                            "Commitment saved locally to Today."
-                                        }
+                                        if (reviewCount > 0) "Saved $savedCount items locally; $reviewCount need review."
+                                        else "Saved $savedCount items locally to Today."
                                     )
                                 } catch (error: Exception) {
                                     onStatus(error.message ?: "Could not save commitment.")
