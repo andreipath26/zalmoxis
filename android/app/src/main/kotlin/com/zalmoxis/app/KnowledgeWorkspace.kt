@@ -872,7 +872,7 @@ internal fun KnowledgeWorkspace(
             com.zalmoxis.app.ui.KnowledgePagesWiki(
                 concepts = wikiConcepts,
                 sourceNamesBySha = items.associate { it.sha256 to it.name },
-                onSourceSelected = { sha -> items.firstOrNull { it.sha256 == sha }?.let(::openSourceDetails) },
+                onSourceSelected = { sha -> items.firstOrNull { it.sha256 == sha }?.let { openSourceDetails(it) } },
                 onConceptSelected = { onStatus("Selected concept: ${it.title}") },
                 onConsolidateRequested = { concept, updateText ->
                     scope.launch {
@@ -1104,7 +1104,7 @@ internal fun KnowledgeWorkspace(
                     dismissButton = { TextButton(onClick = { correctionTarget = null }) { Text("Cancel") } },
                 )
             }
-        } else {
+        } else if (activeSubTab != "related") {
         Text(
             "Your private library, searchable on this device. Text and Markdown sources up to 2 MB are indexed.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
