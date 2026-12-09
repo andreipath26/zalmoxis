@@ -1,6 +1,28 @@
 package com.zalmoxis.app
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import android.net.Uri
 import com.zalmoxis.app.expansion.EncryptedVaultBackup
 import com.zalmoxis.app.proactive.ProactivePreferences
 import com.zalmoxis.app.proactive.ProactiveSettings
@@ -244,4 +266,258 @@ internal fun readSettingsBackupBounded(input: InputStream, maxBytes: Int = 1024 
         output.write(buffer, 0, read)
     }
     return output.toByteArray()
+}
+
+
+@Composable
+internal fun SettingsBackupControls() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
+    var exportPassphrase by remember { mutableStateOf("") }
+    var exportConfirmation by remember { mutableStateOf("") }
+    var pendingExportPassphrase by remember { mutableStateOf("") }
+    var showRestorePassphrase by remember { mutableStateOf(false) }
+    var restorePassphrase by remember { mutableStateOf("") }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var restorePreview by remember { mutableStateOf<SettingsBackupDocument?>(null) }
+
+    val exportPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri ->
+        val passphrase = pendingExportPassphrase
+        pendingExportPassphrase = ""
+        if (uri == null) {
+            status = "Settings backup export cancelled."
+        } else {
+            busy = true
+            scope.launch {
+                try {
+                    val archive = withContext(Dispatchers.IO) {
+                        SettingsBackupCodec.encode(SettingsBackupStore.capture(context), passphrase)
+                    }
+                    withContext(Dispatchers.IO) {
+                        val output = requireNotNull(context.contentResolver.openOutputStream(uri, "wt")) {
+                            "Could not open the selected file for writing."
+                        }
+                        output.use { it.write(archive) }
+                    }
+                    status = "Encrypted settings backup saved. Store its passphrase separately; it cannot be recovered."
+                } catch (_: Exception) {
+                    status = "Could not create the backup. Choose another destination and try again."
+                } finally {
+                    busy = false
+                    exportPassphrase = ""
+                    exportConfirmation = ""
+                }
+            }
+        }
+    }
+
+    val importPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        pendingRestoreUri = uri
+        restorePassphrase = ""
+        restorePreview = null
+        if (uri == null) status = "Settings restore cancelled."
+        else showRestorePassphrase = true
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Encrypted settings backup", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Exports only selected preferences: assistant style, appearance, voice, research policy, and proactive notification limits. " +
+                "It excludes Knowledge and memory facts, conversations, databases, models, provider credentials, and scoped authorizations.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        RowButtons(
+            busy = busy,
+            onExport = { showExportDialog = true },
+            onImport = { importPicker.launch(arrayOf("application/octet-stream", "application/*", "*/*")) },
+            exportLabel = if (busy) "Working…" else "Export settings",
+            importLabel = "Restore settings",
+        )
+        if (status.isNotBlank()) Text(status, style = MaterialTheme.typography.bodySmall)
+    }
+
+    if (showExportDialog) AlertDialog(
+        onDismissRequest = {
+            showExportDialog = false
+            exportPassphrase = ""
+            exportConfirmation = ""
+        },
+        title = { Text("Create encrypted settings backup") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Choose a passphrase of at least 12 characters. The backup is encrypted before it is written to the file you choose.")
+                OutlinedTextField(
+                    value = exportPassphrase,
+                    onValueChange = { exportPassphrase = it.take(256) },
+                    label = { Text("Passphrase") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    enabled = !busy,
+                )
+                OutlinedTextField(
+                    value = exportConfirmation,
+                    onValueChange = { exportConfirmation = it.take(256) },
+                    label = { Text("Confirm passphrase") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    enabled = !busy,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !busy && exportPassphrase.length >= 12 && exportPassphrase == exportConfirmation,
+                onClick = {
+                    pendingExportPassphrase = exportPassphrase
+                    exportPassphrase = ""
+                    exportConfirmation = ""
+                    showExportDialog = false
+                    val name = "zalmoxis-settings-${System.currentTimeMillis()}.zset"
+                    exportPicker.launch(name)
+                },
+            ) { Text("Choose file") }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                showExportDialog = false
+                exportPassphrase = ""
+                exportConfirmation = ""
+            }) { Text("Cancel") }
+        },
+    )
+
+    if (showRestorePassphrase) AlertDialog(
+        onDismissRequest = {
+            showRestorePassphrase = false
+            pendingRestoreUri = null
+            restorePassphrase = ""
+        },
+        title = { Text("Unlock settings backup") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("The file is validated and decrypted locally. Nothing changes until you review and confirm the restore.")
+                OutlinedTextField(
+                    value = restorePassphrase,
+                    onValueChange = { restorePassphrase = it.take(256) },
+                    label = { Text("Backup passphrase") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    enabled = !busy,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !busy && restorePassphrase.length >= 12 && pendingRestoreUri != null,
+                onClick = {
+                    val passphrase = restorePassphrase
+                    val uri = requireNotNull(pendingRestoreUri)
+                    showRestorePassphrase = false
+                    busy = true
+                    scope.launch {
+                        try {
+                            val parsed = withContext(Dispatchers.IO) {
+                                val input = requireNotNull(context.contentResolver.openInputStream(uri)) {
+                                    "Could not read the selected file."
+                                }
+                                input.use { SettingsBackupCodec.decode(readSettingsBackupBounded(it), passphrase) }
+                            }
+                            restorePreview = parsed
+                        } catch (_: Exception) {
+                            status = "Could not unlock or validate this backup. Check the passphrase and selected file."
+                            pendingRestoreUri = null
+                        } finally {
+                            busy = false
+                            restorePassphrase = ""
+                        }
+                    }
+                },
+            ) { Text("Unlock and review") }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                showRestorePassphrase = false
+                pendingRestoreUri = null
+                restorePassphrase = ""
+            }) { Text("Cancel") }
+        },
+    )
+
+    restorePreview?.let { backup ->
+        AlertDialog(
+            onDismissRequest = {
+                restorePreview = null
+                pendingRestoreUri = null
+            },
+            title = { Text("Replace selected settings?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("This changes only the settings listed below. Existing Knowledge, conversations, databases, model files, provider credentials, and scoped authorizations stay on this device and are not imported.")
+                    Text(settingsBackupSummary(backup), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "Public research: ${if (backup.publicResearch) "allowed" else "off"} · automatic: ${if (backup.automaticResearch) "on" else "off"} · background: ${if (backup.backgroundResearch) "on" else "off"}. " +
+                            "Restored choices may allow network research or resume an already configured watch after the app reloads.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text("Voice, theme, persona, research, and notification settings will be overwritten by this file. Some open screens may need to be reopened to show restored values.")
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            try {
+                                SettingsBackupStore.restore(context, backup)
+                                status = "Selected settings restored. Knowledge, conversations, models, credentials, permissions, and scoped grants were unchanged."
+                            } catch (_: Exception) {
+                                status = "Restore failed before all settings could be applied. Reopen Settings and review the current values."
+                            } finally {
+                                busy = false
+                                restorePreview = null
+                                pendingRestoreUri = null
+                            }
+                        }
+                    },
+                ) { Text("Replace these settings") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    restorePreview = null
+                    pendingRestoreUri = null
+                }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun RowButtons(
+    busy: Boolean,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+    exportLabel: String,
+    importLabel: String,
+) {
+    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(enabled = !busy, onClick = onExport) { Text(exportLabel) }
+        OutlinedButton(enabled = !busy, onClick = onImport) { Text(importLabel) }
+    }
+}
+
+private fun settingsBackupSummary(backup: SettingsBackupDocument): String = buildString {
+    append("Assistant style: ${backup.persona.lowercase().replaceFirstChar { it.uppercase() }}\n")
+    append("Theme: ${backup.themeMode.lowercase()} · voice mode: ${backup.voiceMode.lowercase()} · dictation: ${backup.dictationLanguage}\n")
+    append("Research: public ${if (backup.publicResearch) "on" else "off"}, multilingual ${if (backup.multilingualResearch) "on" else "off"}\n")
+    append("Notifications: ${if (backup.notificationsEnabled) "on" else "paused"}; quiet hours ${if (backup.quietHoursEnabled) "on" else "off"}, ${backup.quietStartHour}:00–${backup.quietEndHour}:00; max ${backup.maxNotificationsPerDay}/day")
 }
