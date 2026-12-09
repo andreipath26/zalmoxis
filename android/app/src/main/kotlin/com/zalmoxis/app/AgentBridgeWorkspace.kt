@@ -48,15 +48,18 @@ internal fun AgentBridgeWorkspace(
     var inbox by remember { mutableStateOf(emptyList<BridgeMessage>()) }
     var outbox by remember { mutableStateOf(emptyList<BridgeReply>()) }
     var working by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf("Agent messaging is disabled until you pair this phone.") }
+    var relayReachable by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Connect a hosted agent to exchange reviewed tasks. The local agent service can be managed below.") }
 
     suspend fun refresh(bridge: BridgeConnection) {
         try {
             inbox = AgentBridgeClient.inbox(bridge)
             outbox = AgentBridgeClient.outbox(bridge)
-            message = "Connected to ${bridge.provider}. ${inbox.size} task(s) awaiting your review."
+            relayReachable = true
+            message = "${inbox.size} request(s) waiting for your review."
         } catch (error: Exception) {
-            message = error.message ?: "Could not reach relay."
+            relayReachable = false
+            message = "Could not reach this relay. Check the internet connection and relay address, then retry."
         }
     }
 
@@ -71,7 +74,7 @@ internal fun AgentBridgeWorkspace(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Agent Bridge", style = MaterialTheme.typography.headlineMedium)
+            Text("Agents & connections", style = MaterialTheme.typography.headlineMedium)
             TextButton(onClick = onBack) { Text("Workspace") }
         }
         Surface(
@@ -81,11 +84,16 @@ internal fun AgentBridgeWorkspace(
         ) {
             Column(modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (connection == null) "Not connected" else "Paired · ${connection?.provider}",
-                    style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "No model API key. Messages travel through your HTTPS relay. " +
-                        "A connected provider can send tasks, but this app never runs them or reads Knowledge automatically.",
+                    when {
+                        connection == null -> "No hosted agent connected"
+                        relayReachable -> "Connected · ${connection?.provider}"
+                        else -> "Paired · checking availability"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    "Hosted requests pass through the relay you pair. Incoming tasks wait for your review; they cannot run device tools or read Knowledge automatically.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -96,16 +104,18 @@ internal fun AgentBridgeWorkspace(
         LocalMcpPanel(hostedConnected = connection != null, localRuntime = localRuntime, inferenceBusy = inferenceBusy)
 
         if (connection == null) {
-            Text("Pair your phone for internet-hosted mode", style = MaterialTheme.typography.titleMedium)
-            Text("Get a one-time code from the authorized provider's create_pairing_code MCP tool. " +
-                "The relay must be deployed and accessible from this phone.",
-                style = MaterialTheme.typography.bodySmall)
+            Text("Connect a hosted agent", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Create a one-time pairing code with your authorized provider, then enter its relay address and code below. Pairing needs internet access and a live relay; this app does not host that service.",
+                style = MaterialTheme.typography.bodySmall,
+            )
             OutlinedTextField(
                 value = relayUrl,
                 onValueChange = { relayUrl = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("HTTPS relay origin") },
-                placeholder = { Text("https://your-bridge.workers.dev") },
+                label = { Text("Relay address (HTTPS)") },
+                placeholder = { Text("https://…") },
+                supportingText = { Text("The address is used only for the provider you choose to pair.") },
                 singleLine = true,
             )
             OutlinedTextField(
@@ -124,7 +134,8 @@ internal fun AgentBridgeWorkspace(
                             val paired = AgentBridgeClient.pair(context, relayUrl, pairingCode)
                             connection = paired
                             pairingCode = ""
-                            message = "Paired securely with ${paired.provider}."
+                            relayReachable = false
+                            message = "Pairing completed. Checking whether the relay is available."
                         } catch (error: Exception) {
                             message = error.message ?: "Pairing failed."
                         } finally { working = false }
@@ -391,6 +402,7 @@ internal fun AgentBridgeWorkspace(
                         try {
                             AgentBridgeClient.disconnect(context, bridge)
                             connection = null
+                            relayReachable = false
                             inbox = emptyList()
                             outbox = emptyList()
                             message = "Bridge access revoked on the server."
