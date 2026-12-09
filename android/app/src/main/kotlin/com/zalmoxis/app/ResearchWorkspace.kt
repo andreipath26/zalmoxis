@@ -31,6 +31,9 @@ import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
+internal fun canRunScheduledResearchNow(publicEnabled: Boolean, backgroundEnabled: Boolean, loading: Boolean): Boolean =
+    publicEnabled && backgroundEnabled && !loading
+
 internal fun canStartPublicResearch(
     permissionEnabled: Boolean,
     query: String,
@@ -280,7 +283,26 @@ internal fun ResearchWorkspace(
         }
         if (watchTopic.isNotBlank()) {
             Text("Daily public research: "+watchTopic)
-            TextButton(onClick = { watchReport = ReachWatch.report(context) }) { Text("Refresh watch results") }
+            Text("The connected WorkManager job checks public search while online. Search records remain unverified.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    enabled = canRunScheduledResearchNow(publicResearch, backgroundResearch, loading),
+                    onClick = {
+                        scope.launch {
+                            loading = true
+                            try {
+                                ReachWatch.run(context)
+                                watchReport = ReachWatch.report(context)
+                                status = "Scheduled research check completed."
+                            } catch (error: Exception) {
+                                if (error is kotlinx.coroutines.CancellationException) throw error
+                                status = error.message ?: "Scheduled research check failed."
+                            } finally { loading = false }
+                        }
+                    },
+                ) { Text("Check now") }
+                TextButton(onClick = { watchReport = ReachWatch.report(context) }) { Text("Reload saved report") }
+            }
             Text(watchReport)
         }
         if (showAdvancedResearchSettings) {

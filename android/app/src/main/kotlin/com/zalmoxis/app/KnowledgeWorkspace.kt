@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -65,6 +67,9 @@ internal fun matchesKnowledgeCategory(source: KnowledgeSource, selectedFilter: S
         else -> true
     }
 }
+
+internal fun selectedKnowledgeSourceHashes(items: List<KnowledgeSource>, selectedIds: Set<String>): List<String> =
+    items.filter { it.id in selectedIds }.map { it.sha256 }.distinct()
 
 internal object LocalKnowledgeVault {
     private const val MAX_INDEX_BYTES = 2L * 1024L * 1024L
@@ -377,6 +382,42 @@ internal object LocalKnowledgeVault {
         validated.size
     }
 
+    /** Export the original imported bytes only after rechecking the immutable receipt digest. */
+    suspend fun exportOriginal(context: Context, source: KnowledgeSource, destination: Uri): Long = withContext(Dispatchers.IO) {
+        val receiptFile = File(metadata(context), "${source.id}.json")
+        val receipt = JSONObject(receiptFile.readText())
+        val storedName = receipt.getString("stored_name")
+        require(storedName.startsWith("${source.id}.") && !storedName.contains('/') && !storedName.contains('\\')) {
+            "The saved source receipt has an invalid file name."
+        }
+        val sourceFile = File(sources(context), storedName)
+        require(sourceFile.isFile && sourceFile.parentFile?.canonicalFile == sources(context).canonicalFile) {
+            "The original source file is no longer available."
+        }
+        val digest = MessageDigest.getInstance("SHA-256")
+        sourceFile.inputStream().buffered().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        val sha = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
+        require(sourceFile.length() == source.sizeBytes && sha.equals(source.sha256, true) &&
+            receipt.optString("sha256").equals(source.sha256, true)) {
+            "The saved source failed its SHA-256 integrity check."
+        }
+        val output = requireNotNull(context.contentResolver.openOutputStream(destination, "wt")) {
+            "Could not open the selected export destination."
+        }
+        val bytes = sourceFile.inputStream().buffered().use { input ->
+            output.buffered().use { out -> input.copyTo(out) }
+        }
+        require(bytes == source.sizeBytes) { "Exported source size did not match its saved receipt." }
+        bytes
+    }
+
     suspend fun related(context: Context): List<ReachKnowledgeIndex.Edge> = withContext(Dispatchers.IO) {
         val docs = list(context).asSequence().filter { it.searchable }.take(64).mapNotNull { source ->
             readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(12000)) }
@@ -528,6 +569,10 @@ internal fun KnowledgeWorkspace(
     var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
     var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
+    var sourceDetails by remember { mutableStateOf<KnowledgeSource?>(null) }
+    var sourcePreview by remember { mutableStateOf("") }
+    var sourceExportTarget by remember { mutableStateOf<KnowledgeSource?>(null) }
+    var selectedConceptSourceIds by remember { mutableStateOf(emptySet<String>()) }
 
     var activeSubTab by rememberSaveable { mutableStateOf("sources") }
     var retrievalOptionsOpen by rememberSaveable { mutableStateOf(false) }
@@ -566,6 +611,31 @@ internal fun KnowledgeWorkspace(
             catch(_: Exception) { onStatus("Research collection export failed.") }
         }
     }
+    val originalSourceExport = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri ->
+        val source = sourceExportTarget
+        sourceExportTarget = null
+        if (uri != null && source != null) scope.launch {
+            onBusyChange(true)
+            try {
+                val bytes = LocalKnowledgeVault.exportOriginal(context, source, uri)
+                onStatus("Exported original source ${source.name} (${bytes} bytes) after SHA-256 verification.")
+            } catch (error: Exception) {
+                onStatus(error.message ?: "Could not export the original source.")
+            } finally { onBusyChange(false) }
+        }
+    }
+
+    fun openSourceDetails(source: KnowledgeSource) {
+        sourceDetails = source
+        sourcePreview = "Loading local preview…"
+        scope.launch {
+            sourcePreview = LocalKnowledgeVault.readIndexedText(context, source)?.take(1200)
+                ?: "No text preview is available for this source."
+        }
+    }
+
     val collectionImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if(uri!=null) scope.launch {
             try { onStatus("Imported "+LocalKnowledgeVault.importResearchCollection(context,uri)+" unverified research sources."); refresh() }
@@ -650,6 +720,7 @@ internal fun KnowledgeWorkspace(
                         "wiki" -> "${wikiConcepts.size} saved knowledge pages"
                         "memory" -> "Personal memory"
                         "review" -> if (reviewedOnly) "$visibleReviewCount reviewed observations" else "$visibleReviewCount observations to review"
+                        "related" -> "${sourceEdges.size} local source connections"
                         else -> "${items.size} saved sources"
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -685,6 +756,39 @@ internal fun KnowledgeWorkspace(
                 onClick = { activeSubTab = "review" },
                 label = { Text("Needs review") },
             )
+            FilterChip(
+                selected = activeSubTab == "related",
+                onClick = { activeSubTab = "related" },
+                label = { Text("Connections") },
+            )
+        }
+
+        if (activeSubTab == "related") {
+            Text("Connections inferred from shared terms in locally indexed sources. Review each source; a connection is not a verified relationship.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (sourceEdges.isEmpty()) {
+                Text("No source connections are available yet. Import searchable sources to build local connections.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            sourceEdges.forEach { edge ->
+                val from = items.firstOrNull { it.id == edge.sourceId }
+                val to = items.firstOrNull { it.id == edge.targetId }
+                if (from != null && to != null) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("${from.name} ↔ ${to.name}", style = MaterialTheme.typography.titleSmall)
+                            Text("Shared indexed terms: ${edge.sharedTerms.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = { openSourceDetails(from) }) { Text("Source details") }
+                                TextButton(onClick = { openSourceDetails(to) }) { Text("Related source details") }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         if (activeSubTab == "review") {
@@ -718,11 +822,32 @@ internal fun KnowledgeWorkspace(
                         maxLines = 4,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    Text("Link sources (optional; only selected sources are attached)", style = MaterialTheme.typography.labelMedium)
+                    if (items.isEmpty()) {
+                        Text("Import a source to attach it to this page.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items.forEach { source ->
+                                FilterChip(
+                                    selected = source.id in selectedConceptSourceIds,
+                                    onClick = {
+                                        selectedConceptSourceIds = if (source.id in selectedConceptSourceIds) {
+                                            selectedConceptSourceIds - source.id
+                                        } else selectedConceptSourceIds + source.id
+                                    },
+                                    label = { Text(source.name.take(32)) },
+                                )
+                            }
+                        }
+                    }
                     Button(
                         enabled = !busy && newConceptTitle.isNotBlank() && newConceptSummary.isNotBlank(),
                         onClick = {
                             scope.launch {
-                                val linkedShas = items.take(3).map { it.sha256 }
+                                val linkedShas = selectedKnowledgeSourceHashes(items, selectedConceptSourceIds)
                                 val concept = com.zalmoxis.app.knowledge.KnowledgeConcept(
                                     id = "concept-${UUID.randomUUID()}",
                                     title = newConceptTitle.trim(),
@@ -738,6 +863,7 @@ internal fun KnowledgeWorkspace(
                                 )
                                 newConceptTitle = ""
                                 newConceptSummary = ""
+                                selectedConceptSourceIds = emptySet()
                                 refresh()
                                 onStatus("Saved concept page '${concept.title}' to local SQLite.")
                             }
@@ -747,6 +873,8 @@ internal fun KnowledgeWorkspace(
             }
             com.zalmoxis.app.ui.KnowledgePagesWiki(
                 concepts = wikiConcepts,
+                sourceNamesBySha = items.associate { it.sha256 to it.name },
+                onSourceSelected = { sha -> items.firstOrNull { it.sha256 == sha }?.let { openSourceDetails(it) } },
                 onConceptSelected = { onStatus("Selected concept: ${it.title}") },
                 onConsolidateRequested = { concept, updateText ->
                     scope.launch {
@@ -978,7 +1106,7 @@ internal fun KnowledgeWorkspace(
                     dismissButton = { TextButton(onClick = { correctionTarget = null }) { Text("Cancel") } },
                 )
             }
-        } else {
+        } else if (activeSubTab != "related") {
         Text(
             "Your private library, searchable on this device. Text and Markdown sources up to 2 MB are indexed.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1090,7 +1218,8 @@ internal fun KnowledgeWorkspace(
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.headlineSmall,
                         )
-                        Text(source.name, style = MaterialTheme.typography.titleSmall)
+                        Text(source.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                        TextButton(onClick = { openSourceDetails(source) }, enabled = !busy) { Text("Details") }
                     }
                     val imported = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT)
                         .format(java.util.Date(source.importedAtMillis))
@@ -1146,6 +1275,40 @@ internal fun KnowledgeWorkspace(
         )
         Spacer(Modifier.height(4.dp))
         }
+    }
+
+    sourceDetails?.let { source ->
+        AlertDialog(
+            onDismissRequest = { sourceDetails = null },
+            title = { Text("Source details") },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(source.name, style = MaterialTheme.typography.titleSmall)
+                    Text("Type: ${source.mimeType} · ${source.sizeBytes} bytes")
+                    Text("Imported: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(source.importedAtMillis)))
+                    Text("Source ID: ${source.id}")
+                    Text("SHA-256: ${source.sha256}", style = MaterialTheme.typography.bodySmall)
+                    source.originUrl?.let { Text("Origin: $it", style = MaterialTheme.typography.bodySmall) }
+                    source.originAdapter?.let { Text("Adapter: $it", style = MaterialTheme.typography.bodySmall) }
+                    source.fetchedAtMillis?.let { Text("Captured: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(it))) }
+                    if (source.tainted) Text("External or generated content remains untrusted.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                    if (source.draft) Text("AI-generated draft · unverified.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                    Text("Local text preview", style = MaterialTheme.typography.labelMedium)
+                    Text(sourcePreview, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !busy, onClick = {
+                    sourceDetails = null
+                    sourceExportTarget = source
+                    originalSourceExport.launch(source.name)
+                }) { Text("Export original file") }
+            },
+            dismissButton = { TextButton(onClick = { sourceDetails = null }) { Text("Close") } },
+        )
     }
 
     pendingDelete?.let { source ->
