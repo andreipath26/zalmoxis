@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.zip.ZipInputStream
@@ -15,6 +16,18 @@ import java.util.zip.ZipInputStream
  */
 
 // #1: Pure-Kotlin DOCX / PPTX / XLSX / EPUB parser
+private fun readBoundedEntry(stream: ZipInputStream, limit: Long): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (true) {
+        val n = stream.read(buffer)
+        if (n < 0) break
+        require(out.size().toLong()+n <= limit) { "Archive exceeds decompression budget." }
+        out.write(buffer,0,n)
+    }
+    return out.toByteArray()
+}
+
 object OfficeDocumentParser {
     private val xmlTagRegex = Regex("""<[^>]+>""")
 
@@ -24,7 +37,9 @@ object OfficeDocumentParser {
         ZipInputStream(ByteArrayInputStream(zipBytes)).use { zis ->
             var entry = zis.nextEntry
             var totalRead = 0L
-            while (entry != null && totalRead < 8L * 1024 * 1024) {
+            var entryCount = 0
+            while (entry != null) {
+                require(++entryCount <= 200) { "Too many archive entries." }
                 val name = entry.name.lowercase(Locale.US)
                 val matchesTarget = when (ext) {
                     "docx" -> name == "word/document.xml"
@@ -33,9 +48,9 @@ object OfficeDocumentParser {
                     "epub" -> name.endsWith(".xhtml") || name.endsWith(".html") || name.endsWith(".htm")
                     else -> false
                 }
+                val bytes = readBoundedEntry(zis,8L*1024*1024-totalRead)
+                totalRead += bytes.size
                 if (!entry.isDirectory && matchesTarget) {
-                    val bytes = zis.readBytes()
-                    totalRead += bytes.size
                     val plain = bytes.toString(Charsets.UTF_8)
                         .replace(xmlTagRegex, " ")
                         .replace(Regex("\\s+"), " ")
@@ -138,17 +153,18 @@ object SafeZipArchiveExtractor {
     ): List<ExtractedArchiveFile> {
         val out = mutableListOf<ExtractedArchiveFile>()
         var totalBytes = 0L
+        var entryCount = 0
         ZipInputStream(ByteArrayInputStream(zipBytes)).use { zis ->
             var entry = zis.nextEntry
             while (entry != null) {
-                require(out.size < maxEntries) { "Archive exceeds max entry limit ($maxEntries)." }
+                require(entryCount++ < maxEntries) { "Archive exceeds max entry limit ($maxEntries)." }
                 val name = entry.name.replace('\\', '/')
                 require(!name.startsWith("/") && !name.split('/').contains("..")) {
                     "Blocked unsafe zip path traversal: $name"
                 }
+                val data = readBoundedEntry(zis,maxTotalBytes-totalBytes)
+                totalBytes += data.size
                 if (!entry.isDirectory) {
-                    val data = zis.readBytes()
-                    totalBytes += data.size
                     require(totalBytes <= maxTotalBytes) { "Archive exceeds max uncompressed size ($maxTotalBytes bytes)." }
                     out.add(ExtractedArchiveFile(name, data))
                 }

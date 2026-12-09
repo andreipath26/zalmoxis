@@ -58,6 +58,8 @@ internal object AgentBridgeClient {
             .put("bridge_id",connection.bridgeId).put("token",connection.token)
         prefs(c).edit().putString("sealed",encrypt(data.toString())).apply()
     }
+    internal fun sealResearchToken(token: String): String = encrypt(token)
+    internal fun unsealResearchToken(sealed: String): String = decrypt(sealed)
     fun clearLocal(c:Context){prefs(c).edit().clear().apply()}
 
     fun normalizeUrl(text:String):String {

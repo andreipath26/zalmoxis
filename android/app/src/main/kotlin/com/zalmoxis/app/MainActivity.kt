@@ -245,6 +245,7 @@ private fun ZalmoxisHome(
     }
     var researchTopic by rememberSaveable { mutableStateOf("") }
     var researchSaveRequested by rememberSaveable { mutableStateOf(false) }
+    var researchGithubOnly by rememberSaveable { mutableStateOf(false) }
     var availableAppUpdate by remember { mutableStateOf<AppUpdate?>(null) }
     val memoryCore = remember(context) { LocalMemoryCore(context) }
     var autonomyTier by remember { mutableStateOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST) }
@@ -1240,6 +1241,7 @@ private fun ZalmoxisHome(
                         initialTopic = researchTopic,
                         onInitialTopicConsumed = { researchTopic = ""; researchSaveRequested = false },
                         initialSaveProposal = researchSaveRequested,
+                        initialGithubOnly = researchGithubOnly,
                         localRuntime = session,
                     )
                 }
@@ -1469,10 +1471,37 @@ private fun ZalmoxisHome(
                                         }
                                         if (submitted.isNotEmpty()) {
                                             val researchRequest = if (selectedImage == null)
-                                                researchTopicFromChat(submitted) else null
-                                            if (researchRequest != null) {
+                                                ReachPolicy.topic(context,submitted) else null
+                                            if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
+                                                if (emergencyStopActive) {
+                                                    status = "Emergency stop is active."
+                                                    return@Button
+                                                }
+                                                if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                activePrompt = submitted
+                                                prompt = ""
+                                                response = ""
+                                                busy = true
+                                                status = "Searching public web sources…"
+                                                val runtime = session
+                                                activeInferenceJob = scope.launch {
+                                                    try {
+                                                        response = GeneralWebResearch.brief(researchRequest, runtime, context)
+                                                        status = "Research complete. Review sources."
+                                                        metrics = "Public web research"
+                                                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                                    catch (e: Exception) {
+                                                        response = e.message ?: "Web research unavailable."
+                                                        status = "Research failed."
+                                                    } finally {
+                                                        busy = false
+                                                        activeInferenceJob = null
+                                                    }
+                                                }
+                                            } else if (researchRequest != null) {
                                                 researchTopic = researchRequest
                                                 researchSaveRequested = hasResearchSaveDirective(submitted)
+                                                researchGithubOnly = ReachChannels.explicitRepositoryRequest(submitted)
                                                 prompt = ""
                                                 selectedTab = HomeTab.RESEARCH
                                             } else {
@@ -1917,6 +1946,11 @@ private fun ZalmoxisHome(
                                                                  loop.authorizeAction(proposal, granted) is com.zalmoxis.app.execution.AuthorizationDecision.Allowed
                                                              ) {
                                                                  val toolOutput = when (proposal.toolName) {
+                                                                     "search_web" -> {
+                                                                         val authorized = ReachPolicy.topic(context,submitted)
+                                                                         if (authorized == null) "Web access requires an explicit research request; ask Search the web for a topic."
+                                                                         else GeneralWebResearch.brief(authorized, context = context)
+                                                                     }
                                                                      "search_memory" -> memoryCore.buildInterferenceSafePromptContext(
                                                                          MemoryScopePolicy.PERSONAL_USER,
                                                                          MemoryScopePolicy.PERSONAL_CLIENT,

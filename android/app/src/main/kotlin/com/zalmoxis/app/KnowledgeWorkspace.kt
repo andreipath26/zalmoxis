@@ -79,7 +79,7 @@ internal object LocalKnowledgeVault {
                         json.optString("origin_type") == "ai_research_draft",
                         json.optJSONArray("source_urls")?.let { urls ->
                             (0 until urls.length()).map { urls.optString(it) }
-                                .filter { it.startsWith("https://github.com/") }
+                                .filter { GeneralWebResearch.validUrl(it) }
                         }.orEmpty(),
                     )
                 }.getOrNull()
@@ -100,7 +100,15 @@ internal object LocalKnowledgeVault {
         try {
             resolver.openInputStream(uri).use { input ->
                 val stream = requireNotNull(input) { "Could not read the selected source." }
-                temp.outputStream().buffered().use { output -> stream.copyTo(output) }
+                temp.outputStream().buffered().use { output -> val buffer = ByteArray(8192)
+                    var total = 0L
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total <= 32L*1024*1024) { "Source exceeds 32 MB import limit." }
+                        output.write(buffer,0,count)
+                    } }
             }
             require(temp.isFile && temp.length() > 0L) { "The selected source is empty." }
             val digest = MessageDigest.getInstance("SHA-256")
@@ -113,8 +121,17 @@ internal object LocalKnowledgeVault {
                 }
             }
             val sha = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
-            val searchable = isText(name, mime) && temp.length() <= MAX_INDEX_BYTES
+            val visual = extension.lowercase() in setOf("png","jpg","jpeg","webp","bmp","pdf")
+            val searchable = (isText(name, mime) && temp.length() <= MAX_INDEX_BYTES) || visual
             check(temp.renameTo(destination)) { "Could not safely save the selected source." }
+            if (visual) {
+                val extracted = if(extension.equals("pdf",true)) runCatching { DocumentIngestionPolicy.extractPdfText(destination.readBytes()) }.getOrNull().orEmpty() else ""
+                if(extracted.isBlank()) {
+                    try { val text=ReachOcr.extract(destination); if(text.isNotBlank()) File(directory,"$id.ocr.txt").writeText(text) }
+                    catch(e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch(_: Exception) { /* source remains available for manual review */ }
+                }
+            }
             val importedAt = System.currentTimeMillis()
             val receipt = JSONObject()
                 .put("id", id).put("name", name).put("mime_type", mime)
@@ -128,6 +145,7 @@ internal object LocalKnowledgeVault {
         } catch (error: Throwable) {
             temp.delete()
             destination.delete()
+            File(directory,"$id.ocr.txt").delete()
             File(metadata(context), "$id.json.partial").delete()
             throw error
         }
@@ -142,7 +160,7 @@ internal object LocalKnowledgeVault {
         fetchedAtMillis: Long,
         content: String,
     ): KnowledgeSource = withContext(Dispatchers.IO) {
-        require(sourceUrl.startsWith("https://")) { "Research origins must be HTTPS URLs." }
+        require(GeneralWebResearch.validUrl(sourceUrl)) { "Research origins must be HTTPS URLs." }
         val bytes = content.toByteArray(Charsets.UTF_8)
         require(bytes.isNotEmpty() && bytes.size <= MAX_INDEX_BYTES) {
             "This research excerpt is empty or exceeds the 2 MB local text index limit."
@@ -156,6 +174,8 @@ internal object LocalKnowledgeVault {
         val receiptTemp = File(metadata(context), "$id.json.partial")
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { byte -> "%02x".format(byte) }
+        synchronized(this@LocalKnowledgeVault) {
+        list(context).firstOrNull { it.sha256 == sha && it.originUrl == sourceUrl }?.let { return@withContext it }
         try {
             temp.writeBytes(bytes)
             check(temp.renameTo(destination)) { "Could not save research source." }
@@ -178,6 +198,7 @@ internal object LocalKnowledgeVault {
             receiptFile.delete()
             throw error
         }
+        }
     }
 
     /** An editable, explicitly saved LLM synthesis draft, never a verified source or memory fact. */
@@ -190,8 +211,8 @@ internal object LocalKnowledgeVault {
         require(sourceUrls.isNotEmpty() && sourceUrls.size <= 8) {
             "Drafts require 1–8 public source citations."
         }
-        require(sourceUrls.all { it.startsWith("https://github.com/") }) {
-            "The current research draft requires canonical GitHub source URLs."
+        require(sourceUrls.all { GeneralWebResearch.validUrl(it) }) {
+            "Research drafts require public HTTPS source URLs."
         }
         val content = buildString {
             append("# AI-generated research draft — verify before relying on it\n")
@@ -252,17 +273,66 @@ internal object LocalKnowledgeVault {
     }
 
     suspend fun search(context: Context, query: String): List<KnowledgeMatch> = withContext(Dispatchers.IO) {
-        val term = query.trim()
-        if (term.length < 2) return@withContext emptyList()
-        list(context).asSequence().filter { it.searchable }.mapNotNull { source ->
-            val text = readIndexedTextSync(context, source) ?: return@mapNotNull null
-            val index = text.indexOf(term, ignoreCase = true)
-            if (index < 0) null else {
-                val start = (index - 90).coerceAtLeast(0)
-                val end = (index + term.length + 130).coerceAtMost(text.length)
-                KnowledgeMatch(source, text.substring(start, end).replace(Regex("\\s+"), " ").trim())
+        if (query.trim().length < 2) return@withContext emptyList()
+        val docs = ReachKnowledgeHistory.active(context,list(context)).asSequence().filter { it.searchable }.take(128).mapNotNull { source ->
+            readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(64000)) }
+        }.toList()
+        val neural = try { ReachNeuralEmbedding.scores(context,query,docs) } catch(e: kotlinx.coroutines.CancellationException) { throw e } catch(_: Exception) { emptyMap() }
+        ReachKnowledgeIndex.search(query.trim(),docs,neural)
+    }
+
+    suspend fun exportResearch(context: Context, uri: Uri): Int = withContext(Dispatchers.IO) {
+        val rows = org.json.JSONArray()
+        var budget = 0
+        for (source in list(context).filter { it.originUrl != null && !it.draft }.take(100)) {
+            val text = readIndexedTextSync(context,source) ?: continue
+            val bytes = text.toByteArray(Charsets.UTF_8)
+            if (budget+bytes.size>8*1024*1024) break
+            budget += bytes.size
+            rows.put(JSONObject().put("title",source.name).put("url",source.originUrl)
+                .put("adapter",source.originAdapter ?: "research").put("fetched",source.fetchedAtMillis ?: source.importedAtMillis)
+                .put("text",text).put("sha256",ReachPersistence.hash(text)))
+        }
+        val payload = JSONObject().put("format","zalmoxis-research-v1").put("sources",rows).toString()
+        requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use { it.write(payload.toByteArray()) }
+        rows.length()
+    }
+
+    suspend fun importResearchCollection(context: Context, uri: Uri): Int = withContext(Dispatchers.IO) {
+        val raw = requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            while(true) {
+                val n = input.read(buffer)
+                if(n<0) break
+                require(out.size()+n <= 16*1024*1024) { "Collection exceeds import limit." }
+                out.write(buffer,0,n)
             }
-        }.take(30).toList()
+            out.toString("UTF-8")
+        }
+        val x = JSONObject(raw)
+        require(x.getString("format")=="zalmoxis-research-v1")
+        val rows = x.getJSONArray("sources")
+        require(rows.length()<=100)
+        val validated = (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            val text = row.getString("text")
+            require(GeneralWebResearch.validUrl(row.getString("url")) && text.isNotBlank() &&
+                text.toByteArray().size <= MAX_INDEX_BYTES && ReachPersistence.hash(text)==row.getString("sha256"))
+            row
+        }
+        for (row in validated) {
+            importResearch(context,row.getString("title"),row.getString("url"),"imported:"+row.optString("adapter").take(80),
+                row.optLong("fetched",System.currentTimeMillis()).coerceIn(1L,System.currentTimeMillis()),row.getString("text"))
+        }
+        validated.size
+    }
+
+    suspend fun related(context: Context): List<ReachKnowledgeIndex.Edge> = withContext(Dispatchers.IO) {
+        val docs = list(context).asSequence().filter { it.searchable }.take(64).mapNotNull { source ->
+            readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(12000)) }
+        }.toList()
+        ReachKnowledgeIndex.graph(docs)
     }
 
     suspend fun delete(context: Context, source: KnowledgeSource): Boolean = withContext(Dispatchers.IO) {
@@ -271,7 +341,10 @@ internal object LocalKnowledgeVault {
             ?: return@withContext false
         val original = File(sources(context), receipt.optString("stored_name"))
         val sourceRemoved = !original.exists() || original.delete()
+        File(sources(context),source.id+".ocr.txt").delete()
         val receiptRemoved = !receiptFile.exists() || receiptFile.delete()
+        ReachKnowledgeHistory.invalidate(context)
+        ReachValidity.removeSource(context,source.id)
         sourceRemoved && receiptRemoved && !original.exists() && !receiptFile.exists()
     }
 
@@ -286,11 +359,16 @@ internal object LocalKnowledgeVault {
         }.getOrNull() ?: return null
         val sourceFile = File(sources(context), receipt.optString("stored_name"))
         if (!sourceFile.isFile) return null
+        val ocr = File(sources(context),source.id+".ocr.txt")
+        if (ocr.isFile) return runCatching { ocr.readText().take(64000) }.getOrNull()
         val ext = sourceFile.extension.lowercase()
         return runCatching {
             when (ext) {
+                "png", "jpg", "jpeg", "webp", "bmp" -> ""
                 "docx" -> DocumentIngestionPolicy.extractDocxText(sourceFile.readBytes())
                 "pdf" -> DocumentIngestionPolicy.extractPdfText(sourceFile.readBytes())
+                "pptx", "xlsx", "epub" -> com.zalmoxis.app.knowledge.OfficeDocumentParser.extractTextFromOfficeZip(source.name,sourceFile.readBytes())
+                "html", "htm" -> org.jsoup.Jsoup.parse(sourceFile.readText()).apply { select("script,style,nav,iframe").remove() }.text()
                 else -> sourceFile.readText(Charsets.UTF_8)
             }
         }.getOrNull()?.takeIf { it.isNotBlank() }
@@ -301,7 +379,7 @@ internal object LocalKnowledgeVault {
         return mime.startsWith("text/") ||
             mime == "application/pdf" ||
             mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf", "vtt", "srt")
+            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf", "vtt", "srt", "pptx", "xlsx", "epub", "html", "htm", "tsv", "jsonl")
     }
 }
 
@@ -319,6 +397,15 @@ internal fun KnowledgeWorkspace(
     var query by rememberSaveable { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     var matches by remember { mutableStateOf(emptyList<KnowledgeMatch>()) }
+    var correctionTarget by remember { mutableStateOf<ReachClaimIndex.Observation?>(null) }
+    var correctionFrom by remember { mutableStateOf("") }
+    var correctionUntil by remember { mutableStateOf("") }
+    var correctionNote by remember { mutableStateOf("") }
+    var correctionError by remember { mutableStateOf("") }
+    var correctionRevision by remember { mutableStateOf(0) }
+    var claimGroups by remember { mutableStateOf(emptyList<ReachClaimIndex.Group>()) }
+    var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
+    var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
 
     var activeSubTab by rememberSaveable { mutableStateOf("sources") }
@@ -340,6 +427,30 @@ internal fun KnowledgeWorkspace(
         matches = LocalKnowledgeVault.search(context, query)
     }
 
+    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
+
+    var embeddingInstalled by remember { mutableStateOf(ReachNeuralEmbedding.available(context)) }
+    val embeddingPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null) scope.launch {
+            try { ReachNeuralEmbedding.install(context,uri); embeddingInstalled=true; onStatus("Local neural embedding model validated and installed."); refresh() }
+            catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { onStatus("Incompatible embedding model; lexical retrieval remains available.") }
+        }
+    }
+    val collectionExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if(uri!=null) scope.launch {
+            try { onStatus("Exported "+LocalKnowledgeVault.exportResearch(context,uri)+" research sources.") }
+            catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { onStatus("Research collection export failed.") }
+        }
+    }
+    val collectionImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null) scope.launch {
+            try { onStatus("Imported "+LocalKnowledgeVault.importResearchCollection(context,uri)+" unverified research sources."); refresh() }
+            catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { onStatus("Invalid or incomplete research collection.") }
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             onBusyChange(true)
@@ -589,6 +700,71 @@ internal fun KnowledgeWorkspace(
                 else -> true
             }
         }
+        Row {
+            TextButton(enabled = !busy,onClick = { collectionExport.launch("zalmoxis-research.json") }) { Text("Export research") }
+            TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
+        }
+        Text(if(embeddingInstalled) "Optional neural retrieval model installed" else "Lexical retrieval active; optional local neural model not installed.")
+        Row {
+            TextButton(onClick={ embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
+            TextButton(enabled=embeddingInstalled,onClick={ ReachNeuralEmbedding.clear(context); embeddingInstalled=false; scope.launch { refresh() } }) { Text("Remove model") }
+        }
+        Text("Research records remain unverified; older source versions are retained.")
+        if (claimGroups.isNotEmpty()) {
+            Text("Consolidated observed statements (unverified): "+claimGroups.size)
+            claimGroups.sortedByDescending { it.observations.size+it.possibleConflicts.size }.take(12).forEach { group ->
+                Text(group.statement+" · "+group.observations.size+" source records")
+                group.possibleConflicts.take(2).forEach { Text("Possible conflict: "+it) }
+                Text("Observed "+java.util.Date(group.observations.first().observed)+"; observation time is not fact validity.")
+                group.observations.take(3).forEach { obs ->
+                    val history=remember(obs,correctionRevision) { ReachValidity.history(context,obs.sourceId,obs.statement) }
+                    Text("Source: "+(items.firstOrNull { it.id==obs.sourceId }?.name ?: obs.sourceId))
+                    history.forEach { rev ->
+                        Text("Review: "+rev.note+" · "+(rev.from?.let { java.util.Date(it).toString() } ?: "unspecified")+" to "+(rev.until?.let { java.util.Date(it).toString() } ?: "unspecified"),style=MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick={ correctionTarget=obs; correctionFrom=""; correctionUntil=""; correctionNote=""; correctionError="" }) { Text("Annotate or correct") }
+                }
+            }
+        }
+        correctionTarget?.let { target ->
+            AlertDialog(onDismissRequest={ correctionTarget=null },
+                title={ Text("Review observed statement") },
+                text={
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text(target.statement)
+                        Text("Dates and notes are user annotations, not automatically verified facts.")
+                        OutlinedTextField(value=correctionFrom,onValueChange={ correctionFrom=it.take(10) },label={ Text("Valid from YYYY-MM-DD (optional)") })
+                        OutlinedTextField(value=correctionUntil,onValueChange={ correctionUntil=it.take(10) },label={ Text("Valid through YYYY-MM-DD (optional)") })
+                        OutlinedTextField(value=correctionNote,onValueChange={ correctionNote=it.take(500) },label={ Text("Correction or review note") })
+                        if(correctionError.isNotBlank()) Text(correctionError,color=MaterialTheme.colorScheme.error)
+                    }
+                },
+                confirmButton={
+                    TextButton(onClick={
+                        try {
+                            val from=ReachValidity.parseDate(correctionFrom)
+                            val until=ReachValidity.parseDate(correctionUntil)?.plus(86399999L)
+                            ReachValidity.append(context,target.sourceId,target.statement,from,until,correctionNote.trim())
+                            correctionRevision++; correctionTarget=null
+                        } catch(_: Exception) { correctionError="Check dates, note and source availability." }
+                    }) { Text("Save revision") }
+                },
+                dismissButton={ TextButton(onClick={ correctionTarget=null }) { Text("Cancel") } })
+        }
+        if (mentions.isNotEmpty()) {
+            Text("Entity mentions (unverified): "+mentions.map { it.label }.distinct().size)
+            mentions.groupBy { it.label }.entries.sortedByDescending { it.value.map { m -> m.sourceId }.distinct().size }.take(6).forEach { (label,refs) ->
+                Text(label+" · "+refs.map { it.sourceId }.distinct().size+" source records")
+            }
+        }
+        if (sourceEdges.isNotEmpty()) {
+            Text("Related sources (shared vocabulary): "+sourceEdges.size)
+            sourceEdges.take(5).forEach { edge ->
+                val from = items.firstOrNull { it.id==edge.sourceId }?.name.orEmpty()
+                val to = items.firstOrNull { it.id==edge.targetId }?.name.orEmpty()
+                Text(from+" ↔ "+to+" · "+edge.sharedTerms.joinToString(", "))
+            }
+        }
         val filteredItems = items.filter { matchesCategory(it.name, it.mimeType) }
         val filteredMatches = matches.filter { matchesCategory(it.source.name, it.source.mimeType) }
         if (query.isNotBlank()) {
@@ -654,6 +830,13 @@ internal fun KnowledgeWorkspace(
                         }
                     }
                     if (source.originUrl != null) {
+                        val versions = ReachKnowledgeIndex.versions(items,source.originUrl)
+                        if (versions.size > 1) {
+                            Text("Source history: "+versions.size+" versions; captured dates are not fact-validity dates.")
+                            TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.select(context,source); scope.launch { refresh(); onStatus("Selected this source version for retrieval.") } }) { Text("Use this version") }
+                            TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.reset(context,source.originUrl); scope.launch { refresh(); onStatus("Restored latest captured version.") } }) { Text("Use latest version") }
+                        }
+                        if (ReachKnowledgeIndex.stale(source,System.currentTimeMillis())) Text("Source may be stale; review before relying on it.")
                         Text(
                             "Online source: ${source.originUrl}",
                             style = MaterialTheme.typography.bodySmall,

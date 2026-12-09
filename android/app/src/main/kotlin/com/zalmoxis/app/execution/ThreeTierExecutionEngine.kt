@@ -25,6 +25,7 @@ object FunctionGemmaToolParser {
     private val CALL_REGEX = Regex("""call:(\w+)\s*(\{[^}]*\})""")
 
     val defaultTools: List<RegisteredTool> = listOf(
+        RegisteredTool(name = "search_web", tier = AutonomyTier.ASSIST, requiredParams = listOf("query"), description = "Public web research; requires user-authorized query."),
         RegisteredTool(
             name = "search_memory",
             tier = AutonomyTier.ASSIST,
