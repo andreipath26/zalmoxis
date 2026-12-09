@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   sbom-and-ledgers:
     runs-on: ubuntu-latest
@@ -13,16 +16,79 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
       - name: Validate roadmap and execution ledgers
         run: |
           node scripts/validate-roadmap-ledger.mjs
           node scripts/validate-execution-ledger.mjs
-      - name: Run Python memory & benchmark suites
+          python3 scripts/zalmoxis_evidence_gate.py --json
+
+      - name: Run all Python suites and recall benchmark
         run: |
-          python3 -m unittest discover -s core/memory/tests -p "test_*.py"
+          export PYTHONPATH="$PWD:$PWD/server/src:$PWD/core/memory/src:$PWD/core/brain/src:$PWD/core/ingestion/src:$PWD/core/permissions/src:$PWD/core/proactivity/src:$PWD/desktop/src"
+          for suite in core/audit/tests core/brain/tests core/ingestion/tests core/memory/tests core/permissions/tests core/proactivity/tests core/research/tests server/tests desktop/tests ota/tests tests; do
+            echo "=== Python suite: $suite ==="
+            python3 -m unittest discover -s "$suite" -p "test_*.py"
+          done
           python3 -m unittest tests/benchmark_recall.py
-      - name: Generate reproducible CycloneDX-style dependency manifest
+
+      - name: Run Node/TypeScript bridge, PWA, and clipper test suites
+        run: |
+          npm --prefix bridge/auth-server install --no-audit --no-fund
+          npm --prefix bridge/auth-server run typecheck
+          npm --prefix bridge/mcp-server install --no-audit --no-fund
+          npm --prefix bridge/mcp-server run typecheck
+          npm --prefix bridge/mcp-server test
+          node --test pwa/tests/*.test.mjs clipper/tests/*.test.mjs
+
+      - name: Generate CycloneDX 1.5 SBOM from Android Gradle and npm manifests
         run: |
           mkdir -p build/sbom
-          python3 -c "import json, pathlib; p=pathlib.Path('android/app/build.gradle.kts').read_text(); pathlib.Path('build/sbom/zalmoxis-sbom.json').write_text(json.dumps({'bomFormat':'CycloneDX','specVersion':'1.5','source':'android/app/build.gradle.kts','lines':len(p.splitlines())}, indent=2))"
-          cat build/sbom/zalmoxis-sbom.json
+          python3 - <<'PY'
+          import json, pathlib, re
+
+          gradle_text = pathlib.Path("android/app/build.gradle.kts").read_text(encoding="utf-8")
+          components = []
+          for cfg, group, name, ver in re.findall(
+              r'(\w*[Ii]mplementation)\("([^":]+):([^":]+):([^"]+)"\)', gradle_text
+          ):
+              components.append({
+                  "type": "library",
+                  "scope": cfg,
+                  "group": group,
+                  "name": name,
+                  "version": ver,
+                  "purl": f"pkg:maven/{group}/{name}@{ver}",
+              })
+
+          for pkg_path in ("bridge/auth-server/package.json", "bridge/mcp-server/package.json"):
+              data = json.loads(pathlib.Path(pkg_path).read_text(encoding="utf-8"))
+              for dep_block in ("dependencies", "devDependencies"):
+                  for name, ver in (data.get(dep_block) or {}).items():
+                      clean_ver = ver.lstrip("^~")
+                      components.append({
+                          "type": "library",
+                          "scope": f"{data['name']}:{dep_block}",
+                          "name": name,
+                          "version": clean_ver,
+                          "purl": f"pkg:npm/{name}@{clean_ver}",
+                      })
+
+          sbom = {
+              "bomFormat": "CycloneDX",
+              "specVersion": "1.5",
+              "version": 1,
+              "metadata": {"component": {"type": "application", "name": "zalmoxis"}},
+              "components": components,
+          }
+          out_path = pathlib.Path("build/sbom/zalmoxis-sbom.json")
+          out_path.write_text(json.dumps(sbom, indent=2), encoding="utf-8")
+          print(f"Generated SBOM with {len(components)} components")
+          PY
+
+      - name: Upload CycloneDX SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zalmoxis-sbom
+          path: build/sbom/zalmoxis-sbom.json
+          if-no-files-found: error

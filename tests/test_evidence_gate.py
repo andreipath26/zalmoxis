@@ -1,11 +1,13 @@
-"""Regression tests for the structural evidence gate."""
+"""Regression and mutation tests for the structural & digest-pinned evidence gate."""
 import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("gate", Path(__file__).resolve().parents[1] / "scripts/zalmoxis_evidence_gate.py")
+spec = importlib.util.spec_from_file_location(
+    "gate", Path(__file__).resolve().parents[1] / "scripts/zalmoxis_evidence_gate.py"
+)
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 
@@ -21,9 +23,22 @@ class EvidenceGateTest(unittest.TestCase):
         (self.root / "PROJECT-STATE.md").touch()
         self.write("baseline-lock.json", {"groups": [{"items": [{"id": "a"}, {"id": "b"}]}]})
         self.rows = [{"id": "a", "status": "verified"}, {"id": "b", "status": "partial"}]
-        self.ledger = {"rows": self.rows, "totalRows": 2, "summary": {"verified": 1, "partial": 1, "notStarted": 0, "externallyBlocked": 0}}
+        self.ledger = {
+            "rows": self.rows,
+            "totalRows": 2,
+            "summary": {"verified": 1, "partial": 1, "notStarted": 0, "externallyBlocked": 0},
+        }
         self.write("execution-ledger.json", self.ledger)
-        self.addenda = {"rows": [{"id": "ADD-001", "section": "Roadmap / UX", "requirement": "Verify first use", "status": "unverified"}]}
+        self.addenda = {
+            "rows": [
+                {
+                    "id": "ADD-001",
+                    "section": "Roadmap / UX",
+                    "requirement": "Verify first use",
+                    "status": "unverified",
+                }
+            ]
+        }
         self.write("addendum-ledger.json", self.addenda)
 
     def write(self, name, value):
@@ -78,6 +93,70 @@ class EvidenceGateTest(unittest.TestCase):
         self.addenda["rows"][0]["status"] = "verified"
         self.write("addendum-ledger.json", self.addenda)
         self.assertFalse(gate.run_evidence_gate(self.root)["passed"])
+
+    def test_verified_addendum_with_real_files_and_fresh_digest_passes(self):
+        (self.root / "src_ux.kt").write_text("class FirstRun", encoding="utf-8")
+        (self.root / "test_ux.kt").write_text("class FirstRunTest", encoding="utf-8")
+        digest = gate.compute_evidence_digest(self.root, ["src_ux.kt"], ["test_ux.kt"])
+        self.addenda["rows"][0].update(
+            status="verified",
+            sourceFiles=["src_ux.kt"],
+            requiredTests=["test_ux.kt"],
+            evidenceDigest=digest,
+        )
+        self.write("addendum-ledger.json", self.addenda)
+        report = gate.run_evidence_gate(self.root)
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["unchecked_addenda"], 0)
+        self.assertEqual(report["verified_addenda_with_stale_or_missing_evidence"], [])
+
+    def test_mutating_source_file_invalidates_execution_evidence_digest(self):
+        (self.root / "source.kt").write_text("v1", encoding="utf-8")
+        (self.root / "test.py").write_text("t1", encoding="utf-8")
+        digest = gate.compute_evidence_digest(self.root, ["source.kt"], ["test.py"])
+        self.rows[0].update(
+            sourceFiles=["source.kt"],
+            requiredTests=["test.py"],
+            evidenceDigest=digest,
+        )
+        self.write("execution-ledger.json", self.ledger)
+        self.assertTrue(gate.run_evidence_gate(self.root)["passed"])
+
+        (self.root / "source.kt").write_text("v2-mutated", encoding="utf-8")
+        mutated = gate.run_evidence_gate(self.root)
+        self.assertFalse(mutated["passed"])
+        self.assertEqual(mutated["verified_with_stale_digest"], ["a"])
+
+    def test_mutating_source_file_invalidates_addendum_evidence_digest(self):
+        (self.root / "src_ux.kt").write_text("v1", encoding="utf-8")
+        (self.root / "test_ux.kt").write_text("t1", encoding="utf-8")
+        digest = gate.compute_evidence_digest(self.root, ["src_ux.kt"], ["test_ux.kt"])
+        self.addenda["rows"][0].update(
+            status="verified",
+            sourceFiles=["src_ux.kt"],
+            requiredTests=["test_ux.kt"],
+            evidenceDigest=digest,
+        )
+        self.write("addendum-ledger.json", self.addenda)
+        self.assertTrue(gate.run_evidence_gate(self.root)["passed"])
+
+        (self.root / "src_ux.kt").write_text("v2-mutated", encoding="utf-8")
+        mutated = gate.run_evidence_gate(self.root)
+        self.assertFalse(mutated["passed"])
+        self.assertEqual(mutated["verified_addenda_with_stale_or_missing_evidence"], ["ADD-001"])
+
+    def test_verified_addendum_missing_digest_fails_gate(self):
+        (self.root / "src_ux.kt").write_text("v1", encoding="utf-8")
+        (self.root / "test_ux.kt").write_text("t1", encoding="utf-8")
+        self.addenda["rows"][0].update(
+            status="verified",
+            sourceFiles=["src_ux.kt"],
+            requiredTests=["test_ux.kt"],
+        )
+        self.write("addendum-ledger.json", self.addenda)
+        report = gate.run_evidence_gate(self.root)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["verified_addenda_with_stale_or_missing_evidence"], ["ADD-001"])
 
 
 if __name__ == "__main__":
