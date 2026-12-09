@@ -32,6 +32,8 @@ fun KnowledgePagesWiki(
     onConceptSelected: (KnowledgeConcept) -> Unit,
     onConsolidateRequested: (KnowledgeConcept, String) -> Unit,
     modifier: Modifier = Modifier,
+    sourceNamesBySha: Map<String, String> = emptyMap(),
+    onSourceSelected: (String) -> Unit = {},
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedConcept by remember { mutableStateOf<KnowledgeConcept?>(null) }
@@ -101,7 +103,15 @@ fun KnowledgePagesWiki(
 
                     Text("Linked Source Hashes:", style = MaterialTheme.typography.labelSmall)
                     concept.linkedSourceSha256s.forEach { sha ->
-                        Text("• $sha", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        val sourceName = sourceNamesBySha[sha]
+                        if (sourceName != null) {
+                            Button(onClick = { onSourceSelected(sha) }) {
+                                Text("$sourceName · $sha", style = MaterialTheme.typography.bodySmall)
+                            }
+                        } else {
+                            Text("Source no longer in library · $sha", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
 
                     OutlinedTextField(
