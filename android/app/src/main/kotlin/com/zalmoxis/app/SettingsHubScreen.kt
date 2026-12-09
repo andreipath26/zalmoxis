@@ -102,7 +102,7 @@ internal fun SettingsHubScreen(
             "voice" -> VoiceSettingsScreen(onVoiceSettingsChanged)
             "memory" -> NavigationSettings("Knowledge", "Review saved facts, source details, documents, and corrections in the Knowledge library.", "Open Knowledge", onKnowledge)
             "research" -> ResearchSettings(onResearch)
-            "autonomy" -> AutonomySettings(memoryCore,onDiagnostics)
+            "autonomy" -> AutonomySettings(memoryCore,onDiagnostics,onWorkspace)
             "connections" -> NavigationSettings("Connections", "A configured provider is not necessarily authenticated or available. Review live connection status and pairing in the Connections workspace.", "Open connections", onConnections)
             "privacy" -> PrivacySettings()
             "storage" -> StorageSettings()
@@ -193,7 +193,7 @@ internal fun SettingsHubScreen(
     Button(onClick=onResearch){Text("Open Research")}
 }
 
-@Composable private fun AutonomySettings(memoryCore:LocalMemoryCore?,onDiagnostics:()->Unit) {
+@Composable private fun AutonomySettings(memoryCore:LocalMemoryCore?,onDiagnostics:()->Unit,onWorkspace:()->Unit) {
     var summary by remember{mutableStateOf("Loading current safety state…")}
     LaunchedEffect(memoryCore){summary=if(memoryCore==null)"Open Safety & Audit to inspect current permissions and approval controls." else runCatching{
         val state=memoryCore.getAutonomySettings()
@@ -203,6 +203,7 @@ internal fun SettingsHubScreen(
     Text("Consequential actions remain subject to existing approval and authorization rules.")
     com.zalmoxis.app.proactive.BackgroundAssistanceSettings()
     Button(onClick=onDiagnostics){Text("Open Safety & Audit controls")}
+    OutlinedButton(onClick=onWorkspace){Text("Open automations in Workspace")}
 }
 
 @Composable private fun PrivacySettings() {
