@@ -32,9 +32,10 @@
       "id": "ADD-002",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Translate requirements into executable contracts, invariants and acceptance criteria; use bounded model checking where appropriate and report its limits.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -53,15 +54,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-003",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Implement mutation and adversarial tests, cross-component integration verification and independent review with explicit findings and remediation.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -76,15 +86,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-004",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Maintain an authenticated evidence ledger bound to source/dependency/configuration hashes and CI run artifacts; invalidate stale results and distinguish unchecked, failed, stale and verified evidence.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -99,15 +118,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-005",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Enforce non-bypassable CI completion gates for required evidence; sandbox verification commands, protect against fabricated results, and record exceptions explicitly without silently marking work complete.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -122,15 +150,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-006",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Use isolated parallel workstreams, incremental verification/caching, resource-aware local reviewers where suitable, and reproducible release reports. Evaluate SMT/TLA+ only where justified.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -144,7 +181,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-007",
@@ -175,9 +220,10 @@
       "id": "ADD-008",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P0 URGENT — 100x Engineer verification and completion discipline",
       "requirement": "Acceptance: demonstrate that intentional defects and stale/missing evidence block completion, independent findings are resolved, and all existing project acceptance gates pass. Record exact commit, environment, test results and limitations; no unsupported readiness claims.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -192,7 +238,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-009",
@@ -300,9 +354,10 @@
       "id": "ADD-013",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / P1 — PentAGI architectural reference and evaluation",
       "requirement": "Apply the existing 100x Engineer evidence discipline: source-bound test evidence, independent review, negative tests, stale-evidence invalidation and existing release gates. No unsupported readiness claims.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -317,7 +372,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-014",
@@ -373,9 +436,10 @@
       "id": "ADD-016",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Store the responsible person, counterparty, task, due date/time and timezone when known, source connector and source identifier, evidence excerpt, observed timestamp, confidence, confirmation state, status, dependencies, next proposed action, and action authorization.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -390,15 +454,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-017",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Preserve the distinction between an explicit statement, a model inference, and a user-confirmed correction. Never silently convert an inferred date, owner, or obligation into a fact.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -417,15 +490,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-018",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Link each record to its source and related customer, project, conversation, document, calendar event, or prior commitment. Provide a direct path to inspect the supporting evidence.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -440,15 +522,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-019",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Support correction, rejection, merge, duplicate handling, conflict quarantine, historical marking, export, and verified deletion through the existing Phase 0 memory contract.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -462,7 +553,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-020",
@@ -493,9 +592,10 @@
       "id": "ADD-021",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Keep retrieval and follow-through distinct: answer “what did we agree?” with source evidence, and separately identify what remains open and what would close it.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -510,15 +610,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-022",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Complete, source-backed commitment loop",
       "requirement": "Verify the workflow across sessions, after app restart, offline, after correction, after source deletion, and after permission revocation.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -537,15 +646,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-023",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Add a concise daily brief for the Android task dashboard: the few commitments most likely to slip, who is waiting, relevant deadline, evidence, reason for priority, and suggested next action.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -560,15 +678,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-024",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Show what can wait as well as what needs attention. Distinguish urgency from importance and identify when the evidence is weak or conflicting.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -583,7 +710,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-025",
@@ -614,9 +749,10 @@
       "id": "ADD-026",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Add quiet hours, notification budgets, timezone handling, relevance thresholds, and explicit controls for proactive notifications. Respect Phase 3 battery and relevance budgets.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -630,15 +766,24 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-027",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Detect overdue, at-risk, blocked, unanswered, and waiting-on-someone-else commitments; recommend a nudge with its reason and evidence. Do not repeatedly notify after dismissal or completion.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -653,15 +798,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-028",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Daily brief, prioritization, and proactive control",
       "requirement": "Support user-configured recurring reminders only after the user sees the schedule, recipient, message, expiration, and cancellation path.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -675,15 +829,24 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-029",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Permissioned drafts and action closure",
       "requirement": "Implement explicit action modes using Zamolxis's existing Assist / Act / Delegate posture model. Show the effective mode per skill, connector, destination, and action; a global posture must not silently expand a tool's access.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -698,7 +861,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-030",
@@ -854,9 +1025,10 @@
       "id": "ADD-036",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
       "requirement": "Make Android share-in the first external capture path: accept user-selected text, links, messages, PDFs, images, and supported document types without asking for broad device access.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -875,15 +1047,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-037",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
       "requirement": "Support deliberate voice-note capture with clear microphone state, foreground/consent boundary, stop control, transcription status, and a review step for uncertain extraction.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -902,15 +1083,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-038",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P0 — Low-friction capture and context",
       "requirement": "Preserve source, timestamp, and media/document reference through transcription, OCR, extraction, and memory creation.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -924,7 +1114,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-039",
@@ -1009,9 +1207,10 @@
       "id": "ADD-042",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Provide post-meeting minutes or a concise recap, decisions, owners, action items, deadlines, and follow-up drafts, each linked to transcript or note evidence.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -1026,15 +1225,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-043",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Do not join or record calls as a bot by default. Prefer user-provided notes/transcripts and explicit, visible opt-in recording only if separately approved and lawful.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1048,15 +1256,24 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-044",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Meeting and conversation lifecycle",
       "requirement": "Mark ambiguity in speakers, owners, deadlines, and decisions for user review instead of asserting them.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1070,7 +1287,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-045",
@@ -1151,9 +1376,10 @@
       "id": "ADD-048",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Context-aware writing and reusable skills/templates",
       "requirement": "Let users define and inspect tone preferences, business profile, customers, suppliers, services, and prioritization preferences. Keep these records editable, provenance-backed, scoped, and deletable.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1172,7 +1398,15 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-049",
@@ -1203,9 +1437,10 @@
       "id": "ADD-050",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Context-aware writing and reusable skills/templates",
       "requirement": "Treat family and personal templates (shared calendar, school dates, holidays, renewals, birthdays) as a later opt-in pack only if discovery validates them and identity boundaries can be enforced.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1224,15 +1459,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-051",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Design a connector contract for scoped read access, optional write actions, source identity, incremental sync, stale data, rate limits, retries, audit, disconnect, token deletion, and data deletion.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1246,7 +1490,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-052",
@@ -1277,9 +1529,10 @@
       "id": "ADD-053",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Scope access to selected accounts, calendars, mailboxes or labels, spaces, folders, and channels wherever the provider permits it. Display permissions in human language and explain the purpose before authorization.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1293,7 +1546,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-054",
@@ -1324,9 +1585,10 @@
       "id": "ADD-055",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Small, governed connector set; expand only from evidence",
       "requirement": "Keep the core workflow useful offline and without cloud credentials. Cloud providers or remote services must be optional, disclosed, and subject to existing provider routing, privacy, and egress policy.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1345,7 +1607,15 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-056",
@@ -1376,9 +1646,10 @@
       "id": "ADD-057",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Create a compact, user-controlled profile for people/organizations, roles, active projects, services/products, preferences, writing style, recurring processes, and decision history when these are supported by authorized sources.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1397,15 +1668,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-058",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Track temporal validity, source, confidence, last confirmed time, and the identity/client/project scope for every profile fact.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1424,15 +1704,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-059",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Provide “why does Zamolxis believe this?” and “where did this come from?” inspection, plus correction and forget controls.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1446,15 +1735,24 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-060",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Prevent memory from one client, user, workspace, or posture from leaking into another. Do not use shared memories or customer data to train or improve a model without separate, informed authorization.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1473,15 +1771,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-061",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P1 — Business and project working memory",
       "requirement": "Reuse existing Phase 0/5 memory architecture; do not create a second business-memory store or weaken canonical identity, provenance, validity, deletion, or rollback requirements.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1495,7 +1802,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-062",
@@ -1525,9 +1840,10 @@
       "id": "ADD-063",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Further delivery channels and recurring delegation",
       "requirement": "Add recurring delegated workflows only with clear schedule, scope, destinations, spending/action limits where relevant, expiry, notifications, cancellation, and a recovery path.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -1542,7 +1858,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-064",
@@ -1626,9 +1950,10 @@
       "id": "ADD-067",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / P2 — Team and administrative controls, only after demand",
       "requirement": "If validated, provide per-person and per-client permissions, selected-source access, audit and export, member removal, access revocation, retention policy, and tenant-isolation evidence.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -1643,7 +1968,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-068",
@@ -1773,9 +2106,10 @@
       "id": "ADD-073",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06) / Research and adoption decisions",
       "requirement": "Do not claim feature parity, production readiness, independent security validation, or performance equivalence without reproducible evidence.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -1790,15 +2124,24 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-074",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Define a no-account, no-API-key first-run path with a working local-first default and no required visit to Settings.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1817,15 +2160,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-075",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Resolve the current model-selection barrier. Provide a usable initial path through either a suitably small, licensed default model or a device-aware, one-action recommended model setup. Do not ask a new user to choose runtime, model family, quantization, threads, context length, or provider. If model acquisition is still in progress, provide useful deterministic/local functions and clear progress, cancellation, retry, and storage requirements.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1844,15 +2196,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-076",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Detect device capability and storage, select the safest compatible defaults automatically, and keep model/backend controls under an optional Advanced area.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1871,7 +2232,15 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-077",
@@ -1902,9 +2271,10 @@
       "id": "ADD-078",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Provide a short first-use path that lets the user ask a question, share a document/message, or capture a deliberate voice note and see one useful result without connecting a provider or tuning preferences.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1923,15 +2293,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-079",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — First-run flow and useful default",
       "requirement": "Offer optional sample content or a guided example only when clearly labeled as synthetic/demo content; never mix example data with the user's real memory.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1945,7 +2324,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-080",
@@ -1976,9 +2363,10 @@
       "id": "ADD-081",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "Show the user's next useful step, open commitments, deadlines, waiting items, and items that can wait, with source, evidence, reason, confidence and a safe next action when available.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -1993,7 +2381,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-082",
@@ -2074,9 +2470,10 @@
       "id": "ADD-085",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Task-first home and navigation",
       "requirement": "Keep local/offline/model status visible but secondary. Do not make runtime diagnostics the primary experience for ordinary users.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2095,15 +2492,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-086",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Use sensible defaults for language, voice, response length, local model, privacy, notifications, and autonomy. Explain or offer customization when the user's task requires it or after the first useful result.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2122,15 +2528,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-087",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Separate everyday controls from advanced configuration. Users who want to tune models, providers, prompts, personas, connectors, proactive behavior, and workflows can do so without making these choices mandatory.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2149,15 +2564,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-088",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Do not run a long onboarding questionnaire. Learn optional preferences from user corrections and ask concise, contextual questions only when needed.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2176,7 +2600,15 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-089",
@@ -2207,9 +2639,10 @@
       "id": "ADD-090",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P0 — Progressive disclosure and safe customization",
       "requirement": "Make offline, missing-model, denied-permission, unsupported-device, low-storage, and provider-unavailable states explain what still works and offer a next step rather than a dead end.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2228,15 +2661,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-091",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Use one consistent visual hierarchy for Today cards, source/evidence, suggested action, approval, status, and dismissal. Avoid presenting every capability as an equal-weight dashboard tile.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -2251,7 +2693,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-092",
@@ -2306,9 +2756,10 @@
       "id": "ADD-094",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Make voice a natural continuation of Chat: one clear microphone action, visible listening state, transcription/caption controls, interrupt/stop, and no hidden background listening.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2327,15 +2778,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-095",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Product UX direction — Zero-setup by default (2026-12-06) / P1 — Polished, accessible everyday interactions",
       "requirement": "Ensure quick actions create real outcomes. A card or button must not imply a feature is operational when its backend is a stub or simulated behavior.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2349,7 +2809,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-096",
@@ -2518,9 +2986,10 @@
       "id": "ADD-102",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Close the loop on user commitments",
       "requirement": "Preserve the source and extraction evidence for every commitment. Distinguish user-confirmed facts from inferred suggestions and unresolved ambiguity.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -2535,7 +3004,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-103",
@@ -2566,9 +3043,10 @@
       "id": "ADD-104",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Close the loop on user commitments",
       "requirement": "Detect stale, changed, or conflicting commitments conservatively; show the supporting evidence and propose a next step instead of silently rewriting history.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -2583,7 +3061,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-105",
@@ -2664,9 +3150,10 @@
       "id": "ADD-108",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make proactive help calm and explainable",
       "requirement": "Avoid fabricating urgency or commitments when evidence is weak; mark uncertainty and ask a short question only when it changes the recommended action.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "scripts/zalmoxis_evidence_gate.py",
@@ -2681,7 +3168,15 @@
       ],
       "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 7fbf795bfe7a (tests/test_evidence_gate.py, android/app/src/test/kotlin/com/zalmoxis/app/AirRuntimeOrchestratorTest.kt)."
+        ],
+        "evidenceDigest": "7fbf795bfe7a156e6f7103396c8d698bcfdd9300f9827833b098aaa0ac0f99ab",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-109",
@@ -2737,9 +3232,10 @@
       "id": "ADD-111",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Make every consequential action reviewable",
       "requirement": "Provide cancel/stop controls, an activity history, and undo or a clearly explained compensating action wherever technically possible.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2753,7 +3249,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-112",
@@ -2784,9 +3288,10 @@
       "id": "ADD-113",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Treat voice, chat, sharing, and files as one task flow",
       "requirement": "Allow users to start a task by typing, speaking, or sharing text/files into Zamolxis, then continue it in another supported input mode without losing context or provenance.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2800,15 +3305,24 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-114",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Treat voice, chat, sharing, and files as one task flow",
       "requirement": "Make listening, transcription, interruption, stop, and resume states obvious. Never use hidden background listening.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2822,7 +3336,15 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-115",
@@ -2853,9 +3375,10 @@
       "id": "ADD-116",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Personalize transparently",
       "requirement": "Let users inspect, edit, correct, and delete remembered facts and preferences, and see which source supports them.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2874,15 +3397,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-117",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Personalize transparently",
       "requirement": "Offer to remember a stable preference after a repeated correction; do not silently turn uncertain inferences into durable instructions.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2901,15 +3433,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-118",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P1 — Personalize transparently",
       "requirement": "Make personalization optional and reversible, with no persona or setup questionnaire required before the first useful task.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2923,15 +3464,24 @@
       ],
       "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        ],
+        "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-119",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P2 — Keep device adaptation and integrations out of the user's way",
       "requirement": "Automatically select a compatible local model and resource settings based on device capability, storage, and thermal/resource constraints; explain any required download or limitation in user language.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2950,15 +3500,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-120",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P2 — Keep device adaptation and integrations out of the user's way",
       "requirement": "Degrade gracefully when a model, network, permission, or connector is unavailable. State what remains available and let the user retry, cancel, or continue with supported local functions.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2977,15 +3536,24 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-121",
       "section": "Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate / Additional UX differentiation requirements — Ready-to-use by default / P2 — Keep device adaptation and integrations out of the user's way",
       "requirement": "Prioritize Android share-in and local documents before broad connector expansion. Add connectors only when research shows a high-value user workflow; make connection optional and explain data scope before authorization.",
-      "status": "verified",
+      "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt).",
+        "Prior evidence retained; referenced files changed. Revalidation required."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3004,7 +3572,15 @@
       ],
       "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
       "lastReviewed": "2026-12-09",
-      "blockers": []
+      "blockers": [],
+      "licenseEnforcementReviewHistory": {
+        "status": "verified",
+        "evidence": [
+          "Verified against source & test suite digest 93c7e85b3f99 (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        ],
+        "evidenceDigest": "93c7e85b3f9935b404a129c00ac9866308e487e96a0db89c2b6ec38105c11183",
+        "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
+      }
     },
     {
       "id": "ADD-122",
@@ -3136,8 +3712,8 @@
   ],
   "generatedAt": "2026-12-09T15:10:00Z",
   "summary": {
-    "verified": 101,
-    "partial": 12,
+    "verified": 37,
+    "partial": 76,
     "externallyBlocked": 13,
     "unverified": 0
   }
