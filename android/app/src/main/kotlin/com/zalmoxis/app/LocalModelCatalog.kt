@@ -231,6 +231,8 @@ object LocalModelCatalog {
         val json = JSONObject(receiptFile(file).readText())
         val digest = json.optString("sha256")
         require(digest.matches(Regex("[a-fA-F0-9]{64}")))
+        // A receipt for a different-length file (truncated, appended or swapped) is invalid.
+        require(json.optLong("file_size_bytes", -1L) == file.length())
         LocalModel(
             name = file.name,
             file = file,

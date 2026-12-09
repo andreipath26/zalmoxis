@@ -21,14 +21,17 @@ object NativeRuntimeBridge {
         supportedAbis: List<String> = listOf("arm64-v8a"),
         nativeLibraryDirFiles: Set<String> = emptySet(),
         libraryName: String = "libllama.so",
+        /** Result of an actual JNI initialization + model-free self-test; never inferred from file presence. */
+        runtimeInitialized: Boolean = false,
     ): NativeRuntimeDiagnostic {
         val hasArm64 = supportedAbis.any { it.equals("arm64-v8a", ignoreCase = true) }
         val found = nativeLibraryDirFiles.contains(libraryName)
-        val ready = hasArm64 && found
+        val ready = hasArm64 && found && runtimeInitialized
         val msg = when {
-            !hasArm64 -> "Fail-closed: device ABI $supportedAbis lacks arm64-v8a for $libraryName."
-            !found -> "Fail-closed: $libraryName not bundled in nativeLibraryDir (NDK build required)."
-            else -> "Ready: $libraryName detected for arm64-v8a."
+            !hasArm64 -> "Unavailable: device ABI $supportedAbis lacks arm64-v8a for $libraryName."
+            !found -> "Unavailable: $libraryName is not bundled in this build (llama.cpp NDK/JNI integration pending). LiteRT-LM remains the active runtime."
+            !runtimeInitialized -> "Not verified: $libraryName is present but JNI initialization has not succeeded. LiteRT-LM remains the active runtime."
+            else -> "Ready: $libraryName initialized for arm64-v8a."
         }
         return NativeRuntimeDiagnostic(
             supportedAbis = supportedAbis,
@@ -49,11 +52,12 @@ object GpuDelegatePolicy {
         hasVulkan: Boolean,
         batteryPercent: Int,
         thermalSevere: Boolean,
+        /** True only after the QNN HTP backend actually initialized; a Qualcomm SoC name is not evidence. */
+        qnnBackendVerified: Boolean = false,
     ): InferenceDelegate {
         if (thermalSevere || batteryPercent < 15) return InferenceDelegate.CPU_NEON
-        if (socVendor.contains("qualcomm", ignoreCase = true) || socVendor.contains("snapdragon", ignoreCase = true)) {
-            return InferenceDelegate.QNN_NPU
-        }
+        val qualcomm = socVendor.contains("qualcomm", ignoreCase = true) || socVendor.contains("snapdragon", ignoreCase = true)
+        if (qualcomm && qnnBackendVerified) return InferenceDelegate.QNN_NPU
         if (hasVulkan) return InferenceDelegate.VULKAN_GPU
         return InferenceDelegate.CPU_NEON
     }

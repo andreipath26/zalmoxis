@@ -221,7 +221,7 @@ private fun ZalmoxisHome(
     var pendingToolProposal by remember { mutableStateOf<com.zalmoxis.app.execution.ProposedToolAction?>(null) }
     var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var selectedTab by rememberSaveable { mutableStateOf(HomeTab.CHAT) }
+    var selectedTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
     val deviceSnapshot = remember(selectedTab, busy) {
         runCatching { DeviceQualificationInspector.capture(context) }.getOrElse {
             DeviceSnapshot(0.0, 0L, false, null, false, false, ThermalTier.NOMINAL)
@@ -235,12 +235,12 @@ private fun ZalmoxisHome(
     // this handler Android finishes the Activity even when another tab is visible.
     BackHandler(enabled = true) {
         selectedTab = when (selectedTab) {
-            HomeTab.CHAT -> {
+            HomeTab.TODAY -> {
                 confirmExit = true
-                HomeTab.CHAT
+                HomeTab.TODAY
             }
             HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE -> HomeTab.WORKSPACE
-            else -> HomeTab.CHAT
+            else -> HomeTab.TODAY
         }
     }
     var researchTopic by rememberSaveable { mutableStateOf("") }
@@ -1056,7 +1056,7 @@ private fun ZalmoxisHome(
             style = MaterialTheme.typography.bodySmall,
         )
         val provisioningStatus = remember(models) {
-            ModelProvisioningManager.inspectStatus(models.map { it.name }.toSet())
+            ModelProvisioningManager.inspectStatus(models)
         }
         Surface(
             modifier = Modifier.fillMaxWidth(),

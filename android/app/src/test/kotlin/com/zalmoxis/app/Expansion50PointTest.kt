@@ -13,11 +13,20 @@ class Expansion50PointTest {
     fun batch1_onDeviceAiAndVoice() {
         val diagMissing = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), emptySet())
         assertFalse(diagMissing.readyForInference)
-        val diagReady = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libllama.so"))
+        // File presence alone is not evidence of a working runtime.
+        val diagPresentOnly = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libllama.so"))
+        assertFalse(diagPresentOnly.readyForInference)
+        assertTrue(diagPresentOnly.diagnosticMessage.startsWith("Not verified"))
+        val diagWrongAbi = NativeRuntimeBridge.inspect(listOf("x86_64"), setOf("libllama.so"), runtimeInitialized = true)
+        assertFalse(diagWrongAbi.readyForInference)
+        val diagReady = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libllama.so"), runtimeInitialized = true)
         assertTrue(diagReady.readyForInference)
 
-        assertEquals(InferenceDelegate.QNN_NPU, GpuDelegatePolicy.selectDelegate("Qualcomm Snapdragon 8 Gen 3", true, 80, false))
-        assertEquals(InferenceDelegate.CPU_NEON, GpuDelegatePolicy.selectDelegate("Qualcomm", true, 10, false))
+        // A Qualcomm SoC name is not QNN evidence; only a verified backend probe selects QNN.
+        assertEquals(InferenceDelegate.VULKAN_GPU, GpuDelegatePolicy.selectDelegate("Qualcomm Snapdragon 8 Gen 3", true, 80, false))
+        assertEquals(InferenceDelegate.CPU_NEON, GpuDelegatePolicy.selectDelegate("Qualcomm Snapdragon 8 Gen 3", false, 80, false))
+        assertEquals(InferenceDelegate.QNN_NPU, GpuDelegatePolicy.selectDelegate("Qualcomm Snapdragon 8 Gen 3", true, 80, false, qnnBackendVerified = true))
+        assertEquals(InferenceDelegate.CPU_NEON, GpuDelegatePolicy.selectDelegate("Qualcomm", true, 10, false, qnnBackendVerified = true))
 
         val plan = ResumableModelDownloader.buildPlan("gemma", 1024, 4096, 512L * 1024 * 1024, "abc")
         assertEquals("bytes=1024-", plan.rangeHeader)
