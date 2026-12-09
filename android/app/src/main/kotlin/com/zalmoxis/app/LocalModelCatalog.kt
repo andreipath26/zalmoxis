@@ -112,8 +112,7 @@ object LocalModelCatalog {
             receiptTemporary.delete()
             if (backup.exists() && !destination.exists()) backup.renameTo(destination)
             if (receiptBackup.exists() && !receipt.exists()) receiptBackup.renameTo(receipt)
-            backup.delete()
-            receiptBackup.delete()
+            // Preserve any recovery copies that could not be restored.
         }
     }
 
@@ -178,6 +177,8 @@ object LocalModelCatalog {
 
             var hadDestination = false
             var hadReceipt = false
+            var installedNewModel = false
+            var installedNewReceipt = false
             try {
                 if (destination.exists()) {
                     check(destination.renameTo(backup)) { "Could not safely replace the existing model." }
@@ -190,13 +191,15 @@ object LocalModelCatalog {
                     hadReceipt = true
                 }
                 check(partial.renameTo(destination)) { "Could not finish installing the model." }
+                installedNewModel = true
                 writeJsonAtomically(receipt, receiptTemporary, receiptContent)
+                installedNewReceipt = true
                 backup.delete()
                 receiptBackup.delete()
                 destination
             } catch (error: Exception) {
-                destination.delete()
-                receipt.delete()
+                if (installedNewModel) destination.delete()
+                if (installedNewReceipt) receipt.delete()
                 if (hadDestination && backup.exists()) backup.renameTo(destination)
                 if (hadReceipt && receiptBackup.exists()) receiptBackup.renameTo(receipt)
                 throw error
@@ -204,8 +207,7 @@ object LocalModelCatalog {
                 receiptTemporary.delete()
                 if (backup.exists() && !destination.exists()) backup.renameTo(destination)
                 if (receiptBackup.exists() && !receipt.exists()) receiptBackup.renameTo(receipt)
-                backup.delete()
-                receiptBackup.delete()
+                // Preserve recovery copies if restoring either original failed.
             }
         }
 
@@ -233,6 +235,7 @@ object LocalModelCatalog {
         require(digest.matches(Regex("[a-fA-F0-9]{64}")))
         // A receipt for a different-length file (truncated, appended or swapped) is invalid.
         require(json.optLong("file_size_bytes", -1L) == file.length())
+        require(json.optString("file_name") == file.name)
         LocalModel(
             name = file.name,
             file = file,
