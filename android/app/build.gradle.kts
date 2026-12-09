@@ -1,3 +1,6 @@
+import java.security.MessageDigest
+import groovy.json.JsonOutput
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -86,7 +89,7 @@ tasks.register("exportRuntimeLicenseInventory") {
     doLast {
         val records = listOf("debugRuntimeClasspath", "releaseRuntimeClasspath").flatMap { name ->
             configurations.getByName(name).resolvedConfiguration.resolvedArtifacts.map { artifact ->
-                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                val digest = MessageDigest.getInstance("SHA-256")
                 artifact.file.inputStream().use { stream ->
                     val buffer = ByteArray(65536)
                     while (true) {
@@ -102,7 +105,7 @@ tasks.register("exportRuntimeLicenseInventory") {
         }.sortedBy { it["configuration"] + ":" + it["component"] + ":" + it["filename"] }
         val destination = output.get().asFile
         destination.parentFile.mkdirs()
-        destination.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(records)))
+        destination.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(records)))
     }
 }
 
