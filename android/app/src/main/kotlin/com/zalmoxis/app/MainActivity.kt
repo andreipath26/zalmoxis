@@ -294,6 +294,8 @@ private fun ZalmoxisHome(
     var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
+    var workspaceDestination by rememberSaveable { mutableStateOf("HUB") }
+    var workspaceReturnFromKnowledge by rememberSaveable { mutableStateOf(false) }
     var previousSettingsTab by rememberSaveable { mutableStateOf(HomeTab.TODAY.name) }
     var showSettingsDiagnostics by rememberSaveable { mutableStateOf(false) }
     var settingsDestinationActive by rememberSaveable { mutableStateOf(false) }
@@ -318,6 +320,11 @@ private fun ZalmoxisHome(
     BackHandler(enabled = true) {
         if (showConversationHistory) {
             showConversationHistory = false
+        } else if (workspaceReturnFromKnowledge) {
+            selectedTab = HomeTab.WORKSPACE
+            workspaceReturnFromKnowledge = false
+        } else if (selectedTab == HomeTab.WORKSPACE && workspaceDestination != "HUB") {
+            workspaceDestination = "HUB"
         } else if (selectedTab == HomeTab.SETTINGS && showSettingsDiagnostics) {
             showSettingsDiagnostics = false
         } else if (settingsDestinationActive) {
@@ -2014,75 +2021,111 @@ private fun ZalmoxisHome(
                     )
                 }
                 HomeTab.WORKSPACE -> {
-                    var showDashboard by rememberSaveable { mutableStateOf(false) }
-                    if (showDashboard) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(onClick = { showDashboard = false }) {
-                                Text("← Back to Workspace")
-                            }
-                            com.zalmoxis.app.ui.TaskDashboardScreen(
-                                emergencyStopActive = emergencyStopActive,
-                                selectedTier = autonomyTier,
-                                onTierSelected = { newTier ->
-                                    scope.launch {
-                                        val updated = memoryCore.updateAutonomySettings(
-                                            tier = newTier,
-                                            emergencyStopActive = emergencyStopActive,
-                                            auditReason = "User selected tier ${newTier.name}",
-                                        )
-                                        autonomyTier = updated.tier
-                                        status = "Autonomy tier persisted locally: ${updated.tier.name}."
-                                    }
+                    when (workspaceDestination) {
+                        "PROJECTS" -> WorkspaceProjectsScreen(
+                            onBackToWorkspace = { workspaceDestination = "HUB" },
+                            onOpenTasks = { workspaceDestination = "TASKS" },
+                            onOpenDocuments = {
+                                workspaceDestination = "HUB"
+                                workspaceReturnFromKnowledge = true
+                                selectedTab = HomeTab.KNOWLEDGE
+                            },
+                            onOpenActivity = { workspaceDestination = "ACTIVITY" },
+                            onStatus = { status = it },
+                        )
+                        "TASKS" -> WorkspaceTasksScreen(
+                            onBackToWorkspace = { workspaceDestination = "HUB" },
+                            onOpenToday = {
+                                workspaceDestination = "HUB"
+                                selectedTab = HomeTab.TODAY
+                            },
+                            onStatus = { status = it },
+                        )
+                        "AUTOMATIONS" -> WorkspaceAutomationsScreen(
+                            onBackToWorkspace = { workspaceDestination = "HUB" },
+                            onStatus = { status = it },
+                        )
+                        "ACTIVITY" -> WorkspaceActivityScreen(
+                            onBackToWorkspace = { workspaceDestination = "HUB" },
+                            onStatus = { status = it },
+                        )
+                        "SAFETY" -> com.zalmoxis.app.ui.TaskDashboardScreen(
+                            emergencyStopActive = emergencyStopActive,
+                            selectedTier = autonomyTier,
+                            onTierSelected = { newTier ->
+                                scope.launch {
+                                    val updated = memoryCore.updateAutonomySettings(
+                                        tier = newTier,
+                                        emergencyStopActive = emergencyStopActive,
+                                        auditReason = "User selected tier ${newTier.name}",
+                                    )
+                                    autonomyTier = updated.tier
+                                    status = "Autonomy tier persisted locally: ${updated.tier.name}."
+                                }
+                            },
+                            onEmergencyStopTriggered = {
+                                val nextStop = !emergencyStopActive
+                                if (nextStop) {
+                                    activeInferenceJob?.cancel()
+                                    activeInferenceJob = null
+                                    busy = false
+                                    if (liveVoice) stopLiveVoice()
+                                    speechOutput?.stop()
+                                }
+                                scope.launch {
+                                    val updated = memoryCore.updateAutonomySettings(
+                                        tier = if (nextStop) com.zalmoxis.app.execution.AutonomyTier.ASSIST else autonomyTier,
+                                        emergencyStopActive = nextStop,
+                                        auditReason = if (nextStop) "User triggered emergency panic stop" else "User reset emergency panic stop",
+                                    )
+                                    autonomyTier = updated.tier
+                                    emergencyStopActive = updated.emergencyStopActive
+                                    LocalMcpState.setEmergencyStop(updated.emergencyStopActive)
+                                    status = if (updated.emergencyStopActive)
+                                        "EMERGENCY PANIC STOP ACTIVE: Active sessions halted, tier reset to ASSIST, logged to audit ledger."
+                                    else
+                                        "Emergency stop reset and recorded in audit ledger."
+                                }
+                            },
+                            onStatus = { status = it },
+                        )
+                        else -> {
+                            val offlineReport = OfflineContractEvaluator.evaluate(
+                                networkConnected = OfflineContractInspector.isNetworkConnected(context),
+                                modelLoaded = session != null,
+                                loadedModelName = modelName,
+                                speechRecognitionAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                    runCatching {
+                                        android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
+                                    }.getOrDefault(false),
+                                offlineTtsReady = speechOutputReady,
+                            )
+                            WorkspaceHubScreen(
+                                onToday = { selectedTab = HomeTab.TODAY },
+                                onKnowledge = {
+                                    workspaceReturnFromKnowledge = true
+                                    selectedTab = HomeTab.KNOWLEDGE
                                 },
-                                onEmergencyStopTriggered = {
-                                    val nextStop = !emergencyStopActive
-                                    if (nextStop) {
-                                        activeInferenceJob?.cancel()
-                                        activeInferenceJob = null
-                                        busy = false
-                                        if (liveVoice) stopLiveVoice()
-                                        speechOutput?.stop()
-                                    }
-                                    scope.launch {
-                                        val updated = memoryCore.updateAutonomySettings(
-                                            tier = if (nextStop) com.zalmoxis.app.execution.AutonomyTier.ASSIST else autonomyTier,
-                                            emergencyStopActive = nextStop,
-                                            auditReason = if (nextStop) "User triggered emergency panic stop" else "User reset emergency panic stop",
-                                        )
-                                        autonomyTier = updated.tier
-                                        emergencyStopActive = updated.emergencyStopActive
-                                        LocalMcpState.setEmergencyStop(updated.emergencyStopActive)
-                                        status = if (updated.emergencyStopActive)
-                                            "EMERGENCY PANIC STOP ACTIVE: Active sessions halted, tier reset to ASSIST, logged to audit ledger."
-                                        else
-                                            "Emergency stop reset and recorded in audit ledger."
-                                    }
+                                onModels = { selectedTab = HomeTab.DOWNLOADS },
+                                onResearch = { selectedTab = HomeTab.RESEARCH },
+                                onConnections = { selectedTab = HomeTab.AGENT_BRIDGE },
+                                onSafety = { workspaceDestination = "SAFETY" },
+                                onProjects = { workspaceDestination = "PROJECTS" },
+                                onTasks = { workspaceDestination = "TASKS" },
+                                onAutomations = { workspaceDestination = "AUTOMATIONS" },
+                                onDocuments = {
+                                    workspaceReturnFromKnowledge = true
+                                    selectedTab = HomeTab.KNOWLEDGE
                                 },
-                                onStatus = { status = it },
+                                onActivity = { workspaceDestination = "ACTIVITY" },
+                                onDelegatedWork = { selectedTab = HomeTab.AGENT_BRIDGE },
+                                onStarterWorkflow = { command ->
+                                    prompt = command
+                                    selectedTab = HomeTab.CHAT
+                                    status = "Starter workflow loaded. Tap Send to run locally."
+                                },
                             )
                         }
-                    } else {
-                        val offlineReport = OfflineContractEvaluator.evaluate(
-                            networkConnected = OfflineContractInspector.isNetworkConnected(context),
-                            modelLoaded = session != null,
-                            loadedModelName = modelName,
-                            speechRecognitionAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                                runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false),
-                            offlineTtsReady = speechOutputReady,
-                        )
-                        WorkspaceHubScreen(
-                            onToday = { selectedTab = HomeTab.TODAY },
-                            onKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
-                            onModels = { selectedTab = HomeTab.DOWNLOADS },
-                            onResearch = { selectedTab = HomeTab.RESEARCH },
-                            onConnections = { selectedTab = HomeTab.AGENT_BRIDGE },
-                            onSafety = { showDashboard = true },
-                            onStarterWorkflow = { command ->
-                                prompt = command
-                                selectedTab = HomeTab.CHAT
-                                status = "Starter workflow loaded. Tap Send to run locally."
-                            },
-                        )
                     }
                 }
                 HomeTab.RESEARCH -> {
@@ -2728,9 +2771,11 @@ private fun ZalmoxisHome(
             onNavigate = { key ->
                 settingsDestinationActive = false
                 returnToChatFromModels = false
+                workspaceReturnFromKnowledge = false
                 showSettingsDiagnostics = false
                 settingsInitialCategory = null
                 selectedTab = runCatching { HomeTab.valueOf(key) }.getOrDefault(HomeTab.CHAT)
+                if (selectedTab == HomeTab.WORKSPACE) workspaceDestination = "HUB"
             },
         )
     }
