@@ -44,40 +44,6 @@ object LocalInferenceRuntimeFactory {
     }
 }
 
-/**
- * KILN / llama.cpp runtime adapter placeholder.
- * Fails closed until a native GGUF JNI backend is bundled in the APK so no simulated text or
- * fabricated benchmark numbers are ever reported as real on-device inference.
- */
-class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
-    override val runtimeName: String = "KILN/llama.cpp"
-    override val backendName: String = "UNBUNDLED"
-
-    override suspend fun load(context: Context, modelFile: File): Unit = withContext(Dispatchers.IO) {
-        throw UnsupportedOperationException(
-            "GGUF models require a native llama.cpp/KILN runtime that is not yet bundled in this build. " +
-                "Import or download a compatible .litertlm model in Models instead."
-        )
-    }
-
-    override fun stream(prompt: String, imageFile: File?): Flow<String> {
-        throw UnsupportedOperationException(
-            "GGUF inference is unavailable in this build. Load a compatible .litertlm model."
-        )
-    }
-
-    override suspend fun runWarmBenchmark(
-        prompt: String,
-        measuredRuns: Int,
-    ): List<InferenceSample> {
-        throw UnsupportedOperationException(
-            "GGUF benchmarking is unavailable until native llama.cpp/KILN bindings are bundled."
-        )
-    }
-
-    override fun close() = Unit
-}
-
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
 class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"

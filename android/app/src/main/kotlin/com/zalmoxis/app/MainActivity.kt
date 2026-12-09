@@ -156,7 +156,7 @@ private fun ZalmoxisHome(
     var models by remember { mutableStateOf(emptyList<LocalModel>()) }
     var modelName by remember { mutableStateOf<String?>(null) }
     var modelSha256 by remember { mutableStateOf<String?>(null) }
-    var status by remember { mutableStateOf("Choose a compatible .litertlm file stored on this device.") }
+    var status by remember { mutableStateOf("Choose a compatible .litertlm or .gguf file stored on this device.") }
     var prompt by rememberSaveable { mutableStateOf("") }
     var imageFile by remember { mutableStateOf<File?>(null) }
     var speechInput by remember { mutableStateOf<OnDeviceSpeechInput?>(null) }
@@ -719,7 +719,7 @@ private fun ZalmoxisHome(
                 )
             }
         }
-        if (busy || status != "Choose a compatible .litertlm file stored on this device.") {
+        if (busy || status != "Choose a compatible .litertlm or .gguf file stored on this device.") {
             Text(
                 status,
                 modifier = Modifier.fillMaxWidth()

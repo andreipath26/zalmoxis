@@ -12,6 +12,13 @@ val canSignUpdates = listOf(
 
 android {
     namespace = "com.zalmoxis.app"
+    ndkVersion = "28.2.13676358"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -20,6 +27,7 @@ android {
     defaultConfig {
         applicationId = "com.zalmoxis.app"
         minSdk = 26
+        ndk { abiFilters += "arm64-v8a" }
         targetSdk = 36
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 100_000 + it } ?: 1
         versionName = "0.1.0"
