@@ -8,6 +8,8 @@ on:
       - "docs/progress/**"
       - "scripts/validate-roadmap-ledger.mjs"
       - "scripts/validate-execution-ledger.mjs"
+      - "scripts/zalmoxis_evidence_gate.py"
+      - "tests/test_evidence_gate.py"
       - ".github/workflows/roadmap-ledger-check.yml"
   pull_request:
     paths:
@@ -15,6 +17,8 @@ on:
       - "docs/progress/**"
       - "scripts/validate-roadmap-ledger.mjs"
       - "scripts/validate-execution-ledger.mjs"
+      - "scripts/zalmoxis_evidence_gate.py"
+      - "tests/test_evidence_gate.py"
       - ".github/workflows/roadmap-ledger-check.yml"
   workflow_dispatch:
 
@@ -34,3 +38,8 @@ jobs:
 
       - name: Verify execution ledger coverage and summary
         run: node scripts/validate-execution-ledger.mjs
+
+      - name: Test evidence gate
+        run: python3 -m unittest discover -s tests -p test_evidence_gate.py
+      - name: Audit evidence and addendum coverage
+        run: python3 scripts/zalmoxis_evidence_gate.py --json
