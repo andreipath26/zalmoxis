@@ -1,6 +1,6 @@
 # Zalmoxis licensing scope
 
-Effective policy: component-specific, rights reserved by default. This is a new prospective policy, not a purported cancellation of existing licenses.
+Effective policy: component-specific, rights reserved by default, identical for development and distribution. This is a new prospective policy, not a purported cancellation of existing licenses.
 
 | Scope | Policy |
 |---|---|
