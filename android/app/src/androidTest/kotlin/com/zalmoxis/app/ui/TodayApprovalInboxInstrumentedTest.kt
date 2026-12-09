@@ -4,8 +4,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.zalmoxis.app.security.ActionPreviewRequest
 import com.zalmoxis.app.security.ConsequentialActionType
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class TodayApprovalInboxInstrumentedTest {
     @Test
-    fun approvalQueueSurvivesStoreRecreationAndCanBeDismissed() = runBlocking {
+    fun approvalQueueSurvivesStoreRecreationAndCanBeDismissed() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         context.getSharedPreferences("zalmoxis_today_approval_inbox", 0).edit().clear().commit()
         val request = ActionPreviewRequest(
@@ -34,6 +34,10 @@ class TodayApprovalInboxInstrumentedTest {
             nowMillis = 1234L,
         )
 
+        val storedPayload = context.getSharedPreferences("zalmoxis_today_approval_inbox", 0)
+            .getString("pending_encrypted", "")
+            .orEmpty()
+        assertFalse(storedPayload.contains("mina@example.org"))
         val restored = TodayApprovalInbox(context).listPending().single()
         assertEquals(inserted.id, restored.id)
         assertEquals(inserted.commitmentId, restored.commitmentId)
