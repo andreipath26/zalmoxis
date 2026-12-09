@@ -269,6 +269,11 @@ private fun ZalmoxisHome(
     var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
+    var previousSettingsTab by rememberSaveable { mutableStateOf(HomeTab.TODAY.name) }
+    val openSettings = {
+        if (selectedTab != HomeTab.SETTINGS) previousSettingsTab = selectedTab.name
+        selectedTab = HomeTab.SETTINGS
+    }
     val deviceSnapshot = remember(selectedTab, busy) {
         runCatching { DeviceQualificationInspector.capture(context) }.getOrElse {
             DeviceSnapshot(0.0, 0L, false, null, false, false, ThermalTier.NOMINAL)
@@ -281,13 +286,14 @@ private fun ZalmoxisHome(
     // The app uses Compose tabs rather than navigation destinations, so without
     // this handler Android finishes the Activity even when another tab is visible.
     BackHandler(enabled = true) {
-        selectedTab = when (selectedTab) {
-            HomeTab.TODAY -> {
-                confirmExit = true
-                HomeTab.TODAY
-            }
-            HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE -> HomeTab.WORKSPACE
-            else -> HomeTab.TODAY
+        if (selectedTab == HomeTab.TODAY) {
+            confirmExit = true
+        } else {
+            selectedTab = runCatching {
+                HomeTab.valueOf(
+                    AppNavigationPolicy.backDestination(selectedTab.name, previousSettingsTab),
+                )
+            }.getOrDefault(HomeTab.TODAY)
         }
     }
     var researchTopic by rememberSaveable { mutableStateOf("") }
@@ -831,7 +837,7 @@ private fun ZalmoxisHome(
 
     Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
         V2Header(
-            onSettings = { selectedTab = HomeTab.SETTINGS },
+            onSettings = openSettings,
             onVoice = {
                 if (emergencyStopActive) {
                     status = "Emergency Stop is active. Reset Safety & Audit Controls first."
@@ -842,7 +848,7 @@ private fun ZalmoxisHome(
         )
         if (availableAppUpdate != null && selectedTab != HomeTab.SETTINGS) {
             androidx.compose.material3.TextButton(
-                onClick = { selectedTab = HomeTab.SETTINGS },
+                onClick = openSettings,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
