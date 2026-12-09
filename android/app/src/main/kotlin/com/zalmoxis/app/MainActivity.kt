@@ -1478,7 +1478,7 @@ private fun ZalmoxisHome(
         if (selectedTab == HomeTab.CHAT) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = ZalmoxisV2.background,
+                color = MaterialTheme.colorScheme.background,
                 tonalElevation = 0.dp,
             ) {
                 Column(
@@ -1534,7 +1534,7 @@ private fun ZalmoxisHome(
                                 Text(
                                     if (active) "● ${p.name}" else p.name,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (active) MaterialTheme.colorScheme.primary else ZalmoxisV2.muted,
+                                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                 )
                             }
@@ -1564,7 +1564,7 @@ private fun ZalmoxisHome(
                             onClick = { imagePicker.launch(arrayOf("image/*")) },
                             enabled = modelName != null && !busy,
                             modifier = Modifier.size(40.dp),
-                        ) { V2Icon("Attach", modifier = Modifier.size(20.dp), tint = if (modelName != null && !busy) MaterialTheme.colorScheme.onSurface else ZalmoxisV2.muted) }
+                        ) { V2Icon("Attach", modifier = Modifier.size(20.dp), tint = if (modelName != null && !busy) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant) }
                         androidx.compose.material3.IconButton(
                             onClick = {
                                 if (speechActive) {
