@@ -883,17 +883,20 @@ internal class LocalMemoryCore(context: Context) :
         topK: Int = 5,
     ): List<Pair<MemoryNode, Double>> = withContext(Dispatchers.IO) {
         verifyScope(userId, clientId)
+        require(topK in 1..100) { "topK must be between 1 and 100." }
         if (query.isBlank()) return@withContext emptyList()
         val queryVec = LocalMemoryVectorCodec.computeEmbedding(query)
-        val scored = mutableListOf<Pair<MemoryNode, Double>>()
+        if (queryVec.all { it == 0f }) return@withContext emptyList()
+        val order = compareBy<Pair<MemoryNode, Double>> { it.second }.thenByDescending { it.first.id }
+        val scored = java.util.PriorityQueue<Pair<MemoryNode, Double>>(topK, order)
 
         readableDatabase.rawQuery(
             """SELECT n.id, n.layer, n.scope_user, n.scope_client, n.content, n.confidence,
                       n.source_type, n.source_uri, n.provenance_sha256, n.status,
                       n.superseded_by, n.created_at, n.last_confirmed_at, n.revision,
-                      e.embedding_blob
+                      e.embedding_blob, e.dim
                FROM memory_nodes n
-               JOIN memory_embeddings e ON n.id = e.node_id
+               LEFT JOIN memory_embeddings e ON n.id = e.node_id
                WHERE n.scope_user=? AND n.scope_client=? AND n.status='active'""",
             arrayOf(userId, clientId),
         ).use { c ->
@@ -914,15 +917,25 @@ internal class LocalMemoryCore(context: Context) :
                     lastConfirmedAt = c.getLong(12),
                     revision = c.getInt(13),
                 )
-                val blob = c.getBlob(14)
+                // The scoped active record is authoritative. Recompute missing or malformed
+                // derived vectors in memory rather than failing the entire retrieval.
+                val vector = if (!c.isNull(14) && c.getInt(15) == queryVec.size) {
+                    runCatching { LocalMemoryVectorCodec.blobToFloatArray(c.getBlob(14)) }
+                        .getOrNull()?.takeIf { it.size == queryVec.size }
+                } else null
                 val sim = LocalMemoryVectorCodec.cosineSimilarity(
-                    queryVec,
-                    LocalMemoryVectorCodec.blobToFloatArray(blob),
+                    queryVec, vector ?: LocalMemoryVectorCodec.computeEmbedding(node.content),
                 )
-                scored += node to sim
+                if (sim <= 0.0) continue
+                val candidate = node to sim
+                if (scored.size < topK) scored.add(candidate)
+                else if (order.compare(candidate, scored.peek()) > 0) {
+                    scored.poll()
+                    scored.add(candidate)
+                }
             }
         }
-        scored.sortedByDescending { it.second }.take(topK)
+        scored.toList().sortedWith(order.reversed())
     }
 
     suspend fun addEdge(
