@@ -939,7 +939,7 @@ private fun ZalmoxisHome(
                 maxLines = 3,
             )
         }
-        val submitPrompt: (String, File?, String?) -> Unit = submitPrompt@{ rawText, selectedImage, currentUserMessageId ->
+        val submitPrompt: (String, File?, String, String?) -> Unit = submitPrompt@{ rawText, selectedImage, conversationIdForPrompt, currentUserMessageId ->
             val submitted = rawText.trim().ifEmpty {
                                             if (selectedImage != null) "Describe this image." else ""
                                         }
@@ -1467,9 +1467,7 @@ private fun ZalmoxisHome(
                                                              MemoryScopePolicy.PERSONAL_CLIENT,
                                                              submitted,
                                                          )
-                                                         val historyMessages = activeConversationId
-                                                             ?.let { conversationStore.getMessages(it) }
-                                                             .orEmpty()
+                                                         val historyMessages = conversationStore.getMessages(conversationIdForPrompt)
                                                          val historyContext = ConversationContextProjection.render(
                                                              messages = historyMessages,
                                                              currentUserMessageId = currentUserMessageId,
@@ -1733,7 +1731,7 @@ private fun ZalmoxisHome(
                     pendingAssistantConversationId = conversationId
                     pendingAssistantMessageId = userMessage?.id
                     assistantResponseBaseline = response
-                    submitPrompt(submittedText, attachment, userMessage?.id)
+                    submitPrompt(submittedText, attachment, conversationId, userMessage?.id)
                 }
             }
         }
