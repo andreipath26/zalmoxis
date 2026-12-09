@@ -9,8 +9,6 @@ import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
-import com.google.ai.edge.litertlm.ExperimentalApi
-import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -66,24 +64,6 @@ internal object LiteRtTaskRecoveryPolicy {
 }
 
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
-internal object LiteRtBackendPolicy {
-    fun candidateBackendLabels(snapshot: DeviceSnapshot): List<String> {
-        val tryGpu = snapshot.thermalTier == ThermalTier.NOMINAL &&
-            !snapshot.powerSaveMode &&
-            (snapshot.batteryPercent == null || snapshot.batteryPercent >= 25) &&
-            !snapshot.lowMemory
-        return if (tryGpu) listOf("GPU", "CPU") else listOf("CPU")
-    }
-
-    fun candidateBackends(snapshot: DeviceSnapshot): List<Pair<Backend, String>> =
-        candidateBackendLabels(snapshot).map { label ->
-            when (label) {
-                "GPU" -> Backend.GPU() to "GPU"
-                else -> Backend.CPU() to "CPU"
-            }
-        }
-}
-
 class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"
     override var backendName: String = "CPU"
@@ -101,7 +81,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     private var engine: Engine? = null
     private val inferenceMutex = Mutex()
 
-    @OptIn(ExperimentalApi::class)
     override suspend fun load(context: Context, modelFile: File) = inferenceMutex.withLock {
         withContext(Dispatchers.IO) {
             require(modelFile.isFile && modelFile.extension.equals("litertlm", ignoreCase = true)) {
@@ -114,8 +93,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             }
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
             activeModel = model
-            // Gallery's MTP toggle defaults off unless a model-specific user setting enables it.
-            val speculativeDecodingEnabled = false
 
             // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
             // compatible accelerator set on Pixel 10 flagship devices. Other devices follow the
@@ -140,7 +117,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         cacheDir = null,
                     )
                     candidate = Engine(config)
-                    ExperimentalFlags.enableSpeculativeDecoding = speculativeDecodingEnabled
                     candidate.initialize()
                     engine = candidate
                     backendName = label
@@ -152,9 +128,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 } catch (error: Exception) {
                     runCatching { candidate?.close() }
                     failures += "$label: ${error.message ?: error.javaClass.simpleName}"
-                } finally {
-                    ExperimentalFlags.enableSpeculativeDecoding = false
-                }
             }
             throw IllegalStateException(
                 "LiteRT-LM initialization failed (${failures.joinToString("; ")})."
