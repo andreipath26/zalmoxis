@@ -7,12 +7,14 @@ on:
       - "ROADMAP.md"
       - "docs/progress/**"
       - "scripts/validate-roadmap-ledger.mjs"
+      - "scripts/validate-execution-ledger.mjs"
       - ".github/workflows/roadmap-ledger-check.yml"
   pull_request:
     paths:
       - "ROADMAP.md"
       - "docs/progress/**"
       - "scripts/validate-roadmap-ledger.mjs"
+      - "scripts/validate-execution-ledger.mjs"
       - ".github/workflows/roadmap-ledger-check.yml"
   workflow_dispatch:
 
@@ -29,3 +31,6 @@ jobs:
           node-version: "24"
       - name: Verify roadmap ledger schema and frozen baseline
         run: node scripts/validate-roadmap-ledger.mjs
+
+      - name: Verify execution ledger coverage and summary
+        run: node scripts/validate-execution-ledger.mjs
