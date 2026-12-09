@@ -44,6 +44,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +59,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -121,7 +123,23 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = false
         }
         setContent {
-            ZalmoxisTheme {
+            val appearance = remember { ZalmoxisAppearancePreferences.get(this) }
+            val themeMode by appearance.themeMode
+            val isDarkTheme = when (themeMode) {
+                ZalmoxisThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ZalmoxisThemeMode.LIGHT -> false
+                ZalmoxisThemeMode.DARK -> true
+            }
+            ZalmoxisTheme(themeMode = themeMode) {
+                val barsColor = MaterialTheme.colorScheme.background.toArgb()
+                SideEffect {
+                    window.statusBarColor = barsColor
+                    window.navigationBarColor = barsColor
+                    WindowInsetsControllerCompat(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDarkTheme
+                        isAppearanceLightNavigationBars = !isDarkTheme
+                    }
+                }
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
@@ -251,6 +269,11 @@ private fun ZalmoxisHome(
     var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
+    var previousSettingsTab by rememberSaveable { mutableStateOf(HomeTab.TODAY.name) }
+    val openSettings = {
+        if (selectedTab != HomeTab.SETTINGS) previousSettingsTab = selectedTab.name
+        selectedTab = HomeTab.SETTINGS
+    }
     val deviceSnapshot = remember(selectedTab, busy) {
         runCatching { DeviceQualificationInspector.capture(context) }.getOrElse {
             DeviceSnapshot(0.0, 0L, false, null, false, false, ThermalTier.NOMINAL)
@@ -263,13 +286,14 @@ private fun ZalmoxisHome(
     // The app uses Compose tabs rather than navigation destinations, so without
     // this handler Android finishes the Activity even when another tab is visible.
     BackHandler(enabled = true) {
-        selectedTab = when (selectedTab) {
-            HomeTab.TODAY -> {
-                confirmExit = true
-                HomeTab.TODAY
-            }
-            HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE -> HomeTab.WORKSPACE
-            else -> HomeTab.TODAY
+        if (selectedTab == HomeTab.TODAY) {
+            confirmExit = true
+        } else {
+            selectedTab = runCatching {
+                HomeTab.valueOf(
+                    AppNavigationPolicy.backDestination(selectedTab.name, previousSettingsTab),
+                )
+            }.getOrDefault(HomeTab.TODAY)
         }
     }
     var researchTopic by rememberSaveable { mutableStateOf("") }
@@ -813,7 +837,7 @@ private fun ZalmoxisHome(
 
     Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
         V2Header(
-            onSettings = { selectedTab = HomeTab.SETTINGS },
+            onSettings = openSettings,
             onVoice = {
                 if (emergencyStopActive) {
                     status = "Emergency Stop is active. Reset Safety & Audit Controls first."
@@ -824,7 +848,7 @@ private fun ZalmoxisHome(
         )
         if (availableAppUpdate != null && selectedTab != HomeTab.SETTINGS) {
             androidx.compose.material3.TextButton(
-                onClick = { selectedTab = HomeTab.SETTINGS },
+                onClick = openSettings,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
@@ -1455,7 +1479,7 @@ private fun ZalmoxisHome(
         if (selectedTab == HomeTab.CHAT) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = ZalmoxisV2.background,
+                color = MaterialTheme.colorScheme.background,
                 tonalElevation = 0.dp,
             ) {
                 Column(
@@ -1511,7 +1535,7 @@ private fun ZalmoxisHome(
                                 Text(
                                     if (active) "● ${p.name}" else p.name,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (active) MaterialTheme.colorScheme.primary else ZalmoxisV2.muted,
+                                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                 )
                             }
@@ -1541,7 +1565,7 @@ private fun ZalmoxisHome(
                             onClick = { imagePicker.launch(arrayOf("image/*")) },
                             enabled = modelName != null && !busy,
                             modifier = Modifier.size(40.dp),
-                        ) { V2Icon("Attach", modifier = Modifier.size(20.dp), tint = if (modelName != null && !busy) MaterialTheme.colorScheme.onSurface else ZalmoxisV2.muted) }
+                        ) { V2Icon("Attach", modifier = Modifier.size(20.dp), tint = if (modelName != null && !busy) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant) }
                         androidx.compose.material3.IconButton(
                             onClick = {
                                 if (speechActive) {
@@ -2262,11 +2286,7 @@ private fun ZalmoxisHome(
             }
         }
         V2Navigation(
-            selected = when (selectedTab) {
-                HomeTab.VOICE, HomeTab.SETTINGS -> "CHAT"
-                HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE, HomeTab.DOWNLOADS -> "WORKSPACE"
-                else -> selectedTab.name
-            },
+            selected = selectedTab.name,
             onNavigate = { key ->
                 selectedTab = runCatching { HomeTab.valueOf(key) }.getOrDefault(HomeTab.CHAT)
             },
