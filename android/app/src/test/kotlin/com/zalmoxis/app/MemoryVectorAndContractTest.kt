@@ -81,4 +81,29 @@ class MemoryVectorAndContractTest {
         )
         assertNull(ok)
     }
+    @Test
+    fun rejectsInvalidVectorRepresentations() {
+        val codec = LocalMemoryVectorCodec
+        val failures = listOf<() -> Unit>(
+            { codec.computeEmbedding("test", 0) },
+            { codec.blobToFloatArray(byteArrayOf(1, 2, 3)) },
+            { codec.blobToFloatArray(byteArrayOf()) },
+            { codec.floatArrayToBlob(floatArrayOf(Float.NaN)) },
+            { codec.floatArrayToBlob(floatArrayOf(Float.POSITIVE_INFINITY)) },
+            { codec.cosineSimilarity(floatArrayOf(1f), floatArrayOf(1f, 2f)) },
+            { codec.cosineSimilarity(floatArrayOf(Float.NaN), floatArrayOf(1f)) },
+            { codec.blobToFloatArray(byteArrayOf(0, 0, -128, 127)) },
+        )
+        failures.forEach { action ->
+            org.junit.Assert.assertThrows(IllegalArgumentException::class.java) { action() }
+        }
+    }
+
+    @Test
+    fun cosineIsScaleInvariantAndHandlesZeroVectors() {
+        val codec = LocalMemoryVectorCodec
+        assertEquals(1.0, codec.cosineSimilarity(floatArrayOf(2f, 4f), floatArrayOf(1f, 2f)), 1e-8)
+        assertEquals(-1.0, codec.cosineSimilarity(floatArrayOf(-2f, -4f), floatArrayOf(1f, 2f)), 1e-8)
+        assertEquals(0.0, codec.cosineSimilarity(floatArrayOf(0f, 0f), floatArrayOf(1f, 2f)), 0.0)
+    }
 }
