@@ -44,6 +44,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +59,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -121,7 +123,23 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = false
         }
         setContent {
-            ZalmoxisTheme {
+            val appearance = remember { ZalmoxisAppearancePreferences.get(this) }
+            val themeMode by appearance.themeMode
+            val isDarkTheme = when (themeMode) {
+                ZalmoxisThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ZalmoxisThemeMode.LIGHT -> false
+                ZalmoxisThemeMode.DARK -> true
+            }
+            ZalmoxisTheme(themeMode = themeMode) {
+                val barsColor = MaterialTheme.colorScheme.background.toArgb()
+                SideEffect {
+                    window.statusBarColor = barsColor
+                    window.navigationBarColor = barsColor
+                    WindowInsetsControllerCompat(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDarkTheme
+                        isAppearanceLightNavigationBars = !isDarkTheme
+                    }
+                }
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
@@ -2261,11 +2279,7 @@ private fun ZalmoxisHome(
             }
         }
         V2Navigation(
-            selected = when (selectedTab) {
-                HomeTab.VOICE, HomeTab.SETTINGS -> "CHAT"
-                HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE, HomeTab.DOWNLOADS -> "WORKSPACE"
-                else -> selectedTab.name
-            },
+            selected = selectedTab.name,
             onNavigate = { key ->
                 selectedTab = runCatching { HomeTab.valueOf(key) }.getOrDefault(HomeTab.CHAT)
             },
