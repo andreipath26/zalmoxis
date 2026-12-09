@@ -36,6 +36,20 @@ class ConversationPromptBudgetTest {
     }
 
     @Test
+    fun truncatesOldHistoryAtUtf8BoundaryAndKeepsRecentTail() {
+        val history = "old conversation details ".repeat(20) + "latest 🙂"
+        val prompt = ConversationPromptBudget.compose(
+            currentRequest = "continue",
+            historyContext = history,
+            maxUtf8Bytes = 80,
+        )
+
+        assertTrue(prompt.contains("[Earlier conversation omitted]"))
+        assertTrue(prompt.endsWith("🙂"))
+        assertTrue(ConversationPromptBudget.utf8Size(prompt) <= 80)
+    }
+
+    @Test
     fun emptyOptionalContextDoesNotChangePrompt() {
         assertEquals(
             ConversationPromptBudget.compose("hello", maxUtf8Bytes = 40),
