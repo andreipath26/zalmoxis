@@ -106,6 +106,9 @@ class ConversationStoreInstrumentedTest {
             val archived = store.listConversations(includeArchived = true).single()
             assertTrue(archived.archived)
             assertTrue(archived.pinned)
+            val snapshot = store.exportAllConversations()
+            assertEquals(1, snapshot.size)
+            assertEquals(2, snapshot.single().messages.size)
             assertTrue(store.deleteConversation(conversation.id))
             assertTrue(store.listConversations(includeArchived = true).isEmpty())
         } finally {
