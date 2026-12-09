@@ -121,14 +121,28 @@ internal object GeneralWebResearch {
         require(q.length in 3..160 && q.none { it.isISOControl() })
         val key = "$deep:$q"
         val previous = synchronized(cache) { cache[key] }
-        suspend fun attempt(block: suspend () -> List<ResearchSearchHit>): List<ResearchSearchHit> =
-            try { block() } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
-        val web = async { attempt { parseWeb(download("https://html.duckduckgo.com/html/?q="+encode(q)).toString(Charsets.UTF_8)) } }
-        val wiki = async { attempt { parseWiki(download("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch="+encode(q)).toString(Charsets.UTF_8)) } }
-        val papers = async { if (deep) attempt { academic(download("https://api.openalex.org/works?per-page=5&search="+encode(q)).toString(Charsets.UTF_8)) } else emptyList() }
+        suspend fun attempt(id: String, block: suspend () -> List<ResearchSearchHit>): List<ResearchSearchHit> {
+            if (!ReachCircuitBreaker.permits(id)) return emptyList()
+            val started = System.currentTimeMillis()
+            return try {
+                val result = block()
+                if (result.isEmpty()) ReachCircuitBreaker.failure(id) else ReachCircuitBreaker.success(id)
+                if (result.isEmpty()) com.zalmoxis.app.proactive.AgentReachObserver.recordFailure(id,System.currentTimeMillis()-started,"empty")
+                else com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess(id,System.currentTimeMillis()-started)
+                result
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                ReachCircuitBreaker.failure(id)
+                com.zalmoxis.app.proactive.AgentReachObserver.recordFailure(id,System.currentTimeMillis()-started,e.javaClass.simpleName)
+                emptyList()
+            }
+        }
+        val web = async { attempt("duckduckgo") { parseWeb(download("https://html.duckduckgo.com/html/?q="+encode(q)).toString(Charsets.UTF_8)) } }
+        val wiki = async { attempt("wikipedia") { parseWiki(download("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch="+encode(q)).toString(Charsets.UTF_8)) } }
+        val papers = async { if (deep) attempt("openalex") { academic(download("https://api.openalex.org/works?per-page=5&search="+encode(q)).toString(Charsets.UTF_8)) } else emptyList() }
         val extra = async { ReachChannels.discover(q) }
         val combined = web.await()+wiki.await()+papers.await()+extra.await()
-        val follow = if (deep && combined.size < 4) attempt {
+        val follow = if (deep && combined.size < 4) attempt("duckduckgo") {
             parseWeb(download("https://html.duckduckgo.com/html/?q="+encode(q+" sources evidence")).toString(Charsets.UTF_8))
         } else emptyList()
         val results = rank(q,combined+follow)

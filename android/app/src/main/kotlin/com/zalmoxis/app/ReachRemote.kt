@@ -14,12 +14,12 @@ internal object ReachRemote {
         val u = URI(origin.trim().trimEnd('/'))
         require(GeneralWebResearch.validUrl(u.toString()) && u.rawPath.orEmpty().isEmpty() && u.rawQuery == null)
         require(token.length in 32..256 && token.all { it.isLetterOrDigit() || it in "-_" })
-        com.zalmoxis.app.security.LocalSecretsVault(c).putSecret(SECRET,token)
+        prefs(c).edit().putString(SECRET,AgentBridgeClient.sealResearchToken(token)).apply()
         prefs(c).edit().putString("origin",u.toString()).apply()
     }
     fun clear(c: Context) {
         prefs(c).edit().clear().apply()
-        com.zalmoxis.app.security.LocalSecretsVault(c).deleteSecret(SECRET)
+        
     }
     internal fun videoId(raw: String): String? {
         val u = runCatching { URI(raw) }.getOrNull() ?: return null
@@ -36,7 +36,7 @@ internal object ReachRemote {
     private suspend fun call(c: Context, channel: String, action: String, query: String): JSONObject {
         val origin = origin(c)
         require(origin.isNotBlank()) { "Optional Agent Reach relay is not configured" }
-        val token = requireNotNull(com.zalmoxis.app.security.LocalSecretsVault(c).getSecret(SECRET))
+        val token = AgentBridgeClient.unsealResearchToken(requireNotNull(prefs(c).getString(SECRET,null)))
         val url = origin+"/v1/research?channel="+GeneralWebResearch.encode(channel)+"&action="+GeneralWebResearch.encode(action)+"&q="+GeneralWebResearch.encode(query)
         val data = JSONObject(GeneralWebResearch.download(url,token).toString(Charsets.UTF_8))
         check(data.optBoolean("ok")) { "Agent Reach reported an unavailable connector" }

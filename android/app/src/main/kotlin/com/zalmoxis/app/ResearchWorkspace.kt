@@ -48,6 +48,7 @@ internal fun ResearchWorkspace(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var topic by rememberSaveable { mutableStateOf(initialTopic) }
+    var depthName by rememberSaveable { mutableStateOf(ReachDepth.STANDARD.name) }
     var githubOnly by rememberSaveable { mutableStateOf(initialGithubOnly) }
     var url by rememberSaveable { mutableStateOf("") }
     var hits by remember { mutableStateOf(emptyList<ResearchSearchHit>()) }
@@ -107,7 +108,7 @@ internal fun ResearchWorkspace(
         status = "Searching public sources for: $query"
         val startedMs = System.currentTimeMillis()
         try {
-            hits = if (githubOnly) NativeResearch.searchRepositories(query) else ReachPersistence.search(context,query)
+            hits = if (githubOnly) NativeResearch.searchRepositories(query) else ReachPlanner.investigate(context,query,ReachDepth.valueOf(depthName)) { done,total -> status = "Research progress: $done / $total queries" }
             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_search", System.currentTimeMillis() - startedMs)
             status = if (hits.isEmpty()) "No public sources found for this query."
                      else "${hits.size} public sources found. Open a result to inspect its source."
@@ -179,6 +180,12 @@ internal fun ResearchWorkspace(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
+        Text("Research depth: "+depthName.lowercase())
+        Row {
+            ReachDepth.entries.forEach { depth ->
+                TextButton(enabled = !loading,onClick = { depthName = depth.name }) { Text(depth.name.lowercase()) }
+            }
+        }
         Row {
             Checkbox(checked = githubOnly, onCheckedChange = { githubOnly = it }, enabled = !loading)
             Text("GitHub repositories only")
