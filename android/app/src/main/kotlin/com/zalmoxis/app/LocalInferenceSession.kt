@@ -11,7 +11,10 @@ import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -74,9 +77,10 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 "You can explain and propose actions, but you have no tools and cannot execute them."
     }
     private var engine: Engine? = null
-    private var conversation: Conversation? = null
+    private val inferenceMutex = Mutex()
 
-    override suspend fun load(context: Context, modelFile: File) = withContext(Dispatchers.IO) {
+    override suspend fun load(context: Context, modelFile: File) = inferenceMutex.withLock {
+        withContext(Dispatchers.IO) {
         require(modelFile.isFile && modelFile.extension.equals("litertlm", ignoreCase = true)) {
             "Choose a .litertlm model file."
         }
@@ -117,9 +121,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 ))
                 candidate = newEngine
                 newEngine.initialize()
-                val newConversation = createConversation(newEngine)
                 engine = newEngine
-                conversation = newConversation
                 backendName = label
                 AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordSuccess(modelKey)
                 return@withContext
@@ -152,17 +154,33 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 modelFile.length(),
             )
         )
+        }
     }
 
     override fun stream(prompt: String, imageFile: File?): Flow<String> {
         require(prompt.isNotBlank()) { "Enter a message first." }
-        val activeConversation = checkNotNull(conversation) { "Load a local model first." }
         val contents = buildList {
             imageFile?.let { add(Content.ImageFile(it.absolutePath)) }
             add(Content.Text(prompt))
         }
-        return activeConversation.sendMessageAsync(Contents.of(contents))
-            .map { message -> message.toString() }
+        return flow {
+            inferenceMutex.withLock {
+                val activeEngine = checkNotNull(engine) { "Load a local model first." }
+                val activeConversation = createConversation(activeEngine)
+                try {
+                    activeConversation.sendMessageAsync(Contents.of(contents)).collect { message ->
+                        emit(message.toString())
+                    }
+                } finally {
+                    // A cancelled or failed native task must never poison the next user turn.
+                    runCatching { activeConversation.close() }
+                }
+            }
+        }.retryWhen { cause, attempt ->
+            // LiteRT state-7 failures can leave the task's native conversation unusable.
+            // Retry once with a newly constructed conversation; never reuse failed native state.
+            LiteRtTaskRecoveryPolicy.shouldRetryWithFreshConversation(cause, attempt)
+        }
     }
 
     override suspend fun runWarmBenchmark(
@@ -172,36 +190,33 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         withContext(Dispatchers.IO) {
             require(prompt.isNotBlank()) { "Benchmark prompt cannot be blank." }
             require(measuredRuns > 0) { "At least one measured run is required." }
-            val activeEngine = checkNotNull(engine) { "Load a local model first." }
+            inferenceMutex.withLock {
+                val activeEngine = checkNotNull(engine) { "Load a local model first." }
 
-            suspend fun runOnce(run: Int): InferenceSample {
-                conversation?.close()
-                val activeConversation = createConversation(activeEngine)
-                conversation = activeConversation
-                val startedAt = System.nanoTime()
-                var firstTextMs: Long? = null
-                var streamEvents = 0
-                activeConversation.sendMessageAsync(prompt).collect { message ->
-                    val text = message.toString()
-                    if (firstTextMs == null && text.isNotEmpty()) {
-                        firstTextMs = (System.nanoTime() - startedAt) / 1_000_000L
+                suspend fun runOnce(run: Int): InferenceSample {
+                    val activeConversation = createConversation(activeEngine)
+                    val startedAt = System.nanoTime()
+                    var firstTextMs: Long? = null
+                    var streamEvents = 0
+                    try {
+                        activeConversation.sendMessageAsync(prompt).collect { message ->
+                            val text = message.toString()
+                            if (firstTextMs == null && text.isNotEmpty()) {
+                                firstTextMs = (System.nanoTime() - startedAt) / 1_000_000L
+                            }
+                            streamEvents += 1
+                        }
+                    } finally {
+                        runCatching { activeConversation.close() }
                     }
-                    streamEvents += 1
+                    val totalMs = (System.nanoTime() - startedAt) / 1_000_000L
+                    return InferenceSample(run, firstTextMs, totalMs, streamEvents)
                 }
-                val totalMs = (System.nanoTime() - startedAt) / 1_000_000L
-                return InferenceSample(run, firstTextMs, totalMs, streamEvents)
-            }
 
-            try {
                 runOnce(0) // Warm-up is excluded from the reported measurements.
                 val samples = mutableListOf<InferenceSample>()
-                for (run in 1..measuredRuns) {
-                    samples += runOnce(run)
-                }
+                for (run in 1..measuredRuns) samples += runOnce(run)
                 samples
-            } finally {
-                conversation?.close()
-                conversation = createConversation(activeEngine)
             }
         }
 
@@ -213,10 +228,8 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         )
 
     private fun closeResources() {
-        val oldConversation = conversation
         val oldEngine = engine
-        conversation = null
         engine = null
-        try { oldConversation?.close() } finally { oldEngine?.close() }
+        oldEngine?.close()
     }
 }

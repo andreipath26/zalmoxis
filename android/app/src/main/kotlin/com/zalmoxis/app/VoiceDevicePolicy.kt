@@ -6,11 +6,16 @@ import android.os.Build
 import android.os.PowerManager
 
 internal object VoiceDevicePolicy {
+    private const val LARGE_VOICE_MODEL_HEADROOM_BYTES = 768L * 1024 * 1024
+
+    fun hasLargeVoiceModelHeadroom(availableRamBytes: Long, systemLowMemory: Boolean): Boolean =
+        !systemLowMemory && availableRamBytes >= LARGE_VOICE_MODEL_HEADROOM_BYTES
+
     fun lowMemory(context: Context): Boolean {
-        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return true
         val info = ActivityManager.MemoryInfo()
         manager.getMemoryInfo(info)
-        return info.lowMemory || info.availMem < 350L * 1024 * 1024
+        return !hasLargeVoiceModelHeadroom(info.availMem, info.lowMemory)
     }
     fun preferCpu(context: Context): Boolean {
         val power = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false

@@ -11,6 +11,8 @@ import kotlinx.coroutines.*
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.texttospeech.*
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 
 /** User-initiated speech with installed, non-network voices only. */
 internal class OfflineSpeechOutput(
@@ -35,6 +37,7 @@ internal class OfflineSpeechOutput(
     private var localLabel = "Local neural voice"
     private val failedPacks = mutableSetOf<String>()
     private var completion: CompletableDeferred<Unit>? = null
+    private var neuralAudioTrack: AudioTrack? = null
     private var lastUtterance: String? = null
     private var platformReady = CompletableDeferred<Boolean>()
 
@@ -105,6 +108,10 @@ internal class OfflineSpeechOutput(
                 failedPacks.add(id)
                 return true
             } catch(e:CancellationException) { throw e }
+            catch(_:OutOfMemoryError) {
+                failedPacks.add(id)
+                return false
+            }
             catch(_:Exception) { failedPacks.add(id) }
             catch(_:LinkageError) { failedPacks.add(id) }
         }
@@ -207,23 +214,64 @@ internal class OfflineSpeechOutput(
         completion = CompletableDeferred()
         val pending = completion
         playback = scope.launch {
+            var activeNeuralAudioTrack: AudioTrack? = null
+            var neuralAudioBytesQueued = 0L
             try {
                 val client = neural
                 val voice = neuralVoice
                 if (client != null && voice != null) {
                     try {
+                        var receivedAudio = false
                         client.synthesize(SpeechSynthesizerRequest(
                             input = SpeechSynthesizerRequest.Input.Text(text, voice),
                             audioAttributes = AudioAttributes.Builder()
                                 .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                         )).collect { event ->
-                            if (event is SpeechSynthesizerResponse.Error) error("Neural synthesis failed.")
+                            when (event) {
+                                is SpeechSynthesizerResponse.AudioAvailable -> {
+                                    val bytes = event.audio
+                                    if (bytes.isNotEmpty()) {
+                                        receivedAudio = true
+                                        val track = activeNeuralAudioTrack ?: createNeuralAudioTrack().also {
+                                            activeNeuralAudioTrack = it
+                                            neuralAudioTrack = it
+                                        }
+                                        withContext(Dispatchers.IO) {
+                                            var offset = 0
+                                            while (offset < bytes.size) {
+                                                ensureActive()
+                                                val written = track.write(
+                                                    bytes,
+                                                    offset,
+                                                    bytes.size - offset,
+                                                    AudioTrack.WRITE_BLOCKING,
+                                                )
+                                                check(written > 0) { "Neural voice audio playback stopped." }
+                                                offset += written
+                                            }
+                                        }
+                                        neuralAudioBytesQueued += bytes.size
+                                    }
+                                }
+                                is SpeechSynthesizerResponse.Error -> error("Neural synthesis failed.")
+                                else -> Unit
+                            }
+                        }
+                        check(receivedAudio) { "Neural voice returned no playable audio." }
+                        activeNeuralAudioTrack?.let {
+                            awaitNeuralAudioDrain(it, neuralAudioBytesQueued / 2L)
                         }
                         pending?.complete(Unit)
                         return@launch
                     } catch (e: CancellationException) { throw e }
                     catch (_: Exception) {
+                        activeNeuralAudioTrack?.let { track ->
+                            runCatching { track.stop() }
+                            runCatching { track.release() }
+                            if (neuralAudioTrack === track) neuralAudioTrack = null
+                            activeNeuralAudioTrack = null
+                        }
                         client.stop()
                         client.close()
                         neural = null
@@ -233,19 +281,19 @@ internal class OfflineSpeechOutput(
                 }
                 ensureActive()
                 while (kokoro != null || prepareKokoro()) {
-                val local = checkNotNull(kokoro)
-                if (!closed) {
-                    try {
-                        local.speak(text)
-                        pending?.complete(Unit)
-                        return@launch
-                    } catch (e: CancellationException) { throw e }
-                    catch (_: Exception) {
-                        local.close()
-                        kokoro = null
-                        onState(true, "Local neural voice failed; trying another voice.")
+                    val local = checkNotNull(kokoro)
+                    if (!closed) {
+                        try {
+                            local.speak(text)
+                            pending?.complete(Unit)
+                            return@launch
+                        } catch (e: CancellationException) { throw e }
+                        catch (_: Exception) {
+                            local.close()
+                            kokoro = null
+                            onState(true, "Local neural voice failed; trying another engine.")
+                        }
                     }
-                }
                 }
                 ensureActive()
                 if (offlineVoice == null) {
@@ -260,6 +308,50 @@ internal class OfflineSpeechOutput(
             catch (e: Exception) {
                 pending?.completeExceptionally(e)
                 if (!closed) onState(false, e.message ?: "Speech failed.")
+            } finally {
+                activeNeuralAudioTrack?.let { track ->
+                    runCatching { track.stop() }
+                    runCatching { track.release() }
+                    if (neuralAudioTrack === track) neuralAudioTrack = null
+                }
+            }
+        }
+    }
+
+    private fun createNeuralAudioTrack(): AudioTrack {
+        val sampleRate = 24_000
+        val channelMask = AudioFormat.CHANNEL_OUT_MONO
+        val encoding = AudioFormat.ENCODING_PCM_16BIT
+        val minimumBuffer = AudioTrack.getMinBufferSize(sampleRate, channelMask, encoding)
+        check(minimumBuffer > 0) { "Android cannot initialize neural voice audio output." }
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+        val format = AudioFormat.Builder()
+            .setSampleRate(sampleRate)
+            .setChannelMask(channelMask)
+            .setEncoding(encoding)
+            .build()
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(attributes)
+            .setAudioFormat(format)
+            .setBufferSizeInBytes(maxOf(minimumBuffer, sampleRate))
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .build()
+        check(track.state == AudioTrack.STATE_INITIALIZED) {
+            track.release()
+            "Android could not initialize neural voice playback."
+        }
+        track.play()
+        return track
+    }
+
+    private suspend fun awaitNeuralAudioDrain(track: AudioTrack, expectedFrames: Long) {
+        withTimeout(60_000) {
+            while (track.playbackHeadPosition.toLong().coerceAtLeast(0L) < expectedFrames) {
+                ensureActive()
+                delay(10)
             }
         }
     }
@@ -299,6 +391,10 @@ internal class OfflineSpeechOutput(
         playback?.cancel()
         playback = null
         neural?.stop()
+        neuralAudioTrack?.let { track ->
+            runCatching { track.pause() }
+            runCatching { track.flush() }
+        }
         kokoro?.stop()
         engine?.stop()
     }
@@ -314,6 +410,8 @@ internal class OfflineSpeechOutput(
         neural?.close()
         neural = null
         neuralVoice = null
+        neuralAudioTrack?.let { track -> runCatching { track.release() } }
+        neuralAudioTrack = null
         engine?.stop()
         engine?.shutdown()
         engine = null
