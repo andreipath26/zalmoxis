@@ -38,4 +38,30 @@ class LiteRtTaskRecoveryPolicyTest {
             ),
         )
     }
+
+    @Test
+    fun contextBudgetKeepsNewestSavedTurnsWithinRemainingTokens() {
+        val messages = listOf(
+            StoredConversationMessage("u1", "c", "user", "old ".repeat(120), 1),
+            StoredConversationMessage("a1", "c", "assistant", "old answer ".repeat(100), 2),
+            StoredConversationMessage("u2", "c", "user", "recent question", 3),
+            StoredConversationMessage("a2", "c", "assistant", "recent answer", 4),
+        )
+
+        val selected = LiteRtContextBudget.fitHistory(
+            messages,
+            LiteRtContextBudget.estimateTokens("recent question") +
+                LiteRtContextBudget.estimateTokens("recent answer") + 12,
+        )
+
+        assertTrue(selected.size <= 2)
+        assertTrue(selected.last().content == "recent answer")
+        assertFalse(selected.any { it.content.startsWith("old") })
+    }
+
+    @Test
+    fun contextBudgetEstimatesUnicodeWithoutSplittingCodePoints() {
+        assertTrue(LiteRtContextBudget.estimateTokens("Bonjour café") > 0)
+        assertTrue(LiteRtContextBudget.estimateTokens("你好 🙂") >= 3)
+    }
 }
