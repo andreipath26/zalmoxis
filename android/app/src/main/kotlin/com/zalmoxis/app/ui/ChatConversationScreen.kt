@@ -255,10 +255,9 @@ private fun ChatMessageBubble(
             color = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
         ) {
             SelectionContainer {
-                Text(
-                    message.content,
+                ChatMarkdownContent(
+                    content = message.content,
                     modifier = Modifier.padding(14.dp),
-                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
         }
