@@ -167,14 +167,19 @@ internal fun TodayScreen(
                 scope.launch {
                     busy = true
                     try {
-                        store.updateCommitmentStatus(
+                        val nextRecurring = store.completeAndScheduleRecurrence(
                             MemoryScopePolicy.PERSONAL_USER,
                             MemoryScopePolicy.PERSONAL_CLIENT,
-                            record.id,
-                            CommitmentStatus.COMPLETED,
+                            record,
                         )
                         refresh()
-                        onStatus("Marked '${record.title}' complete.")
+                        onStatus(
+                            if (nextRecurring != null) {
+                                "Completed '${record.title}' and scheduled next ${nextRecurring.recurrenceRule} occurrence."
+                            } else {
+                                "Marked '${record.title}' complete."
+                            }
+                        )
                     } catch (error: Exception) {
                         onStatus(error.message ?: "Could not complete task.")
                     } finally {
