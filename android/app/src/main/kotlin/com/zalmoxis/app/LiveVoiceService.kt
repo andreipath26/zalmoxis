@@ -23,7 +23,7 @@ internal class LiveVoiceService : Service() {
         val stopSignal = MutableStateFlow(0L)
         val running = MutableStateFlow(false)
         fun start(context:Context) {
-            runCatching { context.startForegroundService(Intent(context,LiveVoiceService::class.java)) }
+            context.startForegroundService(Intent(context,LiveVoiceService::class.java))
         }
         fun stop(context:Context) { context.stopService(Intent(context,LiveVoiceService::class.java)) }
     }
