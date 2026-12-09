@@ -82,8 +82,8 @@ internal object ConversationContextProjection {
                 char == '>' -> append('›')
                 char == '&' -> append('＆')
                 char == '\n' || char == '\t' -> append(char)
-                Character.getType(char) == Character.CONTROL -> Unit
-                Character.getType(char) == Character.FORMAT -> Unit
+                Character.getType(char) == Character.CONTROL.toInt() -> Unit
+                Character.getType(char) == Character.FORMAT.toInt() -> Unit
                 else -> append(char)
             }
         }
