@@ -93,7 +93,12 @@ internal class OfflineSpeechOutput(
             val id=pack?.id ?: "kokoro"
             if(id in failedPacks) continue
             try {
-                val local = withContext(Dispatchers.IO) { EmbeddedKokoro(context, locale, kokoroVoiceId, pack) }
+                val local = withContext(Dispatchers.IO) {
+                    val verified = if (pack == null) KokoroPack.verifyForPlayback(context)
+                        else ExtraVoicePacks.verifyForPlayback(context, pack)
+                    check(verified) { "Voice model failed integrity verification; reinstall the voice pack." }
+                    EmbeddedKokoro(context, locale, kokoroVoiceId, pack)
+                }
                 if(closed) { local.close(); return false }
                 kokoro=local
                 localLabel=pack?.title ?: "Kokoro"
