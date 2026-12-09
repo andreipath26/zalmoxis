@@ -600,23 +600,15 @@ private fun ZalmoxisHome(
                                 }
                             }
                             val generation = launch {
-                                val baseSpokenPrompt = VoiceInteractionPolicy.prompt(heard, dictationLanguage)
-                                val recentContext = priorTurns.takeLast(3).joinToString("\n") { (u, a) ->
-                                    "User: ${u.take(180)}\nAssistant: ${a.take(220)}"
-                                }
                                 val activeSession = checkNotNull(session) { "Load a local model first." }
                                 val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
-                                val spokenPrompt = ConversationPromptBudget.compose(
-                                    currentRequest = baseSpokenPrompt,
-                                    historyContext = recentContext.takeUnless { usesStatefulLiteRt }.orEmpty(),
-                                    maxUtf8Bytes = activeSession.promptByteBudget,
-                                )
+                                val spokenPrompt = if (usesStatefulLiteRt) heard else VoiceInteractionPolicy.prompt(heard, dictationLanguage)
                                 val toolAnswer = if (liveToolsAllowed) VoiceTools.execute(context, heard) else null
                                 if (toolAnswer != null) commitmentsVersion += 1
                                 val stream = if (toolAnswer != null) kotlinx.coroutines.flow.flowOf(toolAnswer) else activeSession.stream(
                                     prompt = spokenPrompt,
                                     conversationId = voiceConversationId.takeIf { usesStatefulLiteRt },
-                                    initialContext = recentContext.takeIf { usesStatefulLiteRt },
+                                    initialContext = null,
                                 ).flowOn(Dispatchers.Default)
                                 stream.collect { piece ->
                                     if (firstText == null && piece.isNotBlank()) {
@@ -1509,18 +1501,22 @@ private fun ZalmoxisHome(
                                                          )
                                                          val activeSession = checkNotNull(session) { "Load a local model first." }
                                                          val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
-                                                         val contextualPrompt = ConversationPromptBudget.compose(
-                                                             currentRequest = scan.sanitizedText,
-                                                             additionalContext = memoryContext,
-                                                             historyContext = if (usesStatefulLiteRt) "" else historyContext,
-                                                             maxUtf8Bytes = activeSession.promptByteBudget,
-                                                         )
+                                                         val contextualPrompt = if (usesStatefulLiteRt) {
+                                                             scan.sanitizedText
+                                                         } else {
+                                                             ConversationPromptBudget.compose(
+                                                                 currentRequest = scan.sanitizedText,
+                                                                 additionalContext = memoryContext,
+                                                                 historyContext = historyContext,
+                                                                 maxUtf8Bytes = activeSession.promptByteBudget,
+                                                             )
+                                                         }
                                                          activeSession
                                                              .stream(
                                                                  prompt = contextualPrompt,
                                                                  imageFile = selectedImage,
                                                                  conversationId = conversationIdForPrompt.takeIf { usesStatefulLiteRt },
-                                                                 initialContext = historyContext.takeIf { usesStatefulLiteRt },
+                                                                 initialContext = null,
                                                              )
                                                              .flowOn(Dispatchers.Default)
                                                              .collect { piece ->
