@@ -12,7 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -52,6 +51,14 @@ object LocalInferenceRuntimeFactory {
             else -> error("No local runtime is registered for format '.$ext'. Supported: .litertlm, .gguf")
         }
     }
+}
+
+internal object LiteRtTaskRecoveryPolicy {
+    fun shouldRetryWithFreshConversation(error: Throwable, attempt: Long): Boolean =
+        attempt == 0L && generateSequence(error) { it.cause }.any { cause ->
+            cause.message.orEmpty().contains("Status Code: 13") &&
+                cause.message.orEmpty().contains("Task failed with state: 7")
+        }
 }
 
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
