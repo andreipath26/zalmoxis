@@ -11,7 +11,6 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
-import com.google.ai.edge.litertlm.ModelInfo
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -32,7 +31,6 @@ data class InferenceSample(
 interface OnDeviceInferenceRuntime : AutoCloseable {
     val runtimeName: String
     val backendName: String
-    val supportsSpeculativeDecoding: Boolean get() = false
     val promptByteBudget: Int get() = 512
 
     suspend fun load(context: Context, modelFile: File)
@@ -90,8 +88,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"
     override var backendName: String = "CPU"
         private set
-    override var supportsSpeculativeDecoding: Boolean = false
-        private set
     override var promptByteBudget: Int = 512
         private set
     private data class ConversationState(val native: Conversation)
@@ -118,18 +114,8 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             }
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
             activeModel = model
-            val supportsSpeculativeDecoding = runCatching {
-                ModelInfo.from(modelFile.absolutePath).use { info ->
-                    info is ModelInfo.Llm && info.hasSpeculativeDecodingSupport()
-                }
-            }.getOrDefault(false)
-
-            this@LiteRtLmRuntime.supportsSpeculativeDecoding = supportsSpeculativeDecoding
-            val speculativeDecodingKey = model?.id?.let { "litertlm_speculative_decoding_$it" }
-            val speculativeDecodingEnabled = supportsSpeculativeDecoding &&
-                speculativeDecodingKey?.let {
-                    context.getSharedPreferences("model_state", Context.MODE_PRIVATE).getBoolean(it, false)
-                } == true
+            // Gallery's MTP toggle defaults off unless a model-specific user setting enables it.
+            val speculativeDecodingEnabled = false
 
             // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
             // compatible accelerator set on Pixel 10 flagship devices. Other devices follow the
@@ -322,7 +308,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         conversations.clear()
         promptByteBudget = DEFAULT_MAX_TOKENS
         activeModel = null
-        supportsSpeculativeDecoding = false
         oldEngine?.close()
     }
 }
