@@ -22,7 +22,7 @@ class MemoryFactsPortabilityTest {
         val exported = memoryFactsExportJson(listOf(fact), 300L)
 
         assertEquals(
-            """{"format":"zalmoxis-portable-export-v1","exported_at_ms":300,"facts":[{"id":"fact-1","text":"Prefers \\"short\\" summaries\\n","source_type":"explicit_user","source_ref":"conversation:abc","revision":2,"created_at":100,"modified_at":200}]}""",
+            """{"format":"zalmoxis-portable-export-v1","exported_at_ms":300,"facts":[{"id":"fact-1","text":"Prefers \"short\" summaries\n","source_type":"explicit_user","source_ref":"conversation:abc","revision":2,"created_at":100,"modified_at":200}]}""",
             exported,
         )
         assertFalse(exported.contains("\"commitments\""))
