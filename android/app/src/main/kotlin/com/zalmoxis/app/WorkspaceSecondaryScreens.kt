@@ -48,6 +48,7 @@ import java.util.UUID
 
 @Composable
 internal fun WorkspaceProjectsScreen(
+    onBackToWorkspace: () -> Unit,
     onOpenTasks: () -> Unit,
     onOpenDocuments: () -> Unit,
     onOpenActivity: () -> Unit,
@@ -75,7 +76,7 @@ internal fun WorkspaceProjectsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Projects", style = MaterialTheme.typography.headlineMedium)
+            WorkspaceSecondaryHeader("Projects", onBackToWorkspace)
             Text(
                 "Keep a project name, description and working instructions together on this device.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -241,6 +242,7 @@ private fun WorkspaceProjectEditorDialog(
 
 @Composable
 internal fun WorkspaceTasksScreen(
+    onBackToWorkspace: () -> Unit,
     onOpenToday: () -> Unit,
     onStatus: (String) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -277,7 +279,7 @@ internal fun WorkspaceTasksScreen(
     }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Tasks", style = MaterialTheme.typography.headlineMedium)
+        WorkspaceSecondaryHeader("Tasks", onBackToWorkspace)
         Text(
             "Tasks here are the commitments saved in Today. Status changes are written to the same local store.",
             style = MaterialTheme.typography.bodyMedium,
@@ -350,7 +352,8 @@ internal fun WorkspaceTasksScreen(
 
 @Composable
 internal fun WorkspaceActivityScreen(
-    onStatus: (String) -> Unit = {},
+    onBackToWorkspace: () -> Unit,
+    onStatus: (String) -> Unit = {}, 
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -363,7 +366,7 @@ internal fun WorkspaceActivityScreen(
     }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Activity", style = MaterialTheme.typography.headlineMedium)
+        WorkspaceSecondaryHeader("Activity", onBackToWorkspace)
         Text(
             "Recent local actions recorded in Zalmoxis’s audit ledger. This list reflects stored events; it does not imply that every background operation is independently monitored.",
             style = MaterialTheme.typography.bodyMedium,
@@ -398,7 +401,8 @@ internal fun WorkspaceActivityScreen(
 
 @Composable
 internal fun WorkspaceAutomationsScreen(
-    onStatus: (String) -> Unit = {},
+    onBackToWorkspace: () -> Unit,
+    onStatus: (String) -> Unit = {}, 
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -539,7 +543,7 @@ internal fun WorkspaceAutomationsScreen(
     }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Automations", style = MaterialTheme.typography.headlineMedium)
+        WorkspaceSecondaryHeader("Automations", onBackToWorkspace)
         Text(
             "Available now: one-time reminders delivered as local Android notifications. They do not use internet access or run device actions.",
             style = MaterialTheme.typography.bodyMedium,
@@ -648,6 +652,15 @@ internal fun WorkspaceAutomationsScreen(
             confirmButton = { Button(enabled = !busy, onClick = { delete(automation) }) { Text("Delete") } },
             dismissButton = { TextButton(enabled = !busy, onClick = { deleteTarget = null }) { Text("Keep") } },
         )
+    }
+}
+
+
+@Composable
+private fun WorkspaceSecondaryHeader(title: String, onBackToWorkspace: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(title, style = MaterialTheme.typography.headlineMedium)
+        TextButton(onClick = onBackToWorkspace) { Text("Workspace") }
     }
 }
 
