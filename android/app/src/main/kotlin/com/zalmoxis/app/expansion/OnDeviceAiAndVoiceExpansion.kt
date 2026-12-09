@@ -160,11 +160,16 @@ data class NeuralVoicePack(
 )
 
 object NeuralVoicePackManager {
+    // These are candidate integrations, not downloadable artifacts. No trusted full
+    // asset digests or working runtimes have been established for these entries.
+    // The production LiteRT voice packs are managed separately by KokoroPack
+    // and ExtraVoicePacks. Never promote a candidate merely from its ID.
+    @Suppress("UNUSED_PARAMETER")
     fun defaultCatalog(installedIds: Set<String> = emptySet()): List<NeuralVoicePack> = listOf(
-        NeuralVoicePack("kokoro-en-v0.19", "Kokoro-ONNX", "tts", "en-US", "e3b0c44298fc1c149afbf4c8996fb924", installedIds.contains("kokoro-en-v0.19")),
-        NeuralVoicePack("piper-en-amy-low", "Piper-ONNX", "tts", "en-US", "8f434346648f6b96df89dda901c5176b", installedIds.contains("piper-en-amy-low")),
-        NeuralVoicePack("moonshine-tiny-en", "Moonshine-ONNX", "stt", "en-US", "2c26b46b68ffc68ff99b453c1d304134", installedIds.contains("moonshine-tiny-en")),
-        NeuralVoicePack("whisper-tiny-q5", "Whisper.cpp", "stt", "multi", "4b227777d4dd1fc61c6f884f48641d02", installedIds.contains("whisper-tiny-q5")),
+        NeuralVoicePack("kokoro-en-v0.19", "Kokoro-ONNX", "tts", "en-US", "", false),
+        NeuralVoicePack("piper-en-amy-low", "Piper-ONNX", "tts", "en-US", "", false),
+        NeuralVoicePack("moonshine-tiny-en", "Moonshine-ONNX", "stt", "en-US", "", false),
+        NeuralVoicePack("whisper-tiny-q5", "Whisper.cpp", "stt", "multi", "", false),
     )
 
     fun activeTtsEngine(installedIds: Set<String>): String =
