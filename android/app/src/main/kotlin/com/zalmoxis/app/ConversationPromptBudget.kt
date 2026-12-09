@@ -39,8 +39,39 @@ internal object ConversationPromptBudget {
         }
 
         appendIfItFits(CONTEXT_HEADER, additionalContext)
-        appendIfItFits(HISTORY_HEADER, historyContext)
+        appendHistoryTail(historyContext)
         return output.toString()
+    }
+
+    private fun appendHistoryTail(history: String) {
+        if (history.isBlank()) return
+        val sectionHeader = "\\n\\n" + HISTORY_HEADER
+        val headerBytes = utf8Size(sectionHeader)
+        if (headerBytes >= remaining) return
+        val available = remaining - headerBytes
+        val omissionMarker = "[Earlier conversation omitted]\\n"
+        val fullHistoryFits = utf8Size(history) <= available
+        val marker = if (fullHistoryFits) "" else omissionMarker
+        val historyBudget = (available - utf8Size(marker)).coerceAtLeast(0)
+        val tail = tailWithinUtf8Budget(history, historyBudget)
+        if (tail.isBlank()) return
+        output.append(sectionHeader).append(marker).append(tail)
+        remaining -= headerBytes + utf8Size(marker) + utf8Size(tail)
+    }
+
+    private fun tailWithinUtf8Budget(value: String, maxBytes: Int): String {
+        var start = value.length
+        var usedBytes = 0
+        while (start > 0) {
+            val codePoint = value.codePointBefore(start)
+            val chars = Character.charCount(codePoint)
+            val nextStart = start - chars
+            val codePointBytes = utf8Size(value.substring(nextStart, start))
+            if (usedBytes + codePointBytes > maxBytes) break
+            usedBytes += codePointBytes
+            start = nextStart
+        }
+        return value.substring(start)
     }
 
     internal fun utf8Size(value: String): Int =
