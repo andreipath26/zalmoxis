@@ -385,32 +385,10 @@ internal fun TodayScreen(
                                 editResponsible = ranked.record.responsiblePerson.orEmpty()
                                 editRecurrence = ranked.record.recurrenceRule.orEmpty()
                             },
-                            onScheduleReminder = {
-                                val targetMs = ranked.record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
-                                val preview = com.zalmoxis.app.security.ActionPreviewRequest(
-                                    actionType = com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER,
-                                    title = ranked.record.title,
-                                    destination = "Local Zalmoxis Reminder Store",
-                                    payloadSummary = "Reminder for '${ranked.record.title}' (${ranked.record.dueLabel ?: "in 1 hour"})",
-                                    scopeDescription = "Local reminder only (no cloud sync, no external messages)",
-                                    expectedEffect = "Schedules a local reminder and logs hash-linked audit entry.",
-                                    undoOrCompensatingAction = "Dismiss or delete the commitment in Today.",
-                                    sourceRef = ranked.record.sourceRef,
-                                )
-                                pendingActionPreview = ranked.record to preview
-                            },
+                            onScheduleReminder = { requestReminderApproval(ranked.record) },
                             onDraftFollowUp = {
-                                val preview = com.zalmoxis.app.security.ActionPreviewRequest(
-                                    actionType = com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT,
-                                    title = "Follow-up: ${ranked.record.title}",
-                                    destination = "Local Email Draft (No Auto-Send)",
-                                    payloadSummary = "Subject: Follow-up: ${ranked.record.title}",
-                                    scopeDescription = "Creates local email draft only; opens compose for your review.",
-                                    expectedEffect = "Saves draft via EmailDraftingSkill without sending.",
-                                    undoOrCompensatingAction = "Discard draft in email client.",
-                                    sourceRef = ranked.record.sourceRef,
-                                )
-                                pendingActionPreview = ranked.record to preview
+                                followUpRecipientTarget = ranked.record
+                                followUpRecipient = ""
                             },
                             onDelete = { deleting = ranked.record },
                         )
