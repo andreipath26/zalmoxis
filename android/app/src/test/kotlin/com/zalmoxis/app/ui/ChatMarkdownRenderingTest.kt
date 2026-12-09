@@ -9,7 +9,7 @@ class ChatMarkdownRenderingTest {
     @Test
     fun parsesCommonHeadingsListsAndInlineEmphasis() {
         val blocks = ChatMarkdownParser.parse(
-            "# Heading\\n\\n- first **bold**\\n- second *italic*\\n\\n1. one\\n2. two"
+            "# Heading\n\n- first **bold**\n- second *italic*\n\n1. one\n2. two"
         )
 
         assertEquals(ChatMarkdownBlock.Heading(1, "Heading"), blocks[0])
@@ -25,22 +25,22 @@ class ChatMarkdownRenderingTest {
     @Test
     fun parsesFencedCodeAndAppliesLanguageAwareLexicalStyles() {
         val blocks = ChatMarkdownParser.parse(
-            "~~~kotlin\\nval answer = \\"hello\\" // note\\n~~~"
+            "~~~kotlin\nval answer = \"hello\" // note\n~~~"
         )
         val code = blocks.single() as ChatMarkdownBlock.Code
         assertEquals("kotlin", code.language)
-        assertEquals("val answer = \\"hello\\" // note", code.source)
+        assertEquals("val answer = \"hello\" // note", code.source)
 
         val runs = ChatCodeHighlighter.highlight(code.source, code.language).orEmpty()
         assertTrue(runs.any { it.text == "val" && it.style == ChatCodeStyle.KEYWORD })
-        assertTrue(runs.any { it.text == "\\"hello\\"" && it.style == ChatCodeStyle.STRING })
+        assertTrue(runs.any { it.text == "\"hello\"" && it.style == ChatCodeStyle.STRING })
         assertTrue(runs.any { it.text.contains("// note") && it.style == ChatCodeStyle.COMMENT })
         assertNull(ChatCodeHighlighter.highlight("echo hello", "unknown-language"))
     }
 
     @Test
     fun parsesBasicTablesAndLeavesMalformedMarkdownVisible() {
-        val table = ChatMarkdownParser.parse("| Name | Count |\\n| --- | ---: |\\n| apples | 3 |").single()
+        val table = ChatMarkdownParser.parse("| Name | Count |\n| --- | ---: |\n| apples | 3 |").single()
         assertEquals(
             ChatMarkdownBlock.Table(
                 headers = listOf("Name", "Count"),
@@ -59,7 +59,7 @@ class ChatMarkdownRenderingTest {
 
     @Test
     fun unclosedFenceIsRenderedAsCodeWithoutDroppingContent() {
-        val parsed = ChatMarkdownParser.parse("~~~python\\nprint('safe')").single()
+        val parsed = ChatMarkdownParser.parse("~~~python\nprint('safe')").single()
         assertEquals(ChatMarkdownBlock.Code("python", "print('safe')"), parsed)
     }
 }
