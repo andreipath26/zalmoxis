@@ -705,37 +705,84 @@ internal fun TodayScreen(
         )
     }
 
-    pendingActionPreview?.let { (record, preview) ->
+    followUpRecipientTarget?.let { record ->
+        AlertDialog(
+            onDismissRequest = { followUpRecipientTarget = null },
+            title = { Text("Choose follow-up recipient") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Enter the recipient address. Zalmoxis will open your email app for review; it will not send anything.")
+                    OutlinedTextField(
+                        value = followUpRecipient,
+                        onValueChange = { followUpRecipient = it.take(254) },
+                        label = { Text("Email address") },
+                        singleLine = true,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = Patterns.EMAIL_ADDRESS.matcher(followUpRecipient.trim()).matches(),
+                    onClick = {
+                        val recipient = followUpRecipient.trim()
+                        val preview = com.zalmoxis.app.security.ActionPreviewRequest(
+                            actionType = com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT,
+                            title = "Follow-up: ${record.title}",
+                            destination = "Email app compose window for $recipient",
+                            payloadSummary = "To: $recipient\\nSubject: Follow-up: ${record.title}",
+                            scopeDescription = "Opens a draft addressed to the recipient you chose; no message is sent by Zalmoxis.",
+                            expectedEffect = "Opens your email app with this follow-up for your review.",
+                            undoOrCompensatingAction = "Close or discard the draft in your email app.",
+                            sourceRef = record.sourceRef,
+                        )
+                        queueApproval(record, preview, recipientEmail = recipient)
+                        followUpRecipientTarget = null
+                        onStatus("Follow-up request saved to Approvals for review.")
+                    },
+                ) { Text("Continue to review") }
+            },
+            dismissButton = { TextButton(onClick = { followUpRecipientTarget = null }) { Text("Cancel") } },
+        )
+    }
+
+    pendingActionPreview?.let { pending ->
         ActionPreviewDialog(
-            request = preview,
+            request = pending.request,
             onApproveAndExecute = { approval ->
-                val (verified, reason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(preview, approval)
+                val (verified, reason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(pending.request, approval)
                 if (!verified) {
                     onStatus(reason)
-                    pendingActionPreview = null
-                    return@ActionPreviewDialog
-                }
-                if (preview.actionType == com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT) {
-                    val draft = com.zalmoxis.app.skills.EmailDraftingSkill.createDraft(
-                        recipient = "contact@example.com",
-                        subject = preview.title,
-                        body = "Following up on: ${record.title}",
-                    )
-                    val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-                        data = android.net.Uri.parse("mailto:")
-                        putExtra(android.content.Intent.EXTRA_SUBJECT, draft.subject)
-                        putExtra(android.content.Intent.EXTRA_TEXT, draft.body)
-                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    runCatching { context.startActivity(intent) }
-                    pendingActionPreview = null
-                    onStatus("Follow-up draft '${draft.id}' prepared (no auto-send).")
                 } else {
-                    val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
-                    val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(record.title, triggerAt)
-                    runCatching { com.zalmoxis.app.proactive.BackgroundCommitmentWorker.ensureScheduled(context) }
-                    pendingActionPreview = null
-                    onStatus("${result.message} (Audit ${result.auditHash.take(12)}…)")
+                    runCatching {
+                        when (pending.request.actionType) {
+                            com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT -> {
+                                val recipient = pending.recipientEmail?.takeIf { Patterns.EMAIL_ADDRESS.matcher(it).matches() }
+                                    ?: error("Choose a valid email address before creating this draft.")
+                                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                    data = Uri.parse("mailto:${Uri.encode(recipient)}")
+                                    putExtra(Intent.EXTRA_SUBJECT, pending.request.title)
+                                    putExtra(Intent.EXTRA_TEXT, "Following up on: ${pending.request.title.removePrefix("Follow-up: ")}")
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "Review follow-up draft"))
+                                "Opened email composer for $recipient. Nothing was sent."
+                            }
+                            com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER -> {
+                                val triggerAt = pending.triggerAtMillis ?: error("Reminder time is missing.")
+                                val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(pending.request.title, triggerAt)
+                                com.zalmoxis.app.proactive.BackgroundCommitmentWorker.ensureScheduled(context)
+                                "${result.message} (Audit ${result.auditHash.take(12)}…)"
+                            }
+                            else -> error("This action is not supported from Today.")
+                        }
+                    }.onSuccess { message ->
+                        approvalInbox.remove(pending.id)
+                        pendingApprovals = approvalInbox.listPending()
+                        pendingActionPreview = null
+                        onStatus(message)
+                    }.onFailure { error ->
+                        onStatus(error.message ?: "Could not complete approved action.")
+                    }
                 }
             },
             onDismiss = { pendingActionPreview = null },
