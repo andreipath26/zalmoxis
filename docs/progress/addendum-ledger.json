@@ -3291,7 +3291,7 @@
       "status": "partial",
       "evidence": [
         "Implemented persisted conversation context projection from encrypted ConversationStore into the local inference prompt; the current request remains separately sanitized. Policy tests cover ordering, current-turn exclusion, message/character budgets, empty history, and untrusted boundaries.",
-        "Android compile issue in Character category comparisons fixed; Android CI rerun pending. Physical-device restart flow remains unverified."
+        "Android build now passes assembly; a policy test assertion was corrected to distinguish structural closing tags from injected ones. Android CI rerun pending. Physical-device restart flow remains unverified."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
