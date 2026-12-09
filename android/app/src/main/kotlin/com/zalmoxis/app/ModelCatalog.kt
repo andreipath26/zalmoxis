@@ -19,6 +19,12 @@ data class ModelCatalogEntry(
     val minimumMemoryGb: Int,
     val modalities: Set<String>,
     val summary: String,
+    /** Model settings mirrored from Google AI Edge Gallery's allowlist/default config. */
+    val maxTokens: Int? = null,
+    val topK: Int = 64,
+    val topP: Float = 0.95f,
+    val temperature: Float = 1.0f,
+    val speculativeDecodingEnabled: Boolean = false,
 ) {
     val downloadUrl: String
         get() = "https://huggingface.co/$repoId/resolve/$revision/$fileName?download=true"
@@ -53,6 +59,7 @@ object ModelCatalog {
             minimumMemoryGb = 8,
             modalities = setOf("text", "image", "audio"),
             summary = "Multimodal Gemma 4 model; verify device/runtime compatibility before loading.",
+            maxTokens = 4000,
         ),
     )
 
