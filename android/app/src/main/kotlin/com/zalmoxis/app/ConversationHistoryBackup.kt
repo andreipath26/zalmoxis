@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -234,7 +235,7 @@ internal fun ConversationHistoryDataControls() {
         onDismissRequest = { exportDialog = false; passphrase = ""; confirmation = "" },
         title = { Text("Encrypt conversation export") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(androidx.compose.ui.unit.dp(8))) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Choose a passphrase with at least 12 characters. The archive is encrypted before it is written to the file you choose. This passphrase is not stored.")
                 OutlinedTextField(passphrase, { passphrase = it.take(256) }, label = { Text("Passphrase") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
                 OutlinedTextField(confirmation, { confirmation = it.take(256) }, label = { Text("Confirm passphrase") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
