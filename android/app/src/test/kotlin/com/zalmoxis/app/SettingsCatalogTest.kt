@@ -23,4 +23,17 @@ class SettingsCatalogTest {
         assertEquals(SettingsCatalog.categories.size, SettingsCatalog.categories.map { it.id }.toSet().size)
         SettingsCatalog.categories.forEach { assertEquals(it, SettingsCatalog.byId(it.id)) }
     }
+    @Test fun searchableSettingsExposeSecurityResearchAndDeviceControls() {
+        assertEquals(listOf("privacy"), SettingsCatalog.search("scoped grant").map { it.id })
+        assertEquals(listOf("research"), SettingsCatalog.search("background research").map { it.id })
+        assertEquals(listOf("performance"), SettingsCatalog.search("power saving").map { it.id })
+        assertEquals(listOf("about"), SettingsCatalog.search("threat model").map { it.id })
+    }
+
+    @Test fun storageLabelsUseHumanReadableUnits() {
+        assertEquals("512 B", settingsSizeLabel(512))
+        assertEquals("1 KB", settingsSizeLabel(1024))
+        assertEquals("1.0 MB", settingsSizeLabel(1024L * 1024L))
+    }
+
 }
