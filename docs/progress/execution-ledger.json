@@ -1253,7 +1253,8 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/MemoryVectorAndContract.kt",
         "core/memory/src/memory_engine.py",
         "core/memory/schema/memory_v2.sql",
-        "android/app/src/main/kotlin/com/zalmoxis/app/KnowledgeWorkspace.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/KnowledgeWorkspace.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryVectorAndContractTest.kt",
@@ -1262,11 +1263,12 @@
         "core/memory/tests/test_memory_contract.py",
         "core/memory/tests/test_memory_advanced.py",
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bf740917f2ee across 6 source files and 6 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest fec15b092498 across 7 source files and 8 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1274,7 +1276,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bf740917f2ee17f812e0cf8d1182725d163581fad1c65cfbea1db35687dbbb56"
+      "evidenceDigest": "fec15b092498b5d7ded5f78091251fe3585d3e937b911057e24bc10b176cae0f"
     },
     {
       "id": "phase-0-memory.015",
@@ -1509,7 +1511,8 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/MemoryVectorAndContract.kt",
         "core/memory/src/memory_engine.py",
         "core/memory/schema/memory_v2.sql",
-        "android/app/src/main/kotlin/com/zalmoxis/app/KnowledgeWorkspace.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/KnowledgeWorkspace.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryVectorAndContractTest.kt",
@@ -1518,11 +1521,12 @@
         "core/memory/tests/test_memory_contract.py",
         "core/memory/tests/test_memory_advanced.py",
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bf740917f2ee across 6 source files and 6 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest fec15b092498 across 7 source files and 8 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1530,7 +1534,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bf740917f2ee17f812e0cf8d1182725d163581fad1c65cfbea1db35687dbbb56"
+      "evidenceDigest": "fec15b092498b5d7ded5f78091251fe3585d3e937b911057e24bc10b176cae0f"
     },
     {
       "id": "phase-1-brain.001",
@@ -2743,23 +2747,25 @@
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/KnowledgeWorkspace.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/MemoryFactsPanel.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/MemoryFactsPanel.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest aefe386ebd51 across 3 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 106d2172bd31 across 4 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "aefe386ebd514849c0d4b537b70154814c49bf5086e3773cb0944d0667b19c79"
+      "evidenceDigest": "106d2172bd31948ac4cf36868c3bce82425aa3e3686b9bd689224563bcb6f3af"
     },
     {
       "id": "phase-2-android.006",
@@ -6120,17 +6126,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6138,7 +6146,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.002",
@@ -6161,17 +6169,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6179,7 +6189,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.003",
@@ -6202,17 +6212,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6220,7 +6232,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.004",
@@ -6243,17 +6255,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6261,7 +6275,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.005",
@@ -6284,17 +6298,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6302,7 +6318,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.006",
@@ -6325,17 +6341,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6343,7 +6361,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.007",
@@ -6366,17 +6384,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6384,7 +6404,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.008",
@@ -6407,17 +6427,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6425,7 +6447,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.009",
@@ -6448,17 +6470,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6466,7 +6490,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.010",
@@ -6489,17 +6513,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6507,7 +6533,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.011",
@@ -6530,17 +6556,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6548,7 +6576,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.012",
@@ -6571,17 +6599,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6589,7 +6619,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.013",
@@ -6612,17 +6642,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6630,7 +6662,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.014",
@@ -6653,17 +6685,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6671,7 +6705,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.015",
@@ -6694,17 +6728,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6712,7 +6748,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.016",
@@ -6735,17 +6771,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6753,7 +6791,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.017",
@@ -6776,17 +6814,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6794,7 +6834,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.018",
@@ -6817,17 +6857,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6835,7 +6877,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.019",
@@ -6858,17 +6900,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6876,7 +6920,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.020",
@@ -6899,17 +6943,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6917,7 +6963,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-5-knowledge-evolution.021",
@@ -6940,17 +6986,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6958,7 +7006,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "phase-6-security.001",
@@ -10907,17 +10955,19 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolution.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionPhase5.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/knowledge/KnowledgeEvolutionAdvanced.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/ui/KnowledgePagesWiki.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ReachClaimReview.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 18ecac599229 across 5 source files and 3 test suites).",
-        "Knowledge library category filters are covered by KnowledgeWorkspaceTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10925,7 +10975,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "18ecac599229aac0ec81c616d93577c498fa8f9e9fd152f1da83d9b8e79440af"
+      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
     },
     {
       "id": "addendum-research.001",
