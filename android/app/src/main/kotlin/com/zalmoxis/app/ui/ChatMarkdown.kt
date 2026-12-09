@@ -12,6 +12,9 @@ internal sealed interface ChatMarkdownBlock {
 internal enum class ChatInlineStyle { PLAIN, BOLD, ITALIC, BOLD_ITALIC, CODE }
 internal data class ChatInlineRun(val text: String, val style: ChatInlineStyle)
 
+internal enum class ChatCodeStyle { PLAIN, KEYWORD, STRING, COMMENT, NUMBER }
+internal data class ChatCodeRun(val text: String, val style: ChatCodeStyle)
+
 internal object ChatMarkdownParser {
     private val fenceStart = Regex("""^\s*(\x60{3,}|~{3,})(.*)$""")
     private val heading = Regex("""^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$""")
