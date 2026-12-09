@@ -19,6 +19,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -306,11 +307,12 @@ internal class WorkspaceReminderWorker(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val reminderId = inputData.getString(KEY_REMINDER_ID) ?: return@withContext Result.failure()
         val store = WorkspaceOperationsStore(applicationContext)
-        val reminder = store.getReminder(reminderId) ?: return@withContext Result.success()
-        if (!reminder.enabled || reminder.status != WorkspaceReminderStatus.SCHEDULED) return@withContext Result.success()
-        val running = store.saveReminder(reminder.copy(status = WorkspaceReminderStatus.RUNNING, lastError = null))
         try {
-            val permissionGranted = Build.VERSION.SDK_INT < 33 ||
+            val reminder = store.getReminder(reminderId) ?: return@withContext Result.success()
+            if (!reminder.enabled || reminder.status != WorkspaceReminderStatus.SCHEDULED) return@withContext Result.success()
+            val running = store.saveReminder(reminder.copy(status = WorkspaceReminderStatus.RUNNING, lastError = null))
+            try {
+                val permissionGranted = Build.VERSION.SDK_INT < 33 ||
                 ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
             val manager = NotificationManagerCompat.from(applicationContext)
@@ -332,13 +334,23 @@ internal class WorkspaceReminderWorker(
                 .setStyle(NotificationCompat.BigTextStyle().bigText(reminder.message))
                 .setAutoCancel(true)
                 .build()
-            manager.notify(reminder.id.hashCode().and(Int.MAX_VALUE).coerceAtLeast(1), notification)
-            store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.COMPLETED, lastRunAtMillis = System.currentTimeMillis(), lastError = null))
-            Result.success()
-        } catch (error: Exception) {
-            val reason = error.message?.take(240) ?: "The reminder could not be delivered."
-            store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = System.currentTimeMillis(), lastError = reason))
-            Result.failure(workDataOf("error" to reason))
+                if (isStopped) {
+                    store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.CANCELLED, lastError = null))
+                    return@withContext Result.success()
+                }
+                manager.notify(reminder.id.hashCode().and(Int.MAX_VALUE).coerceAtLeast(1), notification)
+                store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.COMPLETED, lastRunAtMillis = System.currentTimeMillis(), lastError = null))
+                Result.success()
+            } catch (cancelled: CancellationException) {
+                store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.CANCELLED, lastError = null))
+                throw cancelled
+            } catch (error: Exception) {
+                val reason = error.message?.take(240) ?: "The reminder could not be delivered."
+                store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = System.currentTimeMillis(), lastError = reason))
+                Result.failure(workDataOf("error" to reason))
+            }
+        } finally {
+            store.close()
         }
     }
 
