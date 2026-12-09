@@ -69,7 +69,7 @@ internal object SettingsBackupCodec {
     private val magic = "ZALMOXIS_SETTINGS_V1\n".toByteArray(StandardCharsets.US_ASCII)
     private const val MAX_ARCHIVE_BYTES = 1024 * 1024
     private const val MIN_PASSPHRASE_LENGTH = 12
-    private val json = Json { prettyPrint = false; explicitNulls = true }
+    private val json = Json { prettyPrint = false }
     private val fieldNames = setOf(
         "schema_version", "created_at_epoch_ms", "persona", "theme_mode", "voice_mode",
         "voice_pack", "prefer_kokoro", "kokoro_voice_id", "dictation_language",
@@ -90,7 +90,7 @@ internal object SettingsBackupCodec {
 
     fun decode(archive: ByteArray, passphrase: String): SettingsBackupDocument {
         require(passphrase.length >= MIN_PASSPHRASE_LENGTH) { "Use a passphrase with at least 12 characters." }
-        require(archive.size in (magic.size + 28)..MAX_ARCHIVE_BYTES) { "Invalid or oversized settings backup." }
+        require(archive.size in (magic.size + 44)..MAX_ARCHIVE_BYTES) { "Invalid or oversized settings backup." }
         require(archive.copyOfRange(0, magic.size).contentEquals(magic)) { "This is not a supported Zalmoxis settings backup." }
         val plaintext = EncryptedVaultBackup.decryptArchive(archive.copyOfRange(magic.size, archive.size), passphrase)
         require(plaintext.size <= MAX_ARCHIVE_BYTES) { "Settings backup payload is too large." }
@@ -147,8 +147,10 @@ internal object SettingsBackupCodec {
 
         require(int("schema_version") == 1) { "Unsupported settings backup version." }
         val document = SettingsBackupDocument(
-            createdAtEpochMs = element("created_at_epoch_ms").jsonPrimitive.content.toLongOrNull()
-                ?: throw IllegalArgumentException("Invalid settings backup timestamp."),
+            createdAtEpochMs = element("created_at_epoch_ms").jsonPrimitive.let { primitive ->
+                require(!primitive.isString) { "Invalid settings backup timestamp." }
+                primitive.content.toLongOrNull() ?: throw IllegalArgumentException("Invalid settings backup timestamp.")
+            },
             persona = string("persona"),
             themeMode = string("theme_mode"),
             voiceMode = string("voice_mode"),
