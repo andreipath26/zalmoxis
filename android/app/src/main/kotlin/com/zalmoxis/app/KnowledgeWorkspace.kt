@@ -1302,7 +1302,7 @@ internal fun KnowledgeWorkspace(
                     originalSourceExport.launch(source.name)
                 }) { Text("Export original file") }
             },
-            dismissButton = { TextButton(onClick = { sourceDetails = null }) { Text("Close") },
+            dismissButton = { TextButton(onClick = { sourceDetails = null }) { Text("Close") } },
         )
     }
 
