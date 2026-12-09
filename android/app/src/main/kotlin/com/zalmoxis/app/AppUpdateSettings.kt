@@ -47,12 +47,20 @@ internal fun AppUpdateSettings() {
         candidate = null
         message = "Checking GitHub for a newer signed update…"
         try {
-            candidate = GitHubAppUpdates.check(context)
-            message = if (candidate == null) {
-                "No newer signed APK release found. Regular Actions artifacts are not installable updates."
-            } else {
-                "New build available: ${candidate?.tag}. Confirm before downloading."
+            when (val outcome = GitHubAppUpdates.checkDetailed(context)) {
+                is UpdateCheckOutcome.Available -> {
+                    candidate = outcome.update
+                    message = "New build available: ${outcome.update.tag}. Confirm before downloading."
+                }
+                UpdateCheckOutcome.UpToDate -> {
+                    message = "No newer signed APK release found. Regular Actions artifacts are not installable updates."
+                }
+                is UpdateCheckOutcome.Failed -> {
+                    message = outcome.reason
+                }
             }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             message = error.message ?: "Could not reach GitHub. Check your connection."
         } finally {

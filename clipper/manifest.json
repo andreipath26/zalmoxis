@@ -1,10 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Zalmoxis Clipper",
-  "version": "0.1.0",
-  "description": "1-click clip articles and notes to your local Zalmoxis Research or Knowledge Vault over LAN/Tailscale.",
+  "name": "Zalmoxis Local Web Clipper",
+  "version": "0.2.0",
+  "description": "Clip HTTPS page context exclusively to your loopback Zalmoxis local MCP service.",
   "permissions": ["activeTab"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
   "action": {
+    "default_popup": "popup.html",
     "default_title": "Clip to Zalmoxis"
   }
 }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clip to Zalmoxis</title>
+  <style>
+    body {
+      width: 320px;
+      margin: 0;
+      padding: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1419;
+      color: #e6edf3;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      margin: 8px 0 4px;
+      color: #8b949e;
+    }
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #2a3644;
+      background: #182028;
+      color: #e6edf3;
+      font: inherit;
+    }
+    button {
+      margin-top: 12px;
+      background: #3fb950;
+      color: #08120a;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    #clip-status {
+      margin-top: 10px;
+      font-size: 12px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <form id="clip-form">
+    <label for="endpoint">Local Zalmoxis MCP URL (loopback only)</label>
+    <input id="endpoint" type="url" value="http://127.0.0.1:8765" required>
+
+    <label for="token">Local Pairing Bearer Token</label>
+    <input id="token" type="password" placeholder="Paste bearer token from Zalmoxis" required>
+
+    <label for="notes">Optional note</label>
+    <textarea id="notes" rows="3" placeholder="Why this matters..."></textarea>
+
+    <button type="submit">Clip HTTPS Page Locally</button>
+  </form>
+  <div id="clip-status" role="status">Ready.</div>
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>

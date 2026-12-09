@@ -1,81 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="manifest" href="/manifest.json" />
-  <title>Zalmoxis Browser Workbench (Offline PWA)</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self';"
+  >
+  <title>Zalmoxis Companion PWA</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 24px; max-width: 820px; margin-inline: auto; }
-    h1 { color: #58a6ff; margin-bottom: 4px; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; margin-top: 16px; }
-    input, textarea, button { font: inherit; border-radius: 8px; border: 1px solid #30363d; padding: 8px 12px; background: #0d1117; color: #e6edf3; }
-    button { background: #238636; border-color: #2ea043; cursor: pointer; font-weight: 600; }
-    .muted { color: #8b949e; font-size: 0.9rem; }
+    :root {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --card: #182028;
+      --border: #2a3644;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --error: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h1, h2 { margin: 0 0 8px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    label { display: block; font-size: 0.9rem; margin-bottom: 6px; }
+    input, button {
+      font: inherit;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    input { width: 100%; margin-bottom: 10px; }
+    button {
+      background: var(--accent);
+      color: #08120a;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+    .error { color: var(--error); }
   </style>
 </head>
 <body>
-  <h1>Zalmoxis Browser Workbench</h1>
-  <p class="muted">Offline-capable PWA · Connects to local Zalmoxis server (<code>http://127.0.0.1:8080</code>) when available, with zero cloud telemetry.</p>
+  <main>
+    <section>
+      <h1>Zalmoxis Local Companion</h1>
+      <p>Offline-capable companion shell for safe local quick math and loopback MCP verification.</p>
+      <div id="sw-status" role="status">Offline cache ready check pending.</div>
+    </section>
 
-  <div class="card">
-    <h3>Local Server Status</h3>
-    <p id="serverStatus" class="muted">Not checked yet.</p>
-    <button onclick="checkServer()">Check Local Server</button>
-  </div>
+    <section>
+      <h2>Safe Offline Calculator</h2>
+      <form id="calc-form">
+        <label for="calc-input">Arithmetic expression</label>
+        <input id="calc-input" type="text" placeholder="(12.5 * 4) + 10" autocomplete="off">
+        <button type="submit">Evaluate</button>
+      </form>
+      <div id="calc-output" aria-live="polite"></div>
+      <ul id="calc-history"></ul>
+    </section>
 
-  <div class="card">
-    <h3>Offline Scratchpad &amp; Instant Math</h3>
-    <textarea id="noteInput" rows="3" style="width:100%;box-sizing:border-box;" placeholder="Type a local note or math expression (e.g. 125 * 1.08)..."></textarea>
-    <div style="margin-top:8px;display:flex;gap:8px;">
-      <button onclick="saveNote()">Save Local Note</button>
-      <button onclick="evalMath()" style="background:#1f6feb;border-color:#388bfd;">Instant Calc</button>
-    </div>
-    <p id="calcOut" class="muted"></p>
-    <ul id="notesList"></ul>
-  </div>
+    <section>
+      <h2>Local Bridge Ping (Loopback Only)</h2>
+      <form id="bridge-form">
+        <label for="bridge-url">Loopback endpoint URL</label>
+        <input id="bridge-url" type="url" value="http://127.0.0.1:8765/health">
+        <button type="submit">Check Local Daemon</button>
+      </form>
+      <div id="bridge-output" aria-live="polite"></div>
+    </section>
+  </main>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-    async function checkServer() {
-      const el = document.getElementById("serverStatus");
-      try {
-        const res = await fetch("http://127.0.0.1:8080/health");
-        const data = await res.json();
-        el.textContent = "Connected: " + JSON.stringify(data);
-      } catch (e) {
-        el.textContent = "Offline / Local daemon not running. Offline scratchpad remains active.";
-      }
-    }
-    function saveNote() {
-      const txt = document.getElementById("noteInput").value.trim();
-      if (!txt) return;
-      const notes = JSON.parse(localStorage.getItem("zalmoxis_pwa_notes") || "[]");
-      notes.unshift({ text: txt, at: new Date().toISOString() });
-      localStorage.setItem("zalmoxis_pwa_notes", JSON.stringify(notes.slice(0, 20)));
-      document.getElementById("noteInput").value = "";
-      renderNotes();
-    }
-    function evalMath() {
-      const expr = document.getElementById("noteInput").value.trim();
-      const out = document.getElementById("calcOut");
-      if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
-        out.textContent = "Instant Calc accepts arithmetic expressions (+ - * /).";
-        return;
-      }
-      try {
-        out.textContent = "Result: " + Function("return (" + expr + ")")();
-      } catch {
-        out.textContent = "Invalid arithmetic expression.";
-      }
-    }
-    function renderNotes() {
-      const notes = JSON.parse(localStorage.getItem("zalmoxis_pwa_notes") || "[]");
-      document.getElementById("notesList").innerHTML = notes.map(n => `<li>${n.text.replace(/</g,"&lt;")} <span class="muted">(${n.at})</span></li>`).join("");
-    }
-    renderNotes();
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
