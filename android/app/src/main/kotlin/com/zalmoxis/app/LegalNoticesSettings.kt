@@ -17,7 +17,7 @@ internal fun LegalNoticesSettings() {
     var content by remember { mutableStateOf("") }
     val documents = remember {
         listOf("LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/Apache-2.0.txt",
-            "android/VOICE_MODEL_ATTRIBUTION.md") +
+            "LICENSES/ZALMOXIS-PROPRIETARY.txt", "android/VOICE_MODEL_ATTRIBUTION.md") +
             runCatching { context.assets.list("legal/LICENSES/third-party").orEmpty()
                 .sorted().map { "LICENSES/third-party/$it" } }.getOrDefault(emptyList())
     }

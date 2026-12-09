@@ -112,7 +112,7 @@ tasks.register("exportRuntimeLicenseInventory") {
 val bundleLegalNotices by tasks.registering(Sync::class) {
     from(rootProject.projectDir.parentFile) {
         include("LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/Apache-2.0.txt",
-            "LICENSES/third-party/**", "android/VOICE_MODEL_ATTRIBUTION.md")
+            "LICENSES/ZALMOXIS-PROPRIETARY.txt", "LICENSES/third-party/**", "android/VOICE_MODEL_ATTRIBUTION.md")
     }
     into(layout.buildDirectory.dir("generated/legalAssets/legal"))
 }
