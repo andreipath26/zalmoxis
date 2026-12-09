@@ -32,6 +32,7 @@ data class InferenceSample(
 interface OnDeviceInferenceRuntime : AutoCloseable {
     val runtimeName: String
     val backendName: String
+    val supportsSpeculativeDecoding: Boolean get() = false
     val promptByteBudget: Int get() = 512
 
     suspend fun load(context: Context, modelFile: File)
@@ -89,6 +90,8 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"
     override var backendName: String = "CPU"
         private set
+    override var supportsSpeculativeDecoding: Boolean = false
+        private set
     override var promptByteBudget: Int = 512
         private set
     private data class ConversationState(val native: Conversation)
@@ -121,7 +124,12 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 }
             }.getOrDefault(false)
 
-            val speculativeDecodingEnabled = supportsSpeculativeDecoding && model?.speculativeDecodingEnabled == true
+            this@LiteRtLmRuntime.supportsSpeculativeDecoding = supportsSpeculativeDecoding
+            val speculativeDecodingKey = model?.id?.let { "litertlm_speculative_decoding_$it" }
+            val speculativeDecodingEnabled = supportsSpeculativeDecoding &&
+                speculativeDecodingKey?.let {
+                    context.getSharedPreferences("model_state", Context.MODE_PRIVATE).getBoolean(it, false)
+                } == true
 
             // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
             // compatible accelerator set on Pixel 10 flagship devices. Other devices follow the
@@ -314,6 +322,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         conversations.clear()
         promptByteBudget = DEFAULT_MAX_TOKENS
         activeModel = null
+        supportsSpeculativeDecoding = false
         oldEngine?.close()
     }
 }
