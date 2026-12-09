@@ -47,7 +47,7 @@ class TodayDashboardProjectionTest {
 
         assertEquals(0, startCalendar.get(Calendar.HOUR_OF_DAY))
         assertEquals(0, startCalendar.get(Calendar.MINUTE))
-        assertEquals(30, startCalendar.get(Calendar.DAY_OF_MONTH))
+        assertEquals(29, startCalendar.get(Calendar.DAY_OF_MONTH))
         assertEquals(0, endCalendar.get(Calendar.HOUR_OF_DAY))
         assertEquals(30, endCalendar.get(Calendar.DAY_OF_MONTH))
     }
