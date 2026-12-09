@@ -119,7 +119,7 @@ internal fun SettingsHubScreen(
     val prefs=remember(context){context.getSharedPreferences("zalmoxis_security",Context.MODE_PRIVATE)}
     var persona by remember{mutableStateOf(prefs.getString("active_persona","FRIDAY")?:"FRIDAY")}
     var expanded by remember{mutableStateOf(false)}
-    val options: List<com.zalmoxis.app.skills.SkillPersona> = remember<List<com.zalmoxis.app.skills.SkillPersona>> { com.zalmoxis.app.skills.SkillPersona.values().toList() }
+    val options: List<com.zalmoxis.app.skills.SkillPersona> = remember { listOf(com.zalmoxis.app.skills.SkillPersona.FRIDAY, com.zalmoxis.app.skills.SkillPersona.DUME, com.zalmoxis.app.skills.SkillPersona.KAREN) }
     Text("Active style",style=MaterialTheme.typography.titleMedium)
     Text("The selected persona is shared with Chat. It does not change permissions or bypass action approval.")
     OutlinedButton(onClick={expanded=true}){Text("Style: ${persona.lowercase().replaceFirstChar{it.uppercase()}}")}
