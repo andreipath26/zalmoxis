@@ -24,6 +24,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,7 @@ import com.zalmoxis.app.proactive.ProactivePreferences
 import com.zalmoxis.app.proactive.ProactiveSettings
 import com.zalmoxis.app.security.ScopedDelegationStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
@@ -193,6 +195,7 @@ internal fun StorageDataSettings(onModels: () -> Unit) {
     var modelCount by remember { mutableIntStateOf(0) }
     var confirm by remember { mutableStateOf(false) }
     var clearing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(context, refresh) {
         val result = withContext(Dispatchers.IO) {
             val catalog = runCatching { LocalModelCatalog.list(context) }.getOrDefault(emptyList())
@@ -219,7 +222,13 @@ internal fun StorageDataSettings(onModels: () -> Unit) {
             TextButton(onClick = {
                 confirm = false
                 clearing = true
-                LaunchedEffect
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        context.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+                    }
+                    refresh++
+                    clearing = false
+                }
             }) { Text("Clear cache") }
         },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
