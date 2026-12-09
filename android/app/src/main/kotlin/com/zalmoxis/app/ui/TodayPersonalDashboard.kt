@@ -184,6 +184,11 @@ internal fun TodayPersonalDashboard(
         mutableStateOf(delegationStore.listGrants().filter { it.isActive(now) })
     }
 
+    LaunchedEffect(refreshSignal) {
+        calendarPermission = TodayCalendarReader.hasPermission(context)
+        activeGrants = delegationStore.listGrants().filter { it.isActive() }
+    }
+
     LaunchedEffect(calendarPermission, refreshSignal, calendarReadRevision) {
         if (calendarPermission) {
             calendarLoading = true
