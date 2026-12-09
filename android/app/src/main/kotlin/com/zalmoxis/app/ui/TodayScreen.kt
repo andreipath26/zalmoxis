@@ -106,11 +106,10 @@ internal fun TodayScreen(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Today", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-            "Your local daily brief. Commitments captured from chat, shared text, or documents stay on this device with source evidence.",
-            style = MaterialTheme.typography.bodySmall,
-            color = ZalmoxisV2.muted,
+        TodayFocusSummary(
+            attentionCount = rankedToday.size,
+            needsReviewCount = needsReviewCount,
+            modifier = Modifier.padding(bottom = 2.dp),
         )
 
         // Quick Capture Card — works offline on first launch
