@@ -267,6 +267,7 @@ private fun ZalmoxisHome(
             .onSuccess { settings ->
                 autonomyTier = settings.tier
                 emergencyStopActive = settings.emergencyStopActive
+                LocalMcpState.setEmergencyStop(settings.emergencyStopActive)
             }
     }
     LaunchedEffect(commitmentsVersion) {
@@ -345,6 +346,10 @@ private fun ZalmoxisHome(
     }
 
     fun beginLiveVoice() {
+        if (emergencyStopActive) {
+            status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls first."
+            return
+        }
         if (busy || session == null || liveVoice || liveJob?.isCompleted == false) return
         speechInput?.close()
         speechInput = null
@@ -1209,6 +1214,7 @@ private fun ZalmoxisHome(
                                         )
                                         autonomyTier = updated.tier
                                         emergencyStopActive = updated.emergencyStopActive
+                                        LocalMcpState.setEmergencyStop(updated.emergencyStopActive)
                                         status = if (updated.emergencyStopActive)
                                             "EMERGENCY PANIC STOP ACTIVE: Active sessions halted, tier reset to ASSIST, logged to audit ledger."
                                         else
@@ -1223,7 +1229,8 @@ private fun ZalmoxisHome(
                             networkConnected = OfflineContractInspector.isNetworkConnected(context),
                             modelLoaded = session != null,
                             loadedModelName = modelName,
-                            speechRecognitionAvailable = true,
+                            speechRecognitionAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false),
                             offlineTtsReady = speechOutputReady,
                         )
                         V2Workspace(
@@ -1479,13 +1486,13 @@ private fun ZalmoxisHome(
                                             if (selectedImage != null) "Describe this image." else ""
                                         }
                                         if (submitted.isNotEmpty()) {
+                                            if (emergencyStopActive) {
+                                                status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before executing requests."
+                                                return@Button
+                                            }
                                             val researchRequest = if (selectedImage == null)
                                                 ReachPolicy.topic(context,submitted) else null
                                             if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
-                                                if (emergencyStopActive) {
-                                                    status = "Emergency stop is active."
-                                                    return@Button
-                                                }
                                                 if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                                                 activePrompt = submitted
                                                 prompt = ""
@@ -1494,8 +1501,10 @@ private fun ZalmoxisHome(
                                                 status = "Searching public web sources…"
                                                 val runtime = session
                                                 activeInferenceJob = scope.launch {
+                                                    val reqStartMs = System.currentTimeMillis()
                                                     try {
                                                         response = GeneralWebResearch.brief(researchRequest, runtime, context)
+                                                        com.zalmoxis.app.air.AirTelemetryStore.recordRemoteCall("public-web-research", System.currentTimeMillis() - reqStartMs)
                                                         status = "Research complete. Review sources."
                                                         metrics = "Public web research"
                                                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
@@ -1517,6 +1526,7 @@ private fun ZalmoxisHome(
                                                 // 1. Tier 1 Instant Skills Check (D.U.M.-E)
                                                 val instant = if (selectedImage == null) com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted) else null
                                                 if (instant != null) {
+                                                    com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit(instant.skillName, instant.executionTimeMs)
                                                     if (activePrompt.isNotBlank()) {
                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                                                     }
@@ -1542,6 +1552,7 @@ private fun ZalmoxisHome(
                                                      imageFile = null
                                                      busy = true
                                                      scope.launch {
+                                                         val wfStartMs = System.currentTimeMillis()
                                                          try {
                                                              val runner = com.zalmoxis.app.execution.DeterministicWorkflowRunner()
                                                              when (workflowIntent) {
@@ -1565,18 +1576,22 @@ private fun ZalmoxisHome(
                                                                          }
                                                                      }
                                                                      val digest = (report.stepResults.lastOrNull() as? com.zalmoxis.app.execution.StepExecutionResult.Success)?.output ?: ""
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit("wf-daily-brief", System.currentTimeMillis() - wfStartMs)
                                                                      response = "Daily Brief Workflow (${report.status}):\n$digest"
                                                                      metrics = "Tier 2 Workflow: ${report.workflowId} · audit ${report.auditHash.take(12)} · 0 tokens"
                                                                      status = "Executed deterministically via Tier 2 Workflow."
                                                                  }
                                                                  is com.zalmoxis.app.execution.DeterministicWorkflowIntent.OfflineContractCheck -> {
+                                                                     val speechAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                                                         runCatching { android.speech.SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
                                                                      val report = OfflineContractEvaluator.evaluate(
                                                                          networkConnected = OfflineContractInspector.isNetworkConnected(context),
                                                                          modelLoaded = session != null,
                                                                          loadedModelName = modelName,
-                                                                         speechRecognitionAvailable = true,
+                                                                         speechRecognitionAvailable = speechAvailable,
                                                                          offlineTtsReady = speechOutputReady,
                                                                      )
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit("offline-contract", System.currentTimeMillis() - wfStartMs)
                                                                      response = buildString {
                                                                          appendLine("Offline Contract Status (Telemetry: None · Crash logs: Local-only)")
                                                                          report.capabilities.forEach { cap ->
@@ -1835,33 +1850,89 @@ private fun ZalmoxisHome(
 
                                                  if (session == null) {
                                                      val cloudSettings = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
-                                                     if (!cloudSettings.enabled) {
-                                                         status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
-                                                         return@Button
-                                                     }
-                                                     if (submitted.contains("Confidential", ignoreCase = true)) {
-                                                         status = "Blocked by ConfidentialContactGuard: prompts marked Confidential stay local-only."
-                                                         return@Button
-                                                     }
-                                                     if (activePrompt.isNotBlank()) {
-                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                     }
-                                                     activePrompt = submitted
-                                                     prompt = ""
-                                                     imageFile = null
-                                                     response = ""
-                                                     metrics = ""
                                                      busy = true
                                                      scope.launch {
                                                          try {
+                                                             if (selectedImage == null) {
+                                                                 val confirmedFacts = withContext(Dispatchers.IO) {
+                                                                     memoryCore.listFacts(
+                                                                         MemoryScopePolicy.PERSONAL_USER,
+                                                                         MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                     )
+                                                                 }
+                                                                 when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
+                                                                     query = submitted,
+                                                                     facts = confirmedFacts,
+                                                                 )) {
+                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
+                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
+                                                                             airOutcome.solverTier,
+                                                                             airOutcome.latencyMs,
+                                                                         )
+                                                                         if (activePrompt.isNotBlank()) {
+                                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                                         }
+                                                                         activePrompt = submitted
+                                                                         prompt = ""
+                                                                         imageFile = null
+                                                                         response = airOutcome.answerText
+                                                                         metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
+                                                                         status = "Solved locally via AIR reasoning."
+                                                                         return@launch
+                                                                     }
+                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
+                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
+                                                                             airOutcome.reason,
+                                                                             airOutcome.latencyMs,
+                                                                         )
+                                                                     }
+                                                                 }
+                                                             }
+                                                             if (!cloudSettings.enabled) {
+                                                                 status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
+                                                                 return@launch
+                                                             }
+                                                             val privacyTags = buildSet {
+                                                                 if (submitted.contains("Confidential", ignoreCase = true) ||
+                                                                     submitted.contains("Private", ignoreCase = true) ||
+                                                                     submitted.contains("Secret", ignoreCase = true)
+                                                                 ) {
+                                                                     add("Confidential")
+                                                                 }
+                                                             }
+                                                             if (!com.zalmoxis.app.expansion.ConfidentialContactGuard().allowCloudRouting(privacyTags, contactIdentifier = null)) {
+                                                                 status = "Blocked by ConfidentialContactGuard: prompts marked Confidential stay local-only."
+                                                                 return@launch
+                                                             }
+                                                             val (egressOk, egressReason) = com.zalmoxis.app.security.EgressGuardPolicy.validateOutboundUrl(
+                                                                 cloudSettings.resolvedEndpointUrl()
+                                                             )
+                                                             if (!egressOk) {
+                                                                 status = "Blocked by EgressGuardPolicy: $egressReason"
+                                                                 return@launch
+                                                             }
+                                                             if (activePrompt.isNotBlank()) {
+                                                                 priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                             }
+                                                             activePrompt = submitted
+                                                             prompt = ""
+                                                             imageFile = null
+                                                             response = ""
+                                                             metrics = ""
+                                                             val cloudStartNs = System.nanoTime()
                                                              val result = com.zalmoxis.app.cloud.CloudLlmProviderClient.complete(
                                                                  context = context,
                                                                  settings = cloudSettings,
                                                                  systemPrompt = "You are Zalmoxis, a concise private assistant.",
                                                                  userPrompt = submitted,
                                                              )
+                                                             val cloudElapsedMs = ((System.nanoTime() - cloudStartNs) / 1_000_000L).coerceAtLeast(0L)
+                                                             com.zalmoxis.app.air.AirTelemetryStore.recordRemoteCall(
+                                                                 result.provider.displayName,
+                                                                 cloudElapsedMs,
+                                                             )
                                                              response = result.text
-                                                             metrics = "Cloud: ${result.provider.displayName} (${result.modelName})"
+                                                             metrics = "Cloud: ${result.provider.displayName} (${result.modelName}) · ${cloudElapsedMs} ms"
                                                              status = "Answered via ${result.provider.displayName}."
                                                          } catch (err: Exception) {
                                                              status = err.message ?: "Cloud provider request failed."
@@ -1872,29 +1943,67 @@ private fun ZalmoxisHome(
                                                      return@Button
                                                  }
 
-                                                 if (!inferenceBudget.allowHeavyInference) {
-                                                     status = inferenceBudget.warningReason
-                                                         ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
-                                                     return@Button
-                                                 }
-
-                                                 // 4. Prompt Injection Scanning (Pipelock)
+                                                 val cloudSettingsUnusedCheck = inferenceBudget
+                                                 // 4. Tier 2 AIR pre-SLM check + Prompt Injection Scanning (Pipelock) + Local SLM
                                                  val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
-
-                                                 if (activePrompt.isNotBlank()) {
-                                                     priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                 }
-                                                 activePrompt = submitted
-                                                 prompt = ""
-                                                 imageFile = null
-                                                 response = ""
-                                                 metrics = ""
                                                  busy = true
                                                  activeInferenceJob = scope.launch {
-                                                     val startedAt = System.nanoTime()
-                                                     var firstOutputMs: Long? = null
-                                                     var outputChunks = 0
+                                                     var startedInference = false
                                                      try {
+                                                         if (selectedImage == null) {
+                                                             val confirmedFacts = withContext(Dispatchers.IO) {
+                                                                 memoryCore.listFacts(
+                                                                     MemoryScopePolicy.PERSONAL_USER,
+                                                                     MemoryScopePolicy.PERSONAL_CLIENT,
+                                                                 )
+                                                             }
+                                                             when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
+                                                                 query = submitted,
+                                                                 facts = confirmedFacts,
+                                                             )) {
+                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
+                                                                         airOutcome.solverTier,
+                                                                         airOutcome.latencyMs,
+                                                                     )
+                                                                     if (activePrompt.isNotBlank()) {
+                                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                                     }
+                                                                     activePrompt = submitted
+                                                                     prompt = ""
+                                                                     imageFile = null
+                                                                     response = airOutcome.answerText
+                                                                     metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
+                                                                     status = "Solved locally via AIR reasoning."
+                                                                     return@launch
+                                                                 }
+                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
+                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
+                                                                         airOutcome.reason,
+                                                                         airOutcome.latencyMs,
+                                                                     )
+                                                                 }
+                                                             }
+                                                         }
+
+                                                         if (!cloudSettingsUnusedCheck.allowHeavyInference) {
+                                                             status = cloudSettingsUnusedCheck.warningReason
+                                                                 ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
+                                                             return@launch
+                                                         }
+
+                                                         if (activePrompt.isNotBlank()) {
+                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                         }
+                                                         activePrompt = submitted
+                                                         prompt = ""
+                                                         imageFile = null
+                                                         response = ""
+                                                         metrics = ""
+                                                         startedInference = true
+                                                         val startedAt = System.nanoTime()
+                                                         var firstOutputMs: Long? = null
+                                                         var outputChunks = 0
                                                          val memoryContext = memoryCore.buildInterferenceSafePromptContext(
                                                              MemoryScopePolicy.PERSONAL_USER,
                                                              MemoryScopePolicy.PERSONAL_CLIENT,
@@ -1903,9 +2012,10 @@ private fun ZalmoxisHome(
                                                          val contextualPrompt = if (memoryContext.isNotBlank()) {
                                                              "$memoryContext\n\nUser request:\n${scan.sanitizedText}"
                                                          } else {
-                                                             submitted
+                                                             scan.sanitizedText
                                                          }
-                                                         checkNotNull(session) { "Load a local model first." }
+                                                         val activeSession = checkNotNull(session) { "Load a local model first." }
+                                                         activeSession
                                                              .stream(contextualPrompt, selectedImage)
                                                              .flowOn(Dispatchers.Default)
                                                              .collect { piece ->
@@ -1915,7 +2025,11 @@ private fun ZalmoxisHome(
                                                                  outputChunks += 1
                                                                  response += piece
                                                              }
-                                                         val totalMs = (System.nanoTime() - startedAt) / 1_000_000L
+                                                         val totalMs = ((System.nanoTime() - startedAt) / 1_000_000L).coerceAtLeast(0L)
+                                                         com.zalmoxis.app.air.AirTelemetryStore.recordLocalSlmCall(
+                                                             activeSession.runtimeName,
+                                                             totalMs,
+                                                         )
                                                          lastInferenceRecord = InferenceBenchmarkRecord(
                                                              modelName = modelName ?: "local-model",
                                                              firstTokenMs = firstOutputMs,
@@ -1935,10 +2049,17 @@ private fun ZalmoxisHome(
 
                                                          // 5. Tier 3 Tool Call Parsing (never self-authorizing)
                                                          val parsedCalls = com.zalmoxis.app.execution.FunctionGemmaToolParser.parse(response)
-                                                         val firstValidCall = parsedCalls.firstOrNull { it.valid }
+                                                         val firstToolPair = parsedCalls.asSequence()
+                                                             .filter { it.valid }
+                                                             .mapNotNull { call ->
+                                                                 com.zalmoxis.app.execution.FunctionGemmaToolParser.defaultTools
+                                                                     .firstOrNull { it.name == call.toolName }
+                                                                     ?.let { call to it }
+                                                             }
+                                                             .firstOrNull()
+                                                         val firstValidCall = firstToolPair?.first
                                                          if (firstValidCall != null) {
-                                                             val toolDef = com.zalmoxis.app.execution.FunctionGemmaToolParser.defaultTools
-                                                                 .first { it.name == firstValidCall.toolName }
+                                                             val toolDef = firstToolPair.second
                                                              val proposal = com.zalmoxis.app.execution.ProposedToolAction(
                                                                  toolName = firstValidCall.toolName,
                                                                  tier = toolDef.tier,
@@ -1951,7 +2072,8 @@ private fun ZalmoxisHome(
                                                                  com.zalmoxis.app.execution.AutonomyTier.ACT -> setOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST, com.zalmoxis.app.execution.AutonomyTier.ACT)
                                                                  com.zalmoxis.app.execution.AutonomyTier.DELEGATE -> com.zalmoxis.app.execution.AutonomyTier.entries.toSet()
                                                              }
-                                                             if (toolDef.tier == com.zalmoxis.app.execution.AutonomyTier.ASSIST &&
+                                                             if (scan.isSafe &&
+                                                                 toolDef.tier == com.zalmoxis.app.execution.AutonomyTier.ASSIST &&
                                                                  loop.authorizeAction(proposal, granted) is com.zalmoxis.app.execution.AuthorizationDecision.Allowed
                                                              ) {
                                                                  val toolOutput = when (proposal.toolName) {
@@ -1990,7 +2112,11 @@ private fun ZalmoxisHome(
                                                                      expectedEffect = toolDef.description,
                                                                      undoOrCompensatingAction = "Cancel or delete from Today / drafts",
                                                                  )
-                                                                 status = "Model proposed '${proposal.toolName}'. Explicit user approval required before execution."
+                                                                 status = if (!scan.isSafe) {
+                                                                     "Suspicious prompt content detected; explicit approval required for '${proposal.toolName}'."
+                                                                 } else {
+                                                                     "Model proposed '${proposal.toolName}'. Explicit user approval required before execution."
+                                                                 }
                                                              }
                                                          } else {
                                                              status = "Response complete."
@@ -2001,7 +2127,9 @@ private fun ZalmoxisHome(
                                                      } catch (error: Exception) {
                                                          status = error.message ?: "Inference failed."
                                                      } finally {
-                                                        withContext(Dispatchers.IO) { selectedImage?.delete() }
+                                                        if (startedInference) {
+                                                            withContext(Dispatchers.IO) { selectedImage?.delete() }
+                                                        }
                                                         activeInferenceJob = null
                                                         busy = false
                                                     }
@@ -2129,6 +2257,15 @@ private fun ZalmoxisHome(
                 val proposal = pendingToolProposal
                 pendingToolApproval = null
                 pendingToolProposal = null
+                if (emergencyStopActive) {
+                    status = "Emergency Stop is active. Reset Safety & Audit Controls before executing tools."
+                    return@ActionPreviewDialog
+                }
+                val (verifiedOk, verifyReason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(req, approval)
+                if (!verifiedOk) {
+                    status = "Approval verification rejected: $verifyReason"
+                    return@ActionPreviewDialog
+                }
                 if (proposal != null && proposal.toolName == "save_commitment") {
                     scope.launch {
                         val title = proposal.parameters["title"].orEmpty()
@@ -2167,6 +2304,15 @@ private fun ZalmoxisHome(
             onApproveAndExecute = { approval ->
                 val proposal = pendingSkillProposal
                 pendingSkillProposal = null
+                if (emergencyStopActive) {
+                    status = "Emergency Stop is active. Native skill execution blocked."
+                    return@ActionPreviewDialog
+                }
+                val (verifiedOk, verifyReason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(req, approval)
+                if (!verifiedOk) {
+                    status = "Approval verification rejected: $verifyReason"
+                    return@ActionPreviewDialog
+                }
                 if (proposal != null) {
                     val res = runCatching {
                         com.zalmoxis.app.skills.NativeDeviceSkillsBridge.executeApproved(context, proposal)

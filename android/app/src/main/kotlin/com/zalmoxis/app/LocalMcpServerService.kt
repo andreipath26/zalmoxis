@@ -56,14 +56,39 @@ internal object LocalMcpState {
     var diagnostic by mutableStateOf("Stopped")
         private set
 
+    var emergencyStopActive by mutableStateOf(false)
+        private set
+
     internal data class Task(val id: String, val message: String, val createdAt: Long, val reply: String? = null)
     private val tasks = LinkedHashMap<String, Task>()
+    private val requestTimestampsMs = ArrayDeque<Long>()
     var revision by mutableStateOf(0)
         private set
+
+    @Synchronized fun setEmergencyStop(active: Boolean) {
+        emergencyStopActive = active
+    }
+
+    @Synchronized fun allowHttpRequest(nowMs: Long = System.currentTimeMillis(), maxPerMinute: Int = 120): Boolean {
+        while (requestTimestampsMs.isNotEmpty() && nowMs - requestTimestampsMs.first() > 60_000L) {
+            requestTimestampsMs.removeFirst()
+        }
+        if (requestTimestampsMs.size >= maxPerMinute) return false
+        requestTimestampsMs.addLast(nowMs)
+        return true
+    }
+
+    @Synchronized fun resetForTesting() {
+        tasks.clear()
+        requestTimestampsMs.clear()
+        emergencyStopActive = false
+        revision = 0
+    }
 
     @Synchronized fun inbox(): List<Task> = tasks.values.filter { it.reply == null }.toList()
     @Synchronized fun all(): List<Task> = tasks.values.toList()
     @Synchronized fun submit(message: String): String {
+        check(!emergencyStopActive) { "Emergency Stop is active. Local MCP task submission is blocked." }
         require(message.isNotBlank() && message.length <= 6000) { "Message must be 1–6000 characters." }
         require(tasks.size < 50) { "The local approval inbox is full." }
         val id = UUID.randomUUID().toString()
@@ -72,6 +97,7 @@ internal object LocalMcpState {
         return id
     }
     @Synchronized fun answer(id: String, reply: String): Boolean {
+        check(!emergencyStopActive) { "Emergency Stop is active." }
         require(reply.length in 1..12000)
         val original = tasks[id] ?: return false
         if (original.reply != null) return false
@@ -126,6 +152,10 @@ class LocalMcpServerService : Service() {
         startAsForeground()
         serviceScope.launch {
             try {
+                val persistedStop = LocalMemoryCore(this@LocalMcpServerService).use {
+                    runCatching { it.getAutonomySettings().emergencyStopActive }.getOrDefault(false)
+                }
+                LocalMcpState.setEmergencyStop(persistedStop)
                 val credential = LocalMcpState.credential(this@LocalMcpServerService)
                 val server = createServer()
                 val runningServer = embeddedServer(CIO, host = "127.0.0.1", port = LocalMcpState.PORT) {
@@ -140,6 +170,18 @@ class LocalMcpServerService : Service() {
                             ) {
                                 call.respondText("Unauthorized", status = HttpStatusCode.Unauthorized)
                                 finish()
+                                return@intercept
+                            }
+                            val contentLength = call.request.headers["Content-Length"]?.toLongOrNull() ?: 0L
+                            if (contentLength > 64L * 1024L) {
+                                call.respondText("Payload too large", status = HttpStatusCode.PayloadTooLarge)
+                                finish()
+                                return@intercept
+                            }
+                            if (!LocalMcpState.allowHttpRequest()) {
+                                call.respondText("Rate limit exceeded", status = HttpStatusCode.TooManyRequests)
+                                finish()
+                                return@intercept
                             }
                         }
                     }
@@ -170,6 +212,7 @@ class LocalMcpServerService : Service() {
         ) {
             CallToolResult(content = listOf(TextContent(
                 "Zalmoxis local MCP online; endpoint ${LocalMcpState.URL}; " +
+                    "emergency_stop=${LocalMcpState.emergencyStopActive}; " +
                     "task approvals required; no direct device-control or Knowledge tools."
             )))
         }
@@ -180,6 +223,16 @@ class LocalMcpServerService : Service() {
                 put("message", buildJsonObject { put("type", "string") })
             }),
         ) { request ->
+            val persistedStop = runCatching {
+                LocalMemoryCore(this@LocalMcpServerService).use { it.getAutonomySettings().emergencyStopActive }
+            }.getOrDefault(LocalMcpState.emergencyStopActive)
+            LocalMcpState.setEmergencyStop(persistedStop)
+            if (persistedStop) {
+                return@addTool CallToolResult(
+                    content = listOf(TextContent("Rejected (403): Emergency Stop is active.")),
+                    isError = true,
+                )
+            }
             val message = runCatching {
                 request.params.arguments?.get("message")?.jsonPrimitive?.content.orEmpty()
             }.getOrDefault("")
@@ -221,6 +274,16 @@ class LocalMcpServerService : Service() {
                 put("title", buildJsonObject { put("type", "string") })
             }),
         ) { request ->
+            val persistedStop = runCatching {
+                LocalMemoryCore(this@LocalMcpServerService).use { it.getAutonomySettings().emergencyStopActive }
+            }.getOrDefault(LocalMcpState.emergencyStopActive)
+            LocalMcpState.setEmergencyStop(persistedStop)
+            if (persistedStop) {
+                return@addTool CallToolResult(
+                    content = listOf(TextContent("Rejected (403): Emergency Stop is active.")),
+                    isError = true,
+                )
+            }
             val url = runCatching { request.params.arguments?.get("url")?.jsonPrimitive?.content.orEmpty() }.getOrDefault("")
             val title = runCatching { request.params.arguments?.get("title")?.jsonPrimitive?.content.orEmpty() }.getOrDefault("")
             val route = com.zalmoxis.app.expansion.ShareSheetRouter.route("text/plain", url)
