@@ -523,6 +523,8 @@ internal fun KnowledgeWorkspace(
     var correctionError by remember { mutableStateOf("") }
     var correctionRevision by remember { mutableStateOf(0) }
     var claimGroups by remember { mutableStateOf(emptyList<ReachClaimIndex.Group>()) }
+    var claimReviewRevision by remember { mutableStateOf(0) }
+    var reviewedOnly by rememberSaveable { mutableStateOf(false) }
     var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
     var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
@@ -547,7 +549,7 @@ internal fun KnowledgeWorkspace(
         matches = LocalKnowledgeVault.search(context, query)
     }
 
-    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
+    LaunchedEffect(items, claimReviewRevision) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
 
     var embeddingInstalled by remember { mutableStateOf(ReachNeuralEmbedding.available(context)) }
     val embeddingPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -639,7 +641,7 @@ internal fun KnowledgeWorkspace(
                     when (activeSubTab) {
                         "wiki" -> "${wikiConcepts.size} saved knowledge pages"
                         "memory" -> "Personal memory"
-                        "review" -> "${claimGroups.size} items to review"
+                        "review" -> if (reviewedOnly) "${ReachClaimReview.records(context).size} reviewed decisions" else "${claimGroups.sumOf { group -> group.observations.count { ReachClaimReview.shouldShowInNeedsReview(ReachClaimReview.decision(context, it)) } }} observations to review"
                         else -> "${items.size} saved sources"
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -675,6 +677,13 @@ internal fun KnowledgeWorkspace(
                 onClick = { activeSubTab = "review" },
                 label = { Text("Needs review") },
             )
+        }
+
+        if (activeSubTab == "review") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !reviewedOnly, onClick = { reviewedOnly = false }, label = { Text("Needs review") })
+                FilterChip(selected = reviewedOnly, onClick = { reviewedOnly = true }, label = { Text("Reviewed") })
+            }
         }
 
         if (activeSubTab == "wiki") {
@@ -838,7 +847,12 @@ internal fun KnowledgeWorkspace(
                 )
             }
             claimGroups.forEach { group ->
-                Surface(
+                val visibleObservations = group.observations.filter { observation ->
+                    val decision = ReachClaimReview.decision(context, observation)
+                    if (reviewedOnly) decision != ClaimReviewDecision.PENDING
+                    else ReachClaimReview.shouldShowInNeedsReview(decision)
+                }
+                if (visibleObservations.isNotEmpty()) Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surface,
@@ -855,12 +869,47 @@ internal fun KnowledgeWorkspace(
                             Text("Possible conflict: $conflict", color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall)
                         }
-                        group.observations.take(3).forEach { obs ->
+                        visibleObservations.take(3).forEach { obs ->
                             Text(
                                 "Source: " + (items.firstOrNull { it.id == obs.sourceId }?.name ?: "Saved source"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            val decision = ReachClaimReview.decision(context, obs)
+                            Text(
+                                when (decision) {
+                                    ClaimReviewDecision.PENDING -> "Awaiting your review"
+                                    ClaimReviewDecision.CONFIRMED -> "User review decision: confirmed · source remains unverified"
+                                    ClaimReviewDecision.DISMISSED -> "User dismissed this observation · source remains unchanged"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (decision == ClaimReviewDecision.PENDING) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(enabled = !busy, onClick = {
+                                        try {
+                                            ReachClaimReview.setDecision(context, obs.sourceId, obs.sha, obs.statement, ClaimReviewDecision.CONFIRMED)
+                                            claimReviewRevision++
+                                            onStatus("Saved your confirmation of this observation; its source remains unverified.")
+                                        } catch (error: Exception) { onStatus(error.message ?: "Could not save your review decision.") }
+                                    }) { Text("Confirm observation") }
+                                    TextButton(enabled = !busy, onClick = {
+                                        try {
+                                            ReachClaimReview.setDecision(context, obs.sourceId, obs.sha, obs.statement, ClaimReviewDecision.DISMISSED)
+                                            claimReviewRevision++
+                                            onStatus("Dismissed this observation from review; source provenance is unchanged.")
+                                        } catch (error: Exception) { onStatus(error.message ?: "Could not save your review decision.") }
+                                    }) { Text("Dismiss") }
+                                }
+                            } else {
+                                TextButton(enabled = !busy, onClick = {
+                                    if (ReachClaimReview.reopen(context, obs.sourceId, obs.sha, obs.statement)) {
+                                        claimReviewRevision++
+                                        onStatus("Reopened this source observation for review.")
+                                    } else onStatus("Could not reopen this review item.")
+                                }) { Text("Reopen") }
+                            }
                             TextButton(
                                 enabled = !busy,
                                 onClick = {
@@ -870,7 +919,7 @@ internal fun KnowledgeWorkspace(
                                     correctionNote = ""
                                     correctionError = ""
                                 },
-                            ) { Text("Review or annotate") }
+                            ) { Text("Annotate") }
                         }
                     }
                 }
