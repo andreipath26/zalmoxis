@@ -15499,7 +15499,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0803de372fab across 8 source files and 4 test suites).",
+        "Source-bound software & automated test verification passed (digest d327363430cf across 8 source files and 4 test suites).",
         "PR #68 adds an encrypted, schema-validated settings-only file-picker export/restore for allowlisted app preferences. Restore previews and confirms replacement, preserving unrelated app data and excluding Knowledge/memory facts, conversations, models, provider credentials, permissions, and scoped grants. Codec tests cover authenticated round-trip, tamper/wrong passphrase, schema/version rejection, inconsistent research policy, and bounded input; Android assemble/unit/instrumentation CI passed in run 48391137073."
       ],
       "blockers": [],
@@ -15508,7 +15508,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0803de372fabb781c713629906904fa7168cf42878aad59fc67c4241c5f65298"
+      "evidenceDigest": "d327363430cf9ac370caa421a6c4b1aca78ddc4a53caa86cb582aed0ea43e200"
     },
     {
       "id": "requirements.034",
