@@ -34,9 +34,23 @@ object ModelProvisioningManager {
     fun requiredEntryFor(capability: ModelCapability): ModelCatalogEntry? =
         capabilityModelMap[capability]?.let { ModelCatalog.find(it) }
 
-    fun inspectStatus(installedFileNames: Set<String>): ProvisioningStatus {
+    /**
+     * A catalog entry counts as installed only when a local file with the pinned name has a valid
+     * provenance receipt whose size and full SHA-256 match the pinned catalog values. A renamed,
+     * truncated or substituted file never appears ready. The full digest is re-verified against the
+     * bytes on disk by [LocalModelCatalog.verify] immediately before the model is loaded.
+     */
+    fun isVerifiedInstall(entry: ModelCatalogEntry, model: LocalModel): Boolean =
+        model.provenanceValid &&
+            model.name == entry.fileName &&
+            model.sizeBytes == entry.sizeBytes &&
+            model.sha256.equals(entry.sha256, ignoreCase = true)
+
+    fun inspectStatus(installedModels: List<LocalModel>): ProvisioningStatus {
         val required = ModelCatalog.entries
-        val installedIds = required.filter { installedFileNames.contains(it.fileName) }.map { it.id }.toSet()
+        val installedIds = required.filter { entry ->
+            installedModels.any { isVerifiedInstall(entry, it) }
+        }.map { it.id }.toSet()
         val missing = required.filterNot { installedIds.contains(it.id) }
         val readiness = ModelCapability.values().associateWith { cap ->
             val neededId = capabilityModelMap[cap]
@@ -50,10 +64,8 @@ object ModelProvisioningManager {
         )
     }
 
-    fun inspectStatus(context: Context): ProvisioningStatus {
-        val installedFiles = LocalModelCatalog.list(context).map { it.name }.toSet()
-        return inspectStatus(installedFiles)
-    }
+    fun inspectStatus(context: Context): ProvisioningStatus =
+        inspectStatus(LocalModelCatalog.list(context))
 
     fun installRequiredModels(
         context: Context,
