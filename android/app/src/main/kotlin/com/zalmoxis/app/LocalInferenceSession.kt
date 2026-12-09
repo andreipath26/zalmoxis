@@ -11,6 +11,7 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.ModelInfo
+import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -120,6 +121,8 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 }
             }.getOrDefault(false)
 
+            val speculativeDecodingEnabled = supportsSpeculativeDecoding && model?.speculativeDecodingEnabled == true
+
             // Match Gallery's default accelerator preference and initialization flags. Gallery
             // exposes model/device-specific accelerator choice in its allowlist and settings;
             // this adapter defaults to GPU, with CPU as an initialization fallback.
@@ -136,7 +139,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         cacheDir = null,
                     )
                     candidate = Engine(config)
-                    ExperimentalFlags.enableSpeculativeDecoding = false
+                    ExperimentalFlags.enableSpeculativeDecoding = speculativeDecodingEnabled
                     candidate.initialize()
                     engine = candidate
                     backendName = label
