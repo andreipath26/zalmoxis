@@ -39,16 +39,24 @@ object ModelTransferEngine {
         entry: ModelCatalogEntry,
         onProgress: suspend (Progress) -> Unit,
     ): File {
+        val installed = File(File(context.filesDir, "models"), entry.fileName)
+        if (LocalModelCatalog.matchesPinnedDigest(installed, entry.sizeBytes, entry.sha256) &&
+            LocalModelCatalog.list(context).any { ModelProvisioningManager.isVerifiedInstall(entry, it) }) {
+            onProgress(Progress(entry, entry.sizeBytes))
+            return installed
+        }
         val staging = File(context.filesDir, "model-downloads").apply { mkdirs() }
         val partial = File(staging, "${entry.id}.part")
-        if (partial.exists() && partial.length() > entry.sizeBytes) partial.delete()
+        if (partial.exists() && partial.length() >= entry.sizeBytes &&
+            !LocalModelCatalog.matchesPinnedDigest(partial, entry.sizeBytes, entry.sha256)) {
+            check(partial.delete()) { "Could not remove invalid staged model." }
+        }
         checkFreeSpace(context, partial, entry.sizeBytes)
         try {
             if (partial.length() == entry.sizeBytes && LocalModelCatalog.matchesPinnedDigest(partial, entry.sizeBytes, entry.sha256)) {
                 onProgress(Progress(entry, entry.sizeBytes))
                 return LocalModelCatalog.installDownloaded(context, entry, partial)
             }
-            if (partial.length() == entry.sizeBytes) partial.delete()
             transfer(entry, partial, onProgress)
         } catch (error: InvalidTransferException) {
             // A malformed range or bad digest cannot become valid by appending another retry.
