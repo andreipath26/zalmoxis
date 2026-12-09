@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -1216,7 +1217,7 @@ internal fun KnowledgeWorkspace(
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.headlineSmall,
                         )
-                        Text(source.name, style = MaterialTheme.typography.titleSmall)
+                        Text(source.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                         TextButton(onClick = { openSourceDetails(source) }, enabled = !busy) { Text("Details") }
                     }
                     val imported = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT)
@@ -1280,7 +1281,10 @@ internal fun KnowledgeWorkspace(
             onDismissRequest = { sourceDetails = null },
             title = { Text("Source details") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(
+                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     Text(source.name, style = MaterialTheme.typography.titleSmall)
                     Text("Type: ${source.mimeType} · ${source.sizeBytes} bytes")
                     Text("Imported: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(source.importedAtMillis)))
