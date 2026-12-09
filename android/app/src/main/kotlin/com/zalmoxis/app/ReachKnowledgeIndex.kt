@@ -18,7 +18,7 @@ internal object ReachKnowledgeIndex {
     }.toSet()
     private fun cosine(a: Set<String>,b: Set<String>): Double =
         if (a.isEmpty() || b.isEmpty()) 0.0 else a.intersect(b).size / sqrt(a.size.toDouble()*b.size)
-    internal fun search(query: String, docs: List<Document>): List<KnowledgeMatch> {
+    internal fun search(query: String, docs: List<Document>, neural: Map<String,Double> = emptyMap()): List<KnowledgeMatch> {
         val q = terms(query).distinct().take(24)
         if (q.isEmpty()) return emptyList()
         val corpus = docs.take(128)
@@ -33,11 +33,12 @@ internal object ReachKnowledgeIndex {
             val phrase = if(d.text.contains(query,true)) 4.0 else 0.0
             val fuzzy = cosine(queryGrams,grams(d.source.name+" "+d.text.take(12000)))
             val vector = LocalMemoryVectorCodec.cosineSimilarity(queryVector,LocalMemoryVectorCodec.computeEmbedding(d.source.name+" "+d.text.take(4000),256)).coerceAtLeast(0.0)
-            if (lex==0.0 && phrase==0.0 && fuzzy<0.24) return@mapNotNull null
+            val semantic = neural[d.source.id]?.coerceIn(0.0,1.0) ?: 0.0
+            if (lex==0.0 && phrase==0.0 && fuzzy<0.24 && semantic<0.60) return@mapNotNull null
             val position = d.text.indexOf(query,ignoreCase = true).takeIf { it>=0 } ?: q.map { d.text.indexOf(it,ignoreCase = true) }.filter { it>=0 }.minOrNull() ?: 0
             val excerpt = d.text.substring((position-90).coerceAtLeast(0),(position+230).coerceAtMost(d.text.length))
                 .replace(Regex("\\s+")," ").trim()
-            (lex+phrase+fuzzy*2.0+vector) to KnowledgeMatch(d.source,excerpt)
+            (lex+phrase+fuzzy*2.0+vector+semantic*4.0) to KnowledgeMatch(d.source,excerpt)
         }.sortedByDescending { it.first }.take(30).map { it.second }
     }
     internal fun graph(docs: List<Document>): List<Edge> {

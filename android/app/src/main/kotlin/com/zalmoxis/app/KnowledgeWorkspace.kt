@@ -121,8 +121,17 @@ internal object LocalKnowledgeVault {
                 }
             }
             val sha = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
-            val searchable = isText(name, mime) && temp.length() <= MAX_INDEX_BYTES
+            val visual = extension.lowercase() in setOf("png","jpg","jpeg","webp","bmp","pdf")
+            val searchable = (isText(name, mime) && temp.length() <= MAX_INDEX_BYTES) || visual
             check(temp.renameTo(destination)) { "Could not safely save the selected source." }
+            if (visual) {
+                val extracted = if(extension.equals("pdf",true)) runCatching { DocumentIngestionPolicy.extractPdfText(destination.readBytes()) }.getOrNull().orEmpty() else ""
+                if(extracted.isBlank()) {
+                    try { val text=ReachOcr.extract(destination); if(text.isNotBlank()) File(directory,"$id.ocr.txt").writeText(text) }
+                    catch(e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch(_: Exception) { /* source remains available for manual review */ }
+                }
+            }
             val importedAt = System.currentTimeMillis()
             val receipt = JSONObject()
                 .put("id", id).put("name", name).put("mime_type", mime)
@@ -136,6 +145,7 @@ internal object LocalKnowledgeVault {
         } catch (error: Throwable) {
             temp.delete()
             destination.delete()
+            File(directory,"$id.ocr.txt").delete()
             File(metadata(context), "$id.json.partial").delete()
             throw error
         }
@@ -267,7 +277,8 @@ internal object LocalKnowledgeVault {
         val docs = ReachKnowledgeHistory.active(context,list(context)).asSequence().filter { it.searchable }.take(128).mapNotNull { source ->
             readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(64000)) }
         }.toList()
-        ReachKnowledgeIndex.search(query.trim(),docs)
+        val neural = try { ReachNeuralEmbedding.scores(context,query,docs) } catch(e: kotlinx.coroutines.CancellationException) { throw e } catch(_: Exception) { emptyMap() }
+        ReachKnowledgeIndex.search(query.trim(),docs,neural)
     }
 
     suspend fun exportResearch(context: Context, uri: Uri): Int = withContext(Dispatchers.IO) {
@@ -330,6 +341,7 @@ internal object LocalKnowledgeVault {
             ?: return@withContext false
         val original = File(sources(context), receipt.optString("stored_name"))
         val sourceRemoved = !original.exists() || original.delete()
+        File(sources(context),source.id+".ocr.txt").delete()
         val receiptRemoved = !receiptFile.exists() || receiptFile.delete()
         ReachKnowledgeHistory.invalidate(context)
         sourceRemoved && receiptRemoved && !original.exists() && !receiptFile.exists()
@@ -346,9 +358,12 @@ internal object LocalKnowledgeVault {
         }.getOrNull() ?: return null
         val sourceFile = File(sources(context), receipt.optString("stored_name"))
         if (!sourceFile.isFile) return null
+        val ocr = File(sources(context),source.id+".ocr.txt")
+        if (ocr.isFile) return runCatching { ocr.readText().take(64000) }.getOrNull()
         val ext = sourceFile.extension.lowercase()
         return runCatching {
             when (ext) {
+                "png", "jpg", "jpeg", "webp", "bmp" -> ""
                 "docx" -> DocumentIngestionPolicy.extractDocxText(sourceFile.readBytes())
                 "pdf" -> DocumentIngestionPolicy.extractPdfText(sourceFile.readBytes())
                 "pptx", "xlsx", "epub" -> com.zalmoxis.app.knowledge.OfficeDocumentParser.extractTextFromOfficeZip(source.name,sourceFile.readBytes())
@@ -407,6 +422,14 @@ internal fun KnowledgeWorkspace(
 
     LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
 
+    var embeddingInstalled by remember { mutableStateOf(ReachNeuralEmbedding.available(context)) }
+    val embeddingPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null) scope.launch {
+            try { ReachNeuralEmbedding.install(context,uri); embeddingInstalled=true; onStatus("Local neural embedding model validated and installed."); refresh() }
+            catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { onStatus("Incompatible embedding model; lexical retrieval remains available.") }
+        }
+    }
     val collectionExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if(uri!=null) scope.launch {
             try { onStatus("Exported "+LocalKnowledgeVault.exportResearch(context,uri)+" research sources.") }
@@ -673,6 +696,11 @@ internal fun KnowledgeWorkspace(
         Row {
             TextButton(enabled = !busy,onClick = { collectionExport.launch("zalmoxis-research.json") }) { Text("Export research") }
             TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
+        }
+        Text(if(embeddingInstalled) "Optional neural retrieval model installed" else "Lexical retrieval active; optional local neural model not installed.")
+        Row {
+            TextButton(onClick={ embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
+            TextButton(enabled=embeddingInstalled,onClick={ ReachNeuralEmbedding.clear(context); embeddingInstalled=false; scope.launch { refresh() } }) { Text("Remove model") }
         }
         Text("Research records remain unverified; older source versions are retained.")
         if (claimGroups.isNotEmpty()) {
