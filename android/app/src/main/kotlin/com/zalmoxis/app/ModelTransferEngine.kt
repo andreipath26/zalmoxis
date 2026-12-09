@@ -6,6 +6,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -14,6 +17,8 @@ import java.net.URL
 
 /** Shared verified transfer path for WorkManager and the API 34+ user-initiated job adapter. */
 object ModelTransferEngine {
+    private val transferLocks = ConcurrentHashMap<String, Mutex>()
+
     data class Progress(val entry: ModelCatalogEntry, val receivedBytes: Long)
 
     suspend fun download(
@@ -24,11 +29,34 @@ object ModelTransferEngine {
         val entry = ModelCatalog.find(catalogId)
             ?: throw InvalidTransferException("This model is not in the approved catalog.")
         requireSafeEntry(entry)
+        return transferLocks.computeIfAbsent(entry.id) { Mutex() }.withLock {
+            withContext(Dispatchers.IO) { downloadLocked(context, entry, onProgress) }
+        }
+    }
+
+    private suspend fun downloadLocked(
+        context: Context,
+        entry: ModelCatalogEntry,
+        onProgress: suspend (Progress) -> Unit,
+    ): File {
+        val installed = File(File(context.filesDir, "models"), entry.fileName)
+        if (LocalModelCatalog.matchesPinnedDigest(installed, entry.sizeBytes, entry.sha256) &&
+            LocalModelCatalog.list(context).any { ModelProvisioningManager.isVerifiedInstall(entry, it) }) {
+            onProgress(Progress(entry, entry.sizeBytes))
+            return installed
+        }
         val staging = File(context.filesDir, "model-downloads").apply { mkdirs() }
         val partial = File(staging, "${entry.id}.part")
-        if (partial.exists() && partial.length() > entry.sizeBytes) partial.delete()
+        if (partial.exists() && partial.length() >= entry.sizeBytes &&
+            !LocalModelCatalog.matchesPinnedDigest(partial, entry.sizeBytes, entry.sha256)) {
+            check(partial.delete()) { "Could not remove invalid staged model." }
+        }
         checkFreeSpace(context, partial, entry.sizeBytes)
         try {
+            if (partial.length() == entry.sizeBytes && LocalModelCatalog.matchesPinnedDigest(partial, entry.sizeBytes, entry.sha256)) {
+                onProgress(Progress(entry, entry.sizeBytes))
+                return LocalModelCatalog.installDownloaded(context, entry, partial)
+            }
             transfer(entry, partial, onProgress)
         } catch (error: InvalidTransferException) {
             // A malformed range or bad digest cannot become valid by appending another retry.
@@ -64,12 +92,13 @@ object ModelTransferEngine {
             val append = when (status) {
                 HttpURLConnection.HTTP_PARTIAL -> {
                     val range = parseRange(connection.getHeaderField("Content-Range"))
-                    if (range.first != offset || range.third != entry.sizeBytes || range.second < range.first) {
+                    if (!isCompleteResumeRange(range, offset, entry.sizeBytes)) {
                         throw InvalidTransferException("The server returned an invalid resume range.")
                     }
                     true
                 }
                 HttpURLConnection.HTTP_OK -> {
+                    checkFreeSpaceForRestart(partial, entry.sizeBytes)
                     partial.delete()
                     false
                 }
@@ -145,7 +174,7 @@ object ModelTransferEngine {
         val host = url.host.lowercase()
         val approved = host == "huggingface.co" || host.endsWith(".huggingface.co") ||
             host == "hf.co" || host.endsWith(".hf.co")
-        if (url.protocol != "https" || url.userInfo != null || !approved) {
+        if (url.protocol != "https" || url.userInfo != null || (url.port != -1 && url.port != 443) || !approved) {
             throw InvalidTransferException("The model source redirected to an unapproved HTTPS host.")
         }
     }
@@ -153,7 +182,21 @@ object ModelTransferEngine {
     private fun parseRange(value: String?): Triple<Long, Long, Long> {
         val match = RANGE_PATTERN.matchEntire(value.orEmpty())
             ?: throw InvalidTransferException("The server omitted a valid Content-Range.")
-        return Triple(match.groupValues[1].toLong(), match.groupValues[2].toLong(), match.groupValues[3].toLong())
+        val values = match.groupValues.drop(1).map { it.toLongOrNull() }
+        if (values.any { it == null }) throw InvalidTransferException("Content-Range exceeds supported bounds.")
+        return Triple(values[0]!!, values[1]!!, values[2]!!)
+    }
+
+    internal fun isCompleteResumeRange(range: Triple<Long, Long, Long>, offset: Long, total: Long): Boolean =
+        total > 0L && offset in 0 until total &&
+            range.first == offset && range.second == total - 1L && range.third == total
+
+    private fun checkFreeSpaceForRestart(partial: File, total: Long) {
+        val available = StatFs(requireNotNull(partial.parentFile).absolutePath).availableBytes
+        val reusable = partial.length()
+        if (available < (total - reusable).coerceAtLeast(0L) + STORAGE_MARGIN) {
+            throw NoSpaceException("Insufficient storage to restart the model transfer.")
+        }
     }
 
     private fun checkFreeSpace(context: Context, partial: File, expected: Long) {

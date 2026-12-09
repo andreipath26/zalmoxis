@@ -68,8 +68,8 @@ class ModelDownloadWorker(appContext: Context, params: WorkerParameters) :
             .setContentTitle("Downloading ${entry.displayName}")
             .setContentText("${formatBytes(received)} of ${formatBytes(entry.sizeBytes)}")
             .setProgress(
-                entry.sizeBytes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-                received.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                100,
+                ((received.coerceIn(0L, entry.sizeBytes) * 100L) / entry.sizeBytes).toInt(),
                 false,
             )
             .setOngoing(true)
@@ -80,7 +80,7 @@ class ModelDownloadWorker(appContext: Context, params: WorkerParameters) :
             )
             .build()
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            ForegroundInfo(NOTIFICATION_ID + ModelCatalog.entries.indexOf(entry), notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
             ForegroundInfo(NOTIFICATION_ID, notification)
         }
@@ -128,7 +128,7 @@ class ModelDownloadWorker(appContext: Context, params: WorkerParameters) :
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 uniqueWorkName(catalogId),
-                androidx.work.ExistingWorkPolicy.APPEND_OR_REPLACE,
+                androidx.work.ExistingWorkPolicy.KEEP,
                 request,
             )
             return request.id
