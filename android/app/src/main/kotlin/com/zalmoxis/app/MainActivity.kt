@@ -939,7 +939,7 @@ private fun ZalmoxisHome(
                 maxLines = 3,
             )
         }
-        val submitPrompt: (String, File?) -> Unit = submitPrompt@{ rawText, selectedImage ->
+        val submitPrompt: (String, File?, String?) -> Unit = submitPrompt@{ rawText, selectedImage, currentUserMessageId ->
             val submitted = rawText.trim().ifEmpty {
                                             if (selectedImage != null) "Describe this image." else ""
                                         }
@@ -1467,10 +1467,21 @@ private fun ZalmoxisHome(
                                                              MemoryScopePolicy.PERSONAL_CLIENT,
                                                              submitted,
                                                          )
-                                                         val contextualPrompt = if (memoryContext.isNotBlank()) {
-                                                             "$memoryContext\n\nUser request:\n${scan.sanitizedText}"
-                                                         } else {
-                                                             scan.sanitizedText
+                                                         val historyMessages = activeConversationId
+                                                             ?.let { conversationStore.getMessages(it) }
+                                                             .orEmpty()
+                                                         val historyContext = ConversationContextProjection.render(
+                                                             messages = historyMessages,
+                                                             currentUserMessageId = currentUserMessageId,
+                                                         )
+                                                         val contextualPrompt = buildString {
+                                                             if (memoryContext.isNotBlank()) {
+                                                                 append(memoryContext).append("\n\n")
+                                                             }
+                                                             if (historyContext.isNotBlank()) {
+                                                                 append(historyContext).append("\n\n")
+                                                             }
+                                                             append("User request:\n").append(scan.sanitizedText)
                                                          }
                                                          val activeSession = checkNotNull(session) { "Load a local model first." }
                                                          activeSession
@@ -1722,7 +1733,7 @@ private fun ZalmoxisHome(
                     pendingAssistantConversationId = conversationId
                     pendingAssistantMessageId = userMessage?.id
                     assistantResponseBaseline = response
-                    submitPrompt(submittedText, attachment)
+                    submitPrompt(submittedText, attachment, userMessage?.id)
                 }
             }
         }
