@@ -71,13 +71,14 @@ internal fun SettingsHubScreen(
     initialCategory:String?=null,
     memoryCore:LocalMemoryCore?=null,
     onVoiceSettingsChanged:(VoiceSettingsSnapshot)->Unit={},
+    modifier:Modifier=Modifier,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(initialCategory) { selectedId = initialCategory?.let(SettingsCatalog::byId)?.id }
     var query by rememberSaveable { mutableStateOf("") }
     BackHandler(enabled=selectedId!=null) { selectedId=null }
     val category=selectedId?.let(SettingsCatalog::byId)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             TextButton(onClick={ if(selectedId!=null) selectedId=null else onBack() }) { Text(if(selectedId!=null) "‹ Settings" else "‹ Back") }
             Column(Modifier.weight(1f)) {
