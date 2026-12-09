@@ -91,7 +91,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         private set
     override var promptByteBudget: Int = 512
         private set
-    private var contextTokenLimit: Int = DEFAULT_MAX_TOKENS
     private data class ConversationState(val native: Conversation)
     private val conversations = LinkedHashMap<String, ConversationState>()
     private var activeModel: ModelCatalogEntry? = null
@@ -152,11 +151,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     candidate.initialize()
                     engine = candidate
                     backendName = label
-                    contextTokenLimit = maxTokens
                     promptByteBudget = maxTokens
-                    AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordSuccess(
-                        "${modelFile.absolutePath}:${modelFile.length()}"
-                    )
                     return@withContext
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     runCatching { candidate?.close() }
@@ -207,7 +202,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         add(Content.Text(boundedPrompt))
                     }
                     try {
-                        turn.native.sendMessageStream(
+                        turn.native.sendMessageAsync(
                             Contents.of(contents),
                             maxOutputToken = DEFAULT_MAX_OUTPUT_TOKENS,
                         ).collect { message ->
@@ -322,7 +317,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         conversations.values.forEach { state -> runCatching { state.native.close() } }
         conversations.clear()
         promptByteBudget = DEFAULT_MAX_TOKENS
-        contextTokenLimit = DEFAULT_MAX_TOKENS
         activeModel = null
         oldEngine?.close()
     }
