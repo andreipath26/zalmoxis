@@ -24,7 +24,7 @@ Zalmoxis is an Android assistant designed to make capable AI more useful **witho
 The project combines six main experiences: **Today, Chat, Voice, Knowledge, Models, and Workspace**, backed by an on-device SQLite/FTS5/graph memory core, a local loopback MCP server, an optional hosted Cloudflare bridge, a PWA workbench, a browser clipper extension, and a headless self-hosted server mode.
 
 > [!IMPORTANT]
-> **Development status:** This is an actively developed source project—not a production-certified Android release. All 415 roadmap requirements, unit tests, and debug APK builds pass in CI/local verification, while physical-device Snapdragon/Wear OS benchmarks, bundled native `libllama.so`/ONNX binaries, live OAuth/Cloudflare deployments, and release signing secrets remain external prerequisites.
+> **Development status:** This is an actively developed source project—not a production-certified Android release. The [execution ledger](docs/progress/execution-ledger.json) records 369 of 415 baseline requirements as verified, 45 as partial and one as externally blocked. These classifications are not independent acceptance evidence. The [addendum ledger](docs/progress/addendum-ledger.json) separately tracks 126 unchecked roadmap entries, which may overlap baseline requirements. Debug APK builds and unit tests have passed, but physical-device Snapdragon/Wear OS benchmarks, bundled native `libllama.so`/ONNX binaries, live OAuth/Cloudflare deployments, and release signing secrets remain prerequisites. Structural ledger checks do not certify release readiness.
 
 ## The Zalmoxis experience
 
