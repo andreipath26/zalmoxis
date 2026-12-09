@@ -84,13 +84,13 @@ internal fun TodayScreen(
         request: com.zalmoxis.app.security.ActionPreviewRequest,
         triggerAtMillis: Long? = null,
         recipientEmail: String? = null,
-    ) {
+    ): TodayPendingApproval? =
         runCatching {
             val item = approvalInbox.enqueue(record.id, request, triggerAtMillis, recipientEmail)
             pendingApprovals = approvalInbox.listPending()
             pendingActionPreview = item
-        }.onFailure { onStatus(it.message ?: "Could not save approval request.") }
-    }
+            item
+        }.onFailure { onStatus(it.message ?: "Could not save approval request.") }.getOrNull()
 
     fun requestReminderApproval(record: CommitmentRecord) {
         val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3_600_000L)
@@ -104,8 +104,9 @@ internal fun TodayScreen(
             undoOrCompensatingAction = "Dismiss or delete the commitment in Today.",
             sourceRef = record.sourceRef,
         )
-        queueApproval(record, preview, triggerAt)
-        onStatus("Reminder request saved to Approvals for review.")
+        if (queueApproval(record, preview, triggerAt) != null) {
+            onStatus("Reminder request saved to Approvals for review.")
+        }
     }
 
     suspend fun refresh() {
@@ -754,9 +755,10 @@ internal fun TodayScreen(
                             undoOrCompensatingAction = "Close or discard the draft in your email app.",
                             sourceRef = record.sourceRef,
                         )
-                        queueApproval(record, preview, recipientEmail = recipient)
-                        followUpRecipientTarget = null
-                        onStatus("Follow-up request saved to Approvals for review.")
+                        if (queueApproval(record, preview, recipientEmail = recipient) != null) {
+                            followUpRecipientTarget = null
+                            onStatus("Follow-up request saved to Approvals for review.")
+                        }
                     },
                 ) { Text("Continue to review") }
             },
