@@ -162,6 +162,25 @@ internal fun TodayScreen(
                 editResponsible = record.responsiblePerson.orEmpty()
                 editRecurrence = record.recurrenceRule.orEmpty()
             },
+            onCompleteCommitment = { record ->
+                scope.launch {
+                    busy = true
+                    try {
+                        store.updateCommitmentStatus(
+                            MemoryScopePolicy.PERSONAL_USER,
+                            MemoryScopePolicy.PERSONAL_CLIENT,
+                            record.id,
+                            CommitmentStatus.COMPLETED,
+                        )
+                        refresh()
+                        onStatus("Marked '${record.title}' complete.")
+                    } catch (error: Exception) {
+                        onStatus(error.message ?: "Could not complete task.")
+                    } finally {
+                        busy = false
+                    }
+                }
+            },
             onRequestReminder = ::requestReminderApproval,
             onRequestFollowUp = { record ->
                 followUpRecipientTarget = record
