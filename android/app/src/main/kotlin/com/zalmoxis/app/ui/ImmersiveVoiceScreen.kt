@@ -161,7 +161,6 @@ internal fun ImmersiveVoiceScreen(
                 Button(
                     onClick = onStart,
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = state != VoiceSessionState.WAITING_FOR_PERMISSION,
                 ) {
                     Text(if (state == VoiceSessionState.WAITING_FOR_PERMISSION) "Allow microphone to continue" else "Start conversation")
                 }
