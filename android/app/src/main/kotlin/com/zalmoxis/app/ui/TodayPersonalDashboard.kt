@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,8 +39,6 @@ import com.zalmoxis.app.proactive.KnowledgeGapPrompt
 import com.zalmoxis.app.proactive.ProperKnowledgeGapDetector
 import com.zalmoxis.app.proactive.ActiveFocusTracker
 import com.zalmoxis.app.security.ScopedDelegationStore
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -127,6 +123,7 @@ internal object TodayCalendarReader {
 }
 
 internal data class TodayDashboardProjection(
+    val openTasks: List<CommitmentRecord>,
     val upcomingDeadlines: List<CommitmentRecord>,
     val waitingFollowUps: List<CommitmentRecord>,
     val delegatedWork: List<CommitmentRecord>,
@@ -140,6 +137,8 @@ internal object TodayDashboardPolicy {
     fun project(records: List<CommitmentRecord>, nowMillis: Long): TodayDashboardProjection {
         val open = records.filter { it.status.isOpen && it.status != CommitmentStatus.SNOOZED }
         return TodayDashboardProjection(
+            openTasks = open.filter { it.status != CommitmentStatus.WAITING }
+                .sortedWith(compareByDescending<CommitmentRecord> { it.priority.weight }.thenBy { it.dueAtMillis ?: Long.MAX_VALUE }),
             upcomingDeadlines = open.filter { it.dueAtMillis != null && it.dueAtMillis!! <= nowMillis + WEEK_MS }
                 .sortedBy { it.dueAtMillis },
             waitingFollowUps = open.filter { it.status == CommitmentStatus.WAITING }
@@ -161,6 +160,7 @@ internal fun TodayPersonalDashboard(
     pendingApprovals: List<TodayPendingApproval>,
     refreshSignal: Int,
     onEditCommitment: (CommitmentRecord) -> Unit,
+    onCompleteCommitment: (CommitmentRecord) -> Unit,
     onRequestReminder: (CommitmentRecord) -> Unit,
     onRequestFollowUp: (CommitmentRecord) -> Unit,
     onReviewApproval: (TodayPendingApproval) -> Unit,
@@ -171,7 +171,6 @@ internal fun TodayPersonalDashboard(
     val now = System.currentTimeMillis()
     val projection = remember(commitments, now) { TodayDashboardPolicy.project(commitments, now) }
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var calendarPermission by remember(context) { mutableStateOf(TodayCalendarReader.hasPermission(context)) }
     var calendarEvents by remember { mutableStateOf(emptyList<TodayCalendarEvent>()) }
     var calendarLoading by remember { mutableStateOf(false) }
@@ -231,9 +230,36 @@ internal fun TodayPersonalDashboard(
             }
         }
 
-        DashboardPanel(title = "Tasks and deadlines · ${projection.upcomingDeadlines.size}") {
+        DashboardPanel(title = "Tasks · ${projection.openTasks.size}") {
+            if (projection.openTasks.isEmpty()) {
+                Text("No open tasks right now.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                projection.openTasks.take(7).forEach { item ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(item.title, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                listOfNotNull(item.status.label, item.dueLabel ?: item.dueAtMillis?.let { dateLabel(it) }).joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = ZalmoxisV2.muted,
+                            )
+                        }
+                        Column {
+                            TextButton(onClick = { onEditCommitment(item) }) { Text("Edit") }
+                            TextButton(onClick = { onCompleteCommitment(item) }) { Text("Done") }
+                        }
+                    }
+                }
+            }
+        }
+
+        DashboardPanel(title = "Deadlines · ${projection.upcomingDeadlines.size}") {
             if (projection.upcomingDeadlines.isEmpty()) {
-                Text("No open tasks have a deadline in the next 7 days.", style = MaterialTheme.typography.bodySmall)
+                Text("No open commitment deadlines in the next 7 days.", style = MaterialTheme.typography.bodySmall)
             } else {
                 projection.upcomingDeadlines.take(7).forEach { item ->
                     Row(
