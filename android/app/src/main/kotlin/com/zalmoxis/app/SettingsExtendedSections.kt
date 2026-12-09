@@ -215,7 +215,8 @@ internal fun StorageDataSettings(onModels: () -> Unit) {
     sizes.forEach { (label, bytes) -> Text("$label · ${settingsSizeLabel(bytes)}") }
     Text("$modelCount supported model file(s) in the model catalog.")
     Button(onClick = onModels) { Text("Manage installed models") }
-    Text("Knowledge, conversations, databases, and model files are preserved by Clear temporary cache. This build does not provide a complete app backup or restore workflow.")
+    Text("Knowledge, conversations, databases, and model files are preserved by Clear temporary cache. Settings backup covers selected preferences only; it is not a full app backup.")
+    SettingsBackupControls()
     OutlinedButton(enabled = !clearing, onClick = { confirm = true }) { Text(if (clearing) "Clearing…" else "Clear temporary cache") }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
