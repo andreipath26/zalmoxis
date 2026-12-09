@@ -36,6 +36,7 @@ internal data class ResearchSearchHit(
     val description: String,
     val stars: Long,
     val updatedAt: String,
+    val sourceKind: String = "github",
 )
 
 internal interface ResearchSourceAdapter {

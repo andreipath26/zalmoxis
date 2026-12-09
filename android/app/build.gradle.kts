@@ -47,6 +47,8 @@ android {
     }
 }
 dependencies {
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jsoup:jsoup:1.21.1")
     implementation("com.google.mediapipe:tasks-audio:1.2.2")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation(platform("androidx.compose:compose-bom:2026.09.00"))

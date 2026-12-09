@@ -1470,7 +1470,33 @@ private fun ZalmoxisHome(
                                         if (submitted.isNotEmpty()) {
                                             val researchRequest = if (selectedImage == null)
                                                 researchTopicFromChat(submitted) else null
-                                            if (researchRequest != null) {
+                                            if (researchRequest != null && !submitted.contains("repositories", ignoreCase = true) && !hasResearchSaveDirective(submitted)) {
+                                                if (emergencyStopActive) {
+                                                    status = "Emergency stop is active."
+                                                    return@Button
+                                                }
+                                                if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
+                                                activePrompt = submitted
+                                                prompt = ""
+                                                response = ""
+                                                busy = true
+                                                status = "Searching public web sources…"
+                                                val runtime = session
+                                                activeInferenceJob = scope.launch {
+                                                    try {
+                                                        response = GeneralWebResearch.brief(researchRequest, runtime)
+                                                        status = "Research complete. Review sources."
+                                                        metrics = "Public web research"
+                                                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                                                    catch (e: Exception) {
+                                                        response = e.message ?: "Web research unavailable."
+                                                        status = "Research failed."
+                                                    } finally {
+                                                        busy = false
+                                                        activeInferenceJob = null
+                                                    }
+                                                }
+                                            } else if (researchRequest != null) {
                                                 researchTopic = researchRequest
                                                 researchSaveRequested = hasResearchSaveDirective(submitted)
                                                 prompt = ""
