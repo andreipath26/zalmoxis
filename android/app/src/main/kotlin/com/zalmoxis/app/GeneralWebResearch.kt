@@ -48,10 +48,10 @@ internal object GeneralWebResearch {
         .followRedirects(false).followSslRedirects(false)
         .connectTimeout(8,TimeUnit.SECONDS).readTimeout(10,TimeUnit.SECONDS)
         .callTimeout(18,TimeUnit.SECONDS).build()
-    internal suspend fun download(url: String): ByteArray = suspendCancellableCoroutine { c ->
+    internal suspend fun download(url: String, bearer: String? = null): ByteArray = suspendCancellableCoroutine { c ->
         require(validUrl(url)) { "Only public HTTPS sources are supported" }
         val call = client.newCall(Request.Builder().url(url).header("User-Agent","ZalmoxisResearch/1.0")
-            .header("Accept","text/html,application/xhtml+xml,application/xml,text/xml,text/plain,application/json").build())
+            .header("Accept","text/html,application/xhtml+xml,application/xml,text/xml,text/plain,application/json").apply { if (bearer != null) header("Authorization","Bearer "+bearer) }.build())
         c.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: java.io.IOException) { if (c.isActive) c.resumeWithException(e) }
@@ -143,7 +143,10 @@ internal object GeneralWebResearch {
         }
         results
     }
-    suspend fun fetch(url: String): ResearchResult {
+    suspend fun fetch(url: String, context: android.content.Context? = null): ResearchResult {
+        if (context != null && ReachRemote.videoId(url) != null && ReachRemote.enabled(context)) {
+            try { return ReachRemote.subtitle(context,url) } catch (e: CancellationException) { throw e } catch (_: Exception) { /* fall back to ordinary page; never label it transcript */ }
+        }
         require(validUrl(url))
         val bytes = download(url)
         val feed = ReachChannels.parseFeed(bytes.toString(Charsets.UTF_8))
@@ -158,14 +161,14 @@ internal object GeneralWebResearch {
             bytesRead=bytes.size,truncated=bytes.size>=524288 || content.text().length>16000)
     }
     suspend fun brief(query: String, runtime: OnDeviceInferenceRuntime? = null, context: android.content.Context? = null): String = supervisorScope {
-        val hits = if (validUrl(query.trim())) { val item = fetch(query.trim()); listOf(ResearchSearchHit(item.title,item.canonicalUrl,item.text.take(500),0,"","direct")) } else if (context != null) ReachPersistence.search(context,query) else search(query)
+        val hits = if (validUrl(query.trim())) { val item = fetch(query.trim(),context); listOf(ResearchSearchHit(item.title,item.canonicalUrl,item.text.take(500),0,"","direct")) } else if (context != null) ReachPersistence.search(context,query) else search(query)
         val sources = hits.take(4).map { h -> async {
-            val excerpt = try { if (h.description.startsWith("[Cached;")) h.description else fetch(h.url).text.take(650) } catch (e: CancellationException) { throw e }
+            val excerpt = try { if (h.description.startsWith("[Cached;")) h.description else fetch(h.url,context).text.take(650) } catch (e: CancellationException) { throw e }
             catch (_: Exception) { "[Search snippet only] "+h.description.take(500) }
             h to excerpt
         } }.awaitAll()
         val evidence = sources.mapIndexed { i,(h,t) -> "[%d] %s (source date: %s)\n%s\n%s".format(i+1,h.title,h.updatedAt.ifBlank {"unknown"},h.url,t) }.joinToString("\n\n")
-        val comparison = ReachChannels.evidenceSummary(sources.map { it.first to it.second })
+        val comparison = ReachChannels.evidenceSummary(sources.map { it.first to it.second })+"\n"+ReachEvidence.compare(sources)
         val links = sources.mapIndexed { i,(h,_) -> "[%d] %s: %s".format(i+1,h.title,h.url) }.joinToString("\n")
         if (runtime == null) return@supervisorScope "Public research results (unverified excerpts):\n\n"+evidence+"\n\n"+comparison
         val draft = StringBuilder()

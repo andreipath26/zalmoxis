@@ -64,6 +64,9 @@ internal fun ResearchWorkspace(
     var draftSourceUrls by remember { mutableStateOf(emptyList<String>()) }
     var status by remember { mutableStateOf("Choose a topic or public HTTPS source.") }
 
+    var relayOrigin by remember { mutableStateOf(ReachRemote.origin(context)) }
+    var relayToken by remember { mutableStateOf("") }
+    var relayChannel by remember { mutableStateOf("youtube") }
     var watchTopic by remember { mutableStateOf(ReachWatch.topic(context)) }
     var watchReport by remember { mutableStateOf(ReachWatch.report(context)) }
     var adapterStats by remember { mutableStateOf(com.zalmoxis.app.proactive.AgentReachObserver.snapshotAll()) }
@@ -75,7 +78,7 @@ internal fun ResearchWorkspace(
         status = "Fetching public source…"
         val startedMs = System.currentTimeMillis()
         try {
-            current = GeneralWebResearch.fetch(sourceUrl)
+            current = GeneralWebResearch.fetch(sourceUrl,context)
             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_fetch", System.currentTimeMillis() - startedMs)
             status = "Source retrieved. Review the evidence and choose what to save."
         } catch (error: Exception) {
@@ -219,7 +222,7 @@ internal fun ResearchWorkspace(
                         status = "Fetching public web article (SSRF-guarded, HTTPS-only)…"
                         val startedMs = System.currentTimeMillis()
                         try {
-                            current = GeneralWebResearch.fetch(target)
+                            current = GeneralWebResearch.fetch(target,context)
                             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("public_web_article", System.currentTimeMillis() - startedMs)
                             status = "Article retrieved (tainted untrusted web data). Review before saving."
                         } catch (error: Exception) {
@@ -322,7 +325,7 @@ internal fun ResearchWorkspace(
                         status = "Retrieving selected public sources for local synthesis…"
                         try {
                             val evidence = selected.mapIndexed { index, hit ->
-                                val fetched = GeneralWebResearch.fetch(hit.url)
+                                val fetched = GeneralWebResearch.fetch(hit.url,context)
                                 "[${index + 1}] ${fetched.canonicalUrl}\n" +
                                     fetched.text.take(1500)
                             }.joinToString("\n\n")
@@ -490,6 +493,27 @@ internal fun ResearchWorkspace(
             }
         }
 
+        Text("Optional Agent Reach relay",style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(value = relayOrigin,onValueChange = { relayOrigin = it },label = { Text("HTTPS relay origin") })
+        OutlinedTextField(value = relayToken,onValueChange = { relayToken = it },label = { Text("Relay access token") },
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+        Row {
+            Button(onClick = {
+                try { ReachRemote.configure(context,relayOrigin,relayToken); relayToken = ""; status = "Relay configured. Live availability not yet verified." }
+                catch (_: Exception) { status = "Invalid relay origin or token." }
+            }) { Text("Enable relay") }
+            TextButton(onClick = { ReachRemote.clear(context); relayOrigin = ""; relayToken = ""; status = "Relay disabled." }) { Text("Disable") }
+        }
+        OutlinedTextField(value = relayChannel,onValueChange = { relayChannel = it },label = { Text("Remote channel: web, github, youtube, reddit, bilibili, v2ex") })
+        Button(enabled = ReachRemote.enabled(context) && !loading && topic.trim().length in 3..160,onClick = {
+            scope.launch {
+                loading = true
+                try { hits = ReachRemote.search(context,relayChannel.trim(),topic.trim()); selectedUrls = emptySet(); current = null; status = "Remote results are unverified." }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { status = "Remote connector unavailable." }
+                finally { loading = false }
+            }
+        }) { Text("Search via optional relay") }
         Text(
             "Search sources are unverified. Provider availability varies; saving requires review.",
             style = MaterialTheme.typography.bodySmall,
@@ -518,7 +542,7 @@ internal fun ResearchWorkspace(
                         var failures = 0
                         for (hit in selectedHits.take(8)) {
                             try {
-                                val fetched = GeneralWebResearch.fetch(hit.url)
+                                val fetched = GeneralWebResearch.fetch(hit.url,context)
                                 LocalKnowledgeVault.importResearch(
                                     context, fetched.title, fetched.canonicalUrl,
                                     fetched.adapter, fetched.fetchedAtMillis, fetched.text,
