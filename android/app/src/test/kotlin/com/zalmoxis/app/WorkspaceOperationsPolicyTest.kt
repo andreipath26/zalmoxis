@@ -36,4 +36,84 @@ class WorkspaceOperationsPolicyTest {
         assertFalse(isValidReminder("Title", "  ", now + 60_000L, now))
         assertFalse(isValidReminder("x".repeat(101), "Message", now + 60_000L, now))
     }
+
+    @Test
+    fun recurringAutomationRequiresApprovedWhitelistedActionAndWorkManagerInterval() {
+        assertTrue(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.INTERVAL,
+                WorkspaceAutomationAction.LOCAL_NOTIFICATION,
+                15,
+                approved = true,
+            ),
+        )
+        assertTrue(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.INTERVAL,
+                WorkspaceAutomationAction.LOCAL_NOTIFICATION,
+                43_200,
+                approved = true,
+            ),
+        )
+        assertFalse(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.INTERVAL,
+                WorkspaceAutomationAction.LOCAL_NOTIFICATION,
+                14,
+                approved = true,
+            ),
+        )
+        assertFalse(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.INTERVAL,
+                WorkspaceAutomationAction.LOCAL_NOTIFICATION,
+                15,
+                approved = false,
+            ),
+        )
+        assertFalse(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.INTERVAL,
+                WorkspaceAutomationAction.UNSUPPORTED,
+                15,
+                approved = true,
+            ),
+        )
+        assertFalse(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.UNSUPPORTED,
+                WorkspaceAutomationAction.LOCAL_NOTIFICATION,
+                null,
+                approved = true,
+            ),
+        )
+        assertFalse(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.ONE_TIME,
+                WorkspaceAutomationAction.LOCAL_NOTIFICATION,
+                15,
+                approved = true,
+            ),
+        )
+    }
+
+    @Test
+    fun recurringSuccessRemainsScheduledWhileOneTimeCompletes() {
+        assertEquals(WorkspaceReminderStatus.SCHEDULED, reminderStatusAfterSuccess(recurring = true))
+        assertEquals(WorkspaceReminderStatus.COMPLETED, reminderStatusAfterSuccess(recurring = false))
+    }
+
+    @Test
+    fun unknownPersistedTriggerAndActionAreRejectedRatherThanReinterpreted() {
+        assertEquals(WorkspaceAutomationTrigger.UNSUPPORTED, WorkspaceAutomationTrigger.fromStored("WEBHOOK"))
+        assertEquals(WorkspaceAutomationAction.UNSUPPORTED, WorkspaceAutomationAction.fromStored("DEVICE_ACTION"))
+        assertFalse(
+            isValidAutomationConfiguration(
+                WorkspaceAutomationTrigger.fromStored("WEBHOOK"),
+                WorkspaceAutomationAction.fromStored("DEVICE_ACTION"),
+                null,
+                approved = true,
+            ),
+        )
+    }
 }
