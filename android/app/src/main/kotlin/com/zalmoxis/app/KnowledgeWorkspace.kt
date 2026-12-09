@@ -381,6 +381,7 @@ internal fun KnowledgeWorkspace(
     var query by rememberSaveable { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     var matches by remember { mutableStateOf(emptyList<KnowledgeMatch>()) }
+    var claimGroups by remember { mutableStateOf(emptyList<ReachClaimIndex.Group>()) }
     var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
     var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
@@ -404,7 +405,7 @@ internal fun KnowledgeWorkspace(
         matches = LocalKnowledgeVault.search(context, query)
     }
 
-    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context) }
+    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
 
     val collectionExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if(uri!=null) scope.launch {
@@ -674,6 +675,14 @@ internal fun KnowledgeWorkspace(
             TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
         }
         Text("Research records remain unverified; older source versions are retained.")
+        if (claimGroups.isNotEmpty()) {
+            Text("Consolidated observed statements (unverified): "+claimGroups.size)
+            claimGroups.filter { it.observations.size>1 || it.possibleConflicts.isNotEmpty() }.take(5).forEach { group ->
+                Text(group.statement+" · "+group.observations.size+" source records")
+                group.possibleConflicts.take(2).forEach { Text("Possible conflict: "+it) }
+                Text("Observed "+java.util.Date(group.observations.first().observed)+"; observation time is not fact validity.")
+            }
+        }
         if (mentions.isNotEmpty()) {
             Text("Entity mentions (unverified): "+mentions.map { it.label }.distinct().size)
             mentions.groupBy { it.label }.entries.sortedByDescending { it.value.map { m -> m.sourceId }.distinct().size }.take(6).forEach { (label,refs) ->

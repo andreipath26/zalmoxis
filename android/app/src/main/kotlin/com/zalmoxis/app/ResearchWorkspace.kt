@@ -57,6 +57,7 @@ internal fun ResearchWorkspace(
     var githubOnly by rememberSaveable { mutableStateOf(initialGithubOnly) }
     var url by rememberSaveable { mutableStateOf("") }
     var hits by remember { mutableStateOf(emptyList<ResearchSearchHit>()) }
+    var archiveDate by rememberSaveable { mutableStateOf("") }
     var current by remember { mutableStateOf<ResearchResult?>(null) }
     var loading by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -469,6 +470,25 @@ internal fun ResearchWorkspace(
         Text(status, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+        OutlinedTextField(value = archiveDate,onValueChange = { archiveDate=it.take(8) },label = { Text("Historical snapshot date (YYYYMMDD)") })
+        Button(enabled = publicResearch && !loading && GeneralWebResearch.validUrl(url.trim()) && archiveDate.matches(Regex("[0-9]{8}")),onClick = {
+            scope.launch {
+                loading=true
+                try { current=ReachArchive.retrieve(context,url.trim(),archiveDate); saved=false; status="Archived snapshot retrieved." }
+                catch(e: kotlinx.coroutines.CancellationException) { throw e }
+                catch(_: Exception) { status="Historical snapshot unavailable." }
+                finally { loading=false }
+            }
+        }) { Text("Retrieve archived page") }
+        Button(enabled = publicResearch && !loading && GeneralWebResearch.validUrl(url.trim()),onClick = {
+            scope.launch {
+                loading=true
+                try { current=ReachOfflineBrowser.render(context,url.trim()); saved=false; status="Offline JavaScript rendering complete; external scripts blocked." }
+                catch(e: kotlinx.coroutines.CancellationException) { throw e }
+                catch(_: Exception) { status="Offline rendering unavailable." }
+                finally { loading=false }
+            }
+        }) { Text("Render downloaded page (isolated)") }
         current?.let { source ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
