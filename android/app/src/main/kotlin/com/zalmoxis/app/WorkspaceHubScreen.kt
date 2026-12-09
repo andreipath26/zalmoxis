@@ -29,6 +29,12 @@ internal fun WorkspaceHubScreen(
     onResearch: () -> Unit,
     onConnections: () -> Unit,
     onSafety: () -> Unit,
+    onProjects: () -> Unit,
+    onTasks: () -> Unit,
+    onAutomations: () -> Unit,
+    onDocuments: () -> Unit,
+    onActivity: () -> Unit,
+    onDelegatedWork: () -> Unit,
     onStarterWorkflow: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -52,17 +58,42 @@ internal fun WorkspaceHubScreen(
             onClick = onToday,
         )
         WorkspaceDestination(
+            title = "Projects",
+            detail = "Create and manage project descriptions and working instructions on this device.",
+            onClick = onProjects,
+        )
+        WorkspaceDestination(
+            title = "Tasks",
+            detail = "Review saved commitments, mark work done or reopen it.",
+            onClick = onTasks,
+        )
+        WorkspaceDestination(
+            title = "Documents & files",
+            detail = "Browse and import documents in the Knowledge library.",
+            onClick = onDocuments,
+        )
+        WorkspaceDestination(
             title = "Knowledge library",
-            detail = "Browse saved information, documents and personal memory.",
+            detail = "Search saved information, personal memory and research.",
             onClick = onKnowledge,
         )
         WorkspaceDestination(
+            title = "Activity history",
+            detail = "Review recent entries recorded in the local audit ledger.",
+            onClick = onActivity,
+        )
+        WorkspaceDestination(
             title = "Safety & permissions",
-            detail = "Review approvals, autonomy and activity records.",
+            detail = "Review approvals, autonomy and permission controls.",
             onClick = onSafety,
         )
 
         Text("Tools and connections", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        WorkspaceDestination(
+            title = "Automations",
+            detail = "Schedule, pause, edit or cancel one-time local reminders.",
+            onClick = onAutomations,
+        )
         WorkspaceDestination(
             title = "Research",
             detail = "Search public sources when internet access is available.",
@@ -77,6 +108,11 @@ internal fun WorkspaceHubScreen(
             title = "Agents & connections",
             detail = "Pair a hosted agent or manage the phone's local agent service.",
             onClick = onConnections,
+        )
+        WorkspaceDestination(
+            title = "Delegated work",
+            detail = "Review incoming agent requests, replies and revocation in Connections.",
+            onClick = onDelegatedWork,
         )
 
         Text("Quick start", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
