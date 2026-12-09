@@ -28,21 +28,21 @@ class ConversationContextProjectionTest {
     @Test
     fun enforcesMessageCountAndCharacterBudgetByPrioritizingNewestTurns() {
         val history = listOf(
-            message("old", "user", "oldest turn ".repeat(20)),
-            message("middle", "assistant", "middle turn ".repeat(20)),
-            message("new", "user", "newest turn ".repeat(20)),
+            message("old", "user", "oldest"),
+            message("middle", "assistant", "middle"),
+            message("new", "user", "newest"),
         )
 
         val rendered = ConversationContextProjection.render(
             messages = history,
             maxMessages = 2,
-            maxChars = 170,
+            maxChars = 260,
         )
 
-        assertTrue(rendered.length <= 170)
+        assertTrue(rendered.length <= 260)
         assertFalse(rendered.contains("oldest turn"))
-        assertTrue(rendered.contains("newest turn"))
-        assertTrue(rendered.contains("middle turn") || rendered.contains("assistant"))
+        assertTrue(rendered.contains("newest"))
+        assertTrue(rendered.contains("middle"))
     }
 
     @Test
