@@ -15,6 +15,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Observer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,7 +50,6 @@ internal fun ModelsManagementScreen(
     models: List<LocalModel>,
     activeModelName: String?,
     deviceSnapshot: DeviceSnapshot,
-    downloadStates: Map<String, ModelDownloadState>,
     onImportModel: () -> Unit,
     onLoadModel: (LocalModel) -> Unit,
     onDeleteModel: (LocalModel) -> Unit,
@@ -56,6 +59,16 @@ internal fun ModelsManagementScreen(
     modifier: Modifier = Modifier,
 ) {
     var expandedModel by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val observedDownloads = androidx.compose.runtime.remember { mutableStateMapOf<String, ModelDownloadState>() }
+    ModelCatalog.entries.forEach { entry ->
+        DisposableEffect(context, entry.id) {
+            val source = ModelDownloadCoordinator.observe(context, entry.id)
+            val observer = Observer<ModelDownloadState> { state -> observedDownloads[entry.id] = state }
+            source.observeForever(observer)
+            onDispose { source.removeObserver(observer) }
+        }
+    }
     val recommended = ModelProvisioningManager.recommendedEntryFor(deviceSnapshot)
     val status = ModelProvisioningManager.inspectStatus(models)
 
@@ -160,7 +173,7 @@ internal fun ModelsManagementScreen(
             val installed = models.firstOrNull { ModelProvisioningManager.isVerifiedInstall(entry, it) }
             val compatible = DeviceQualificationPolicy.isModelCompatible(entry, deviceSnapshot)
             val isRecommended = entry.id == recommended?.id
-            val transfer = downloadStates[entry.id]
+            val transfer = observedDownloads[entry.id]
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
