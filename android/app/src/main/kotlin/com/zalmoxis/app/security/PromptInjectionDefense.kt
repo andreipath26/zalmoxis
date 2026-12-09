@@ -45,10 +45,16 @@ object PromptInjectionDefense {
 
         // Remove dangerous non-printable control characters
         val sanitized = rawText.replace(Regex("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]"), "")
-        val encapsulated = buildString {
-            append("<untrusted_content source='").append(sourceType).append("' tainted='").append(isTainted).append("'>\n")
-            append(sanitized).append("\n")
-            append("</untrusted_content>")
+        // A direct chat turn is the user's instruction. Wrapping it as untrusted document
+        // data tells instruction-following models to quote or ignore the request.
+        val encapsulated = if (sourceType == "user_chat") {
+            sanitized
+        } else {
+            buildString {
+                append("<untrusted_content source='").append(sourceType).append("' tainted='").append(isTainted).append("'>\n")
+                append(sanitized).append("\n")
+                append("</untrusted_content>")
+            }
         }
 
         return InjectionScanResult(
