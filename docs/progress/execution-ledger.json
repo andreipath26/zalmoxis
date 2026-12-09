@@ -730,7 +730,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -739,7 +739,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.002",
@@ -773,7 +773,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -782,7 +782,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.003",
@@ -816,7 +816,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -825,7 +825,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.004",
@@ -859,7 +859,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -868,7 +868,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.005",
@@ -902,7 +902,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -911,7 +911,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.006",
@@ -945,7 +945,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -954,7 +954,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.007",
@@ -988,7 +988,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -997,7 +997,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.008",
@@ -1031,7 +1031,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1040,7 +1040,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.009",
@@ -1074,7 +1074,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1083,7 +1083,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.010",
@@ -1117,7 +1117,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1126,7 +1126,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.011",
@@ -1160,7 +1160,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1169,7 +1169,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.012",
@@ -1203,7 +1203,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1212,7 +1212,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.013",
@@ -1246,7 +1246,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1255,7 +1255,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.014",
@@ -1294,7 +1294,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 836f92539740 across 7 source files and 9 test suites).",
+        "Source-bound software & automated test verification passed (digest f89684937643 across 7 source files and 9 test suites).",
         "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
         "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
@@ -1305,7 +1305,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "836f925397409a2b4efc2f67504aa2aa7e54336de4d5e8dace0e2197111fb110"
+      "evidenceDigest": "f896849376434bdd5b4d92fa8a2a782b8e47bcb3c2b08b2ed3eafe016809d9f9"
     },
     {
       "id": "phase-0-memory.015",
@@ -1341,7 +1341,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9aaea38d4a3a across 6 source files and 7 test suites).",
+        "Source-bound software & automated test verification passed (digest db8c7773b0bb across 6 source files and 7 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1350,7 +1350,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9aaea38d4a3a3e4f6a3ff1f5d75e63bfd1178907756fd00d719e0ee7bb3de279"
+      "evidenceDigest": "db8c7773b0bbdc83e8e44e872dc57e67ebee7e5022eb03774816c384946f3e52"
     },
     {
       "id": "phase-0-memory.016",
@@ -1386,7 +1386,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9aaea38d4a3a across 6 source files and 7 test suites).",
+        "Source-bound software & automated test verification passed (digest db8c7773b0bb across 6 source files and 7 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1395,7 +1395,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9aaea38d4a3a3e4f6a3ff1f5d75e63bfd1178907756fd00d719e0ee7bb3de279"
+      "evidenceDigest": "db8c7773b0bbdc83e8e44e872dc57e67ebee7e5022eb03774816c384946f3e52"
     },
     {
       "id": "phase-0-memory.017",
@@ -1429,7 +1429,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1438,7 +1438,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.018",
@@ -1474,7 +1474,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 748f2afa145a across 5 source files and 8 test suites).",
+        "Source-bound software & automated test verification passed (digest f329d6145b6d across 5 source files and 8 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1483,7 +1483,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "748f2afa145a77db8067893a27eae78ac3c2fd501d11e59da0a67ce63ad3196b"
+      "evidenceDigest": "f329d6145b6dd0fa68e3e46927d7b16f9396687cdf55c9b679832fa0e42d8ef4"
     },
     {
       "id": "phase-0-memory.019",
@@ -1517,7 +1517,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0ea8550a1b52 across 5 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 86d84b03805f across 5 source files and 6 test suites).",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
@@ -1526,7 +1526,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0ea8550a1b5292da660dfd62c80430c458ebab565f16a5ac2c908df1f005702e"
+      "evidenceDigest": "86d84b03805fd895482c0724848c0414ede642305bee2fb2e2cbb383af3f5576"
     },
     {
       "id": "phase-0-memory.020",
@@ -1565,7 +1565,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 836f92539740 across 7 source files and 9 test suites).",
+        "Source-bound software & automated test verification passed (digest f89684937643 across 7 source files and 9 test suites).",
         "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
         "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
@@ -1576,7 +1576,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "836f925397409a2b4efc2f67504aa2aa7e54336de4d5e8dace0e2197111fb110"
+      "evidenceDigest": "f896849376434bdd5b4d92fa8a2a782b8e47bcb3c2b08b2ed3eafe016809d9f9"
     },
     {
       "id": "phase-1-brain.001",
@@ -2801,7 +2801,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 4a98198c4877 across 4 source files and 6 test suites).",
+        "Source-bound software & automated test verification passed (digest 9915afc07286 across 4 source files and 6 test suites).",
         "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
         "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
         "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
@@ -2810,7 +2810,7 @@
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "4a98198c4877d01f56a7f699288794661ceab64b007caea818ecff5856d44f49"
+      "evidenceDigest": "9915afc07286b39da754cc38b12c2dd0666239c49d560d465b386095fc2e6486"
     },
     {
       "id": "phase-2-android.006",
