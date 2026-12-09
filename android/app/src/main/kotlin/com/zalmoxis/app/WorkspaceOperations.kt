@@ -314,6 +314,40 @@ internal class WorkspaceOperationsStore(context: Context) :
     fun getReminder(id: String): WorkspaceReminderAutomation? =
         listReminders().firstOrNull { it.id == id }
 
+    fun claimScheduledReminder(id: String): WorkspaceReminderAutomation? {
+        val values = ContentValues().apply {
+            put("status", WorkspaceReminderStatus.RUNNING.name)
+            putNull("last_error")
+            put("updated_at", System.currentTimeMillis())
+        }
+        val changed = writableDatabase.update(
+            "reminder_automations",
+            values,
+            "id=? AND enabled=1 AND status=?",
+            arrayOf(id, WorkspaceReminderStatus.SCHEDULED.name),
+        )
+        return if (changed == 1) getReminder(id) else null
+    }
+
+    fun finishRunningReminder(reminder: WorkspaceReminderAutomation): Boolean {
+        require(reminder.status != WorkspaceReminderStatus.RUNNING)
+        val values = ContentValues().apply {
+            put("trigger_at", reminder.triggerAtMillis)
+            put("enabled", if (reminder.enabled) 1 else 0)
+            put("status", reminder.status.name)
+            reminder.lastRunAtMillis?.let { put("last_run_at", it) } ?: putNull("last_run_at")
+            reminder.lastError?.let { put("last_error", it) } ?: putNull("last_error")
+            reminder.workId?.let { put("work_id", it) } ?: putNull("work_id")
+            put("updated_at", System.currentTimeMillis())
+        }
+        return writableDatabase.update(
+            "reminder_automations",
+            values,
+            "id=? AND status=?",
+            arrayOf(reminder.id, WorkspaceReminderStatus.RUNNING.name),
+        ) == 1
+    }
+
     fun saveReminder(reminder: WorkspaceReminderAutomation): WorkspaceReminderAutomation {
         require(isValidReminder(reminder.title, reminder.message, reminder.triggerAtMillis, 0L))
         require(isValidAutomationConfiguration(reminder.trigger, reminder.action, reminder.intervalMinutes, reminder.approved)) {
@@ -466,7 +500,7 @@ internal class WorkspaceReminderWorker(
                 store.saveReminder(reminder.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = runAt, lastError = reason))
                 return@withContext Result.failure(workDataOf("error" to reason))
             }
-            val running = store.saveReminder(reminder.copy(status = WorkspaceReminderStatus.RUNNING, lastError = null))
+            val running = store.claimScheduledReminder(reminderId) ?: return@withContext Result.success()
             try {
                 val permissionGranted = Build.VERSION.SDK_INT < 33 ||
                     ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) ==
@@ -475,7 +509,7 @@ internal class WorkspaceReminderWorker(
                 if (!permissionGranted || !manager.areNotificationsEnabled()) {
                     val reason = "Notifications are disabled. Enable Zalmoxis notifications in Android settings, then reschedule."
                     store.recordRun(reminder.id, runAt, WorkspaceReminderStatus.FAILED, reason)
-                    store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = runAt, lastError = reason))
+                    store.finishRunningReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = runAt, lastError = reason))
                     return@withContext Result.failure(workDataOf("error" to reason))
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -495,7 +529,7 @@ internal class WorkspaceReminderWorker(
                     store.recordRun(reminder.id, runAt, WorkspaceReminderStatus.CANCELLED, null)
                     val current = store.getReminder(reminder.id)
                     if (current?.status == WorkspaceReminderStatus.RUNNING) {
-                        store.saveReminder(current.copy(status = WorkspaceReminderStatus.SCHEDULED))
+                        store.finishRunningReminder(current.copy(status = WorkspaceReminderStatus.SCHEDULED))
                     }
                     return@withContext Result.retry()
                 }
@@ -508,7 +542,7 @@ internal class WorkspaceReminderWorker(
                     reminder.triggerAtMillis
                 }
                 store.recordRun(reminder.id, completedAt, WorkspaceReminderStatus.COMPLETED, null)
-                store.saveReminder(
+                store.finishRunningReminder(
                     running.copy(
                         triggerAtMillis = nextTriggerAt,
                         enabled = recurring,
@@ -522,14 +556,14 @@ internal class WorkspaceReminderWorker(
                 store.recordRun(reminder.id, System.currentTimeMillis(), WorkspaceReminderStatus.CANCELLED, null)
                 val current = store.getReminder(reminder.id)
                 if (current?.status == WorkspaceReminderStatus.RUNNING) {
-                    store.saveReminder(current.copy(enabled = false, status = WorkspaceReminderStatus.CANCELLED, lastError = null))
+                    store.finishRunningReminder(current.copy(enabled = false, status = WorkspaceReminderStatus.CANCELLED, lastError = null))
                 }
                 throw cancelled
             } catch (error: Exception) {
                 val failedAt = System.currentTimeMillis()
                 val reason = error.message?.take(240) ?: "The reminder could not be delivered."
                 store.recordRun(reminder.id, failedAt, WorkspaceReminderStatus.FAILED, reason)
-                store.saveReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = failedAt, lastError = reason))
+                store.finishRunningReminder(running.copy(enabled = false, status = WorkspaceReminderStatus.FAILED, lastRunAtMillis = failedAt, lastError = reason))
                 Result.failure(workDataOf("error" to reason))
             }
         } finally {
