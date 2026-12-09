@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,20 +55,37 @@ class ConversationStoreInstrumentedTest {
     }
 
     @Test
-    fun archiveAndPinStateArePersistedAndArchivedItemsCanBeIncluded() = runBlocking {
+    fun archivePinSearchEditAndExportAreDurableStoreOperations() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         context.deleteDatabase("zalmoxis_conversations.db")
         val store = ConversationStore(context)
-        val conversation = store.createConversation()
-        assertTrue(store.setPinned(conversation.id, true))
-        assertTrue(store.setArchived(conversation.id, true))
-        assertTrue(store.listConversations().isEmpty())
-        val archived = store.listConversations(includeArchived = true).single()
-        assertTrue(archived.archived)
-        assertTrue(archived.pinned)
-        assertTrue(store.deleteConversation(conversation.id))
-        assertTrue(store.listConversations(includeArchived = true).isEmpty())
-        store.close()
-        context.deleteDatabase("zalmoxis_conversations.db")
+        try {
+            val conversation = store.createConversation("Project planning")
+            val first = store.appendMessage(conversation.id, "user", "Plan Project Cobalt")
+            store.appendMessage(conversation.id, "assistant", "I found three useful steps.")
+
+            assertEquals(conversation.id, store.searchConversations("cobalt").single().id)
+            val export = store.exportConversation(conversation.id)
+            assertNotNull(export)
+            assertEquals(2, export?.messages?.size)
+
+            assertTrue(store.updateMessage(first.id, "Plan Project Juniper"))
+            assertTrue(store.searchConversations("cobalt").isEmpty())
+            assertEquals(conversation.id, store.searchConversations("juniper").single().id)
+            assertTrue(store.renameConversation(conversation.id, "Juniper plan"))
+            assertEquals("Juniper plan", store.listConversations().single().title)
+
+            assertTrue(store.setPinned(conversation.id, true))
+            assertTrue(store.setArchived(conversation.id, true))
+            assertTrue(store.listConversations().isEmpty())
+            val archived = store.listConversations(includeArchived = true).single()
+            assertTrue(archived.archived)
+            assertTrue(archived.pinned)
+            assertTrue(store.deleteConversation(conversation.id))
+            assertTrue(store.listConversations(includeArchived = true).isEmpty())
+        } finally {
+            store.close()
+            context.deleteDatabase("zalmoxis_conversations.db")
+        }
     }
 }
