@@ -174,7 +174,12 @@ private fun MarkdownTable(table: ChatMarkdownBlock.Table) {
 
 @Composable
 private fun MarkdownTableRow(cells: List<String>, header: Boolean) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            contentDescription = (if (header) "Table header: " else "Table row: ") + cells.joinToString(", ")
+        },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         cells.forEach { cell ->
             Surface(
                 modifier = Modifier.widthIn(min = 88.dp),
