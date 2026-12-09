@@ -40,7 +40,7 @@ internal object ChatMarkdownParser {
             if (fence != null) {
                 val marker = fence.groupValues[1]
                 val markerChar = marker.first()
-                val language = fence.groupValues[2].trim().substringBefore(' ').ifBlank { null }
+                val language = fence.groupValues[2].trim().substringBefore(' ').takeIf { it.isNotBlank() }
                 val codeLines = mutableListOf<String>()
                 index++
                 while (index < lines.size && !isClosingFence(lines[index], markerChar, marker.length)) {
@@ -118,7 +118,7 @@ internal object ChatMarkdownParser {
             val style = when {
                 token.startsWith("***") || token.startsWith("___") -> ChatInlineStyle.BOLD_ITALIC
                 token.startsWith("**") || token.startsWith("__") -> ChatInlineStyle.BOLD
-                token.startsWith("\u0060") -> ChatInlineStyle.CODE
+                token.firstOrNull() == 96.toChar() -> ChatInlineStyle.CODE
                 else -> ChatInlineStyle.ITALIC
             }
             val delimiterLength = when (style) {
