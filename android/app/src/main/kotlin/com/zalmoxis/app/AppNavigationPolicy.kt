@@ -13,4 +13,12 @@ internal object AppNavigationPolicy {
             "SETTINGS" -> null
             else -> null
         }
+
+    fun backDestination(route: String, previousPrimaryRoute: String): String =
+        when (route.trim().uppercase()) {
+            "SETTINGS" -> primarySelection(previousPrimaryRoute) ?: "TODAY"
+            "DOWNLOADS", "RESEARCH", "AGENT_BRIDGE" -> "WORKSPACE"
+            "VOICE" -> "CHAT"
+            else -> "TODAY"
+        }
 }
