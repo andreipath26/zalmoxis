@@ -245,6 +245,7 @@ private fun ZalmoxisHome(
     }
     var researchTopic by rememberSaveable { mutableStateOf("") }
     var researchSaveRequested by rememberSaveable { mutableStateOf(false) }
+    var researchGithubOnly by rememberSaveable { mutableStateOf(false) }
     var availableAppUpdate by remember { mutableStateOf<AppUpdate?>(null) }
     val memoryCore = remember(context) { LocalMemoryCore(context) }
     var autonomyTier by remember { mutableStateOf(com.zalmoxis.app.execution.AutonomyTier.ASSIST) }
@@ -1240,6 +1241,7 @@ private fun ZalmoxisHome(
                         initialTopic = researchTopic,
                         onInitialTopicConsumed = { researchTopic = ""; researchSaveRequested = false },
                         initialSaveProposal = researchSaveRequested,
+                        initialGithubOnly = researchGithubOnly,
                         localRuntime = session,
                     )
                 }
@@ -1469,8 +1471,8 @@ private fun ZalmoxisHome(
                                         }
                                         if (submitted.isNotEmpty()) {
                                             val researchRequest = if (selectedImage == null)
-                                                researchTopicFromChat(submitted) else null
-                                            if (researchRequest != null && !submitted.contains("repositories", ignoreCase = true) && !hasResearchSaveDirective(submitted)) {
+                                                (researchTopicFromChat(submitted) ?: ReachChannels.currentQuestion(submitted)) else null
+                                            if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
                                                 if (emergencyStopActive) {
                                                     status = "Emergency stop is active."
                                                     return@Button
@@ -1499,6 +1501,7 @@ private fun ZalmoxisHome(
                                             } else if (researchRequest != null) {
                                                 researchTopic = researchRequest
                                                 researchSaveRequested = hasResearchSaveDirective(submitted)
+                                                researchGithubOnly = ReachChannels.explicitRepositoryRequest(submitted)
                                                 prompt = ""
                                                 selectedTab = HomeTab.RESEARCH
                                             } else {
@@ -1943,6 +1946,11 @@ private fun ZalmoxisHome(
                                                                  loop.authorizeAction(proposal, granted) is com.zalmoxis.app.execution.AuthorizationDecision.Allowed
                                                              ) {
                                                                  val toolOutput = when (proposal.toolName) {
+                                                                     "search_web" -> {
+                                                                         val authorized = researchTopicFromChat(submitted) ?: ReachChannels.currentQuestion(submitted)
+                                                                         if (authorized == null) "Web access requires an explicit research request; ask Search the web for a topic."
+                                                                         else GeneralWebResearch.brief(authorized)
+                                                                     }
                                                                      "search_memory" -> memoryCore.buildInterferenceSafePromptContext(
                                                                          MemoryScopePolicy.PERSONAL_USER,
                                                                          MemoryScopePolicy.PERSONAL_CLIENT,

@@ -190,8 +190,8 @@ internal object LocalKnowledgeVault {
         require(sourceUrls.isNotEmpty() && sourceUrls.size <= 8) {
             "Drafts require 1–8 public source citations."
         }
-        require(sourceUrls.all { it.startsWith("https://github.com/") }) {
-            "The current research draft requires canonical GitHub source URLs."
+        require(sourceUrls.all { GeneralWebResearch.validUrl(it) }) {
+            "Research drafts require public HTTPS source URLs."
         }
         val content = buildString {
             append("# AI-generated research draft — verify before relying on it\n")

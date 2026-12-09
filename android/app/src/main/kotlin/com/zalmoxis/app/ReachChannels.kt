@@ -1,0 +1,78 @@
+package com.zalmoxis.app
+
+import java.net.URI
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.supervisorScope
+import org.jsoup.Jsoup
+import org.jsoup.parser.Parser
+import com.zalmoxis.app.proactive.AgentReachObserver
+
+/** Ordered native adapters. All network access uses the bounded, public-only research transport. */
+internal object ReachChannels {
+    internal data class Adapter(val id: String, val url: (String)->String, val parse: (String)->List<ResearchSearchHit>)
+    internal fun parseFeed(xml: String): List<ResearchSearchHit> {
+        val doc = Jsoup.parse(xml,"",Parser.xmlParser())
+        return doc.select("item, entry").mapNotNull { item ->
+            val link = item.selectFirst("link") ?: return@mapNotNull null
+            val url = link.attr("href").ifBlank { link.text() }.trim()
+            val title = item.selectFirst("title")?.text().orEmpty().take(160)
+            if (!GeneralWebResearch.validUrl(url) || title.isBlank()) return@mapNotNull null
+            ResearchSearchHit(title,url,Jsoup.parse(item.selectFirst("description, summary")?.text().orEmpty()).text().take(700),0,
+                item.selectFirst("pubDate, published, updated")?.text().orEmpty().take(80),"feed")
+        }.distinctBy { it.url }.take(8)
+    }
+    private fun webSite(q: String, host: String) =
+        "https://html.duckduckgo.com/html/?q="+GeneralWebResearch.encode("site:"+host+" "+q)
+    private fun site(id: String, host: String) = Adapter(id,{q -> webSite(q,host)}, { body ->
+        GeneralWebResearch.parseWeb(body).filter { hit ->
+            val h = URI(hit.url).host.orEmpty().lowercase()
+            h == host || h.endsWith("."+host)
+        }.map { it.copy(sourceKind=id) }
+    })
+    private val news = Adapter("news",{q -> "https://news.google.com/rss/search?q="+GeneralWebResearch.encode(q)},::parseFeed)
+    private val reddit = site("reddit","reddit.com")
+    private val youtube = site("youtube","youtube.com")
+    private val github = site("github","github.com")
+    internal fun channels(query: String): List<Adapter> {
+        val q = query.lowercase()
+        return buildList {
+            if (Regex("\\b(news|latest|today|recent|current|breaking)\\b").containsMatchIn(q)) add(news)
+            if ("reddit" in q || "community" in q || "discussion" in q) add(reddit)
+            if ("youtube" in q || "video" in q || "tutorial" in q) add(youtube)
+            if ("github" in q || "repository" in q || "open source" in q) add(github)
+        }.take(3)
+    }
+    suspend fun discover(query: String): List<ResearchSearchHit> = supervisorScope {
+        channels(query).map { adapter -> async {
+            val start = System.currentTimeMillis()
+            try {
+                val hits = adapter.parse(GeneralWebResearch.download(adapter.url(query)).toString(Charsets.UTF_8))
+                if (hits.isEmpty()) AgentReachObserver.recordFailure(adapter.id,System.currentTimeMillis()-start,"empty")
+                else AgentReachObserver.recordSuccess(adapter.id,System.currentTimeMillis()-start)
+                hits
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                AgentReachObserver.recordFailure(adapter.id,System.currentTimeMillis()-start,e.javaClass.simpleName)
+                emptyList()
+            }
+        } }.awaitAll().flatten()
+    }
+    internal fun explicitRepositoryRequest(text: String): Boolean =
+        Regex("^find (?:github )?repositories (?:for|about)\\s+",RegexOption.IGNORE_CASE).containsMatchIn(text.trim())
+    internal fun currentQuestion(text: String): String? {
+        val q = text.trim()
+        if (q.length !in 3..160 || q.contains('@') || q.contains("my ",true) || q.contains("password",true)) return null
+        val public = Regex("^(?:what(?:'s| is| are)|who is|when is|how much is)\\b",RegexOption.IGNORE_CASE)
+        val current = Regex("\\b(?:latest|current|today|right now|this week|recent|breaking)\\b",RegexOption.IGNORE_CASE)
+        return q.takeIf { public.containsMatchIn(q) && current.containsMatchIn(q) }
+    }
+    /** Counts distinct publishers and lexical overlap, never certifies factual truth. */
+    internal fun evidenceSummary(sources: List<Pair<ResearchSearchHit,String>>): String {
+        val hosts = sources.mapNotNull { runCatching { URI(it.first.url).host?.removePrefix("www.") }.getOrNull() }.toSet()
+        val words = sources.map { (_,t) -> t.lowercase().split(Regex("\\W+")).filter { it.length >= 5 }.toSet() }
+        val overlaps = words.indices.sumOf { i -> (i+1 until words.size).count { j -> words[i].intersect(words[j]).size >= 5 } }
+        return "Evidence comparison: "+hosts.size+" distinct hosts; "+overlaps+" source pairs share vocabulary. Overlap is not factual corroboration; claims require review."
+    }
+}

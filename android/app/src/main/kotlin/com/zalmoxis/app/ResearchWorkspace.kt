@@ -42,12 +42,13 @@ internal fun ResearchWorkspace(
     initialTopic: String = "",
     onInitialTopicConsumed: () -> Unit = {},
     initialSaveProposal: Boolean = false,
+    initialGithubOnly: Boolean = false,
     localRuntime: OnDeviceInferenceRuntime? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var topic by rememberSaveable { mutableStateOf(initialTopic) }
-    var githubOnly by rememberSaveable { mutableStateOf(false) }
+    var githubOnly by rememberSaveable { mutableStateOf(initialGithubOnly) }
     var url by rememberSaveable { mutableStateOf("") }
     var hits by remember { mutableStateOf(emptyList<ResearchSearchHit>()) }
     var current by remember { mutableStateOf<ResearchResult?>(null) }
@@ -76,6 +77,7 @@ internal fun ResearchWorkspace(
             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_fetch", System.currentTimeMillis() - startedMs)
             status = "Source retrieved. Review the evidence and choose what to save."
         } catch (error: Exception) {
+            if (error is kotlinx.coroutines.CancellationException) throw error
             com.zalmoxis.app.proactive.AgentReachObserver.recordFailure(
                 "github_fetch",
                 System.currentTimeMillis() - startedMs,
@@ -124,6 +126,7 @@ internal fun ResearchWorkspace(
             val requestedTopic = initialTopic
             val saveProposal = initialSaveProposal
             topic = requestedTopic
+            githubOnly = initialGithubOnly
             try {
                 search(requestedTopic)
                 if (saveProposal) {
@@ -508,7 +511,8 @@ internal fun ResearchWorkspace(
                                     fetched.adapter, fetched.fetchedAtMillis, fetched.text,
                                 )
                                 savedCount++
-                            } catch (_: Exception) {
+                            } catch (error: Exception) {
+                                if (error is kotlinx.coroutines.CancellationException) throw error
                                 failures++
                             }
                         }
