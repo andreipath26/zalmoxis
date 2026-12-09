@@ -14,6 +14,43 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 
+internal object NeuralTtsAudioPlayback {
+    const val SAMPLE_RATE_HZ = 24_000
+    private const val CHANNEL_MASK = AudioFormat.CHANNEL_OUT_MONO
+    private const val ENCODING = AudioFormat.ENCODING_PCM_16BIT
+
+    fun createTrack(): AudioTrack {
+        val minimumBuffer = AudioTrack.getMinBufferSize(SAMPLE_RATE_HZ, CHANNEL_MASK, ENCODING)
+        check(minimumBuffer > 0) { "Android cannot initialize neural voice audio output." }
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+        val format = AudioFormat.Builder()
+            .setSampleRate(SAMPLE_RATE_HZ)
+            .setChannelMask(CHANNEL_MASK)
+            .setEncoding(ENCODING)
+            .build()
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(attributes)
+            .setAudioFormat(format)
+            .setBufferSizeInBytes(maxOf(minimumBuffer, SAMPLE_RATE_HZ))
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .build()
+        if (track.state != AudioTrack.STATE_INITIALIZED) {
+            track.release()
+            error("Android could not initialize neural voice playback.")
+        }
+        try {
+            track.play()
+            return track
+        } catch (error: Exception) {
+            runCatching { track.release() }
+            throw error
+        }
+    }
+}
+
 /** User-initiated speech with installed, non-network voices only. */
 internal class OfflineSpeechOutput(
     private val context: Context,
@@ -42,9 +79,16 @@ internal class OfflineSpeechOutput(
     private var platformReady = CompletableDeferred<Boolean>()
 
     private var initialized = CompletableDeferred<Unit>()
+    @Volatile private var readyState = false
+
+    suspend fun awaitReady(timeoutMillis: Long = 120_000): Boolean = withTimeout(timeoutMillis) {
+        initialized.await()
+        readyState
+    }
     init { initialize() }
     private fun initialize() {
         scope.launch {
+            var resolvedReady = false
             val ready = if ((preferKokoro || preferredPack != null || mode == VoiceMode.QUALITY || mode == VoiceMode.FAST) && prepareKokoro()) true else try {
                 val client = SpeechSynthesis.getClient(speechSynthesizerOptions(locale))
                 neural = client
@@ -61,12 +105,24 @@ internal class OfflineSpeechOutput(
                 } else false
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { false }
-            if (!closed && ready) onState(true, if (kokoro != null) "$localLabel ready." else "Google on-device neural voice ready.")
-            else if (!closed) {
+            if (!closed && ready) {
+                resolvedReady = true
+                onState(true, if (kokoro != null) "$localLabel ready." else "Google on-device neural voice ready.")
+            } else if (!closed) {
                 neural?.close()
                 neural = null
-                if (prepareKokoro()) onState(true, "$localLabel ready.") else { initPlatform(); withTimeoutOrNull(15000) { platformReady.await() } }
+                if (prepareKokoro()) {
+                    resolvedReady = true
+                    onState(true, "$localLabel ready.")
+                } else {
+                    initPlatform()
+                    resolvedReady = withTimeoutOrNull(15_000) { platformReady.await() } == true
+                    if (!resolvedReady && !platformReady.isCompleted) {
+                        onState(false, "Offline speech initialization timed out.")
+                    }
+                }
             }
+            readyState = resolvedReady
             initialized.complete(Unit)
         }
     }
@@ -80,6 +136,7 @@ internal class OfflineSpeechOutput(
         failedPacks.clear()
         locale=next
         initialized=CompletableDeferred()
+        readyState=false
         initialize()
         withTimeout(120000){ initialized.await() }
     }
@@ -233,7 +290,7 @@ internal class OfflineSpeechOutput(
                                     val bytes = event.audio
                                     if (bytes.isNotEmpty()) {
                                         receivedAudio = true
-                                        val track = activeNeuralAudioTrack ?: createNeuralAudioTrack().also {
+                                        val track = activeNeuralAudioTrack ?: NeuralTtsAudioPlayback.createTrack().also {
                                             activeNeuralAudioTrack = it
                                             neuralAudioTrack = it
                                         }
@@ -318,35 +375,6 @@ internal class OfflineSpeechOutput(
         }
     }
 
-    private fun createNeuralAudioTrack(): AudioTrack {
-        val sampleRate = 24_000
-        val channelMask = AudioFormat.CHANNEL_OUT_MONO
-        val encoding = AudioFormat.ENCODING_PCM_16BIT
-        val minimumBuffer = AudioTrack.getMinBufferSize(sampleRate, channelMask, encoding)
-        check(minimumBuffer > 0) { "Android cannot initialize neural voice audio output." }
-        val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-            .build()
-        val format = AudioFormat.Builder()
-            .setSampleRate(sampleRate)
-            .setChannelMask(channelMask)
-            .setEncoding(encoding)
-            .build()
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(attributes)
-            .setAudioFormat(format)
-            .setBufferSizeInBytes(maxOf(minimumBuffer, sampleRate))
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-        check(track.state == AudioTrack.STATE_INITIALIZED) {
-            track.release()
-            "Android could not initialize neural voice playback."
-        }
-        track.play()
-        return track
-    }
-
     private suspend fun awaitNeuralAudioDrain(track: AudioTrack, expectedFrames: Long) {
         withTimeout(60_000) {
             while (track.playbackHeadPosition.toLong().coerceAtLeast(0L) < expectedFrames) {
@@ -355,6 +383,7 @@ internal class OfflineSpeechOutput(
             }
         }
     }
+
 
     private fun speakPlatform(text: String) {
         val tts = engine

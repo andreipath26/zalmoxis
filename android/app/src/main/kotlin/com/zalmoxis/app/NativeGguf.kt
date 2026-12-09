@@ -54,10 +54,14 @@ internal class GgufUtf8Stream {
 class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     override val runtimeName = "llama.cpp GGUF"
     override val backendName = "CPU"
+    override var promptByteBudget: Int = 512
+        private set
     private val turns = Mutex()
     private val nativeLock = Any()
     private var handle = 0L
     private var maxTokens = 256
+    override var promptByteBudget: Int = 512
+        private set
     @Volatile private var closed = false
 
     override suspend fun load(context: Context, modelFile: File) = withContext(Dispatchers.IO) {
@@ -86,6 +90,7 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
                 )
                 val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
                 maxTokens = budget.recommendedMaxTokens.coerceIn(1, if (plan.reducedMemory) 256 else 512)
+                promptByteBudget = (plan.contextTokens - maxTokens - 128).coerceAtLeast(256)
                 try {
                     handle = NativeGguf.open(
                         modelFile.absolutePath.toByteArray(Charsets.UTF_8),
@@ -121,7 +126,12 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
         }
     }
 
-    override fun stream(prompt: String, imageFile: File?): Flow<String> = flow {
+    override fun stream(
+        prompt: String,
+        imageFile: File?,
+        conversationId: String?,
+        initialContext: String?,
+    ): Flow<String> = flow {
         require(prompt.isNotBlank())
         require(imageFile == null) { "This GGUF backend supports text only." }
         turns.withLock {

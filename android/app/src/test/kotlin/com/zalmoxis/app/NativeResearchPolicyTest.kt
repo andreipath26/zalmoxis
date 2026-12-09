@@ -19,6 +19,19 @@ class NativeResearchPolicyTest {
         assertEquals(null, researchTopicFromChat("Explain what research is"))
     }
 
+    @Test fun naturalWebSearchRequestsAreRecognizedBeforeModelRouting() {
+        assertTrue(isWebSearchCapabilityQuestion("Can you search the internet?"))
+        assertTrue(isWebSearchCapabilityQuestion("Could you look up the web?"))
+        assertEquals(
+            "Android on-device models",
+            researchTopicFromChat("Can you search the internet for Android on-device models?"),
+        )
+        assertEquals(
+            "Android privacy",
+            researchTopicFromChat("Search the internet for Android privacy"),
+        )
+    }
+
     @Test fun onlyApprovedSourcesAreAdvertised() {
         val sources = NativeResearch.supportedSources()
         assertEquals(2, sources.size)
