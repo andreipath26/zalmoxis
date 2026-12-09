@@ -6,6 +6,14 @@ import org.junit.Test
 
 class ResearchWorkspacePolicyTest {
     @Test
+    fun manualWatchCheckRequiresBothResearchPermissionsAndIdleState() {
+        assertTrue(canRunScheduledResearchNow(publicEnabled = true, backgroundEnabled = true, loading = false))
+        assertFalse(canRunScheduledResearchNow(publicEnabled = false, backgroundEnabled = true, loading = false))
+        assertFalse(canRunScheduledResearchNow(publicEnabled = true, backgroundEnabled = false, loading = false))
+        assertFalse(canRunScheduledResearchNow(publicEnabled = true, backgroundEnabled = true, loading = true))
+    }
+
+    @Test
     fun publicSearchRequiresPermissionAndAnIdleValidQuery() {
         assertTrue(canStartPublicResearch(true, "local-first assistants", loading = false, saving = false))
         assertFalse(canStartPublicResearch(false, "local-first assistants", loading = false, saving = false))

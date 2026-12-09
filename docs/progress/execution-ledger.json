@@ -726,10 +726,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -737,7 +739,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.002",
@@ -767,10 +769,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -778,7 +782,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.003",
@@ -808,10 +812,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -819,7 +825,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.004",
@@ -849,10 +855,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -860,7 +868,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.005",
@@ -890,10 +898,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -901,7 +911,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.006",
@@ -931,10 +941,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -942,7 +954,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.007",
@@ -972,10 +984,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -983,7 +997,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.008",
@@ -1013,10 +1027,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1024,7 +1040,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.009",
@@ -1054,10 +1070,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1065,7 +1083,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.010",
@@ -1095,10 +1113,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1106,7 +1126,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.011",
@@ -1136,10 +1156,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1147,7 +1169,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.012",
@@ -1177,10 +1199,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1188,7 +1212,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.013",
@@ -1218,10 +1242,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1229,7 +1255,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.014",
@@ -1264,11 +1290,14 @@
         "core/memory/tests/test_memory_advanced.py",
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest fec15b092498 across 7 source files and 8 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 62af46cb15cd across 7 source files and 9 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1276,7 +1305,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "fec15b092498b5d7ded5f78091251fe3585d3e937b911057e24bc10b176cae0f"
+      "evidenceDigest": "62af46cb15cdbc6d4d83b68b52399758e3c62d31f63efe4179e56e706690fff6"
     },
     {
       "id": "phase-0-memory.015",
@@ -1308,10 +1337,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
         "core/memory/tests/test_memory_advanced.py",
-        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
+        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest f5b7f3e0602b across 6 source files and 6 test suites)."
+        "Source-bound software & automated test verification passed (digest e39b37ad061f across 6 source files and 7 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1319,7 +1350,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "f5b7f3e0602b8cf40209591ef22df1d83f66c360285a9aae38eef3bb43ecf4b4"
+      "evidenceDigest": "e39b37ad061f21433f7763a83f3ad0dcb76a931bb48bdd9f99a594554efda293"
     },
     {
       "id": "phase-0-memory.016",
@@ -1351,10 +1382,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
         "core/memory/tests/test_memory_advanced.py",
-        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
+        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest f5b7f3e0602b across 6 source files and 6 test suites)."
+        "Source-bound software & automated test verification passed (digest e39b37ad061f across 6 source files and 7 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1362,7 +1395,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "f5b7f3e0602b8cf40209591ef22df1d83f66c360285a9aae38eef3bb43ecf4b4"
+      "evidenceDigest": "e39b37ad061f21433f7763a83f3ad0dcb76a931bb48bdd9f99a594554efda293"
     },
     {
       "id": "phase-0-memory.017",
@@ -1392,10 +1425,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1403,7 +1438,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.018",
@@ -1435,10 +1470,12 @@
         "core/memory/tests/test_memory_contract.py",
         "core/memory/tests/test_memory_advanced.py",
         "core/memory/tests/test_longmemeval_benchmark.py",
-        "core/memory/tests/test_longmemeval_reliability.py"
+        "core/memory/tests/test_longmemeval_reliability.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 478c772d9d0f across 5 source files and 7 test suites)."
+        "Source-bound software & automated test verification passed (digest 335bc7e7e208 across 5 source files and 8 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1446,7 +1483,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "478c772d9d0f9bf2ea1150acfada0da658d59e6a21a343a0a486693c0e269034"
+      "evidenceDigest": "335bc7e7e208387ab568aa5724f5c0da70b3aa86b31ccf0631212799f46b206c"
     },
     {
       "id": "phase-0-memory.019",
@@ -1476,10 +1513,12 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MemoryScopePolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
-        "core/memory/tests/test_memory_advanced.py"
+        "core/memory/tests/test_memory_advanced.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3ffb0de40e7b across 5 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 845ac909d72d across 5 source files and 6 test suites).",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1487,7 +1526,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3ffb0de40e7bc9e4d54f066570ed24d812e93397f83fafe5ebbda5e59edf18fe"
+      "evidenceDigest": "845ac909d72db98ce594f78a1680e2a31ae93dffafcfc87c0712ae59a47b25b0"
     },
     {
       "id": "phase-0-memory.020",
@@ -1522,11 +1561,14 @@
         "core/memory/tests/test_memory_advanced.py",
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest fec15b092498 across 7 source files and 8 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 62af46cb15cd across 7 source files and 9 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1534,7 +1576,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "fec15b092498b5d7ded5f78091251fe3585d3e937b911057e24bc10b176cae0f"
+      "evidenceDigest": "62af46cb15cdbc6d4d83b68b52399758e3c62d31f63efe4179e56e706690fff6"
     },
     {
       "id": "phase-1-brain.001",
@@ -2755,17 +2797,20 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/MemoryFactsPortabilityTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 106d2172bd31 across 4 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 6e822e753498 across 4 source files and 6 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "System file picker backup/restore uses the existing facts-only import contract; strict rules and commitments are explicitly excluded and tested in MemoryFactsPortabilityTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "106d2172bd31948ac4cf36868c3bce82425aa3e3686b9bd689224563bcb6f3af"
+      "evidenceDigest": "6e822e7534986e1c9f1144e2cf769221b1b4a99e99532423441c1a006fcbcf85"
     },
     {
       "id": "phase-2-android.006",
@@ -4606,8 +4651,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4615,7 +4661,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.002",
@@ -4651,8 +4697,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4660,7 +4707,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.003",
@@ -4696,8 +4743,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4705,7 +4753,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.004",
@@ -4741,8 +4789,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4750,7 +4799,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.005",
@@ -4786,8 +4835,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4795,7 +4845,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.006",
@@ -4831,8 +4881,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4840,7 +4891,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.007",
@@ -4876,8 +4927,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4885,7 +4937,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.008",
@@ -4921,8 +4973,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4930,7 +4983,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.009",
@@ -4966,8 +5019,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4975,7 +5029,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.010",
@@ -5011,8 +5065,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -5020,7 +5075,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.011",
@@ -5056,8 +5111,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -5065,7 +5121,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.012",
@@ -5101,8 +5157,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -5110,7 +5167,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-3-proactivity.013",
@@ -5146,8 +5203,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 9e18709a2b08 across 7 source files and 5 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest ee888acdad61 across 7 source files and 6 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -5155,7 +5213,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9e18709a2b08e303ef6af2f8b946feeb960c1892a3e302d09e2724c021c352d8"
+      "evidenceDigest": "ee888acdad61f7e496ba9b39e9702675b8edb1745dc1aef3002af178410328fe"
     },
     {
       "id": "phase-4-bridge.001",
@@ -6141,8 +6199,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6150,7 +6210,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.002",
@@ -6184,8 +6244,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6193,7 +6255,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.003",
@@ -6227,8 +6289,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6236,7 +6300,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.004",
@@ -6270,8 +6334,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6279,7 +6345,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.005",
@@ -6313,8 +6379,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6322,7 +6390,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.006",
@@ -6356,8 +6424,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6365,7 +6435,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.007",
@@ -6399,8 +6469,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6408,7 +6480,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.008",
@@ -6442,8 +6514,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6451,7 +6525,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.009",
@@ -6485,8 +6559,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6494,7 +6570,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.010",
@@ -6528,8 +6604,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6537,7 +6615,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.011",
@@ -6571,8 +6649,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6580,7 +6660,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.012",
@@ -6614,8 +6694,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6623,7 +6705,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.013",
@@ -6657,8 +6739,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6666,7 +6750,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.014",
@@ -6700,8 +6784,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6709,7 +6795,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.015",
@@ -6743,8 +6829,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6752,7 +6840,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.016",
@@ -6786,8 +6874,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6795,7 +6885,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.017",
@@ -6829,8 +6919,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6838,7 +6930,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.018",
@@ -6872,8 +6964,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6881,7 +6975,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.019",
@@ -6915,8 +7009,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6924,7 +7020,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.020",
@@ -6958,8 +7054,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6967,7 +7065,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-5-knowledge-evolution.021",
@@ -7001,8 +7099,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -7010,7 +7110,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "phase-6-security.001",
@@ -10970,8 +11070,10 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachClaimReviewTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest ebf99f2b5815 across 6 source files and 5 test suites).",
-        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest c4e4b2858fcf across 6 source files and 5 test suites).",
+        "User review decisions are stored separately from source content; confirm, dismiss, reopen, and source-version binding are covered by ReachClaimReviewTest.kt. Evidence digest refreshed against the integrated source tree.",
+        "Source detail, integrity-checked original export, explicit page source selection, and connections view are covered by KnowledgeWorkspaceTest.kt.",
+        "Page source links resolve by SHA-256 to local source details and preserve the original source provenance."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10979,7 +11081,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "ebf99f2b5815b58a24fb8832e3b9f952d3f4d5b04c08debb3c7499dd0a612aff"
+      "evidenceDigest": "c4e4b2858fcfc77b5c8964d1c3e15948eb0de62e095b46ebbdb35093dac22559"
     },
     {
       "id": "addendum-research.001",
@@ -11009,8 +11111,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11018,7 +11121,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.002",
@@ -11048,8 +11151,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11057,7 +11161,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.003",
@@ -11087,8 +11191,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11096,7 +11201,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.004",
@@ -11126,8 +11231,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11135,7 +11241,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.005",
@@ -11165,8 +11271,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11174,7 +11281,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.006",
@@ -11204,8 +11311,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11213,7 +11321,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.007",
@@ -11243,8 +11351,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11252,7 +11361,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.008",
@@ -11282,8 +11391,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11291,7 +11401,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.009",
@@ -11321,8 +11431,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11330,7 +11441,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.010",
@@ -11360,8 +11471,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11369,7 +11481,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.011",
@@ -11399,8 +11511,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11408,7 +11521,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.012",
@@ -11477,8 +11590,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11486,7 +11600,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.014",
@@ -11516,8 +11630,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11525,7 +11640,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-research.015",
@@ -11555,8 +11670,9 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5967ffd5507e across 4 source files and 4 test suites).",
-        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree."
+        "Source-bound software & automated test verification passed (digest 304430f36f0a across 4 source files and 5 test suites).",
+        "Public research consent and launch gating are covered by ResearchWorkspacePolicyTest.kt; evidence digest refreshed against the integrated source tree.",
+        "Daily monitoring remains WorkManager-backed; on-demand checks require both public and background research permission and are covered by ResearchWorkspacePolicyTest.kt."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11564,7 +11680,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5967ffd5507e4d149490a566c849a6db5a152b3c7be5eabc430d19ad1cecdd8e"
+      "evidenceDigest": "304430f36f0ad7c96b7192e994851a8a7f1bd1aaf8bd28bcb135119261e05326"
     },
     {
       "id": "addendum-chatgpt-bridge.001",
@@ -12902,7 +13018,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "proof-gates.002",
@@ -12940,7 +13056,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "proof-gates.003",
@@ -13056,7 +13172,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.002",
@@ -13094,7 +13210,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.003",
@@ -13132,7 +13248,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.004",
@@ -13170,7 +13286,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.005",
@@ -13208,7 +13324,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.006",
@@ -13246,7 +13362,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.007",
@@ -13284,7 +13400,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.008",
@@ -13322,7 +13438,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.009",
@@ -13360,7 +13476,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.010",
@@ -13398,7 +13514,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.011",
@@ -13436,7 +13552,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "292d993e947d739bc20425d0f6c236f2522cbff087de90a9d7e7373dfddd1dc0"
+      "evidenceDigest": "90b110b33dc328dff162121f9e753719cee0539312e5db91939cec68b3127618"
     },
     {
       "id": "mvp-checklist.012",
@@ -15367,19 +15483,24 @@
         "Execute automated test suites to verify compliance"
       ],
       "sourceFiles": [
-        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/security/ActionApproval.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/Commitments.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/execution/DeterministicWorkflows.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/SettingsBackup.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/SettingsExtendedSections.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/execution/DeterministicWorkflows.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/expansion/SecurityUxReleaseExpansion.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/security/ActionApproval.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt"
       ],
       "requiredTests": [
-        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/SettingsBackupCodecTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5785a8853ffe across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 5785a8853ffe across 5 source files and 3 test suites).",
+        "PR #68 adds an encrypted, schema-validated settings-only file-picker export/restore for allowlisted app preferences. Restore previews and confirms replacement, preserving unrelated app data and excluding Knowledge/memory facts, conversations, models, provider credentials, permissions, and scoped grants. Codec tests cover authenticated round-trip, tamper/wrong passphrase, schema/version rejection, inconsistent research policy, and bounded input; Android assemble/unit/instrumentation CI passed in run 48391137073."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",

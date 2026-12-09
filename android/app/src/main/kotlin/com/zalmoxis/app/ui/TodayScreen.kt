@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import android.content.Intent
+import android.net.Uri
+import android.util.Patterns
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +73,41 @@ internal fun TodayScreen(
     var editResponsible by remember { mutableStateOf("") }
     var editRecurrence by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<CommitmentRecord?>(null) }
-    var pendingActionPreview by remember { mutableStateOf<Pair<CommitmentRecord, com.zalmoxis.app.security.ActionPreviewRequest>?>(null) }
+    val approvalInbox = remember(context) { TodayApprovalInbox(context) }
+    var pendingApprovals by remember { mutableStateOf(approvalInbox.listPending()) }
+    var pendingActionPreview by remember { mutableStateOf<TodayPendingApproval?>(null) }
+    var followUpRecipientTarget by remember { mutableStateOf<CommitmentRecord?>(null) }
+    var followUpRecipient by rememberSaveable { mutableStateOf("") }
+
+    fun queueApproval(
+        record: CommitmentRecord,
+        request: com.zalmoxis.app.security.ActionPreviewRequest,
+        triggerAtMillis: Long? = null,
+        recipientEmail: String? = null,
+    ): TodayPendingApproval? =
+        runCatching {
+            val item = approvalInbox.enqueue(record.id, request, triggerAtMillis, recipientEmail)
+            pendingApprovals = approvalInbox.listPending()
+            pendingActionPreview = item
+            item
+        }.onFailure { onStatus(it.message ?: "Could not save approval request.") }.getOrNull()
+
+    fun requestReminderApproval(record: CommitmentRecord) {
+        val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3_600_000L)
+        val preview = com.zalmoxis.app.security.ActionPreviewRequest(
+            actionType = com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER,
+            title = record.title,
+            destination = "Local Zalmoxis Reminder Store",
+            payloadSummary = "Reminder for '${record.title}' at ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(triggerAt))}",
+            scopeDescription = "Local reminder only (no cloud sync or external messages).",
+            expectedEffect = "Schedules a local reminder and audit entry.",
+            undoOrCompensatingAction = "Dismiss or delete the commitment in Today.",
+            sourceRef = record.sourceRef,
+        )
+        if (queueApproval(record, preview, triggerAt) != null) {
+            onStatus("Reminder request saved to Approvals for review.")
+        }
+    }
 
     suspend fun refresh() {
         try {
@@ -85,6 +122,7 @@ internal fun TodayScreen(
     }
 
     LaunchedEffect(store, refreshSignal) { refresh() }
+    LaunchedEffect(approvalInbox, refreshSignal) { pendingApprovals = approvalInbox.listPending() }
 
     val now = System.currentTimeMillis()
     val rankedToday = remember(allCommitments, now) {
@@ -112,6 +150,56 @@ internal fun TodayScreen(
             modifier = Modifier.padding(bottom = 2.dp),
         )
 
+        TodayPersonalDashboard(
+            commitments = allCommitments,
+            pendingApprovals = pendingApprovals,
+            refreshSignal = refreshSignal,
+            onEditCommitment = { record ->
+                editing = record
+                editTitle = record.title
+                editDue = record.dueLabel.orEmpty()
+                editNotes = record.notes.orEmpty()
+                editCounterparty = record.counterparty.orEmpty()
+                editResponsible = record.responsiblePerson.orEmpty()
+                editRecurrence = record.recurrenceRule.orEmpty()
+            },
+            onCompleteCommitment = { record ->
+                scope.launch {
+                    busy = true
+                    try {
+                        val nextRecurring = store.completeAndScheduleRecurrence(
+                            MemoryScopePolicy.PERSONAL_USER,
+                            MemoryScopePolicy.PERSONAL_CLIENT,
+                            record,
+                        )
+                        refresh()
+                        onStatus(
+                            if (nextRecurring != null) {
+                                "Completed '${record.title}' and scheduled next ${nextRecurring.recurrenceRule} occurrence."
+                            } else {
+                                "Marked '${record.title}' complete."
+                            }
+                        )
+                    } catch (error: Exception) {
+                        onStatus(error.message ?: "Could not complete task.")
+                    } finally {
+                        busy = false
+                    }
+                }
+            },
+            onRequestReminder = ::requestReminderApproval,
+            onRequestFollowUp = { record ->
+                followUpRecipientTarget = record
+                followUpRecipient = ""
+            },
+            onReviewApproval = { pendingActionPreview = it },
+            onDismissApproval = {
+                approvalInbox.remove(it.id)
+                pendingApprovals = approvalInbox.listPending()
+            },
+            onRevokeDelegation = { onStatus("Standing delegation revoked.") },
+        )
+
         // Quick Capture Card — works offline on first launch
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -128,8 +216,9 @@ internal fun TodayScreen(
                     onValueChange = { quickInput = it.take(240) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("Capture a commitment") },
-                    placeholder = { Text("e.g. Pay invoice by Friday or Follow up with Alex tomorrow") },
-                    singleLine = true,
+                    placeholder = { Text("Capture tasks, deadlines, or follow-ups. One item per line.") },
+                    minLines = 2,
+                    maxLines = 4,
                     enabled = !busy,
                 )
                 Row(
@@ -144,36 +233,45 @@ internal fun TodayScreen(
                             scope.launch {
                                 busy = true
                                 try {
-                                    val parsed = CommitmentEngine.parseFromChat("remind me to $raw")
-                                        ?: CommitmentCaptureProposal(
-                                            title = raw.replaceFirstChar { it.uppercaseChar() },
-                                            priority = CommitmentPriority.NORMAL,
+                                    val parsedItems = CommitmentEngine.parseBrainDump(raw)
+                                    val proposals = parsedItems.ifEmpty {
+                                        listOf(
+                                            CommitmentEngine.parseFromChat("remind me to $raw")
+                                                ?: CommitmentCaptureProposal(
+                                                    title = raw.replaceFirstChar { it.uppercaseChar() },
+                                                    priority = CommitmentPriority.NORMAL,
+                                                    sourceType = CommitmentSourceType.MANUAL_TODAY,
+                                                    sourceRef = "Today",
+                                                    sourceExcerpt = raw,
+                                                    explicitCapture = true,
+                                                )
+                                        )
+                                    }.map { proposal ->
+                                        proposal.copy(
                                             sourceType = CommitmentSourceType.MANUAL_TODAY,
                                             sourceRef = "Today",
                                             sourceExcerpt = raw,
                                             explicitCapture = true,
                                         )
-                                    val proposal = parsed.copy(
-                                        sourceType = CommitmentSourceType.MANUAL_TODAY,
-                                        sourceRef = "Today",
-                                        sourceExcerpt = raw,
-                                        explicitCapture = true,
-                                    )
-                                    val conflict = CommitmentEngine.detectDuplicateOrConflict(proposal, allCommitments)
-                                    store.saveCommitment(
-                                        MemoryScopePolicy.PERSONAL_USER,
-                                        MemoryScopePolicy.PERSONAL_CLIENT,
-                                        proposal = if (conflict != null) proposal.copy(uncertaintyNote = conflict.reason) else proposal,
-                                        conflictWithId = conflict?.existingId,
-                                    )
+                                    }
+                                    var savedCount = 0
+                                    var reviewCount = 0
+                                    for (proposal in proposals) {
+                                        val conflict = CommitmentEngine.detectDuplicateOrConflict(proposal, allCommitments)
+                                        store.saveCommitment(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            proposal = if (conflict != null) proposal.copy(uncertaintyNote = conflict.reason) else proposal,
+                                            conflictWithId = conflict?.existingId,
+                                        )
+                                        savedCount++
+                                        if (conflict != null) reviewCount++
+                                    }
                                     quickInput = ""
                                     refresh()
                                     onStatus(
-                                        if (conflict != null) {
-                                            "Saved for review — ${conflict.reason}"
-                                        } else {
-                                            "Commitment saved locally to Today."
-                                        }
+                                        if (reviewCount > 0) "Saved $savedCount items locally; $reviewCount need review."
+                                        else "Saved $savedCount items locally to Today."
                                     )
                                 } catch (error: Exception) {
                                     onStatus(error.message ?: "Could not save commitment.")
@@ -312,32 +410,10 @@ internal fun TodayScreen(
                                 editResponsible = ranked.record.responsiblePerson.orEmpty()
                                 editRecurrence = ranked.record.recurrenceRule.orEmpty()
                             },
-                            onScheduleReminder = {
-                                val targetMs = ranked.record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
-                                val preview = com.zalmoxis.app.security.ActionPreviewRequest(
-                                    actionType = com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER,
-                                    title = ranked.record.title,
-                                    destination = "Local Zalmoxis Reminder Store",
-                                    payloadSummary = "Reminder for '${ranked.record.title}' (${ranked.record.dueLabel ?: "in 1 hour"})",
-                                    scopeDescription = "Local reminder only (no cloud sync, no external messages)",
-                                    expectedEffect = "Schedules a local reminder and logs hash-linked audit entry.",
-                                    undoOrCompensatingAction = "Dismiss or delete the commitment in Today.",
-                                    sourceRef = ranked.record.sourceRef,
-                                )
-                                pendingActionPreview = ranked.record to preview
-                            },
+                            onScheduleReminder = { requestReminderApproval(ranked.record) },
                             onDraftFollowUp = {
-                                val preview = com.zalmoxis.app.security.ActionPreviewRequest(
-                                    actionType = com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT,
-                                    title = "Follow-up: ${ranked.record.title}",
-                                    destination = "Local Email Draft (No Auto-Send)",
-                                    payloadSummary = "Subject: Follow-up: ${ranked.record.title}",
-                                    scopeDescription = "Creates local email draft only; opens compose for your review.",
-                                    expectedEffect = "Saves draft via EmailDraftingSkill without sending.",
-                                    undoOrCompensatingAction = "Discard draft in email client.",
-                                    sourceRef = ranked.record.sourceRef,
-                                )
-                                pendingActionPreview = ranked.record to preview
+                                followUpRecipientTarget = ranked.record
+                                followUpRecipient = ""
                             },
                             onDelete = { deleting = ranked.record },
                         )
@@ -654,37 +730,85 @@ internal fun TodayScreen(
         )
     }
 
-    pendingActionPreview?.let { (record, preview) ->
+    followUpRecipientTarget?.let { record ->
+        AlertDialog(
+            onDismissRequest = { followUpRecipientTarget = null },
+            title = { Text("Choose follow-up recipient") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Enter the recipient address. Zalmoxis will open your email app for review; it will not send anything.")
+                    OutlinedTextField(
+                        value = followUpRecipient,
+                        onValueChange = { followUpRecipient = it.take(254) },
+                        label = { Text("Email address") },
+                        singleLine = true,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = Patterns.EMAIL_ADDRESS.matcher(followUpRecipient.trim()).matches(),
+                    onClick = {
+                        val recipient = followUpRecipient.trim()
+                        val preview = com.zalmoxis.app.security.ActionPreviewRequest(
+                            actionType = com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT,
+                            title = "Follow-up: ${record.title}",
+                            destination = "Email app compose window for $recipient",
+                            payloadSummary = "To: $recipient\\nSubject: Follow-up: ${record.title}",
+                            scopeDescription = "Opens a draft addressed to the recipient you chose; no message is sent by Zalmoxis.",
+                            expectedEffect = "Opens your email app with this follow-up for your review.",
+                            undoOrCompensatingAction = "Close or discard the draft in your email app.",
+                            sourceRef = record.sourceRef,
+                        )
+                        if (queueApproval(record, preview, recipientEmail = recipient) != null) {
+                            followUpRecipientTarget = null
+                            onStatus("Follow-up request saved to Approvals for review.")
+                        }
+                    },
+                ) { Text("Continue to review") }
+            },
+            dismissButton = { TextButton(onClick = { followUpRecipientTarget = null }) { Text("Cancel") } },
+        )
+    }
+
+    pendingActionPreview?.let { pending ->
         ActionPreviewDialog(
-            request = preview,
+            request = pending.request,
             onApproveAndExecute = { approval ->
-                val (verified, reason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(preview, approval)
+                val (verified, reason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(pending.request, approval)
                 if (!verified) {
                     onStatus(reason)
-                    pendingActionPreview = null
-                    return@ActionPreviewDialog
-                }
-                if (preview.actionType == com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT) {
-                    val draft = com.zalmoxis.app.skills.EmailDraftingSkill.createDraft(
-                        recipient = "contact@example.com",
-                        subject = preview.title,
-                        body = "Following up on: ${record.title}",
-                    )
-                    val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-                        data = android.net.Uri.parse("mailto:")
-                        putExtra(android.content.Intent.EXTRA_SUBJECT, draft.subject)
-                        putExtra(android.content.Intent.EXTRA_TEXT, draft.body)
-                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    runCatching { context.startActivity(intent) }
-                    pendingActionPreview = null
-                    onStatus("Follow-up draft '${draft.id}' prepared (no auto-send).")
                 } else {
-                    val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
-                    val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(record.title, triggerAt)
-                    runCatching { com.zalmoxis.app.proactive.BackgroundCommitmentWorker.ensureScheduled(context) }
-                    pendingActionPreview = null
-                    onStatus("${result.message} (Audit ${result.auditHash.take(12)}…)")
+                    runCatching {
+                        when (pending.request.actionType) {
+                            com.zalmoxis.app.security.ConsequentialActionType.CREATE_EMAIL_DRAFT -> {
+                                val recipient = pending.recipientEmail?.takeIf { Patterns.EMAIL_ADDRESS.matcher(it).matches() }
+                                    ?: error("Choose a valid email address before creating this draft.")
+                                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                    data = Uri.parse("mailto:${Uri.encode(recipient)}")
+                                    putExtra(Intent.EXTRA_SUBJECT, pending.request.title)
+                                    putExtra(Intent.EXTRA_TEXT, "Following up on: ${pending.request.title.removePrefix("Follow-up: ")}")
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "Review follow-up draft"))
+                                "Opened email composer for $recipient. Nothing was sent."
+                            }
+                            com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER -> {
+                                val triggerAt = pending.triggerAtMillis ?: error("Reminder time is missing.")
+                                val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(pending.request.title, triggerAt)
+                                com.zalmoxis.app.proactive.BackgroundCommitmentWorker.ensureScheduled(context)
+                                "${result.message} (Audit ${result.auditHash.take(12)}…)"
+                            }
+                            else -> error("This action is not supported from Today.")
+                        }
+                    }.onSuccess { message ->
+                        approvalInbox.remove(pending.id)
+                        pendingApprovals = approvalInbox.listPending()
+                        pendingActionPreview = null
+                        onStatus(message)
+                    }.onFailure { error ->
+                        onStatus(error.message ?: "Could not complete approved action.")
+                    }
                 }
             },
             onDismiss = { pendingActionPreview = null },

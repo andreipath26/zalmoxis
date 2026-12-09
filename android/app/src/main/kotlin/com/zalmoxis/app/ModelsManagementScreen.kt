@@ -56,6 +56,7 @@ internal fun ModelsManagementScreen(
     onDownloadModel: (ModelCatalogEntry) -> Unit,
     onCancelDownload: (ModelCatalogEntry) -> Unit,
     onRetryDownload: (ModelCatalogEntry) -> Unit,
+    onDownloadCompleted: (ModelCatalogEntry) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var expandedModel by rememberSaveable { mutableStateOf<String?>(null) }
@@ -174,6 +175,11 @@ internal fun ModelsManagementScreen(
             val compatible = DeviceQualificationPolicy.isModelCompatible(entry, deviceSnapshot)
             val isRecommended = entry.id == recommended?.id
             val transfer = observedDownloads[entry.id]
+            androidx.compose.runtime.LaunchedEffect(entry.id, transfer?.status, installed) {
+                if (transfer?.status == ModelDownloadStatus.SUCCEEDED && installed == null) {
+                    onDownloadCompleted(entry)
+                }
+            }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
