@@ -544,7 +544,9 @@ private fun ZalmoxisHome(
                         activeConversationTitle = created.title
                         created.id
                     }
-                    conversationStore.appendMessage(voiceConversationId, "user", heard)
+                    val voiceUserMessage = conversationStore.appendMessage(voiceConversationId, "user", heard)
+                    val initialHistory = conversationStore.getMessages(voiceConversationId)
+                        .filterNot { it.id == voiceUserMessage.id }
                     if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                     activePrompt = heard
                     response = ""
@@ -608,7 +610,7 @@ private fun ZalmoxisHome(
                                 val stream = if (toolAnswer != null) kotlinx.coroutines.flow.flowOf(toolAnswer) else activeSession.stream(
                                     prompt = spokenPrompt,
                                     conversationId = voiceConversationId.takeIf { usesStatefulLiteRt },
-                                    initialContext = null,
+                                    initialHistory = initialHistory,
                                 ).flowOn(Dispatchers.Default)
                                 stream.collect { piece ->
                                     if (firstText == null && piece.isNotBlank()) {
@@ -1496,8 +1498,15 @@ private fun ZalmoxisHome(
                                                              MemoryScopePolicy.PERSONAL_CLIENT,
                                                              submitted,
                                                          )
+                                                         val storedMessages = conversationStore.getMessages(conversationIdForPrompt)
+                                                         val initialHistory = if (usesStatefulLiteRt) {
+                                                             storedMessages.filterNot { message ->
+                                                                 message.role.equals("user", ignoreCase = true) &&
+                                                                     message.id == currentUserMessageId
+                                                             }
+                                                         } else emptyList()
                                                          val historyContext = if (usesStatefulLiteRt) "" else ConversationContextProjection.render(
-                                                             messages = conversationStore.getMessages(conversationIdForPrompt),
+                                                             messages = storedMessages,
                                                              currentUserMessageId = currentUserMessageId,
                                                          )
                                                          val contextualPrompt = if (usesStatefulLiteRt) {
@@ -1515,7 +1524,7 @@ private fun ZalmoxisHome(
                                                                  prompt = contextualPrompt,
                                                                  imageFile = selectedImage,
                                                                  conversationId = conversationIdForPrompt.takeIf { usesStatefulLiteRt },
-                                                                 initialContext = null,
+                                                                 initialHistory = initialHistory,
                                                              )
                                                              .flowOn(Dispatchers.Default)
                                                              .collect { piece ->
