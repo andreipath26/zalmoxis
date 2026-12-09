@@ -60,8 +60,7 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     private val nativeLock = Any()
     private var handle = 0L
     private var maxTokens = 256
-    override var promptByteBudget: Int = 512
-        private set
+
     @Volatile private var closed = false
 
     override suspend fun load(context: Context, modelFile: File) = withContext(Dispatchers.IO) {
