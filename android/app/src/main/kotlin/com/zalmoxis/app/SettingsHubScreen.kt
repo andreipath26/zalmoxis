@@ -98,18 +98,18 @@ internal fun SettingsHubScreen(
         } else when(category.id) {
             "personalization" -> PersonalizationSettings()
             "appearance" -> AppearanceSettings(themeMode,onThemeChange)
-            "ai" -> IntelligenceSettings(onModels)
+            "ai" -> ModelIntelligenceSettings(onModels)
             "voice" -> VoiceSettingsScreen(onVoiceSettingsChanged)
             "memory" -> NavigationSettings("Knowledge", "Review saved facts, source details, documents, and corrections in the Knowledge library.", "Open Knowledge", onKnowledge)
-            "research" -> ResearchSettings(onResearch)
+            "research" -> ResearchControlsSettings(onResearch)
             "autonomy" -> AutonomySettings(memoryCore,onDiagnostics,onWorkspace)
             "connections" -> NavigationSettings("Connections", "A configured provider is not necessarily authenticated or available. Review live connection status and pairing in the Connections workspace.", "Open connections", onConnections)
-            "privacy" -> PrivacySettings()
-            "storage" -> StorageSettings()
-            "performance" -> PerformanceSettings(onModels)
-            "notifications" -> NotificationSettings()
+            "privacy" -> PrivacySecuritySettings()
+            "storage" -> StorageDataSettings(onModels)
+            "performance" -> DevicePerformanceSettings(onModels)
+            "notifications" -> ProactiveNotificationSettings()
             "advanced" -> NavigationSettings("Diagnostics", "Runtime and audit details are kept separate from ordinary assistant workflows.", "Open diagnostics", onDiagnostics)
-            "about" -> AboutSettings()
+            "about" -> AboutInformationSettings()
         }
     }
 }
