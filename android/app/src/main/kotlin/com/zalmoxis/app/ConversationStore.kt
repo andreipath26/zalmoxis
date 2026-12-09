@@ -226,8 +226,29 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
         val db = writableDatabase
         db.beginTransaction()
         try {
-            check(db.query("conversations", arrayOf("id"), "id = ?", arrayOf(conversationId), null, null, null).use { it.moveToFirst() }) {
-                "Conversation no longer exists."
+            val currentTitleCipher = db.query(
+                "conversations",
+                arrayOf("title_cipher"),
+                "id = ?",
+                arrayOf(conversationId),
+                null,
+                null,
+                null,
+            ).use { cursor ->
+                check(cursor.moveToFirst()) { "Conversation no longer exists." }
+                cursor.getString(0)
+            }
+            val currentTitle = decrypt("conversation", conversationId, "title", currentTitleCipher)
+            if (normalizedRole == "user" && currentTitle == DEFAULT_TITLE) {
+                val automaticTitle = conversationTitleFromFirstMessage(content)
+                db.update(
+                    "conversations",
+                    ContentValues().apply {
+                        put("title_cipher", encrypt("conversation", conversationId, "title", automaticTitle))
+                    },
+                    "id = ?",
+                    arrayOf(conversationId),
+                )
             }
             db.insertOrThrow(
                 "messages",
@@ -397,3 +418,13 @@ internal data class ConversationExport(
     val conversation: StoredConversation,
     val messages: List<StoredConversationMessage>,
 )
+
+
+internal fun conversationTitleFromFirstMessage(content: String): String {
+    val firstSentence = content.trim().lineSequence().firstOrNull().orEmpty()
+        .substringBefore(". ")
+        .substringBefore("? ")
+        .substringBefore("! ")
+        .trim()
+    return firstSentence.take(60).ifBlank { ConversationStore.DEFAULT_TITLE }
+}
