@@ -118,13 +118,14 @@ internal data class AutonomySettings(
  * LocalMemoryCore v4 managing the SQLite database (memory v2 + float32 vectors + episodic edges + commitments + autonomy + wiki).
  */
 internal class LocalMemoryCore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 5) {
+    SQLiteOpenHelper(context.applicationContext, "zalmoxis_memory_v2.db", null, 6) {
 
     override fun onCreate(db: SQLiteDatabase) {
         createV2Tables(db)
         createV3Tables(db)
         createV4Tables(db)
         createV5Tables(db)
+        ensureV6CommitmentColumns(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -146,8 +147,17 @@ internal class LocalMemoryCore(context: Context) :
                 )
             }
         }
-        if (oldVersion > newVersion || newVersion > 5) {
+        if (oldVersion < 6 && newVersion >= 6) {
+            ensureV6CommitmentColumns(db)
+        }
+        if (oldVersion > newVersion || newVersion > 6) {
             error("Unsupported memory database migration from $oldVersion to $newVersion")
+        }
+    }
+
+    private fun ensureV6CommitmentColumns(db: SQLiteDatabase) {
+        for (col in listOf("counterparty TEXT", "responsible_person TEXT", "recurrence_rule TEXT")) {
+            runCatching { db.execSQL("ALTER TABLE commitments ADD COLUMN $col") }
         }
     }
 
@@ -215,7 +225,10 @@ internal class LocalMemoryCore(context: Context) :
                 created_at INTEGER NOT NULL,
                 updated_at INTEGER NOT NULL,
                 completed_at INTEGER,
-                revision INTEGER NOT NULL DEFAULT 1
+                revision INTEGER NOT NULL DEFAULT 1,
+                counterparty TEXT,
+                responsible_person TEXT,
+                recurrence_rule TEXT
             )""".trimIndent()
         )
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_commitments_scope_status ON commitments (scope_user, scope_client, status, due_at)")
@@ -1310,6 +1323,9 @@ internal class LocalMemoryCore(context: Context) :
                 put("updated_at", now)
                 putNull("completed_at")
                 put("revision", 1)
+                put("counterparty", proposal.counterparty?.trim()?.take(120))
+                put("responsible_person", proposal.responsiblePerson?.trim()?.take(120))
+                put("recurrence_rule", proposal.recurrenceRule?.trim()?.uppercase(java.util.Locale.US)?.take(24))
             }
             db.insertOrThrow("commitments", null, cv)
             recordAuditEntry(
@@ -1345,6 +1361,9 @@ internal class LocalMemoryCore(context: Context) :
             updatedAt = now,
             completedAt = null,
             revision = 1,
+            counterparty = proposal.counterparty?.trim()?.take(120),
+            responsiblePerson = proposal.responsiblePerson?.trim()?.take(120),
+            recurrenceRule = proposal.recurrenceRule?.trim()?.uppercase(java.util.Locale.US)?.take(24),
         )
     }
 
@@ -1368,6 +1387,7 @@ internal class LocalMemoryCore(context: Context) :
                 "due_at", "due_label", "snoozed_until", "source_type", "source_ref", "source_excerpt",
                 "provenance_sha256", "uncertainty_note", "conflict_with_id", "user_confirmed",
                 "created_at", "updated_at", "completed_at", "revision",
+                "counterparty", "responsible_person", "recurrence_rule",
             ),
             selection,
             arrayOf(userId, clientId),
@@ -1398,6 +1418,9 @@ internal class LocalMemoryCore(context: Context) :
                     updatedAt = c.getLong(18),
                     completedAt = if (c.isNull(19)) null else c.getLong(19),
                     revision = c.getInt(20),
+                    counterparty = if (c.isNull(21)) null else c.getString(21),
+                    responsiblePerson = if (c.isNull(22)) null else c.getString(22),
+                    recurrenceRule = if (c.isNull(23)) null else c.getString(23),
                 )
             }
         }
@@ -1492,6 +1515,9 @@ internal class LocalMemoryCore(context: Context) :
         newDueLabel: String?,
         newDueAtMillis: Long?,
         newNotes: String?,
+        newCounterparty: String? = null,
+        newResponsiblePerson: String? = null,
+        newRecurrenceRule: String? = null,
     ): Boolean = withContext(Dispatchers.IO) {
         verifyScope(userId, clientId)
         val cleaned = newTitle.trim()
@@ -1507,6 +1533,9 @@ internal class LocalMemoryCore(context: Context) :
                 put("due_label", newDueLabel?.trim()?.takeIf { it.isNotBlank() }?.take(80))
                 if (newDueAtMillis != null) put("due_at", newDueAtMillis) else putNull("due_at")
                 put("notes", newNotes?.trim()?.takeIf { it.isNotBlank() }?.take(1000))
+                put("counterparty", newCounterparty?.trim()?.takeIf { it.isNotBlank() }?.take(120))
+                put("responsible_person", newResponsiblePerson?.trim()?.takeIf { it.isNotBlank() }?.take(120))
+                put("recurrence_rule", newRecurrenceRule?.trim()?.uppercase(java.util.Locale.US)?.takeIf { it.isNotBlank() }?.take(24))
                 put("user_confirmed", 1)
                 putNull("uncertainty_note")
                 put("updated_at", now)
@@ -1528,6 +1557,37 @@ internal class LocalMemoryCore(context: Context) :
         } finally {
             db.endTransaction()
         }
+    }
+
+    suspend fun completeAndScheduleRecurrence(
+        userId: String,
+        clientId: String,
+        record: CommitmentRecord,
+    ): CommitmentRecord? {
+        val marked = updateCommitmentStatus(userId, clientId, record.id, CommitmentStatus.COMPLETED)
+        if (!marked) return null
+        val rule = record.recurrenceRule?.trim()?.uppercase(java.util.Locale.US)?.takeIf { it.isNotBlank() }
+            ?: return null
+        val nextDueAt = CommitmentEngine.nextRecurrenceMillis(record.dueAtMillis, rule) ?: return null
+        val nextLabel = "$rule (${CommitmentEngine.formatIsoDate(nextDueAt)})"
+        return saveCommitment(
+            userId = userId,
+            clientId = clientId,
+            proposal = CommitmentCaptureProposal(
+                title = record.title,
+                notes = record.notes,
+                priority = record.priority,
+                dueAtMillis = nextDueAt,
+                dueLabel = nextLabel,
+                sourceType = record.sourceType,
+                sourceRef = record.sourceRef,
+                sourceExcerpt = record.sourceExcerpt,
+                explicitCapture = true,
+                counterparty = record.counterparty,
+                responsiblePerson = record.responsiblePerson,
+                recurrenceRule = rule,
+            ),
+        )
     }
 
     suspend fun hardDeleteCommitmentWithCertificate(

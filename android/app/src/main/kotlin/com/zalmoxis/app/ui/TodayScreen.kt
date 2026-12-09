@@ -66,6 +66,9 @@ internal fun TodayScreen(
     var editTitle by remember { mutableStateOf("") }
     var editDue by remember { mutableStateOf("") }
     var editNotes by remember { mutableStateOf("") }
+    var editCounterparty by remember { mutableStateOf("") }
+    var editResponsible by remember { mutableStateOf("") }
+    var editRecurrence by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<CommitmentRecord?>(null) }
     var pendingActionPreview by remember { mutableStateOf<Pair<CommitmentRecord, com.zalmoxis.app.security.ActionPreviewRequest>?>(null) }
 
@@ -238,14 +241,34 @@ internal fun TodayScreen(
                                 scope.launch {
                                     busy = true
                                     try {
+                                        val nextRecurring = store.completeAndScheduleRecurrence(
+                                            MemoryScopePolicy.PERSONAL_USER,
+                                            MemoryScopePolicy.PERSONAL_CLIENT,
+                                            ranked.record,
+                                        )
+                                        refresh()
+                                        onStatus(
+                                            if (nextRecurring != null) {
+                                                "Completed '${ranked.record.title}' and scheduled next ${nextRecurring.recurrenceRule} occurrence."
+                                            } else {
+                                                "Marked '${ranked.record.title}' complete."
+                                            }
+                                        )
+                                    } finally { busy = false }
+                                }
+                            },
+                            onSetStatus = { nextStatus ->
+                                scope.launch {
+                                    busy = true
+                                    try {
                                         store.updateCommitmentStatus(
                                             MemoryScopePolicy.PERSONAL_USER,
                                             MemoryScopePolicy.PERSONAL_CLIENT,
                                             ranked.record.id,
-                                            CommitmentStatus.COMPLETED,
+                                            nextStatus,
                                         )
                                         refresh()
-                                        onStatus("Marked '${ranked.record.title}' complete.")
+                                        onStatus("Updated '${ranked.record.title}' to ${nextStatus.label}.")
                                     } finally { busy = false }
                                 }
                             },
@@ -286,6 +309,9 @@ internal fun TodayScreen(
                                 editTitle = ranked.record.title
                                 editDue = ranked.record.dueLabel.orEmpty()
                                 editNotes = ranked.record.notes.orEmpty()
+                                editCounterparty = ranked.record.counterparty.orEmpty()
+                                editResponsible = ranked.record.responsiblePerson.orEmpty()
+                                editRecurrence = ranked.record.recurrenceRule.orEmpty()
                             },
                             onScheduleReminder = {
                                 val targetMs = ranked.record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
@@ -419,6 +445,9 @@ internal fun TodayScreen(
                                 editTitle = ranked.record.title
                                 editDue = ranked.record.dueLabel.orEmpty()
                                 editNotes = ranked.record.notes.orEmpty()
+                                editCounterparty = ranked.record.counterparty.orEmpty()
+                                editResponsible = ranked.record.responsiblePerson.orEmpty()
+                                editRecurrence = ranked.record.recurrenceRule.orEmpty()
                             },
                             onDelete = { deleting = ranked.record },
                         )
@@ -533,6 +562,24 @@ internal fun TodayScreen(
                         singleLine = true,
                     )
                     OutlinedTextField(
+                        value = editCounterparty,
+                        onValueChange = { editCounterparty = it.take(120) },
+                        label = { Text("Counterparty (optional)") },
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = editResponsible,
+                        onValueChange = { editResponsible = it.take(120) },
+                        label = { Text("Responsible person (optional)") },
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = editRecurrence,
+                        onValueChange = { editRecurrence = it.take(24) },
+                        label = { Text("Recurrence (DAILY, WEEKLY, MONTHLY, or blank)") },
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
                         value = editNotes,
                         onValueChange = { editNotes = it.take(500) },
                         label = { Text("Notes (optional)") },
@@ -557,6 +604,9 @@ internal fun TodayScreen(
                                 newDueLabel = parsedDue?.dueLabel ?: editDue.takeIf { it.isNotBlank() },
                                 newDueAtMillis = parsedDue?.dueAtMillis ?: item.dueAtMillis.takeIf { editDue == (item.dueLabel ?: "") },
                                 newNotes = editNotes,
+                                newCounterparty = editCounterparty,
+                                newResponsiblePerson = editResponsible,
+                                newRecurrenceRule = editRecurrence,
                             )
                             refresh()
                             editing = null
@@ -633,6 +683,7 @@ internal fun TodayScreen(
                 } else {
                     val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3600_000L)
                     val result = com.zalmoxis.app.skills.AlarmReminderSkill.setReminder(record.title, triggerAt)
+                    runCatching { com.zalmoxis.app.proactive.BackgroundCommitmentWorker.ensureScheduled(context) }
                     pendingActionPreview = null
                     onStatus("${result.message} (Audit ${result.auditHash.take(12)}…)")
                 }
@@ -667,6 +718,7 @@ private fun TodayCommitmentCard(
     busy: Boolean,
     onConfirm: () -> Unit,
     onComplete: () -> Unit,
+    onSetStatus: (CommitmentStatus) -> Unit = {},
     onSnooze: () -> Unit,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
@@ -723,6 +775,14 @@ private fun TodayCommitmentCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = ZalmoxisV2.muted,
             )
+            val metaLine = listOfNotNull(
+                item.counterparty?.takeIf { it.isNotBlank() }?.let { "With: $it" },
+                item.responsiblePerson?.takeIf { it.isNotBlank() }?.let { "Owner: $it" },
+                item.recurrenceRule?.takeIf { it.isNotBlank() }?.let { "Repeats: $it" },
+            ).joinToString(" · ")
+            if (metaLine.isNotBlank()) {
+                Text(metaLine, style = MaterialTheme.typography.labelSmall, color = ZalmoxisV2.muted)
+            }
             item.uncertaintyNote?.let { note ->
                 Text(
                     "Note: $note",
@@ -750,6 +810,12 @@ private fun TodayCommitmentCard(
                     TextButton(onClick = onDismiss, enabled = !busy) { Text("Dismiss") }
                 } else {
                     Button(onClick = onComplete, enabled = !busy) { Text("Done") }
+                    OutlinedButton(onClick = { onSetStatus(CommitmentStatus.WAITING) }, enabled = !busy && item.status != CommitmentStatus.WAITING) {
+                        Text("Wait")
+                    }
+                    OutlinedButton(onClick = { onSetStatus(CommitmentStatus.BLOCKED) }, enabled = !busy && item.status != CommitmentStatus.BLOCKED) {
+                        Text("Block")
+                    }
                     OutlinedButton(onClick = onSnooze, enabled = !busy) { Text("Snooze 24h") }
                     OutlinedButton(onClick = onScheduleReminder, enabled = !busy) { Text("Remind") }
                     OutlinedButton(onClick = onDraftFollowUp, enabled = !busy) { Text("Follow-Up") }

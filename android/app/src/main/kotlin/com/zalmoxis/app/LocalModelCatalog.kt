@@ -3,7 +3,13 @@ package com.zalmoxis.app
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -23,6 +29,7 @@ data class LocalModel(
 
 object LocalModelCatalog {
     private const val MODEL_EXTENSION = ".litertlm"
+    private val prettyJson = Json { prettyPrint = true }
     internal fun supportedImportName(name: String): Boolean = name.endsWith(".gguf", true) || name.endsWith(MODEL_EXTENSION, true)
 
     fun list(context: Context): List<LocalModel> {
@@ -62,6 +69,7 @@ object LocalModelCatalog {
         }
 
         val destination = File(directory, safeName)
+        verificationCache.remove(destination.absolutePath)
         val temporary = File(directory, ".import-${UUID.randomUUID()}.partial")
         val backup = File(directory, ".backup-${UUID.randomUUID()}.partial")
         val receipt = receiptFile(destination)
@@ -107,6 +115,7 @@ object LocalModelCatalog {
             }
             backup.delete()
             receiptBackup.delete()
+            verificationCache.remove(destination.absolutePath)
             return destination
         } finally {
             temporary.delete()
@@ -117,26 +126,59 @@ object LocalModelCatalog {
         }
     }
 
+    private data class CachedVerification(
+        val length: Long,
+        val lastModified: Long,
+        val sha256: String,
+    )
+
+    private val verificationCache = java.util.concurrent.ConcurrentHashMap<String, CachedVerification>()
+
+    internal fun clearVerificationCache() {
+        verificationCache.clear()
+    }
+
+    internal fun verificationCacheSize(): Int = verificationCache.size
+
+    @Suppress("UNUSED_PARAMETER")
+    fun verify(context: Context, file: File): String = verifyFile(file)
+
     /**
      * Detects local changes since import. A local SHA-256 receipt does not authenticate a publisher.
+     * Caches verified SHA-256 digests keyed by (absolutePath, length, lastModified) so repeated
+     * calls skip multi-gigabyte re-hashing while any mutation invalidates the cache immediately.
      */
-    fun verify(context: Context, file: File): String {
+    internal fun verifyFile(file: File): String {
         val metadata = receiptFile(file)
         val receipt = if (metadata.exists()) {
-            requireNotNull(readReceipt(file)) {
-                "The model provenance record is invalid. Reimport the model to review it."
+            readReceipt(file) ?: run {
+                verificationCache.remove(file.absolutePath)
+                throw IllegalArgumentException("The model provenance record is invalid. Reimport the model to review it.")
             }
         } else {
             createLegacyReceipt(file).also { writeReceipt(file, it) }
         }
-        val actual = sha256(file)
-        check(actual.equals(receipt.sha256, ignoreCase = true)) {
-            "Model file changed since its provenance record was created. Reimport the file to review it."
+        val length = file.length()
+        val modified = file.lastModified()
+        val cached = verificationCache[file.absolutePath]
+        if (cached != null &&
+            cached.length == length &&
+            cached.lastModified == modified &&
+            cached.sha256.equals(receipt.sha256, ignoreCase = true)
+        ) {
+            return cached.sha256
         }
+        val actual = sha256(file)
+        if (!actual.equals(receipt.sha256, ignoreCase = true)) {
+            verificationCache.remove(file.absolutePath)
+            error("Model file changed since its provenance record was created. Reimport the file to review it.")
+        }
+        verificationCache[file.absolutePath] = CachedVerification(length, modified, actual)
         return actual
     }
 
     fun delete(model: LocalModel): Boolean {
+        verificationCache.remove(model.file.absolutePath)
         if (!model.file.delete() && model.file.exists()) return false
         val receipt = receiptFile(model.file)
         if (!receipt.delete() && receipt.exists()) return false
@@ -158,23 +200,25 @@ object LocalModelCatalog {
 
             val directory = File(context.filesDir, "models").apply { mkdirs() }
             val destination = File(directory, entry.fileName)
+            verificationCache.remove(destination.absolutePath)
             val receipt = receiptFile(destination)
             val backup = File(directory, ".download-backup-${UUID.randomUUID()}.partial")
             val receiptBackup = File(directory, ".download-receipt-backup-${UUID.randomUUID()}.partial")
             val receiptTemporary = File(directory, ".download-receipt-${UUID.randomUUID()}.partial")
-            val receiptContent = JSONObject()
-                .put("schema_version", 1)
-                .put("file_name", entry.fileName)
-                .put("file_size_bytes", entry.sizeBytes)
-                .put("sha256", entry.sha256.lowercase())
-                .put("source_description", "Hugging Face: ${entry.repoId} @ ${entry.revision}")
-                .put("license_status", "${entry.licenseName} (${entry.licenseUrl})")
-                .put("license_name", entry.licenseName)
-                .put("license_url", entry.licenseUrl)
-                .put("source_repository", entry.repoId)
-                .put("source_revision", entry.revision)
-                .put("imported_at_epoch_ms", System.currentTimeMillis())
-                .put("publisher_authenticity_verified", false)
+            val receiptContent = buildJsonObject {
+                put("schema_version", 1)
+                put("file_name", entry.fileName)
+                put("file_size_bytes", entry.sizeBytes)
+                put("sha256", entry.sha256.lowercase())
+                put("source_description", "Hugging Face: ${entry.repoId} @ ${entry.revision}")
+                put("license_status", "${entry.licenseName} (${entry.licenseUrl})")
+                put("license_name", entry.licenseName)
+                put("license_url", entry.licenseUrl)
+                put("source_repository", entry.repoId)
+                put("source_revision", entry.revision)
+                put("imported_at_epoch_ms", System.currentTimeMillis())
+                put("publisher_authenticity_verified", false)
+            }
 
             var hadDestination = false
             var hadReceipt = false
@@ -230,24 +274,22 @@ object LocalModelCatalog {
             importedAtEpochMs = file.lastModified(),
         )
 
-    private fun readReceipt(file: File): LocalModel? = runCatching {
-        val json = JSONObject(receiptFile(file).readText())
-        val digest = json.optString("sha256")
+    internal fun readReceipt(file: File): LocalModel? = runCatching {
+        val json = Json.parseToJsonElement(receiptFile(file).readText()) as? JsonObject ?: return@runCatching null
+        val digest = json["sha256"]?.jsonPrimitive?.contentOrNull.orEmpty()
         require(digest.matches(Regex("[a-fA-F0-9]{64}")))
         // A receipt for a different-length file (truncated, appended or swapped) is invalid.
-        require(json.optLong("file_size_bytes", -1L) == file.length())
-        require(json.optString("file_name") == file.name)
+        require((json["file_size_bytes"]?.jsonPrimitive?.longOrNull ?: -1L) == file.length())
+        require(json["file_name"]?.jsonPrimitive?.contentOrNull == file.name)
         LocalModel(
             name = file.name,
             file = file,
             sizeBytes = file.length(),
             sha256 = digest.lowercase(),
-            sourceDescription = json.optString("source_description", "Source not recorded"),
-            licenseStatus = json.optString(
-                "license_status",
-                "Unknown; check the publisher's terms",
-            ),
-            importedAtEpochMs = json.optLong("imported_at_epoch_ms", 0L),
+            sourceDescription = json["source_description"]?.jsonPrimitive?.contentOrNull ?: "Source not recorded",
+            licenseStatus = json["license_status"]?.jsonPrimitive?.contentOrNull
+                ?: "Unknown; check the publisher's terms",
+            importedAtEpochMs = json["imported_at_epoch_ms"]?.jsonPrimitive?.longOrNull ?: 0L,
         )
     }.getOrNull()
 
@@ -274,25 +316,27 @@ object LocalModelCatalog {
         sourceDescription: String,
         importedAtEpochMs: Long,
         licenseStatus: String = "Unknown; check the publisher's terms",
-    ): JSONObject = JSONObject()
-        .put("schema_version", 1)
-        .put("file_name", name)
-        .put("file_size_bytes", file.length())
-        .put("sha256", digest.lowercase())
-        .put("source_description", sourceDescription)
-        .put("license_status", licenseStatus)
-        .put("imported_at_epoch_ms", importedAtEpochMs)
-        .put("publisher_authenticity_verified", false)
+    ): JsonObject = buildJsonObject {
+        put("schema_version", 1)
+        put("file_name", name)
+        put("file_size_bytes", file.length())
+        put("sha256", digest.lowercase())
+        put("source_description", sourceDescription)
+        put("license_status", licenseStatus)
+        put("imported_at_epoch_ms", importedAtEpochMs)
+        put("publisher_authenticity_verified", false)
+    }
 
-    private fun writeJsonAtomically(destination: File, temporary: File, json: JSONObject) {
+    private fun writeJsonAtomically(destination: File, temporary: File, json: JsonObject) {
+        val encoded = prettyJson.encodeToString(JsonObject.serializer(), json)
         FileOutputStream(temporary).use { output ->
-            output.write(json.toString(2).toByteArray(Charsets.UTF_8))
+            output.write(encoded.toByteArray(Charsets.UTF_8))
             output.fd.sync()
         }
         check(temporary.renameTo(destination)) { "Could not save model provenance." }
     }
 
-    private fun receiptFile(file: File): File =
+    internal fun receiptFile(file: File): File =
         File(file.parentFile, ".${file.name}.provenance.json")
 
     private fun sha256(file: File): String {

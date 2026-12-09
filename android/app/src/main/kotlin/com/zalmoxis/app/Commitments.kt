@@ -79,6 +79,9 @@ data class CommitmentRecord(
     val updatedAt: Long,
     val completedAt: Long?,
     val revision: Int,
+    val counterparty: String? = null,
+    val responsiblePerson: String? = null,
+    val recurrenceRule: String? = null,
 )
 
 data class CommitmentCaptureProposal(
@@ -92,6 +95,9 @@ data class CommitmentCaptureProposal(
     val sourceExcerpt: String? = null,
     val uncertaintyNote: String? = null,
     val explicitCapture: Boolean = false,
+    val counterparty: String? = null,
+    val responsiblePerson: String? = null,
+    val recurrenceRule: String? = null,
 )
 
 data class CommitmentConflictMatch(
@@ -446,6 +452,24 @@ object CommitmentEngine {
             CommitmentStatus.COMPLETED,
             CommitmentStatus.CANCELLED -> to == CommitmentStatus.ACTIVE // Allow reopening
         }
+    }
+
+    fun nextRecurrenceMillis(
+        baseDueAtMillis: Long?,
+        recurrenceRule: String?,
+        nowMillis: Long = System.currentTimeMillis(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): Long? {
+        val rule = recurrenceRule?.trim()?.uppercase(Locale.US) ?: return null
+        val anchor = baseDueAtMillis ?: endOfDayMillis(nowMillis, timeZone)
+        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = anchor }
+        when (rule) {
+            "DAILY" -> cal.add(Calendar.DAY_OF_YEAR, 1)
+            "WEEKLY" -> cal.add(Calendar.WEEK_OF_YEAR, 1)
+            "MONTHLY" -> cal.add(Calendar.MONTH, 1)
+            else -> return null
+        }
+        return cal.timeInMillis
     }
 
     fun formatIsoDate(millis: Long, timeZone: TimeZone = TimeZone.getDefault()): String {

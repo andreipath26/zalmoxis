@@ -87,4 +87,17 @@ object ModelProvisioningManager {
         }
         return ProvisioningLaunchResult(startedIds = started, skippedIncompatibleIds = skipped)
     }
+
+    fun recommendedEntryFor(
+        snapshot: DeviceSnapshot,
+        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.entries,
+    ): ModelCatalogEntry? {
+        val compatible = catalogEntries.filter { DeviceQualificationPolicy.isModelCompatible(it, snapshot) }
+        if (compatible.isEmpty()) return null
+        val budget = DeviceQualificationPolicy.evaluateBudget(snapshot, compatible)
+        budget.recommendedCatalogEntryId?.let { recId ->
+            compatible.firstOrNull { it.id == recId }?.let { return it }
+        }
+        return compatible.maxByOrNull { it.minimumMemoryGb }
+    }
 }

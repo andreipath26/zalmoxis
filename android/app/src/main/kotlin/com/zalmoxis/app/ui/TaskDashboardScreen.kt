@@ -808,6 +808,10 @@ internal fun TaskDashboardScreen(
         var fusionOptIn by remember { mutableStateOf(false) }
         var federatedOptIn by remember { mutableStateOf(false) }
         var backupPassphrase by remember { mutableStateOf("") }
+        var fusionStatusDetail by remember { mutableStateOf("Opt-in multimodal sensor fusion is disabled by default.") }
+        var pendingFusionPreview by remember { mutableStateOf<com.zalmoxis.app.security.ActionPreviewRequest?>(null) }
+        val fusionAuditLog = remember { com.zalmoxis.app.expansion.OfflineAuditLog() }
+        val fusionEngine = remember(fusionAuditLog) { com.zalmoxis.app.fusion.MultimodalContextFusionEngine(fusionAuditLog) }
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
@@ -815,11 +819,27 @@ internal fun TaskDashboardScreen(
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Fusion, Federated Learning & Encrypted Backup", style = MaterialTheme.typography.labelLarge)
+                Text(fusionStatusDetail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(
                         onClick = {
                             fusionOptIn = !fusionOptIn
-                            onStatus("Multimodal Sensor Fusion ${if (fusionOptIn) "enabled (thermal-governed)" else "disabled (default)"}.")
+                            val liveSnapshot = com.zalmoxis.app.DeviceQualificationInspector.capture(context)
+                            val config = com.zalmoxis.app.fusion.SensorFusionConfig(
+                                enabled = fusionOptIn,
+                                audioEnabled = fusionOptIn && micGranted,
+                                cameraEnabled = false,
+                                micPermissionGranted = micGranted,
+                                cameraPermissionGranted = false,
+                                foregroundServiceActive = fusionOptIn,
+                            )
+                            val decision = fusionEngine.evaluateSchedule(config, liveSnapshot)
+                            fusionStatusDetail = if (fusionOptIn) {
+                                "Fusion ${if (decision.allowed) "active (${decision.effectiveFrameIntervalMs}ms interval)" else "paused"}: ${decision.reason}"
+                            } else {
+                                "Opt-in multimodal sensor fusion is disabled by default."
+                            }
+                            onStatus(fusionStatusDetail)
                         },
                         modifier = Modifier.weight(1f),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 6.dp),
@@ -832,6 +852,44 @@ internal fun TaskDashboardScreen(
                         modifier = Modifier.weight(1f),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 6.dp),
                     ) { Text(if (federatedOptIn) "✓ Federated On" else "Federated Off", style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                }
+                if (fusionOptIn) {
+                    OutlinedButton(
+                        enabled = !emergencyStopActive,
+                        onClick = {
+                            val liveSnapshot = com.zalmoxis.app.DeviceQualificationInspector.capture(context)
+                            val config = com.zalmoxis.app.fusion.SensorFusionConfig(
+                                enabled = true,
+                                audioEnabled = true,
+                                cameraEnabled = false,
+                                micPermissionGranted = true,
+                                cameraPermissionGranted = false,
+                                foregroundServiceActive = true,
+                                vadRmsThreshold = 0.01,
+                            )
+                            val sampleCue = shortArrayOf(1200, -1200, 1400, -1400)
+                            val ctx = fusionEngine.processSignal(
+                                config = config,
+                                snapshot = liveSnapshot,
+                                signal = com.zalmoxis.app.fusion.SensorSignalInput(
+                                    timestampMs = System.currentTimeMillis(),
+                                    audioPcmSamples = sampleCue,
+                                    calendarContext = "On-demand user context check",
+                                ),
+                            ) { audioCue, _, deviceCue ->
+                                "Remind user to review active Today commitments ($audioCue; $deviceCue)"
+                            }
+                            val recentCount = fusionAuditLog.list().size
+                            if (ctx?.suggestedAction != null) {
+                                pendingFusionPreview = ctx.suggestedAction
+                                fusionStatusDetail = "Fusion proposed an action ($recentCount audit log entries) — explicit approval required."
+                            } else {
+                                fusionStatusDetail = "Fusion gated by thermal/battery/sensor state (${liveSnapshot.thermalTier.label})."
+                            }
+                            onStatus(fusionStatusDetail)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Run On-Demand Fusion Context Check (Requires Approval)") }
                 }
                 androidx.compose.material3.OutlinedTextField(
                     value = backupPassphrase,
@@ -858,6 +916,37 @@ internal fun TaskDashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Export Encrypted .zalmoxis Backup") }
             }
+        }
+        pendingFusionPreview?.let { previewReq ->
+            ActionPreviewDialog(
+                request = previewReq,
+                onApproveAndExecute = { approval ->
+                    val (ok, reason) = com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(previewReq, approval)
+                    pendingFusionPreview = null
+                    if (!ok || emergencyStopActive) {
+                        onStatus(if (emergencyStopActive) "Blocked by Emergency Stop." else reason)
+                        return@ActionPreviewDialog
+                    }
+                    scope.launch {
+                        store.saveCommitment(
+                            com.zalmoxis.app.MemoryScopePolicy.PERSONAL_USER,
+                            com.zalmoxis.app.MemoryScopePolicy.PERSONAL_CLIENT,
+                            com.zalmoxis.app.CommitmentCaptureProposal(
+                                title = "Review active Today commitments",
+                                sourceType = com.zalmoxis.app.CommitmentSourceType.MANUAL_TODAY,
+                                sourceRef = previewReq.sourceRef,
+                                explicitCapture = true,
+                            ),
+                        )
+                        refresh()
+                        onStatus("Approved fusion suggestion and saved reminder to Today (digest ${approval.approvedPayloadHash.take(12)}).")
+                    }
+                },
+                onDismiss = {
+                    pendingFusionPreview = null
+                    onStatus("Proactive fusion suggestion dismissed.")
+                },
+            )
         }
 
         // Phase 7: Beta Diagnostic & Readiness Report (PII-free, local-only)
