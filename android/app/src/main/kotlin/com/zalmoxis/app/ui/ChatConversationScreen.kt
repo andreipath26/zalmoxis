@@ -81,6 +81,11 @@ internal fun ChatConversationScreen(
     onOpenModelPicker: () -> Unit,
     onStartVoice: () -> Unit,
     onAttach: () -> Unit,
+    onCopyMessage: (ChatScreenMessage) -> Unit,
+    onEditUserMessage: (ChatScreenMessage) -> Unit,
+    onRegenerateMessage: (ChatScreenMessage) -> Unit,
+    onShareMessage: (ChatScreenMessage) -> Unit,
+    onSpeakMessage: (ChatScreenMessage) -> Unit,
     onSaveMessageToKnowledge: (ChatScreenMessage) -> Unit,
     onCitationSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -154,6 +159,11 @@ internal fun ChatConversationScreen(
                 items(messages, key = { it.id }) { message ->
                     ChatMessageBubble(
                         message = message,
+                        onCopy = { onCopyMessage(message) },
+                        onEdit = { onEditUserMessage(message) },
+                        onRegenerate = { onRegenerateMessage(message) },
+                        onShare = { onShareMessage(message) },
+                        onSpeak = { onSpeakMessage(message) },
                         onSave = { onSaveMessageToKnowledge(message) },
                         onCitationSelected = onCitationSelected,
                     )
@@ -218,6 +228,11 @@ internal fun ChatConversationScreen(
 @Composable
 private fun ChatMessageBubble(
     message: ChatScreenMessage,
+    onCopy: () -> Unit,
+    onEdit: () -> Unit,
+    onRegenerate: () -> Unit,
+    onShare: () -> Unit,
+    onSpeak: () -> Unit,
     onSave: () -> Unit,
     onCitationSelected: (String) -> Unit,
 ) {
@@ -240,9 +255,15 @@ private fun ChatMessageBubble(
                 )
             }
         }
-        if (!isUser) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onSave) { Text("Save to Knowledge") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (isUser) {
+                TextButton(onClick = onEdit) { Text("Edit") }
+            } else {
+                TextButton(onClick = onCopy) { Text("Copy") }
+                TextButton(onClick = onRegenerate) { Text("Regenerate") }
+                TextButton(onClick = onShare) { Text("Share") }
+                TextButton(onClick = onSpeak) { Text("Listen") }
+                TextButton(onClick = onSave) { Text("Save") }
                 message.citations.forEachIndexed { index, citation ->
                     TextButton(onClick = { onCitationSelected(citation) }) {
                         Text("Source ${index + 1}")
