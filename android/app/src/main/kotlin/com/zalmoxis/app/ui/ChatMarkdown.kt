@@ -13,17 +13,17 @@ internal enum class ChatInlineStyle { PLAIN, BOLD, ITALIC, BOLD_ITALIC, CODE }
 internal data class ChatInlineRun(val text: String, val style: ChatInlineStyle)
 
 internal object ChatMarkdownParser {
-    private val fenceStart = Regex("""^\\s*(\\x60{3,}|~{3,})(.*)$""")
-    private val heading = Regex("""^\\s{0,3}(#{1,6})\\s+(.+?)\\s*#*\\s*$""")
-    private val unordered = Regex("""^\\s{0,3}[-*+]\\s+(.+)$""")
-    private val ordered = Regex("""^\\s{0,3}(\\d+)[.)]\\s+(.+)$""")
+    private val fenceStart = Regex("""^\s*(\x60{3,}|~{3,})(.*)$""")
+    private val heading = Regex("""^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$""")
+    private val unordered = Regex("""^\s{0,3}[-*+]\s+(.+)$""")
+    private val ordered = Regex("""^\s{0,3}(\d+)[.)]\s+(.+)$""")
     private val tableSeparatorCell = Regex(""":?-{3,}:?""")
     private val inlineToken = Regex(
-        """(\\*\\*\\*[^*\\n]+?\\*\\*\\*|___[^_\\n]+?___|\\*\\*[^*\\n]+?\\*\\*|__[^_\\n]+?__|\\x60[^\\x60\\n]+\\x60|\\*[^*\\n]+?\\*|_[^_\\n]+?_)"""
+        """(\*\*\*[^*\n]+?\*\*\*|___[^_\n]+?___|\*\*[^*\n]+?\*\*|__[^_\n]+?__|\x60[^\x60\n]+\x60|\*[^*\n]+?\*|_[^_\n]+?_)"""
     )
 
     fun parse(markdown: String): List<ChatMarkdownBlock> {
-        val lines = markdown.replace("\\r\\n", "\\n").replace('\\r', '\\n').split('\\n')
+        val lines = markdown.replace("\r\n", "\n").replace('\r', '\n').split('\n')
         val blocks = mutableListOf<ChatMarkdownBlock>()
         var index = 0
         while (index < lines.size) {
@@ -45,7 +45,7 @@ internal object ChatMarkdownParser {
                     index++
                 }
                 if (index < lines.size) index++
-                blocks += ChatMarkdownBlock.Code(language, codeLines.joinToString("\\n"))
+                blocks += ChatMarkdownBlock.Code(language, codeLines.joinToString("\n"))
                 continue
             }
 
@@ -100,7 +100,7 @@ internal object ChatMarkdownParser {
                 blocks += ChatMarkdownBlock.Paragraph(line)
                 index++
             } else {
-                blocks += ChatMarkdownBlock.Paragraph(paragraph.joinToString("\\n"))
+                blocks += ChatMarkdownBlock.Paragraph(paragraph.joinToString("\n"))
             }
         }
         return blocks
@@ -115,7 +115,7 @@ internal object ChatMarkdownParser {
             val style = when {
                 token.startsWith("***") || token.startsWith("___") -> ChatInlineStyle.BOLD_ITALIC
                 token.startsWith("**") || token.startsWith("__") -> ChatInlineStyle.BOLD
-                token.startsWith("\\u0060") -> ChatInlineStyle.CODE
+                token.startsWith("\u0060") -> ChatInlineStyle.CODE
                 else -> ChatInlineStyle.ITALIC
             }
             val delimiterLength = when (style) {
