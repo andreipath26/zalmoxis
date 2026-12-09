@@ -79,7 +79,7 @@ internal object LocalKnowledgeVault {
                         json.optString("origin_type") == "ai_research_draft",
                         json.optJSONArray("source_urls")?.let { urls ->
                             (0 until urls.length()).map { urls.optString(it) }
-                                .filter { it.startsWith("https://github.com/") }
+                                .filter { GeneralWebResearch.validUrl(it) }
                         }.orEmpty(),
                     )
                 }.getOrNull()
@@ -142,7 +142,7 @@ internal object LocalKnowledgeVault {
         fetchedAtMillis: Long,
         content: String,
     ): KnowledgeSource = withContext(Dispatchers.IO) {
-        require(sourceUrl.startsWith("https://")) { "Research origins must be HTTPS URLs." }
+        require(GeneralWebResearch.validUrl(sourceUrl)) { "Research origins must be HTTPS URLs." }
         val bytes = content.toByteArray(Charsets.UTF_8)
         require(bytes.isNotEmpty() && bytes.size <= MAX_INDEX_BYTES) {
             "This research excerpt is empty or exceeds the 2 MB local text index limit."
@@ -156,6 +156,8 @@ internal object LocalKnowledgeVault {
         val receiptTemp = File(metadata(context), "$id.json.partial")
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { byte -> "%02x".format(byte) }
+        synchronized(this@LocalKnowledgeVault) {
+        list(context).firstOrNull { it.sha256 == sha && it.originUrl == sourceUrl }?.let { return@withContext it }
         try {
             temp.writeBytes(bytes)
             check(temp.renameTo(destination)) { "Could not save research source." }
@@ -177,6 +179,7 @@ internal object LocalKnowledgeVault {
             receiptTemp.delete()
             receiptFile.delete()
             throw error
+        }
         }
     }
 

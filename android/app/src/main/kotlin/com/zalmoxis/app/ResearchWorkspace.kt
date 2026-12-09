@@ -64,6 +64,8 @@ internal fun ResearchWorkspace(
     var draftSourceUrls by remember { mutableStateOf(emptyList<String>()) }
     var status by remember { mutableStateOf("Choose a topic or public HTTPS source.") }
 
+    var watchTopic by remember { mutableStateOf(ReachWatch.topic(context)) }
+    var watchReport by remember { mutableStateOf(ReachWatch.report(context)) }
     var adapterStats by remember { mutableStateOf(com.zalmoxis.app.proactive.AgentReachObserver.snapshotAll()) }
 
     suspend fun fetch(sourceUrl: String) {
@@ -102,7 +104,7 @@ internal fun ResearchWorkspace(
         status = "Searching public sources for: $query"
         val startedMs = System.currentTimeMillis()
         try {
-            hits = if (githubOnly) NativeResearch.searchRepositories(query) else GeneralWebResearch.search(query)
+            hits = if (githubOnly) NativeResearch.searchRepositories(query) else ReachPersistence.search(context,query)
             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_search", System.currentTimeMillis() - startedMs)
             status = if (hits.isEmpty()) "No public sources found for this query."
                      else "${hits.size} public sources found. Open a result to inspect its source."
@@ -183,6 +185,17 @@ internal fun ResearchWorkspace(
             onClick = { scope.launch { search(topic.trim()) } },
         ) { Text(if (loading) "Researching…" else "Search for sources") }
 
+        Row {
+            Button(enabled = !loading && topic.trim().length in 3..160, onClick = {
+                ReachWatch.schedule(context,topic); watchTopic = ReachWatch.topic(context); watchReport = ReachWatch.report(context)
+            }) { Text("Watch topic daily") }
+            TextButton(onClick = { ReachWatch.stop(context); watchTopic = ""; watchReport = ReachWatch.report(context) }) { Text("Stop watch") }
+        }
+        if (watchTopic.isNotBlank()) {
+            Text("Daily public research: "+watchTopic)
+            TextButton(onClick = { watchReport = ReachWatch.report(context) }) { Text("Refresh watch results") }
+            Text(watchReport)
+        }
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = url,

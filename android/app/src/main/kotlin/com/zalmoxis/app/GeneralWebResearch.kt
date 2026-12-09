@@ -116,7 +116,7 @@ internal object GeneralWebResearch {
             terms.count { it in text } * 3 + if (h.updatedAt.isNotBlank()) 1 else 0
         }.take(8)
     }
-    suspend fun search(topic: String, deep: Boolean = true): List<ResearchSearchHit> = supervisorScope {
+    suspend fun search(topic: String, deep: Boolean = true, allowCached: Boolean = true): List<ResearchSearchHit> = supervisorScope {
         val q = topic.trim().replace(Regex("\\s+")," ")
         require(q.length in 3..160 && q.none { it.isISOControl() })
         val key = "$deep:$q"
@@ -133,7 +133,7 @@ internal object GeneralWebResearch {
         } else emptyList()
         val results = rank(q,combined+follow)
         if (results.isEmpty()) {
-            if (previous != null && System.currentTimeMillis()-previous.first <= 86400000L)
+            if (allowCached && previous != null && System.currentTimeMillis()-previous.first <= 86400000L)
                 return@supervisorScope previous.second.map { it.copy(description="[Cached; live search unavailable] "+it.description) }
             throw IllegalStateException("No public results retrieved; search services may be unavailable.")
         }
@@ -157,10 +157,10 @@ internal object GeneralWebResearch {
             sha256=java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) },
             bytesRead=bytes.size,truncated=bytes.size>=524288 || content.text().length>16000)
     }
-    suspend fun brief(query: String, runtime: OnDeviceInferenceRuntime? = null): String = supervisorScope {
-        val hits = if (validUrl(query.trim())) { val item = fetch(query.trim()); listOf(ResearchSearchHit(item.title,item.canonicalUrl,item.text.take(500),0,"","direct")) } else search(query)
+    suspend fun brief(query: String, runtime: OnDeviceInferenceRuntime? = null, context: android.content.Context? = null): String = supervisorScope {
+        val hits = if (validUrl(query.trim())) { val item = fetch(query.trim()); listOf(ResearchSearchHit(item.title,item.canonicalUrl,item.text.take(500),0,"","direct")) } else if (context != null) ReachPersistence.search(context,query) else search(query)
         val sources = hits.take(4).map { h -> async {
-            val excerpt = try { fetch(h.url).text.take(650) } catch (e: CancellationException) { throw e }
+            val excerpt = try { if (h.description.startsWith("[Cached;")) h.description else fetch(h.url).text.take(650) } catch (e: CancellationException) { throw e }
             catch (_: Exception) { "[Search snippet only] "+h.description.take(500) }
             h to excerpt
         } }.awaitAll()

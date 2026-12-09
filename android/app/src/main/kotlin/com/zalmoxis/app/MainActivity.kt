@@ -1486,7 +1486,7 @@ private fun ZalmoxisHome(
                                                 val runtime = session
                                                 activeInferenceJob = scope.launch {
                                                     try {
-                                                        response = GeneralWebResearch.brief(researchRequest, runtime)
+                                                        response = GeneralWebResearch.brief(researchRequest, runtime, context)
                                                         status = "Research complete. Review sources."
                                                         metrics = "Public web research"
                                                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
@@ -1949,7 +1949,7 @@ private fun ZalmoxisHome(
                                                                      "search_web" -> {
                                                                          val authorized = researchTopicFromChat(submitted) ?: ReachChannels.currentQuestion(submitted)
                                                                          if (authorized == null) "Web access requires an explicit research request; ask Search the web for a topic."
-                                                                         else GeneralWebResearch.brief(authorized)
+                                                                         else GeneralWebResearch.brief(authorized, context = context)
                                                                      }
                                                                      "search_memory" -> memoryCore.buildInterferenceSafePromptContext(
                                                                          MemoryScopePolicy.PERSONAL_USER,
