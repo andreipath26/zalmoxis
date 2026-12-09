@@ -38,15 +38,15 @@ private fun quotePortableJson(value: String): String = buildString {
     append('"')
     value.forEach { char ->
         when (char.code) {
-            0x22 -> { append('\\\\'); append('"') }
-            0x5c -> { append('\\\\'); append('\\\\') }
-            0x08 -> { append('\\\\'); append('b') }
-            0x0c -> { append('\\\\'); append('f') }
-            0x0a -> { append('\\\\'); append('n') }
-            0x0d -> { append('\\\\'); append('r') }
-            0x09 -> { append('\\\\'); append('t') }
+            0x22 -> { append(0x5c.toChar()); append('"') }
+            0x5c -> { append(0x5c.toChar()); append(0x5c.toChar()) }
+            0x08 -> { append(0x5c.toChar()); append('b') }
+            0x0c -> { append(0x5c.toChar()); append('f') }
+            0x0a -> { append(0x5c.toChar()); append('n') }
+            0x0d -> { append(0x5c.toChar()); append('r') }
+            0x09 -> { append(0x5c.toChar()); append('t') }
             else -> if (char.code < 0x20) {
-                append('\\\\')
+                append(0x5c.toChar())
                 append('u')
                 append(char.code.toString(16).padStart(4, '0'))
             } else append(char)
