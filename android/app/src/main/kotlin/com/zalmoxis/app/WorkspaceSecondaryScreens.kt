@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +57,7 @@ internal fun WorkspaceProjectsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember(context) { WorkspaceOperationsStore(context) }
+    DisposableEffect(store) { onDispose { store.close() } }
     var projects by remember { mutableStateOf(emptyList<WorkspaceProject>()) }
     var showArchived by rememberSaveable { mutableStateOf(false) }
     var editorProject by remember { mutableStateOf<WorkspaceProject?>(null) }
@@ -402,6 +404,7 @@ internal fun WorkspaceAutomationsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val store = remember(context) { WorkspaceOperationsStore(context) }
+    DisposableEffect(store) { onDispose { store.close() } }
     var automations by remember { mutableStateOf(emptyList<WorkspaceReminderAutomation>()) }
     var title by rememberSaveable { mutableStateOf("") }
     var message by rememberSaveable { mutableStateOf("") }
