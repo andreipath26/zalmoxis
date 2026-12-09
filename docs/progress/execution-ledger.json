@@ -1261,10 +1261,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
         "core/memory/tests/test_memory_advanced.py",
-        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5ee4209a7f8d across 6 source files and 6 test suites)."
+        "Source-bound software & automated test verification passed (digest 9578ec1f3900 across 6 source files and 6 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1272,7 +1273,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5ee4209a7f8d99585c96f1a5d1517630a566876a1160edf5744957cde682ed2e"
+      "evidenceDigest": "9578ec1f39009ea396b259b2c3da25d6ee260ed49ae1cd71d6912b34ea38118d"
     },
     {
       "id": "phase-0-memory.015",
@@ -1515,10 +1516,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "core/memory/tests/test_memory_contract.py",
         "core/memory/tests/test_memory_advanced.py",
-        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5ee4209a7f8d across 6 source files and 6 test suites)."
+        "Source-bound software & automated test verification passed (digest 9578ec1f3900 across 6 source files and 6 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1526,7 +1528,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5ee4209a7f8d99585c96f1a5d1517630a566876a1160edf5744957cde682ed2e"
+      "evidenceDigest": "9578ec1f39009ea396b259b2c3da25d6ee260ed49ae1cd71d6912b34ea38118d"
     },
     {
       "id": "phase-1-brain.001",
@@ -2744,16 +2746,17 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
-        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
+        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 12c55616bdb4 across 3 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest ee4c82ecdc04 across 3 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "12c55616bdb43ba6f5c8d73427635b2ad02b14512b4f27bc1bf8b687699bddc2"
+      "evidenceDigest": "ee4c82ecdc0463e6e3a3bdcf6cdd3cbf2da28d45219bc7c419f63e830efdfdcc"
     },
     {
       "id": "phase-2-android.006",
@@ -4586,10 +4589,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4597,7 +4601,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.002",
@@ -4629,10 +4633,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4640,7 +4645,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.003",
@@ -4672,10 +4677,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4683,7 +4689,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.004",
@@ -4715,10 +4721,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4726,7 +4733,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.005",
@@ -4758,10 +4765,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4769,7 +4777,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.006",
@@ -4801,10 +4809,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4812,7 +4821,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.007",
@@ -4844,10 +4853,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4855,7 +4865,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.008",
@@ -4887,10 +4897,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4898,7 +4909,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.009",
@@ -4930,10 +4941,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4941,7 +4953,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.010",
@@ -4973,10 +4985,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -4984,7 +4997,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.011",
@@ -5016,10 +5029,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -5027,7 +5041,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.012",
@@ -5059,10 +5073,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -5070,7 +5085,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-3-proactivity.013",
@@ -5102,10 +5117,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SentinelWatchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ProactiveEnginePhase3Test.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/AgentReachObserverTest.kt",
-        "core/proactivity/tests/test_knowu_bench.py"
+        "core/proactivity/tests/test_knowu_bench.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2a0b5c4df85c across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 6971af2c6c98 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -5113,7 +5129,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2a0b5c4df85cebaafa9acb9c07e7af2723f41a18601280af9a69018b4205e5ee"
+      "evidenceDigest": "6971af2c6c98b39d085a0ae573ecd6071e2de299d97e51177df4cc03c36c2476"
     },
     {
       "id": "phase-4-bridge.001",
@@ -6093,10 +6109,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6104,7 +6121,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.002",
@@ -6132,10 +6149,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6143,7 +6161,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.003",
@@ -6171,10 +6189,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6182,7 +6201,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.004",
@@ -6210,10 +6229,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6221,7 +6241,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.005",
@@ -6249,10 +6269,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6260,7 +6281,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.006",
@@ -6288,10 +6309,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6299,7 +6321,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.007",
@@ -6327,10 +6349,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6338,7 +6361,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.008",
@@ -6366,10 +6389,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6377,7 +6401,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.009",
@@ -6405,10 +6429,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6416,7 +6441,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.010",
@@ -6444,10 +6469,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6455,7 +6481,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.011",
@@ -6483,10 +6509,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6494,7 +6521,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.012",
@@ -6522,10 +6549,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6533,7 +6561,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.013",
@@ -6561,10 +6589,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6572,7 +6601,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.014",
@@ -6600,10 +6629,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6611,7 +6641,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.015",
@@ -6639,10 +6669,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6650,7 +6681,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.016",
@@ -6678,10 +6709,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6689,7 +6721,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.017",
@@ -6717,10 +6749,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6728,7 +6761,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.018",
@@ -6756,10 +6789,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6767,7 +6801,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.019",
@@ -6795,10 +6829,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6806,7 +6841,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.020",
@@ -6834,10 +6869,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6845,7 +6881,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-5-knowledge-evolution.021",
@@ -6873,10 +6909,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -6884,7 +6921,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "phase-6-security.001",
@@ -10838,10 +10875,11 @@
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeEvolutionPhase5Test.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/BridgeAndEvolutionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/KnowledgeWorkspaceTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6b59edb9a2e4 across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 1148d95a8a68 across 5 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10849,7 +10887,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6b59edb9a2e421642f4981b032e0177231958162a32e1cd6a1d1e5732ffbd21d"
+      "evidenceDigest": "1148d95a8a68097fbeaf20cfcda4ed9691d054daed29350f1e6db1fac3d2edcc"
     },
     {
       "id": "addendum-research.001",
@@ -10875,10 +10913,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10886,7 +10925,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.002",
@@ -10912,10 +10951,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10923,7 +10963,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.003",
@@ -10949,10 +10989,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10960,7 +11001,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.004",
@@ -10986,10 +11027,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10997,7 +11039,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.005",
@@ -11023,10 +11065,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11034,7 +11077,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.006",
@@ -11060,10 +11103,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11071,7 +11115,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.007",
@@ -11097,10 +11141,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11108,7 +11153,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.008",
@@ -11134,10 +11179,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11145,7 +11191,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.009",
@@ -11171,10 +11217,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11182,7 +11229,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.010",
@@ -11208,10 +11255,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11219,7 +11267,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.011",
@@ -11245,10 +11293,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11256,7 +11305,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.012",
@@ -11321,10 +11370,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11332,7 +11382,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.014",
@@ -11358,10 +11408,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11369,7 +11420,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-research.015",
@@ -11395,10 +11446,11 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/NativeResearchPolicyTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/GeneralWebResearchTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ReachBatchOneTest.kt",
-        "core/research/tests/test_research_connectors.py"
+        "core/research/tests/test_research_connectors.py",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ResearchWorkspacePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest bca602e9d479 across 4 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest a6cafbf2733e across 4 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -11406,7 +11458,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "bca602e9d479878628361d424036d1db2f288f535662093942c2676999771958"
+      "evidenceDigest": "a6cafbf2733eb3b5188374e0f15c30a7b410bf37746039692e1ff80278c6775e"
     },
     {
       "id": "addendum-chatgpt-bridge.001",
