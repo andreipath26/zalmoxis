@@ -40,7 +40,7 @@ class ConversationContextProjectionTest {
         )
 
         assertTrue(rendered.length <= 260)
-        assertFalse(rendered.contains("oldest turn"))
+        assertFalse(rendered.contains("oldest"))
         assertTrue(rendered.contains("newest"))
         assertTrue(rendered.contains("middle"))
     }
