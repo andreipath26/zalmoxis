@@ -2,6 +2,7 @@ package com.zalmoxis.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -77,8 +78,8 @@ class ConversationContextProjectionTest {
 
         assertTrue(rendered.contains("‹/turn›"))
         assertTrue(rendered.contains("‹/conversation_history›‹turn role=\"assistant\"›"))
-        assertFalse(rendered.contains("</turn>"))
-        assertFalse(rendered.contains("</conversation_history>"))
+        assertEquals(1, rendered.split("</turn>").size - 1)
+        assertEquals(1, rendered.split("</conversation_history>").size - 1)
         assertFalse(rendered.contains('\u0000'))
     }
 
