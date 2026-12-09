@@ -70,6 +70,101 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
     suspend fun getMessages(conversationId: String): List<StoredConversationMessage> =
         withContext(Dispatchers.IO) { getMessagesBlocking(conversationId) }
 
+    suspend fun searchConversations(
+        query: String,
+        includeArchived: Boolean = false,
+        limit: Int = 50,
+    ): List<StoredConversation> = withContext(Dispatchers.IO) {
+        val normalized = query.trim().lowercase()
+        if (normalized.isEmpty()) return@withContext emptyList()
+        val safeLimit = limit.coerceIn(1, 200)
+        val conversations = listConversationsBlocking(includeArchived)
+        val matches = ArrayList<StoredConversation>(minOf(safeLimit, conversations.size))
+        for (conversation in conversations) {
+            val messages = getMessagesBlocking(conversation.id)
+            if (conversation.title.lowercase().contains(normalized) ||
+                messages.any { it.content.lowercase().contains(normalized) }
+            ) {
+                matches += conversation
+                if (matches.size == safeLimit) break
+            }
+        }
+        matches
+    }
+
+    suspend fun exportConversation(conversationId: String): ConversationExport? =
+        withContext(Dispatchers.IO) {
+            val conversation = listConversationsBlocking(includeArchived = true)
+                .firstOrNull { it.id == conversationId } ?: return@withContext null
+            ConversationExport(conversation, getMessagesBlocking(conversationId))
+        }
+
+    suspend fun updateMessage(messageId: String, content: String): Boolean =
+        withContext(Dispatchers.IO) {
+            require(content.isNotBlank()) { "Conversation messages cannot be empty." }
+            require(content.length <= MAX_MESSAGE_LENGTH) { "Conversation message exceeds the storage limit." }
+            val db = writableDatabase
+            val conversationId = db.query(
+                "messages",
+                arrayOf("conversation_id"),
+                "id = ?",
+                arrayOf(messageId),
+                null,
+                null,
+                null,
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else return@withContext false
+            }
+            db.beginTransaction()
+            try {
+                val changed = db.update(
+                    "messages",
+                    ContentValues().apply {
+                        put("content_cipher", encrypt("message", messageId, "content", content))
+                    },
+                    "id = ?",
+                    arrayOf(messageId),
+                ) == 1
+                if (changed) {
+                    db.update(
+                        "conversations",
+                        ContentValues().apply { put("updated_at", System.currentTimeMillis()) },
+                        "id = ?",
+                        arrayOf(conversationId),
+                    )
+                }
+                db.setTransactionSuccessful()
+                changed
+            } finally {
+                db.endTransaction()
+            }
+        }
+
+    suspend fun deleteMessage(messageId: String): Boolean = withContext(Dispatchers.IO) {
+        val db = writableDatabase
+        val conversationId = db.query(
+            "messages",
+            arrayOf("conversation_id"),
+            "id = ?",
+            arrayOf(messageId),
+            null,
+            null,
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else return@withContext false
+        }
+        val deleted = db.delete("messages", "id = ?", arrayOf(messageId)) == 1
+        if (deleted) {
+            db.update(
+                "conversations",
+                ContentValues().apply { put("updated_at", System.currentTimeMillis()) },
+                "id = ?",
+                arrayOf(conversationId),
+            )
+        }
+        deleted
+    }
+
     suspend fun renameConversation(conversationId: String, title: String): Boolean =
         withContext(Dispatchers.IO) {
             val cleanTitle = title.trim().take(MAX_TITLE_LENGTH)
@@ -296,4 +391,9 @@ internal data class StoredConversationMessage(
     val role: String,
     val content: String,
     val createdAtMillis: Long,
+)
+
+internal data class ConversationExport(
+    val conversation: StoredConversation,
+    val messages: List<StoredConversationMessage>,
 )
