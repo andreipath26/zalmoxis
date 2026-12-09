@@ -23,12 +23,13 @@ data class LocalModel(
 
 object LocalModelCatalog {
     private const val MODEL_EXTENSION = ".litertlm"
+    internal fun supportedImportName(name: String): Boolean = name.endsWith(".gguf", true) || name.endsWith(MODEL_EXTENSION, true)
 
     fun list(context: Context): List<LocalModel> {
         val directory = File(context.filesDir, "models")
         return directory.listFiles()
             .orEmpty()
-            .filter { it.isFile && it.name.endsWith(MODEL_EXTENSION, ignoreCase = true) }
+            .filter { it.isFile && supportedImportName(it.name) }
             .sortedBy { it.name.lowercase() }
             .map { file ->
                 val metadata = receiptFile(file)
@@ -52,8 +53,8 @@ object LocalModelCatalog {
     fun importFile(context: Context, uri: Uri): File {
         val directory = File(context.filesDir, "models").apply { mkdirs() }
         val sourceName = queryDisplayName(context, uri) ?: "local-model.litertlm"
-        require(sourceName.endsWith(MODEL_EXTENSION, ignoreCase = true)) {
-            "This runtime accepts .litertlm files."
+        require(supportedImportName(sourceName)) {
+            "Choose a .litertlm or .gguf model file."
         }
         val safeName = sourceName.substringAfterLast('/').substringAfterLast('\\').trim()
         require(safeName.isNotEmpty() && safeName != "." && safeName != "..") {

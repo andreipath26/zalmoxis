@@ -181,11 +181,24 @@ class CommitmentEngineTest {
     @Test
     fun kilnLlamaCppRuntimeFailsClosedInsteadOfEmittingFakeOutput() {
         val runtime = KilnLlamaCppRuntime()
-        assertThrows(UnsupportedOperationException::class.java) {
-            runtime.stream("hello")
-        }
-        assertThrows(UnsupportedOperationException::class.java) {
-            runBlocking { runtime.runWarmBenchmark("hello", 3) }
+        var emitted = 0
+        try {
+            val streamError = assertThrows(IllegalStateException::class.java) {
+                runBlocking { runtime.stream("hello").collect { emitted++ } }
+            }
+            assertTrue(streamError.message.orEmpty().contains("Load a GGUF model first"))
+            assertEquals(0, emitted)
+            val benchmarkError = assertThrows(IllegalStateException::class.java) {
+                runBlocking { runtime.runWarmBenchmark("hello", 3) }
+            }
+            assertTrue(benchmarkError.message.orEmpty().contains("Load a GGUF model first"))
+            runtime.close()
+            assertThrows(IllegalStateException::class.java) {
+                runBlocking { runtime.stream("hello").collect { emitted++ } }
+            }
+            assertEquals(0, emitted)
+        } finally {
+            runtime.close()
         }
     }
 
