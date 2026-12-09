@@ -1489,18 +1489,17 @@ private fun ZalmoxisHome(
                                                          val startedAt = System.nanoTime()
                                                          var firstOutputMs: Long? = null
                                                          var outputChunks = 0
-                                                         val memoryContext = memoryCore.buildInterferenceSafePromptContext(
+                                                         val activeSession = checkNotNull(session) { "Load a local model first." }
+                                                         val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
+                                                         val memoryContext = if (usesStatefulLiteRt) "" else memoryCore.buildInterferenceSafePromptContext(
                                                              MemoryScopePolicy.PERSONAL_USER,
                                                              MemoryScopePolicy.PERSONAL_CLIENT,
                                                              submitted,
                                                          )
-                                                         val historyMessages = conversationStore.getMessages(conversationIdForPrompt)
-                                                         val historyContext = ConversationContextProjection.render(
-                                                             messages = historyMessages,
+                                                         val historyContext = if (usesStatefulLiteRt) "" else ConversationContextProjection.render(
+                                                             messages = conversationStore.getMessages(conversationIdForPrompt),
                                                              currentUserMessageId = currentUserMessageId,
                                                          )
-                                                         val activeSession = checkNotNull(session) { "Load a local model first." }
-                                                         val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
                                                          val contextualPrompt = if (usesStatefulLiteRt) {
                                                              scan.sanitizedText
                                                          } else {
