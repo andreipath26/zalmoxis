@@ -48,7 +48,7 @@ internal object GeneralWebResearch {
         .followRedirects(false).followSslRedirects(false)
         .connectTimeout(8,TimeUnit.SECONDS).readTimeout(10,TimeUnit.SECONDS)
         .callTimeout(18,TimeUnit.SECONDS).build()
-    internal suspend fun download(url: String, bearer: String? = null): ByteArray = suspendCancellableCoroutine { c ->
+    internal suspend fun download(url: String, bearer: String? = null, allowScript: Boolean = false): ByteArray = suspendCancellableCoroutine { c ->
         require(validUrl(url)) { "Only public HTTPS sources are supported" }
         val call = client.newCall(Request.Builder().url(url).header("User-Agent","ZalmoxisResearch/1.0")
             .header("Accept","text/html,application/xhtml+xml,application/xml,text/xml,text/plain,application/json").apply { if (bearer != null) header("Authorization","Bearer "+bearer) }.build())
@@ -61,7 +61,7 @@ internal object GeneralWebResearch {
                         check(it.isSuccessful) { "Source HTTP " + it.code }
                         val body = checkNotNull(it.body)
                         val type = body.contentType()?.toString().orEmpty().lowercase()
-                        require(type.startsWith("text/") || type.contains("xml") || type.contains("json"))
+                        require(type.startsWith("text/") || type.contains("xml") || type.contains("json") || (allowScript && type.substringBefore(";") in setOf("application/javascript","application/x-javascript","application/ecmascript")))
                         body.byteStream().use { stream ->
                             val out = java.io.ByteArrayOutputStream()
                             val buffer = ByteArray(8192)

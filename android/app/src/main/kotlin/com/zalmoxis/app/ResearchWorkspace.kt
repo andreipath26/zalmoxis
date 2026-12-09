@@ -57,6 +57,8 @@ internal fun ResearchWorkspace(
     var githubOnly by rememberSaveable { mutableStateOf(initialGithubOnly) }
     var url by rememberSaveable { mutableStateOf("") }
     var hits by remember { mutableStateOf(emptyList<ResearchSearchHit>()) }
+    var browserToken by remember { mutableStateOf("") }
+    var browserNavigationResults by remember { mutableStateOf(emptyList<ResearchResult>()) }
     var browserExcerpt by remember { mutableStateOf("") }
     var browserTitle by remember { mutableStateOf("") }
     var browserReview by remember { mutableStateOf(false) }
@@ -492,6 +494,28 @@ internal fun ResearchWorkspace(
                 finally { loading=false }
             }
         }) { Text("Render downloaded page (isolated)") }
+        Text("Bounded website investigation",style=MaterialTheme.typography.titleMedium)
+        Text("Follows up to three relevant same-host pages using read-only HTTPS. At most two same-host scripts per page are preloaded. Live browser network requests remain blocked.")
+        OutlinedTextField(value=browserToken,onValueChange={ browserToken=it.take(2048) },
+            label={ Text("Optional one-use site access token") },
+            visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
+        Button(enabled=publicResearch && !loading && GeneralWebResearch.validUrl(url.trim()) && topic.trim().length in 3..160,onClick={
+            val token=browserToken.trim().takeIf { it.isNotBlank() }
+            browserToken=""
+            scope.launch {
+                loading=true
+                try {
+                    browserNavigationResults=ReachBrowserNavigation.investigate(context,url.trim(),topic.trim(),token)
+                    current=browserNavigationResults.first(); saved=false
+                    status="Bounded investigation returned "+browserNavigationResults.size+" pages. Review before saving."
+                } catch(e: kotlinx.coroutines.CancellationException) { throw e }
+                catch(_: Exception) { status="Website investigation unavailable." }
+                finally { loading=false }
+            }
+        }) { Text("Investigate website") }
+        browserNavigationResults.forEach { page ->
+            TextButton(onClick={ current=page; saved=false }) { Text(page.title.ifBlank { page.canonicalUrl }) }
+        }
         Text("Interactive or signed-in websites",style=MaterialTheme.typography.titleMedium)
         Text("Open the website in your browser. Sign in and navigate yourself. Only text you deliberately paste below enters Zalmoxis; browser sessions are never copied.")
         Button(enabled=publicResearch && !loading && GeneralWebResearch.validUrl(url.trim()),onClick={

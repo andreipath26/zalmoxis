@@ -18,7 +18,24 @@ internal object ReachOfflineBrowser {
     suspend fun render(c: Context,url: String): ResearchResult {
         ReachPolicy.requirePublic(c)
         val bytes = GeneralWebResearch.download(url)
-        val doc = org.jsoup.Jsoup.parse(bytes.toString(Charsets.UTF_8))
+        return renderFetched(c,url,bytes.toString(Charsets.UTF_8),null)
+    }
+    suspend fun renderFetched(c: Context,url: String,html: String,bearer: String?): ResearchResult {
+        ReachPolicy.requirePublic(c)
+        val doc = org.jsoup.Jsoup.parse(html,url)
+        // Preload at most two same-origin scripts via the guarded HTTP transport.
+        var remaining = 262144
+        for(script in doc.select("script[src]").take(2)) {
+            val target=ReachBrowserNavigation.resolve(url,script.attr("src")) ?: continue
+            if(remaining<=0 || script.attr("type")=="module") continue
+            try {
+                val code=GeneralWebResearch.download(target,bearer,allowScript=true).toString(Charsets.UTF_8)
+                if(code.length<=remaining && !code.contains("</script",true)) {
+                    script.removeAttr("src"); script.html(code); remaining-=code.length
+                }
+            } catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { /* unavailable script remains blocked */ }
+        }
         doc.select("script[src],iframe,frame,object,embed,link,meta[http-equiv],base,form").remove()
         doc.head().prependElement("meta").attr("http-equiv","Content-Security-Policy")
             .attr("content","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'")
@@ -52,7 +69,7 @@ internal object ReachOfflineBrowser {
             }
         }
         check(rendered.isNotBlank()) { "No text rendered; external scripts are blocked." }
-        return ResearchResult("offline-js-render",url,url,doc.title().take(140),rendered,System.currentTimeMillis(),
-            ReachPersistence.hash(rendered),bytes.size,rendered.length>=16000)
+        return ResearchResult(if(bearer==null) "bounded-js-render" else "authorized-js-render",url,url,doc.title().take(140),rendered,System.currentTimeMillis(),
+            ReachPersistence.hash(rendered),html.toByteArray().size,rendered.length>=16000)
     }
 }
