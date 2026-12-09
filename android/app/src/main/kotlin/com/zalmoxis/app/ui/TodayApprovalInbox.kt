@@ -10,6 +10,7 @@ import com.zalmoxis.app.security.ConsequentialActionType
 import java.security.KeyStore
 import java.util.UUID
 import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import android.util.Base64
@@ -98,8 +99,7 @@ internal class TodayApprovalInbox(context: Context) {
     private fun key(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
         (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
-        val generator = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
-            .let { KeyGeneratorProvider.create() }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE)
         generator.init(
             KeyGenParameterSpec.Builder(
                 KEY_ALIAS,
@@ -111,10 +111,6 @@ internal class TodayApprovalInbox(context: Context) {
                 .build()
         )
         return generator.generateKey()
-    }
-
-    private object KeyGeneratorProvider {
-        fun create() = javax.crypto.KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE)
     }
 
     private fun encode(item: TodayPendingApproval): JSONObject = JSONObject()
