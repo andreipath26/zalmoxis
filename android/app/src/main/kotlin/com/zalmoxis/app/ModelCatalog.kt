@@ -24,7 +24,6 @@ data class ModelCatalogEntry(
     val topK: Int = 64,
     val topP: Float = 0.95f,
     val temperature: Float = 1.0f,
-    val speculativeDecodingEnabled: Boolean = false,
 ) {
     val downloadUrl: String
         get() = "https://huggingface.co/$repoId/resolve/$revision/$fileName?download=true"
