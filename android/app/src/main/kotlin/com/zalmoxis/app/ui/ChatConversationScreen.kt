@@ -79,9 +79,6 @@ internal fun ChatConversationScreen(
     composerText: String,
     activity: AssistantActivity,
     modelLabel: String,
-    speculativeDecodingSupported: Boolean = false,
-    speculativeDecodingEnabled: Boolean = false,
-    onToggleSpeculativeDecoding: () -> Unit = {},
     busy: Boolean,
     onComposerTextChanged: (String) -> Unit,
     onSend: () -> Unit,
@@ -129,19 +126,6 @@ internal fun ChatConversationScreen(
                 )
             }
             TextButton(onClick = onOpenModelPicker) { Text("Model") }
-            if (speculativeDecodingSupported) {
-                TextButton(
-                    onClick = onToggleSpeculativeDecoding,
-                    enabled = !busy,
-                    modifier = Modifier.semantics {
-                        contentDescription = if (speculativeDecodingEnabled) {
-                            "Disable speculative decoding"
-                        } else {
-                            "Enable speculative decoding"
-                        }
-                    },
-                ) { Text(if (speculativeDecodingEnabled) "MTP on" else "MTP off") }
-            }
             IconButton(onClick = onOpenHistory, modifier = Modifier.semantics { contentDescription = "Conversation history" }) {
                 Text("☰", style = MaterialTheme.typography.titleMedium)
             }
