@@ -27,10 +27,7 @@ android {
     defaultConfig {
         applicationId = "com.zalmoxis.app"
         minSdk = 26
-        // CI may select the emulator ABI for connected instrumentation tests.
-        // Normal builds and release artifacts remain ARM64 by default.
-        val instrumentationAbi = providers.gradleProperty("zalmoxis.instrumentationAbi").orNull
-        ndk { abiFilters += (instrumentationAbi ?: "arm64-v8a") }
+        ndk { abiFilters += "arm64-v8a" }
         targetSdk = 36
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 100_000 + it } ?: 1
         versionName = "0.1.0"
