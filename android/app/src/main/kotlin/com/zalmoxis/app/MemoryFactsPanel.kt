@@ -12,6 +12,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,11 +26,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Explicit-user memory, not LLM-inferred memory.
  * Uses a fixed owner/personal scope until identity onboarding is implemented.
  */
+/** Portable JSON matches the existing fact-only import contract; tasks/rules are excluded explicitly. */
+internal fun memoryFactsExportJson(facts: List<MemoryFact>, exportedAtMillis: Long): String =
+    org.json.JSONObject()
+        .put("format", "zalmoxis-portable-export-v1")
+        .put("exported_at_ms", exportedAtMillis)
+        .put("facts", org.json.JSONArray(facts.map { fact ->
+            org.json.JSONObject()
+                .put("id", fact.id)
+                .put("text", fact.text)
+                .put("source_type", fact.sourceType)
+                .put("source_ref", fact.sourceRef ?: "")
+                .put("revision", fact.revision)
+                .put("created_at", fact.createdAt)
+                .put("modified_at", fact.modifiedAt)
+        }))
+        .toString(2)
+
 @Composable
 internal fun MemoryFactsPanel() {
     val context = LocalContext.current
@@ -48,6 +69,48 @@ internal fun MemoryFactsPanel() {
     var deleting by remember { mutableStateOf<MemoryFact?>(null) }
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
+    var pendingExportJson by remember { mutableStateOf("") }
+
+    val exportFilePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    requireNotNull(context.contentResolver.openOutputStream(uri, "wt")).use { output ->
+                        output.write(pendingExportJson.toByteArray(Charsets.UTF_8))
+                    }
+                }
+                notice = "Exported confirmed memory facts to the selected file. Strict rules and commitments are not included."
+            } catch (error: Exception) {
+                notice = error.message ?: "Could not export memory facts."
+            }
+        }
+    }
+    val importFilePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            try {
+                val json = withContext(Dispatchers.IO) {
+                    requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+                        val output = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            require(output.size() + count <= 2 * 1024 * 1024) { "Memory import file exceeds the 2 MB limit." }
+                            output.write(buffer, 0, count)
+                        }
+                        output.toString("UTF-8")
+                    }
+                }
+                importJsonText = json
+                showImportDialog = true
+                notice = "Review the selected local JSON before importing facts."
+            } catch (error: Exception) {
+                notice = error.message ?: "Could not read the selected memory file."
+            }
+        }
+    }
 
     suspend fun refresh() {
         facts = store.listFacts(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
@@ -137,65 +200,18 @@ internal fun MemoryFactsPanel() {
             androidx.compose.material3.OutlinedButton(
                 enabled = !busy,
                 onClick = {
-                    scope.launch {
-                        val commitments = store.listCommitments(
-                            MemoryScopePolicy.PERSONAL_USER,
-                            MemoryScopePolicy.PERSONAL_CLIENT,
-                            includeClosed = true,
-                        )
-                        val certs = store.listDeletionCertificates(limit = 50)
-                        val json = org.json.JSONObject()
-                            .put("format", "zalmoxis-portable-export-v1")
-                            .put("exported_at_ms", System.currentTimeMillis())
-                            .put("facts_count", facts.size)
-                            .put("commitments_count", commitments.size)
-                            .put("deletion_certificates_count", certs.size)
-                            .put("facts", org.json.JSONArray(facts.map { f ->
-                                org.json.JSONObject()
-                                    .put("id", f.id)
-                                    .put("text", f.text)
-                                    .put("source_type", f.sourceType)
-                                    .put("source_ref", f.sourceRef ?: "")
-                                    .put("revision", f.revision)
-                                    .put("created_at", f.createdAt)
-                                    .put("modified_at", f.modifiedAt)
-                            }))
-                            .put("commitments", org.json.JSONArray(commitments.map { c ->
-                                org.json.JSONObject()
-                                    .put("id", c.id)
-                                    .put("title", c.title)
-                                    .put("status", c.status.value)
-                                    .put("due_label", c.dueLabel ?: "")
-                                    .put("source_type", c.sourceType.value)
-                                    .put("source_ref", c.sourceRef ?: "")
-                                    .put("provenance_sha256", c.provenanceSha256)
-                                    .put("revision", c.revision)
-                            }))
-                            .toString(2)
-                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-                        clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("zalmoxis-export", json))
-                        val backupFile = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            java.io.File(context.filesDir, "zalmoxis-memory-export-latest.json").apply {
-                                writeText(json, Charsets.UTF_8)
-                            }
-                        }
-                        val sha = java.security.MessageDigest.getInstance("SHA-256")
-                            .digest(json.toByteArray(Charsets.UTF_8))
-                            .joinToString("") { "%02x".format(it) }
-                        notice = "Exported portable JSON (${facts.size} facts, ${commitments.size} commitments, ${certs.size} deletion certs) to clipboard & ${backupFile.name} (sha=${sha.take(12)})."
-                    }
+                    pendingExportJson = memoryFactsExportJson(facts, System.currentTimeMillis())
+                    exportFilePicker.launch("zalmoxis-memory-facts.json")
                 },
-            ) { Text("Export") }
+            ) { Text("Export facts") }
 
             TextButton(enabled = !busy, onClick = {
-                val latest = java.io.File(context.filesDir, "zalmoxis-memory-export-latest.json")
-                if (importJsonText.isBlank() && latest.isFile) {
-                    importJsonText = runCatching { latest.readText(Charsets.UTF_8) }.getOrDefault("")
-                }
+                importFilePicker.launch(arrayOf("application/json"))
+            }) { Text("Import file") }
+            TextButton(enabled = !busy, onClick = {
+                importJsonText = ""
                 showImportDialog = true
-            }) {
-                Text("Import")
-            }
+            }) { Text("Paste JSON") }
         }
 
         if (notice.isNotBlank()) {
@@ -339,7 +355,7 @@ internal fun MemoryFactsPanel() {
                 OutlinedTextField(
                     value = importJsonText,
                     onValueChange = { importJsonText = it },
-                    label = { Text("Paste zalmoxis-portable-export-v1 JSON") },
+                    label = { Text("Paste or review zalmoxis-portable-export-v1 facts") },
                     minLines = 4,
                     maxLines = 8,
                 )
