@@ -35,6 +35,26 @@ internal object ReachChannels {
     private val reddit = site("reddit","reddit.com")
     private val youtube = site("youtube","youtube.com")
     private val github = site("github","github.com")
+    private val arxiv = Adapter("arxiv",{q -> "https://export.arxiv.org/api/query?search_query="+GeneralWebResearch.encode("all:"+q)+"&max_results=5"},::parseFeed)
+    private val pubmed = site("pubmed","pubmed.ncbi.nlm.nih.gov")
+    private val crossref = Adapter("crossref",{q -> "https://api.crossref.org/works?rows=5&query="+GeneralWebResearch.encode(q)},::parseCrossref)
+    private val gitlab = site("gitlab","gitlab.com")
+    private val stackoverflow = site("stackoverflow","stackoverflow.com")
+    private val legislation = site("legislation","eur-lex.europa.eu")
+    private val data = site("public-data","data.gouv.fr")
+    internal fun parseCrossref(raw: String): List<ResearchSearchHit> {
+        val rows = org.json.JSONObject(raw).optJSONObject("message")?.optJSONArray("items") ?: return emptyList()
+        return (0 until minOf(rows.length(),5)).mapNotNull { i ->
+            val x = rows.optJSONObject(i) ?: return@mapNotNull null
+            val doi = x.optString("DOI")
+            val title = x.optJSONArray("title")?.optString(0).orEmpty().take(160)
+            val url = "https://doi.org/"+doi
+            if (title.isBlank() || !doi.startsWith("10.") || !GeneralWebResearch.validUrl(url)) return@mapNotNull null
+            val date = x.optJSONObject("published")?.optJSONArray("date-parts")?.optJSONArray(0)
+            ResearchSearchHit(title,url,"Crossref publication metadata; original full text may be unavailable.",0,
+                if(date==null) "" else (0 until date.length()).joinToString("-") { date.optInt(it).toString().padStart(if(it==0) 4 else 2,'0') },"crossref")
+        }
+    }
     internal fun channels(query: String): List<Adapter> {
         val q = query.lowercase()
         return buildList {
@@ -42,6 +62,13 @@ internal object ReachChannels {
             if ("reddit" in q || "community" in q || "discussion" in q) add(reddit)
             if ("youtube" in q || "video" in q || "tutorial" in q) add(youtube)
             if ("github" in q || "repository" in q || "open source" in q) add(github)
+            if ("arxiv" in q || "preprint" in q) add(arxiv)
+            if ("pubmed" in q || "clinical study" in q) add(pubmed)
+            if ("academic" in q || "paper" in q || "crossref" in q) add(crossref)
+            if ("gitlab" in q) add(gitlab)
+            if ("stackoverflow" in q || "stack overflow" in q) add(stackoverflow)
+            if ("eu law" in q || "eur-lex" in q || "legislation" in q) add(legislation)
+            if ("data.gouv" in q || "french public data" in q) add(data)
         }.take(3)
     }
     suspend fun discover(query: String): List<ResearchSearchHit> = supervisorScope {

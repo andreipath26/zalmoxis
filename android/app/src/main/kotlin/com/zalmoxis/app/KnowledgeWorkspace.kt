@@ -255,17 +255,18 @@ internal object LocalKnowledgeVault {
     }
 
     suspend fun search(context: Context, query: String): List<KnowledgeMatch> = withContext(Dispatchers.IO) {
-        val term = query.trim()
-        if (term.length < 2) return@withContext emptyList()
-        list(context).asSequence().filter { it.searchable }.mapNotNull { source ->
-            val text = readIndexedTextSync(context, source) ?: return@mapNotNull null
-            val index = text.indexOf(term, ignoreCase = true)
-            if (index < 0) null else {
-                val start = (index - 90).coerceAtLeast(0)
-                val end = (index + term.length + 130).coerceAtMost(text.length)
-                KnowledgeMatch(source, text.substring(start, end).replace(Regex("\\s+"), " ").trim())
-            }
-        }.take(30).toList()
+        if (query.trim().length < 2) return@withContext emptyList()
+        val docs = list(context).asSequence().filter { it.searchable }.take(128).mapNotNull { source ->
+            readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(64000)) }
+        }.toList()
+        ReachKnowledgeIndex.search(query.trim(),docs)
+    }
+
+    suspend fun related(context: Context): List<ReachKnowledgeIndex.Edge> = withContext(Dispatchers.IO) {
+        val docs = list(context).asSequence().filter { it.searchable }.take(64).mapNotNull { source ->
+            readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(12000)) }
+        }.toList()
+        ReachKnowledgeIndex.graph(docs)
     }
 
     suspend fun delete(context: Context, source: KnowledgeSource): Boolean = withContext(Dispatchers.IO) {
@@ -322,6 +323,7 @@ internal fun KnowledgeWorkspace(
     var query by rememberSaveable { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     var matches by remember { mutableStateOf(emptyList<KnowledgeMatch>()) }
+    var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
 
     var activeSubTab by rememberSaveable { mutableStateOf("sources") }
@@ -342,6 +344,8 @@ internal fun KnowledgeWorkspace(
         delay(250)
         matches = LocalKnowledgeVault.search(context, query)
     }
+
+    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
@@ -590,6 +594,14 @@ internal fun KnowledgeWorkspace(
                 "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
                 "Notes" -> ext in setOf("md", "markdown", "txt")
                 else -> true
+            }
+        }
+        if (sourceEdges.isNotEmpty()) {
+            Text("Related sources (shared vocabulary): "+sourceEdges.size)
+            sourceEdges.take(5).forEach { edge ->
+                val from = items.firstOrNull { it.id==edge.sourceId }?.name.orEmpty()
+                val to = items.firstOrNull { it.id==edge.targetId }?.name.orEmpty()
+                Text(from+" ↔ "+to+" · "+edge.sharedTerms.joinToString(", "))
             }
         }
         val filteredItems = items.filter { matchesCategory(it.name, it.mimeType) }
