@@ -53,6 +53,19 @@ internal data class KnowledgeSource(
 )
 internal data class KnowledgeMatch(val source: KnowledgeSource, val excerpt: String)
 
+/** User-facing library category filter shared by the UI and its tests. */
+internal fun matchesKnowledgeCategory(source: KnowledgeSource, selectedFilter: String): Boolean {
+    val ext = source.name.substringAfterLast('.', "").lowercase()
+    return when (selectedFilter) {
+        "Documents" -> ext in setOf("pdf", "doc", "docx", "txt", "csv", "tsv", "json", "eml") ||
+            source.mimeType == "application/pdf"
+        "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
+        "Notes" -> ext in setOf("md", "markdown", "txt")
+        "Research" -> source.originUrl != null || source.draft
+        else -> true
+    }
+}
+
 internal object LocalKnowledgeVault {
     private const val MAX_INDEX_BYTES = 2L * 1024L * 1024L
     private fun root(context: Context) = File(context.filesDir, "knowledge-vault")
@@ -515,6 +528,7 @@ internal fun KnowledgeWorkspace(
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
 
     var activeSubTab by rememberSaveable { mutableStateOf("sources") }
+    var retrievalOptionsOpen by rememberSaveable { mutableStateOf(false) }
     var wikiConcepts by remember { mutableStateOf(emptyList<com.zalmoxis.app.knowledge.KnowledgeConcept>()) }
     var newConceptTitle by rememberSaveable { mutableStateOf("") }
     var newConceptSummary by rememberSaveable { mutableStateOf("") }
@@ -622,7 +636,12 @@ internal fun KnowledgeWorkspace(
             Column {
                 Text("Knowledge", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    if (activeSubTab == "wiki") "${wikiConcepts.size} saved concept pages" else "${items.size} private sources",
+                    when (activeSubTab) {
+                        "wiki" -> "${wikiConcepts.size} saved knowledge pages"
+                        "memory" -> "Personal memory"
+                        "review" -> "${claimGroups.size} items to review"
+                        else -> "${items.size} saved sources"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -632,16 +651,29 @@ internal fun KnowledgeWorkspace(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             FilterChip(
                 selected = activeSubTab == "sources",
                 onClick = { activeSubTab = "sources" },
-                label = { Text("Private Sources") },
+                label = { Text("Library") },
             )
             FilterChip(
                 selected = activeSubTab == "wiki",
                 onClick = { activeSubTab = "wiki" },
-                label = { Text("Knowledge Pages (${wikiConcepts.size})") },
+                label = { Text("Pages") },
+            )
+            FilterChip(
+                selected = activeSubTab == "memory",
+                onClick = { activeSubTab = "memory" },
+                label = { Text("Memory") },
+            )
+            FilterChip(
+                selected = activeSubTab == "review",
+                onClick = { activeSubTab = "review" },
+                label = { Text("Needs review") },
             )
         }
 
@@ -775,6 +807,119 @@ internal fun KnowledgeWorkspace(
                     }
                 }
             }
+        } else if (activeSubTab == "memory") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Personal memory", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Review information Zalmoxis has stored about you. You can inspect and manage it here.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    MemoryFactsPanel()
+                }
+            }
+        } else if (activeSubTab == "review") {
+            Text(
+                "These are extracted observations and possible conflicts. They are unverified until you review them.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (claimGroups.isEmpty()) {
+                Text(
+                    "Nothing needs review yet. Imported and researched material will appear here when the system detects observations or possible conflicts.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            claimGroups.forEach { group ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(group.statement, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "${group.observations.size} source observation(s) · unverified",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        group.possibleConflicts.forEach { conflict ->
+                            Text("Possible conflict: $conflict", color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                        group.observations.take(3).forEach { obs ->
+                            Text(
+                                "Source: " + (items.firstOrNull { it.id == obs.sourceId }?.name ?: "Saved source"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(
+                                enabled = !busy,
+                                onClick = {
+                                    correctionTarget = obs
+                                    correctionFrom = ""
+                                    correctionUntil = ""
+                                    correctionNote = ""
+                                    correctionError = ""
+                                },
+                            ) { Text("Review or annotate") }
+                        }
+                    }
+                }
+            }
+            if (mentions.isNotEmpty() || sourceEdges.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Related information", style = MaterialTheme.typography.titleSmall)
+                
+                        sourceEdges.take(5).forEach { edge ->
+                            val from = items.firstOrNull { it.id == edge.sourceId }?.name.orEmpty()
+                            val to = items.firstOrNull { it.id == edge.targetId }?.name.orEmpty()
+                            if (from.isNotBlank() && to.isNotBlank()) Text("$from ↔ $to")
+                        }
+                    }
+                }
+            }
+            correctionTarget?.let { target ->
+                AlertDialog(
+                    onDismissRequest = { correctionTarget = null },
+                    title = { Text("Review observed statement") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(target.statement)
+                            Text("Dates and notes are your annotations; they do not independently verify this statement.")
+                            OutlinedTextField(value = correctionFrom, onValueChange = { correctionFrom = it.take(10) }, label = { Text("Valid from YYYY-MM-DD (optional)") })
+                            OutlinedTextField(value = correctionUntil, onValueChange = { correctionUntil = it.take(10) }, label = { Text("Valid through YYYY-MM-DD (optional)") })
+                            OutlinedTextField(value = correctionNote, onValueChange = { correctionNote = it.take(500) }, label = { Text("Review note") })
+                            if (correctionError.isNotBlank()) Text(correctionError, color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            try {
+                                val from = ReachValidity.parseDate(correctionFrom)
+                                val until = ReachValidity.parseDate(correctionUntil)?.plus(86399999L)
+                                ReachValidity.append(context, target.sourceId, target.statement, from, until, correctionNote.trim())
+                                correctionRevision++
+                                correctionTarget = null
+                            } catch (_: Exception) { correctionError = "Check dates, note and source availability." }
+                        }) { Text("Save review") }
+                    },
+                    dismissButton = { TextButton(onClick = { correctionTarget = null }) { Text("Cancel") } },
+                )
+            }
         } else {
         Text(
             "Your private library, searchable on this device. Text and Markdown sources up to 2 MB are indexed.",
@@ -788,7 +933,7 @@ internal fun KnowledgeWorkspace(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf("All", "Documents", "Books", "Notes").forEach { filter ->
+            listOf("All", "Documents", "Books", "Notes", "Research").forEach { filter ->
                 FilterChip(
                     selected = selectedFilter == filter,
                     onClick = { selectedFilter = filter },
@@ -796,42 +941,30 @@ internal fun KnowledgeWorkspace(
                 )
             }
         }
-        fun matchesCategory(name: String, mime: String): Boolean {
-            val ext = name.substringAfterLast('.', "").lowercase()
-            return when (selectedFilter) {
-                "Documents" -> ext in setOf("pdf", "doc", "docx", "txt", "csv") ||
-                    mime == "application/pdf"
-                "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
-                "Notes" -> ext in setOf("md", "markdown", "txt")
-                else -> true
-            }
-        }
         Row {
             TextButton(enabled = !busy,onClick = { collectionExport.launch("zalmoxis-research.json") }) { Text("Export research") }
             TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
         }
-        Text(if(embeddingInstalled) "Optional neural retrieval model installed" else "Lexical retrieval active; optional local neural model not installed.")
-        Row {
-            TextButton(onClick={ embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
-            TextButton(enabled=embeddingInstalled,onClick={ ReachNeuralEmbedding.clear(context); embeddingInstalled=false; scope.launch { refresh() } }) { Text("Remove model") }
+        TextButton(onClick = { retrievalOptionsOpen = !retrievalOptionsOpen }) {
+            Text(if (retrievalOptionsOpen) "Hide retrieval options" else "Retrieval options")
         }
-        Text("Research records remain unverified; older source versions are retained.")
-        if (claimGroups.isNotEmpty()) {
-            Text("Consolidated observed statements (unverified): "+claimGroups.size)
-            claimGroups.sortedByDescending { it.observations.size+it.possibleConflicts.size }.take(12).forEach { group ->
-                Text(group.statement+" · "+group.observations.size+" source records")
-                group.possibleConflicts.take(2).forEach { Text("Possible conflict: "+it) }
-                Text("Observed "+java.util.Date(group.observations.first().observed)+"; observation time is not fact validity.")
-                group.observations.take(3).forEach { obs ->
-                    val history=remember(obs,correctionRevision) { ReachValidity.history(context,obs.sourceId,obs.statement) }
-                    Text("Source: "+(items.firstOrNull { it.id==obs.sourceId }?.name ?: obs.sourceId))
-                    history.forEach { rev ->
-                        Text("Review: "+rev.note+" · "+(rev.from?.let { java.util.Date(it).toString() } ?: "unspecified")+" to "+(rev.until?.let { java.util.Date(it).toString() } ?: "unspecified"),style=MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick={ correctionTarget=obs; correctionFrom=""; correctionUntil=""; correctionNote=""; correctionError="" }) { Text("Annotate or correct") }
-                }
+        if (retrievalOptionsOpen) {
+            Text(
+                if (embeddingInstalled) "Optional local neural retrieval model installed."
+                else "Lexical retrieval is active. A local neural model is optional.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row {
+                TextButton(onClick = { embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
+                TextButton(
+                    enabled = embeddingInstalled,
+                    onClick = { ReachNeuralEmbedding.clear(context); embeddingInstalled = false; scope.launch { refresh() } },
+                ) { Text("Remove model") }
             }
         }
+        Text("Research imports remain unverified and retain their source history.")
+
         correctionTarget?.let { target ->
             AlertDialog(onDismissRequest={ correctionTarget=null },
                 title={ Text("Review observed statement") },
@@ -857,22 +990,10 @@ internal fun KnowledgeWorkspace(
                 },
                 dismissButton={ TextButton(onClick={ correctionTarget=null }) { Text("Cancel") } })
         }
-        if (mentions.isNotEmpty()) {
-            Text("Entity mentions (unverified): "+mentions.map { it.label }.distinct().size)
-            mentions.groupBy { it.label }.entries.sortedByDescending { it.value.map { m -> m.sourceId }.distinct().size }.take(6).forEach { (label,refs) ->
-                Text(label+" · "+refs.map { it.sourceId }.distinct().size+" source records")
-            }
-        }
-        if (sourceEdges.isNotEmpty()) {
-            Text("Related sources (shared vocabulary): "+sourceEdges.size)
-            sourceEdges.take(5).forEach { edge ->
-                val from = items.firstOrNull { it.id==edge.sourceId }?.name.orEmpty()
-                val to = items.firstOrNull { it.id==edge.targetId }?.name.orEmpty()
-                Text(from+" ↔ "+to+" · "+edge.sharedTerms.joinToString(", "))
-            }
-        }
-        val filteredItems = items.filter { matchesCategory(it.name, it.mimeType) }
-        val filteredMatches = matches.filter { matchesCategory(it.source.name, it.source.mimeType) }
+
+
+        val filteredItems = items.filter { matchesKnowledgeCategory(it, selectedFilter) }
+        val filteredMatches = matches.filter { matchesKnowledgeCategory(it.source, selectedFilter) }
         if (query.isNotBlank()) {
             Text("${filteredMatches.size} matching source(s)", style = MaterialTheme.typography.labelMedium)
             filteredMatches.forEach { match ->
@@ -966,7 +1087,6 @@ internal fun KnowledgeWorkspace(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(4.dp))
-        MemoryFactsPanel()
         }
     }
 
