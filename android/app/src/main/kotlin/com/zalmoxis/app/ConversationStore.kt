@@ -76,7 +76,10 @@ internal class ConversationStore(context: Context) : SQLiteOpenHelper(
             if (cleanTitle.isEmpty()) return@withContext false
             writableDatabase.update(
                 "conversations",
-                ContentValues().apply { put("title_cipher", encrypt("conversation", conversationId, "title", cleanTitle)) },
+                ContentValues().apply {
+                    put("title_cipher", encrypt("conversation", conversationId, "title", cleanTitle))
+                    put("updated_at", System.currentTimeMillis())
+                },
                 "id = ?",
                 arrayOf(conversationId),
             ) == 1
