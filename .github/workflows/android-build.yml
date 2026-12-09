@@ -7,6 +7,10 @@ on:
       - codex/gallery-android-foundation
     paths:
       - "android/**"
+      - "LICENSE"
+      - "LICENSES/**"
+      - "THIRD_PARTY_NOTICES.md"
+      - "scripts/license_inventory.py"
       - ".github/workflows/android-build.yml"
   pull_request:
     branches:
@@ -14,6 +18,10 @@ on:
       - "batch3/**"
     paths:
       - "android/**"
+      - "LICENSE"
+      - "LICENSES/**"
+      - "THIRD_PARTY_NOTICES.md"
+      - "scripts/license_inventory.py"
       - ".github/workflows/android-build.yml"
   workflow_dispatch:
 
@@ -86,6 +94,20 @@ jobs:
           test -s "$RELEASE_APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$RELEASE_APK"
           rm -f "$EPHEMERAL_KS" "$RELEASE_APK"
+
+      - name: Inventory resolved Android runtime artifacts
+        run: ./gradlew :app:exportRuntimeLicenseInventory --console=plain
+
+      - name: Generate Android license inventory
+        working-directory: ${{ github.workspace }}
+        run: python3 scripts/license_inventory.py --apk android/app/build/outputs/apk/debug/app-debug.apk --gradle-report android/app/build/reports/licensing/runtime-artifacts.json --output build/licensing/android-debug.json
+
+      - name: Upload Android license inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-license-inventory
+          path: build/licensing/android-debug.json
+          if-no-files-found: error
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

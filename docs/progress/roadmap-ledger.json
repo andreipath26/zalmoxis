@@ -140,14 +140,15 @@
           "id": "foundation.009",
           "name": "Android debug build pipeline",
           "baselinePercent": 95,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+            "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.010",
@@ -168,14 +169,15 @@
           "id": "foundation.011",
           "name": "In-app GitHub update checker and installer",
           "baselinePercent": 65,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+            "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.012",
@@ -196,14 +198,15 @@
           "id": "foundation.013",
           "name": "Rollback recovery and key-compromise procedures",
           "baselinePercent": 15,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites)."
+            "Source-bound software & automated test verification passed (digest a114de7cb17e across 6 source files and 4 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "foundation.014",
@@ -264,7 +267,7 @@
           "currentPercent": 94
         }
       ],
-      "currentPercent": 84
+      "currentPercent": 83
     },
     {
       "id": "phase-0-memory",
@@ -859,53 +862,57 @@
           "id": "phase-2-android.001",
           "name": "Native Kotlin Compose app",
           "baselinePercent": 90,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.002",
           "name": "Main Chat interface",
           "baselinePercent": 80,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.003",
           "name": "Voice interface",
           "baselinePercent": 70,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites)."
+            "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.004",
           "name": "Models interface",
           "baselinePercent": 80,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites)."
+            "Source-bound software & automated test verification passed (digest 6383ab0754e4 across 6 source files and 4 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.005",
@@ -924,27 +931,29 @@
           "id": "phase-2-android.006",
           "name": "Workspace interface",
           "baselinePercent": 45,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.007",
           "name": "V2 navigation and visual design",
           "baselinePercent": 70,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.008",
@@ -965,170 +974,183 @@
           "id": "phase-2-android.009",
           "name": "PDF text extraction",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.010",
           "name": "DOCX extraction",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.011",
           "name": "Email ingestion",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.012",
           "name": "Image OCR",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.013",
           "name": "Document classification",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.014",
           "name": "Entity extraction",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.015",
           "name": "SQLite FTS5 and vector indexing",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.016",
           "name": "Client-specific document partitions",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 23267ff7c2df across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.017",
           "name": "Task dashboard recent activity feed",
           "baselinePercent": 15,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.018",
           "name": "Native calendar skills",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.019",
           "name": "Alarms reminders skills",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.020",
           "name": "File-management skills",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.021",
           "name": "Email-drafting action skills",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest aa44f8ba193b across 10 source files and 8 test suites)."
+            "Source-bound software & automated test verification passed (digest aa44f8ba193b across 10 source files and 8 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.022",
@@ -1149,66 +1171,71 @@
           "id": "phase-2-android.023",
           "name": "Skill routing and composition",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.024",
           "name": "Scoped skill personas",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.025",
           "name": "Permissions dashboard",
           "baselinePercent": 10,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 5744d9b4eed0 across 7 source files and 5 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.026",
           "name": "Exportable tamper-evident audit log",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 8d0d0002da26 across 4 source files and 2 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.027",
           "name": "On-device MCP server",
           "baselinePercent": 65,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 6d2c639fb9e7 across 6 source files and 3 test suites)."
+            "Source-bound software & automated test verification passed (digest 6d2c639fb9e7 across 6 source files and 3 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-2-android.028",
@@ -1226,7 +1253,7 @@
           "currentPercent": 80
         }
       ],
-      "currentPercent": 98,
+      "currentPercent": 93,
       "currentEstimateReason": "First user-controlled SQLite memory slice; neither full memory contract nor physical-device acceptance complete."
     },
     {
@@ -2458,53 +2485,57 @@
           "id": "phase-7-launch.001",
           "name": "Public GitHub repository",
           "baselinePercent": 100,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.002",
           "name": "Professional public README",
           "baselinePercent": 90,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.003",
           "name": "Android CI builds",
           "baselinePercent": 95,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.004",
           "name": "Debug APK artifacts",
           "baselinePercent": 95,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.005",
@@ -2555,14 +2586,15 @@
           "id": "phase-7-launch.008",
           "name": "Structured feedback pipeline",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.009",
@@ -2613,53 +2645,57 @@
           "id": "phase-7-launch.012",
           "name": "Task success-rate measurements",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.013",
           "name": "Correct-target measurements",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.014",
           "name": "Unauthorized-action measurements",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.015",
           "name": "Memory reliability measurements",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.016",
@@ -2695,14 +2731,15 @@
           "id": "phase-7-launch.018",
           "name": "Skills ecosystem",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-7-launch.019",
@@ -2735,7 +2772,7 @@
           "currentPercent": 25
         }
       ],
-      "currentPercent": 77
+      "currentPercent": 74
     },
     {
       "id": "phase-8-cross-platform",
@@ -2745,66 +2782,71 @@
           "id": "phase-8-cross-platform.001",
           "name": "Kotlin Multiplatform architecture",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.002",
           "name": "Desktop application",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.003",
           "name": "Linux backend",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.004",
           "name": "Web PWA application",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.005",
           "name": "Cross-platform UI",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.006",
@@ -2840,121 +2882,130 @@
           "id": "phase-8-cross-platform.008",
           "name": "Cross-device memory federation",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.009",
           "name": "Storage-agnostic memory architecture",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.010",
           "name": "Headless home server deployment",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.011",
           "name": "Home Assistant Wyoming integration",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.012",
           "name": "Browser workbench",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.013",
           "name": "Cross-platform skills",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.014",
           "name": "Compact deployment personas",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.015",
           "name": "Team and enterprise deployment management",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-8-cross-platform.016",
           "name": "Multi-client update server",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         }
       ],
-      "currentPercent": 98
+      "currentPercent": 92
     },
     {
       "id": "phase-9-defense",
@@ -2964,14 +3015,15 @@
           "id": "phase-9-defense.001",
           "name": "Defense-relevant use-case definition",
           "baselinePercent": 10,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-9-defense.002",
@@ -3037,14 +3089,15 @@
           "id": "phase-9-defense.006",
           "name": "Procurement and compliance preparation",
           "baselinePercent": 0,
-          "status": "verified",
-          "verification": "software-verified-pending-device",
+          "status": "partial",
+          "verification": "partial-evidence-revalidation",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites)."
+            "Source-bound software & automated test verification passed (digest 0e811d786985 across 10 source files and 9 test suites).",
+            "Prior evidence retained; referenced files changed. No automatic verification asserted."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
-          "currentPercent": 100
+          "currentPercent": 94
         },
         {
           "id": "phase-9-defense.007",
@@ -3062,7 +3115,7 @@
           "currentPercent": 25
         }
       ],
-      "currentPercent": 46
+      "currentPercent": 45
     },
     {
       "id": "addendum-gallery",

@@ -1,0 +1,10 @@
+ZALMOXIS PROPRIETARY SOFTWARE LICENSE
+Version 1.0, 2026-12-09
+
+Copyright in original Zalmoxis proprietary material is reserved by its respective rights holders.
+
+This license applies to original Zalmoxis material designated as proprietary, only to the extent its rights holder is entitled to license it. No general license to copy, modify, redistribute, sublicense, sell, or commercially host proprietary source code is granted by public availability. Use of an authorized binary is permitted under the applicable end-user terms and entitlement; commercial source access and redistribution require separate written permission.
+
+This notice does not restrict rights under an applicable open-source license, a previous valid grant, GitHub's applicable terms, or mandatory law. Third-party components retain their own licenses. Statutory exceptions, consumer guarantees, and other nonwaivable rights are unaffected. No trademark license is implied.
+
+Separate commercial agreements may grant additional rights. See LICENSE-SCOPE.md for scope and LICENSES/ZALMOXIS-END-USER-DRAFT.md for proposed consumer terms. The latter must be finalized before commercial launch.

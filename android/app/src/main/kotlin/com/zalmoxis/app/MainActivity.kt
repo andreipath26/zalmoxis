@@ -1398,6 +1398,7 @@ private fun ZalmoxisHome(
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text("Models & Downloads") }
                     AppUpdateSettings()
+                    LegalNoticesSettings()
                     com.zalmoxis.app.proactive.BackgroundAssistanceSettings()
                     Text("Diagnostics", style = MaterialTheme.typography.titleMedium)
         if (modelName != null && session != null) {
