@@ -1,6 +1,5 @@
-// Zalmoxis PWA Service Worker - Offline Cache
-const CACHE_NAME = "zalmoxis-pwa-v1";
-const ASSETS = ["./index.html", "./manifest.json"];
+const CACHE_NAME = "zalmoxis-pwa-v2";
+const ASSETS = ["./", "./index.html", "./app.js", "./math_eval.mjs"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -12,17 +11,20 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) return caches.delete(key);
-        })
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
   self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") {
+    return;
+  }
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) {
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );

@@ -1,7 +1,9 @@
 {
   "manifest_version": 2,
+  "status": "template_fixture_not_published",
   "app_id": "com.zalmoxis.app",
   "channel": "stable",
+  "expires_at": "2030-01-01T00:00:00Z",
   "releases": [
     {
       "version_code": 100001,

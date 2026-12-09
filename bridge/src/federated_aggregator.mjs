@@ -5,7 +5,13 @@
 
 export function l2Norm(vec) {
   let sumSq = 0;
-  for (const v of vec) sumSq += Number(v) * Number(v);
+  for (const v of vec) {
+    const num = Number(v);
+    if (!Number.isFinite(num)) {
+      throw new Error("Non-finite value in delta vector.");
+    }
+    sumSq += num * num;
+  }
   return Math.sqrt(sumSq);
 }
 

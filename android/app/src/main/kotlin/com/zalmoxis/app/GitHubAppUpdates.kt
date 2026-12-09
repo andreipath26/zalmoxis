@@ -26,6 +26,12 @@ internal data class AppUpdate(
     val sizeBytes: Long,
 )
 
+internal sealed class UpdateCheckOutcome {
+    data class Available(val update: AppUpdate) : UpdateCheckOutcome()
+    data object UpToDate : UpdateCheckOutcome()
+    data class Failed(val reason: String) : UpdateCheckOutcome()
+}
+
 internal object GitHubAppUpdates {
     private const val REPOSITORY = "andreipath26/zalmoxis"
     private const val RELEASES_API = "https://api.github.com/repos/$REPOSITORY/releases?per_page=30"
@@ -72,6 +78,25 @@ internal object GitHubAppUpdates {
             }
         }
         choices.maxByOrNull { it.versionCode }
+    }
+
+    internal fun classifyResult(update: AppUpdate?, failureReason: String?): UpdateCheckOutcome = when {
+        failureReason != null -> UpdateCheckOutcome.Failed(failureReason)
+        update != null -> UpdateCheckOutcome.Available(update)
+        else -> UpdateCheckOutcome.UpToDate
+    }
+
+    suspend fun checkDetailed(context: Context): UpdateCheckOutcome = withContext(Dispatchers.IO) {
+        try {
+            classifyResult(update = check(context), failureReason = null)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            classifyResult(
+                update = null,
+                failureReason = error.message ?: "Could not reach GitHub. Check your connection.",
+            )
+        }
     }
 
     suspend fun download(
