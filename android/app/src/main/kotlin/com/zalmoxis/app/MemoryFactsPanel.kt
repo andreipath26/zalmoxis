@@ -212,12 +212,12 @@ internal fun MemoryFactsPanel() {
                 importJsonText = ""
                 showImportDialog = true
             }) { Text("Paste JSON") }
-            Text(
-                "Portable file import/export covers confirmed memory facts only; strict rules and commitments remain in their current stores.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
+        Text(
+            "Portable file import/export covers confirmed memory facts only; strict rules and commitments remain in their current stores.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         if (notice.isNotBlank()) {
             Text(notice, style = MaterialTheme.typography.bodySmall)
