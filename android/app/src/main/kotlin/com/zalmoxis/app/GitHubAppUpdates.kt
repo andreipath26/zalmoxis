@@ -53,6 +53,7 @@ internal object GitHubAppUpdates {
             val tag = release.optString("tag_name")
             val runNumber = tagPattern.matchEntire(tag)?.groupValues?.get(1)?.toLongOrNull()
                 ?: continue
+            if (runNumber !in 1..(Int.MAX_VALUE.toLong() - BUILD_BASE)) continue
             val expectedVersion = BUILD_BASE + runNumber
             if (expectedVersion <= currentVersion || expectedVersion > Int.MAX_VALUE) continue
             val assets = release.optJSONArray("assets") ?: continue
@@ -60,7 +61,9 @@ internal object GitHubAppUpdates {
                 val asset = assets.optJSONObject(j) ?: continue
                 if (asset.optString("name") != APK_NAME || asset.optString("state") != "uploaded") continue
                 val url = asset.optString("browser_download_url")
-                val digest = asset.optString("digest").removePrefix("sha256:").lowercase(Locale.ROOT)
+                val publishedDigest = asset.optString("digest")
+                if (!publishedDigest.startsWith("sha256:")) continue
+                val digest = publishedDigest.removePrefix("sha256:").lowercase(Locale.ROOT)
                 val size = asset.optLong("size")
                 if (!isTrustedReleaseUrl(url, tag) || !digest.matches(Regex("[a-f0-9]{64}")) ||
                     size <= 0L || size > MAX_APK_BYTES
@@ -195,11 +198,13 @@ internal object GitHubAppUpdates {
     private fun isTrustedReleaseUrl(url: String, tag: String): Boolean {
         val parsed = runCatching { URL(url) }.getOrNull() ?: return false
         return parsed.protocol == "https" &&
-            parsed.host == "github.com" &&
+            parsed.host == "github.com" && parsed.userInfo == null &&
+            (parsed.port == -1 || parsed.port == 443) && parsed.query == null && parsed.ref == null &&
             parsed.path == "/$REPOSITORY/releases/download/$tag/$APK_NAME"
     }
 
-    private fun allowedHost(url: URL): Boolean = url.protocol == "https" && (
+    private fun allowedHost(url: URL): Boolean = url.protocol == "https" && url.userInfo == null &&
+        (url.port == -1 || url.port == 443) && (
         url.host == "github.com" ||
             url.host == "release-assets.githubusercontent.com" ||
             url.host == "objects.githubusercontent.com" ||
