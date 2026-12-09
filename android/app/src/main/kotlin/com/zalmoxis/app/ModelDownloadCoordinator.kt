@@ -33,12 +33,14 @@ object ModelDownloadCoordinator {
     private const val WORK_ID_PREFIX = "latest-work-id-"
     private const val RETRY_PREFIX = "transient-retries-"
 
+    @Synchronized
     fun start(context: Context, catalogId: String): Boolean {
         val app = context.applicationContext
         val entry = ModelCatalog.find(catalogId) ?: return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val scheduler = app.getSystemService(JobScheduler::class.java)
             val jobId = jobId(catalogId)
+            if (scheduler.getPendingJob(jobId) != null) return true
             prefs(app).edit().remove(cancelKey(catalogId)).remove(retryKey(catalogId)).apply()
             publish(
                 app,
@@ -55,7 +57,7 @@ object ModelDownloadCoordinator {
                 .setBackoffCriteria(30_000L, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
                 .setExtras(extras)
                 .build()
-            val result = scheduler.schedule(info)
+            val result = runCatching { scheduler.schedule(info) }.getOrDefault(JobScheduler.RESULT_FAILURE)
             if (result == JobScheduler.RESULT_SUCCESS) return true
             publish(
                 app,
