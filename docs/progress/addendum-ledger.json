@@ -3290,7 +3290,7 @@
       "requirement": "Allow users to start a task by typing, speaking, or sharing text/files into Zamolxis, then continue it in another supported input mode without losing context or provenance.",
       "status": "partial",
       "evidence": [
-        "Bounded, escaped conversation history now reaches the local model prompt from encrypted ConversationStore; the current request continues through the existing sanitizer. Policy tests cover ordering, current-turn exclusion, message/character budgets, empty history, and untrusted boundaries (digest ff6ba042ba24).",
+        "Implemented persisted conversation context projection from encrypted ConversationStore into the local inference prompt; the current request remains separately sanitized. Policy tests cover ordering, current-turn exclusion, message/character budgets, empty history, and untrusted boundaries.",
         "Android CI validation and physical-device restart flow remain pending."
       ],
       "sourceFiles": [
@@ -3307,7 +3307,6 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ConversationContextProjectionTest.kt",
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ConversationStoreInstrumentedTest.kt"
       ],
-      "evidenceDigest": "ff6ba042ba24e71a4af8db84d80b7891dc76cc5dcd91266158473ea100a2e02c",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
