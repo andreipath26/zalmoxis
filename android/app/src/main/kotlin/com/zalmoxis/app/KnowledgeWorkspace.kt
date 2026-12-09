@@ -385,7 +385,7 @@ internal object LocalKnowledgeVault {
         val receiptFile = File(metadata(context), "${source.id}.json")
         val receipt = JSONObject(receiptFile.readText())
         val storedName = receipt.getString("stored_name")
-        require(storedName.isNotBlank() && !storedName.contains('/') && !storedName.contains('\\\\')) {
+        require(storedName.isNotBlank() && !storedName.contains('/') && !storedName.contains('\\')) {
             "The saved source receipt has an invalid file name."
         }
         val sourceFile = File(sources(context), storedName)
