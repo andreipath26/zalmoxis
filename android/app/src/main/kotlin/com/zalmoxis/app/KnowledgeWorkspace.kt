@@ -53,6 +53,19 @@ internal data class KnowledgeSource(
 )
 internal data class KnowledgeMatch(val source: KnowledgeSource, val excerpt: String)
 
+/** User-facing library category filter shared by the UI and its tests. */
+internal fun matchesKnowledgeCategory(source: KnowledgeSource, selectedFilter: String): Boolean {
+    val ext = source.name.substringAfterLast('.', "").lowercase()
+    return when (selectedFilter) {
+        "Documents" -> ext in setOf("pdf", "doc", "docx", "txt", "csv", "tsv", "json", "eml") ||
+            source.mimeType == "application/pdf"
+        "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
+        "Notes" -> ext in setOf("md", "markdown", "txt")
+        "Research" -> source.originUrl != null || source.draft
+        else -> true
+    }
+}
+
 internal object LocalKnowledgeVault {
     private const val MAX_INDEX_BYTES = 2L * 1024L * 1024L
     private fun root(context: Context) = File(context.filesDir, "knowledge-vault")
@@ -510,11 +523,14 @@ internal fun KnowledgeWorkspace(
     var correctionError by remember { mutableStateOf("") }
     var correctionRevision by remember { mutableStateOf(0) }
     var claimGroups by remember { mutableStateOf(emptyList<ReachClaimIndex.Group>()) }
+    var claimReviewRevision by remember { mutableStateOf(0) }
+    var reviewedOnly by rememberSaveable { mutableStateOf(false) }
     var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
     var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
 
     var activeSubTab by rememberSaveable { mutableStateOf("sources") }
+    var retrievalOptionsOpen by rememberSaveable { mutableStateOf(false) }
     var wikiConcepts by remember { mutableStateOf(emptyList<com.zalmoxis.app.knowledge.KnowledgeConcept>()) }
     var newConceptTitle by rememberSaveable { mutableStateOf("") }
     var newConceptSummary by rememberSaveable { mutableStateOf("") }
@@ -533,7 +549,7 @@ internal fun KnowledgeWorkspace(
         matches = LocalKnowledgeVault.search(context, query)
     }
 
-    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
+    LaunchedEffect(items, claimReviewRevision) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
 
     var embeddingInstalled by remember { mutableStateOf(ReachNeuralEmbedding.available(context)) }
     val embeddingPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -613,6 +629,14 @@ internal fun KnowledgeWorkspace(
         }
     }
 
+    val visibleReviewCount = claimGroups.sumOf { group ->
+        group.observations.count { observation ->
+            val decision = ReachClaimReview.decision(context, observation)
+            if (reviewedOnly) decision != ClaimReviewDecision.PENDING
+            else ReachClaimReview.shouldShowInNeedsReview(decision)
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -622,7 +646,12 @@ internal fun KnowledgeWorkspace(
             Column {
                 Text("Knowledge", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    if (activeSubTab == "wiki") "${wikiConcepts.size} saved concept pages" else "${items.size} private sources",
+                    when (activeSubTab) {
+                        "wiki" -> "${wikiConcepts.size} saved knowledge pages"
+                        "memory" -> "Personal memory"
+                        "review" -> if (reviewedOnly) "$visibleReviewCount reviewed observations" else "$visibleReviewCount observations to review"
+                        else -> "${items.size} saved sources"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -632,17 +661,37 @@ internal fun KnowledgeWorkspace(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             FilterChip(
                 selected = activeSubTab == "sources",
                 onClick = { activeSubTab = "sources" },
-                label = { Text("Private Sources") },
+                label = { Text("Library") },
             )
             FilterChip(
                 selected = activeSubTab == "wiki",
                 onClick = { activeSubTab = "wiki" },
-                label = { Text("Knowledge Pages (${wikiConcepts.size})") },
+                label = { Text("Pages") },
             )
+            FilterChip(
+                selected = activeSubTab == "memory",
+                onClick = { activeSubTab = "memory" },
+                label = { Text("Memory") },
+            )
+            FilterChip(
+                selected = activeSubTab == "review",
+                onClick = { activeSubTab = "review" },
+                label = { Text("Needs review") },
+            )
+        }
+
+        if (activeSubTab == "review") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(selected = !reviewedOnly, onClick = { reviewedOnly = false }, label = { Text("Needs review") })
+                FilterChip(selected = reviewedOnly, onClick = { reviewedOnly = true }, label = { Text("Reviewed") })
+            }
         }
 
         if (activeSubTab == "wiki") {
@@ -775,6 +824,160 @@ internal fun KnowledgeWorkspace(
                     }
                 }
             }
+        } else if (activeSubTab == "memory") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Personal memory", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Review information Zalmoxis has stored about you. You can inspect and manage it here.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    MemoryFactsPanel()
+                }
+            }
+        } else if (activeSubTab == "review") {
+            Text(
+                "These are extracted observations and possible conflicts. They are unverified until you review them.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (visibleReviewCount == 0) {
+                Text(
+                    if (reviewedOnly) "No reviewed observations yet. Confirmed and dismissed items will appear here and can be reopened."
+                    else "Nothing needs review yet. Imported and researched material will appear here when the system detects observations or possible conflicts.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            claimGroups.forEach { group ->
+                val visibleObservations = group.observations.filter { observation ->
+                    val decision = ReachClaimReview.decision(context, observation)
+                    if (reviewedOnly) decision != ClaimReviewDecision.PENDING
+                    else ReachClaimReview.shouldShowInNeedsReview(decision)
+                }
+                if (visibleObservations.isNotEmpty()) Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(group.statement, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "${group.observations.size} source observation(s) · unverified",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        group.possibleConflicts.forEach { conflict ->
+                            Text("Possible conflict: $conflict", color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                        visibleObservations.take(3).forEach { obs ->
+                            Text(
+                                "Source: " + (items.firstOrNull { it.id == obs.sourceId }?.name ?: "Saved source"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            val decision = ReachClaimReview.decision(context, obs)
+                            Text(
+                                when (decision) {
+                                    ClaimReviewDecision.PENDING -> "Awaiting your review"
+                                    ClaimReviewDecision.CONFIRMED -> "User review decision: confirmed · source remains unverified"
+                                    ClaimReviewDecision.DISMISSED -> "User dismissed this observation · source remains unchanged"
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (decision == ClaimReviewDecision.PENDING) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(enabled = !busy, onClick = {
+                                        try {
+                                            ReachClaimReview.setDecision(context, obs.sourceId, obs.sha, obs.statement, ClaimReviewDecision.CONFIRMED)
+                                            claimReviewRevision++
+                                            onStatus("Saved your confirmation of this observation; its source remains unverified.")
+                                        } catch (error: Exception) { onStatus(error.message ?: "Could not save your review decision.") }
+                                    }) { Text("Confirm observation") }
+                                    TextButton(enabled = !busy, onClick = {
+                                        try {
+                                            ReachClaimReview.setDecision(context, obs.sourceId, obs.sha, obs.statement, ClaimReviewDecision.DISMISSED)
+                                            claimReviewRevision++
+                                            onStatus("Dismissed this observation from review; source provenance is unchanged.")
+                                        } catch (error: Exception) { onStatus(error.message ?: "Could not save your review decision.") }
+                                    }) { Text("Dismiss") }
+                                }
+                            } else {
+                                TextButton(enabled = !busy, onClick = {
+                                    if (ReachClaimReview.reopen(context, obs.sourceId, obs.sha, obs.statement)) {
+                                        claimReviewRevision++
+                                        onStatus("Reopened this source observation for review.")
+                                    } else onStatus("Could not reopen this review item.")
+                                }) { Text("Reopen") }
+                            }
+                            TextButton(
+                                enabled = !busy,
+                                onClick = {
+                                    correctionTarget = obs
+                                    correctionFrom = ""
+                                    correctionUntil = ""
+                                    correctionNote = ""
+                                    correctionError = ""
+                                },
+                            ) { Text("Annotate") }
+                        }
+                    }
+                }
+            }
+            if (mentions.isNotEmpty() || sourceEdges.isNotEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                ) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Related information", style = MaterialTheme.typography.titleSmall)
+                
+                        sourceEdges.take(5).forEach { edge ->
+                            val from = items.firstOrNull { it.id == edge.sourceId }?.name.orEmpty()
+                            val to = items.firstOrNull { it.id == edge.targetId }?.name.orEmpty()
+                            if (from.isNotBlank() && to.isNotBlank()) Text("$from ↔ $to")
+                        }
+                    }
+                }
+            }
+            correctionTarget?.let { target ->
+                AlertDialog(
+                    onDismissRequest = { correctionTarget = null },
+                    title = { Text("Review observed statement") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(target.statement)
+                            Text("Dates and notes are your annotations; they do not independently verify this statement.")
+                            OutlinedTextField(value = correctionFrom, onValueChange = { correctionFrom = it.take(10) }, label = { Text("Valid from YYYY-MM-DD (optional)") })
+                            OutlinedTextField(value = correctionUntil, onValueChange = { correctionUntil = it.take(10) }, label = { Text("Valid through YYYY-MM-DD (optional)") })
+                            OutlinedTextField(value = correctionNote, onValueChange = { correctionNote = it.take(500) }, label = { Text("Review note") })
+                            if (correctionError.isNotBlank()) Text(correctionError, color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            try {
+                                val from = ReachValidity.parseDate(correctionFrom)
+                                val until = ReachValidity.parseDate(correctionUntil)?.plus(86399999L)
+                                ReachValidity.append(context, target.sourceId, target.statement, from, until, correctionNote.trim())
+                                correctionRevision++
+                                correctionTarget = null
+                            } catch (_: Exception) { correctionError = "Check dates, note and source availability." }
+                        }) { Text("Save review") }
+                    },
+                    dismissButton = { TextButton(onClick = { correctionTarget = null }) { Text("Cancel") } },
+                )
+            }
         } else {
         Text(
             "Your private library, searchable on this device. Text and Markdown sources up to 2 MB are indexed.",
@@ -788,7 +991,7 @@ internal fun KnowledgeWorkspace(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf("All", "Documents", "Books", "Notes").forEach { filter ->
+            listOf("All", "Documents", "Books", "Notes", "Research").forEach { filter ->
                 FilterChip(
                     selected = selectedFilter == filter,
                     onClick = { selectedFilter = filter },
@@ -796,42 +999,30 @@ internal fun KnowledgeWorkspace(
                 )
             }
         }
-        fun matchesCategory(name: String, mime: String): Boolean {
-            val ext = name.substringAfterLast('.', "").lowercase()
-            return when (selectedFilter) {
-                "Documents" -> ext in setOf("pdf", "doc", "docx", "txt", "csv") ||
-                    mime == "application/pdf"
-                "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
-                "Notes" -> ext in setOf("md", "markdown", "txt")
-                else -> true
-            }
-        }
         Row {
             TextButton(enabled = !busy,onClick = { collectionExport.launch("zalmoxis-research.json") }) { Text("Export research") }
             TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
         }
-        Text(if(embeddingInstalled) "Optional neural retrieval model installed" else "Lexical retrieval active; optional local neural model not installed.")
-        Row {
-            TextButton(onClick={ embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
-            TextButton(enabled=embeddingInstalled,onClick={ ReachNeuralEmbedding.clear(context); embeddingInstalled=false; scope.launch { refresh() } }) { Text("Remove model") }
+        TextButton(onClick = { retrievalOptionsOpen = !retrievalOptionsOpen }) {
+            Text(if (retrievalOptionsOpen) "Hide retrieval options" else "Retrieval options")
         }
-        Text("Research records remain unverified; older source versions are retained.")
-        if (claimGroups.isNotEmpty()) {
-            Text("Consolidated observed statements (unverified): "+claimGroups.size)
-            claimGroups.sortedByDescending { it.observations.size+it.possibleConflicts.size }.take(12).forEach { group ->
-                Text(group.statement+" · "+group.observations.size+" source records")
-                group.possibleConflicts.take(2).forEach { Text("Possible conflict: "+it) }
-                Text("Observed "+java.util.Date(group.observations.first().observed)+"; observation time is not fact validity.")
-                group.observations.take(3).forEach { obs ->
-                    val history=remember(obs,correctionRevision) { ReachValidity.history(context,obs.sourceId,obs.statement) }
-                    Text("Source: "+(items.firstOrNull { it.id==obs.sourceId }?.name ?: obs.sourceId))
-                    history.forEach { rev ->
-                        Text("Review: "+rev.note+" · "+(rev.from?.let { java.util.Date(it).toString() } ?: "unspecified")+" to "+(rev.until?.let { java.util.Date(it).toString() } ?: "unspecified"),style=MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick={ correctionTarget=obs; correctionFrom=""; correctionUntil=""; correctionNote=""; correctionError="" }) { Text("Annotate or correct") }
-                }
+        if (retrievalOptionsOpen) {
+            Text(
+                if (embeddingInstalled) "Optional local neural retrieval model installed."
+                else "Lexical retrieval is active. A local neural model is optional.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row {
+                TextButton(onClick = { embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
+                TextButton(
+                    enabled = embeddingInstalled,
+                    onClick = { ReachNeuralEmbedding.clear(context); embeddingInstalled = false; scope.launch { refresh() } },
+                ) { Text("Remove model") }
             }
         }
+        Text("Research imports remain unverified and retain their source history.")
+
         correctionTarget?.let { target ->
             AlertDialog(onDismissRequest={ correctionTarget=null },
                 title={ Text("Review observed statement") },
@@ -857,22 +1048,10 @@ internal fun KnowledgeWorkspace(
                 },
                 dismissButton={ TextButton(onClick={ correctionTarget=null }) { Text("Cancel") } })
         }
-        if (mentions.isNotEmpty()) {
-            Text("Entity mentions (unverified): "+mentions.map { it.label }.distinct().size)
-            mentions.groupBy { it.label }.entries.sortedByDescending { it.value.map { m -> m.sourceId }.distinct().size }.take(6).forEach { (label,refs) ->
-                Text(label+" · "+refs.map { it.sourceId }.distinct().size+" source records")
-            }
-        }
-        if (sourceEdges.isNotEmpty()) {
-            Text("Related sources (shared vocabulary): "+sourceEdges.size)
-            sourceEdges.take(5).forEach { edge ->
-                val from = items.firstOrNull { it.id==edge.sourceId }?.name.orEmpty()
-                val to = items.firstOrNull { it.id==edge.targetId }?.name.orEmpty()
-                Text(from+" ↔ "+to+" · "+edge.sharedTerms.joinToString(", "))
-            }
-        }
-        val filteredItems = items.filter { matchesCategory(it.name, it.mimeType) }
-        val filteredMatches = matches.filter { matchesCategory(it.source.name, it.source.mimeType) }
+
+
+        val filteredItems = items.filter { matchesKnowledgeCategory(it, selectedFilter) }
+        val filteredMatches = matches.filter { matchesKnowledgeCategory(it.source, selectedFilter) }
         if (query.isNotBlank()) {
             Text("${filteredMatches.size} matching source(s)", style = MaterialTheme.typography.labelMedium)
             filteredMatches.forEach { match ->
@@ -966,7 +1145,6 @@ internal fun KnowledgeWorkspace(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(4.dp))
-        MemoryFactsPanel()
         }
     }
 
