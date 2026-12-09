@@ -100,7 +100,15 @@ internal object LocalKnowledgeVault {
         try {
             resolver.openInputStream(uri).use { input ->
                 val stream = requireNotNull(input) { "Could not read the selected source." }
-                temp.outputStream().buffered().use { output -> stream.copyTo(output) }
+                temp.outputStream().buffered().use { output -> val buffer = ByteArray(8192)
+                    var total = 0L
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total <= 32L*1024*1024) { "Source exceeds 32 MB import limit." }
+                        output.write(buffer,0,count)
+                    } }
             }
             require(temp.isFile && temp.length() > 0L) { "The selected source is empty." }
             val digest = MessageDigest.getInstance("SHA-256")
@@ -262,6 +270,53 @@ internal object LocalKnowledgeVault {
         ReachKnowledgeIndex.search(query.trim(),docs)
     }
 
+    suspend fun exportResearch(context: Context, uri: Uri): Int = withContext(Dispatchers.IO) {
+        val rows = org.json.JSONArray()
+        var budget = 0
+        for (source in list(context).filter { it.originUrl != null && !it.draft }.take(100)) {
+            val text = readIndexedTextSync(context,source) ?: continue
+            val bytes = text.toByteArray(Charsets.UTF_8)
+            if (budget+bytes.size>8*1024*1024) break
+            budget += bytes.size
+            rows.put(JSONObject().put("title",source.name).put("url",source.originUrl)
+                .put("adapter",source.originAdapter ?: "research").put("fetched",source.fetchedAtMillis ?: source.importedAtMillis)
+                .put("text",text).put("sha256",ReachPersistence.hash(text)))
+        }
+        val payload = JSONObject().put("format","zalmoxis-research-v1").put("sources",rows).toString()
+        requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use { it.write(payload.toByteArray()) }
+        rows.length()
+    }
+
+    suspend fun importResearchCollection(context: Context, uri: Uri): Int = withContext(Dispatchers.IO) {
+        val raw = requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            while(true) {
+                val n = input.read(buffer)
+                if(n<0) break
+                require(out.size()+n <= 16*1024*1024) { "Collection exceeds import limit." }
+                out.write(buffer,0,n)
+            }
+            out.toString("UTF-8")
+        }
+        val x = JSONObject(raw)
+        require(x.getString("format")=="zalmoxis-research-v1")
+        val rows = x.getJSONArray("sources")
+        require(rows.length()<=100)
+        val validated = (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            val text = row.getString("text")
+            require(GeneralWebResearch.validUrl(row.getString("url")) && text.isNotBlank() &&
+                text.toByteArray().size <= MAX_INDEX_BYTES && ReachPersistence.hash(text)==row.getString("sha256"))
+            row
+        }
+        for (row in validated) {
+            importResearch(context,row.getString("title"),row.getString("url"),"imported:"+row.optString("adapter").take(80),
+                row.optLong("fetched",System.currentTimeMillis()).coerceIn(1L,System.currentTimeMillis()),row.getString("text"))
+        }
+        validated.size
+    }
+
     suspend fun related(context: Context): List<ReachKnowledgeIndex.Edge> = withContext(Dispatchers.IO) {
         val docs = list(context).asSequence().filter { it.searchable }.take(64).mapNotNull { source ->
             readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(12000)) }
@@ -295,6 +350,8 @@ internal object LocalKnowledgeVault {
             when (ext) {
                 "docx" -> DocumentIngestionPolicy.extractDocxText(sourceFile.readBytes())
                 "pdf" -> DocumentIngestionPolicy.extractPdfText(sourceFile.readBytes())
+                "pptx", "xlsx", "epub" -> com.zalmoxis.app.knowledge.OfficeDocumentParser.extractTextFromOfficeZip(source.name,sourceFile.readBytes())
+                "html", "htm" -> org.jsoup.Jsoup.parse(sourceFile.readText()).apply { select("script,style,nav,iframe").remove() }.text()
                 else -> sourceFile.readText(Charsets.UTF_8)
             }
         }.getOrNull()?.takeIf { it.isNotBlank() }
@@ -305,7 +362,7 @@ internal object LocalKnowledgeVault {
         return mime.startsWith("text/") ||
             mime == "application/pdf" ||
             mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf", "vtt", "srt")
+            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf", "vtt", "srt", "pptx", "xlsx", "epub", "html", "htm", "tsv", "jsonl")
     }
 }
 
@@ -347,6 +404,20 @@ internal fun KnowledgeWorkspace(
 
     LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context) }
 
+    val collectionExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if(uri!=null) scope.launch {
+            try { onStatus("Exported "+LocalKnowledgeVault.exportResearch(context,uri)+" research sources.") }
+            catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { onStatus("Research collection export failed.") }
+        }
+    }
+    val collectionImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null) scope.launch {
+            try { onStatus("Imported "+LocalKnowledgeVault.importResearchCollection(context,uri)+" unverified research sources."); refresh() }
+            catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { onStatus("Invalid or incomplete research collection.") }
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             onBusyChange(true)
@@ -596,6 +667,11 @@ internal fun KnowledgeWorkspace(
                 else -> true
             }
         }
+        Row {
+            TextButton(enabled = !busy,onClick = { collectionExport.launch("zalmoxis-research.json") }) { Text("Export research") }
+            TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
+        }
+        Text("Research records remain unverified; older source versions are retained.")
         if (sourceEdges.isNotEmpty()) {
             Text("Related sources (shared vocabulary): "+sourceEdges.size)
             sourceEdges.take(5).forEach { edge ->
