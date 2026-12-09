@@ -116,5 +116,5 @@ val bundleLegalNotices by tasks.registering(Sync::class) {
     }
     into(layout.buildDirectory.dir("generated/legalAssets/legal"))
 }
-android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/legalAssets"))
+android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/legalAssets").get().asFile)
 tasks.named("preBuild").configure { dependsOn(bundleLegalNotices) }
