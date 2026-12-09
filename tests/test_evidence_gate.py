@@ -35,6 +35,26 @@ class EvidenceGateTest(unittest.TestCase):
         self.assertFalse(report["release_ready"])
         self.assertEqual(report["verified_without_explicit_source_or_test_refs"], ["a"])
 
+    def test_nonexistent_reference_is_reported(self):
+        self.rows[0].update(sourceFiles=["missing.kt"], requiredTests=["missing_test.py"])
+        self.write("execution-ledger.json", self.ledger)
+        self.assertEqual(gate.run_evidence_gate(self.root)["verified_with_invalid_file_refs"], ["a"])
+
+    def test_existing_references_are_not_invalid(self):
+        (self.root / "source.kt").touch()
+        (self.root / "test.py").touch()
+        self.rows[0].update(sourceFiles=["source.kt"], requiredTests=["test.py"])
+        self.write("execution-ledger.json", self.ledger)
+        report = gate.run_evidence_gate(self.root)
+        self.assertEqual(report["verified_with_invalid_file_refs"], [])
+        self.assertFalse(report["release_ready"])
+
+    def test_reference_cannot_escape_checkout(self):
+        self.assertFalse(gate.valid_repo_file(self.root, "../outside"))
+        self.assertFalse(gate.valid_repo_file(self.root, str(self.root / "ROADMAP.md")))
+        self.assertFalse(gate.valid_repo_file(self.root, "docs"))
+        self.assertFalse(gate.valid_repo_file(self.root, None))
+
     def test_duplicate_masks_missing_id(self):
         self.rows[1]["id"] = "a"
         self.write("execution-ledger.json", self.ledger)
