@@ -689,6 +689,7 @@ internal fun WorkspaceAutomationsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        TextButton(onClick = { revision += 1 }, enabled = !busy) { Text("Refresh status and run history") }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = ::requestSchedule,
