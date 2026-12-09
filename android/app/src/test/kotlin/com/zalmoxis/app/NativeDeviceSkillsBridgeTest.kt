@@ -32,6 +32,13 @@ class NativeDeviceSkillsBridgeTest {
     }
 
     @Test
+    fun `rejects invalid alarm times instead of silently changing them`() {
+        assertEquals(null, NativeDeviceSkillsBridge.parseSkillIntent("set alarm for 25:00"))
+        assertEquals(null, NativeDeviceSkillsBridge.parseSkillIntent("set alarm for 12:99"))
+        assertNotNull(NativeDeviceSkillsBridge.parseSkillIntent("set alarm for 00:00"))
+    }
+
+    @Test
     fun `karen and dume personas block unauthorized calendar capability`() {
         assertFalse(NativeDeviceSkillsBridge.isPersonaAllowed(SkillPersona.KAREN, "calendar"))
         assertFalse(NativeDeviceSkillsBridge.isPersonaAllowed(SkillPersona.DUME, "email_draft"))
