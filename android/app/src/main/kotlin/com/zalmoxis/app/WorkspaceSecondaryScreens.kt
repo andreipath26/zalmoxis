@@ -13,6 +13,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -413,15 +415,24 @@ internal fun WorkspaceAutomationsScreen(
     var title by rememberSaveable { mutableStateOf("") }
     var message by rememberSaveable { mutableStateOf("") }
     var minutes by rememberSaveable { mutableStateOf("60") }
+    var trigger by rememberSaveable { mutableStateOf(WorkspaceAutomationTrigger.ONE_TIME) }
+    var approveRecurring by rememberSaveable { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var revision by remember { mutableStateOf(0) }
     var deleteTarget by remember { mutableStateOf<WorkspaceReminderAutomation?>(null) }
     var confirmCancelAll by rememberSaveable { mutableStateOf(false) }
+    var confirmSchedule by rememberSaveable { mutableStateOf(false) }
+    var runHistory by remember { mutableStateOf(emptyMap<String, List<WorkspaceAutomationRun>>()) }
 
     suspend fun refresh() {
-        automations = withContext(Dispatchers.IO) { store.listReminders() }
+        val result = withContext(Dispatchers.IO) {
+            val items = store.listReminders()
+            items to items.associate { it.id to store.listRuns(it.id, limit = 5) }
+        }
+        automations = result.first
+        runHistory = result.second
     }
     LaunchedEffect(revision) { runCatching { refresh() } }
 
@@ -429,6 +440,8 @@ internal fun WorkspaceAutomationsScreen(
         title = ""
         message = ""
         minutes = "60"
+        trigger = WorkspaceAutomationTrigger.ONE_TIME
+        approveRecurring = false
         editingId = null
         error = null
     }
@@ -437,24 +450,40 @@ internal fun WorkspaceAutomationsScreen(
         editingId = automation.id
         title = automation.title
         message = automation.message
+        trigger = automation.trigger
+        approveRecurring = automation.approved
         val remaining = ((automation.triggerAtMillis - System.currentTimeMillis()).coerceAtLeast(60_000L) / 60_000L)
-        minutes = remaining.toString()
+        minutes = if (automation.trigger == WorkspaceAutomationTrigger.INTERVAL) {
+            automation.intervalMinutes?.toString() ?: "15"
+        } else remaining.toString()
         error = null
     }
 
     fun persistAutomation() {
-        val delayMillis = reminderDelayMillis(minutes)
-        if (delayMillis == null) {
+        val now = System.currentTimeMillis()
+        val intervalMinutes = if (trigger == WorkspaceAutomationTrigger.INTERVAL) minutes.trim().toIntOrNull() else null
+        if (trigger == WorkspaceAutomationTrigger.ONE_TIME && reminderDelayMillis(minutes) == null) {
             error = "Choose a whole number of minutes from 1 to 525,600."
             return
         }
-        val runAt = System.currentTimeMillis() + delayMillis
-        if (!isValidReminder(title, message, runAt, System.currentTimeMillis())) {
-            error = "Enter a title and reminder message within the character limits."
+        if (trigger == WorkspaceAutomationTrigger.INTERVAL && (intervalMinutes == null || intervalMinutes !in 15..43_200)) {
+            error = "Repeating reminders must use a whole interval from 15 to 43,200 minutes."
+            return
+        }
+        val runAt = now + if (trigger == WorkspaceAutomationTrigger.INTERVAL) {
+            requireNotNull(intervalMinutes).toLong() * 60_000L
+        } else {
+            requireNotNull(reminderDelayMillis(minutes))
+        }
+        val approved = trigger == WorkspaceAutomationTrigger.ONE_TIME || approveRecurring
+        if (!isValidReminder(title, message, runAt, now) ||
+            !isValidAutomationConfiguration(trigger, WorkspaceAutomationAction.LOCAL_NOTIFICATION, intervalMinutes, approved)
+        ) {
+            error = "Enter valid reminder details and approve the supported local notification action."
             return
         }
         val old = automations.firstOrNull { it.id == editingId }
-        val now = System.currentTimeMillis()
+        val nowRecord = System.currentTimeMillis()
         val record = WorkspaceReminderAutomation(
             id = editingId ?: UUID.randomUUID().toString(),
             title = title.trim(),
@@ -465,35 +494,58 @@ internal fun WorkspaceAutomationsScreen(
             lastRunAtMillis = null,
             lastError = null,
             workId = null,
-            createdAt = old?.createdAt ?: now,
-            updatedAt = now,
+            createdAt = old?.createdAt ?: nowRecord,
+            updatedAt = nowRecord,
+            trigger = trigger,
+            action = WorkspaceAutomationAction.LOCAL_NOTIFICATION,
+            intervalMinutes = intervalMinutes,
+            approved = approved,
         )
         scope.launch {
             busy = true
-            runCatching {
-                if (old != null) WorkspaceReminderScheduler.cancel(context, old.id)
+            val result = runCatching {
+                if (old != null) {
+                    withContext(Dispatchers.IO) {
+                        store.saveReminder(old.copy(enabled = false, status = WorkspaceReminderStatus.CANCELLED, workId = null))
+                    }
+                    WorkspaceReminderScheduler.cancel(context, old.id)
+                }
                 val saved = withContext(Dispatchers.IO) { store.saveReminder(record) }
                 val workId = WorkspaceReminderScheduler.schedule(context, saved)
                 withContext(Dispatchers.IO) { store.saveReminder(saved.copy(workId = workId)) }
-            }.onSuccess {
-                clearForm()
-                revision += 1
-                onStatus(if (old == null) "Reminder scheduled." else "Reminder updated and rescheduled.")
-            }.onFailure {
-                error = it.message ?: "Could not schedule this reminder."
-                onStatus(error.orEmpty())
             }
             busy = false
+            result.onSuccess {
+                confirmSchedule = false
+                clearForm()
+                revision += 1
+                onStatus(if (old == null) "Automation approved and scheduled." else "Automation approved, updated and rescheduled.")
+            }.onFailure {
+                error = it.message ?: "Could not schedule this automation."
+                onStatus(error.orEmpty())
+            }
+        }
+    }
+
+    fun requestSchedule() {
+        if (trigger == WorkspaceAutomationTrigger.INTERVAL) {
+            if (!approveRecurring) {
+                error = "Approve recurring local notifications before scheduling."
+                return
+            }
+            confirmSchedule = true
+        } else {
+            persistAutomation()
         }
     }
 
     fun pause(automation: WorkspaceReminderAutomation) {
         scope.launch {
             busy = true
-            WorkspaceReminderScheduler.cancel(context, automation.id)
             withContext(Dispatchers.IO) {
                 store.saveReminder(automation.copy(enabled = false, status = WorkspaceReminderStatus.PAUSED, workId = null))
             }
+            WorkspaceReminderScheduler.cancel(context, automation.id)
             revision += 1
             busy = false
             onStatus("Reminder paused.")
@@ -501,29 +553,39 @@ internal fun WorkspaceAutomationsScreen(
     }
 
     fun resume(automation: WorkspaceReminderAutomation) {
-        if (automation.triggerAtMillis <= System.currentTimeMillis()) {
+        if (automation.trigger == WorkspaceAutomationTrigger.ONE_TIME && automation.triggerAtMillis <= System.currentTimeMillis()) {
             error = "This scheduled time has passed. Edit the reminder to choose a future time."
             return
         }
         scope.launch {
             busy = true
-            val scheduled = automation.copy(enabled = true, status = WorkspaceReminderStatus.SCHEDULED, lastError = null)
-            val workId = WorkspaceReminderScheduler.schedule(context, scheduled)
-            withContext(Dispatchers.IO) { store.saveReminder(scheduled.copy(workId = workId)) }
+            val recurring = isRecurringReminder(automation)
+            val nextTriggerAt = if (recurring) {
+                System.currentTimeMillis() + requireNotNull(automation.intervalMinutes) * 60_000L
+            } else automation.triggerAtMillis
+            val scheduled = automation.copy(
+                triggerAtMillis = nextTriggerAt,
+                enabled = true,
+                status = WorkspaceReminderStatus.SCHEDULED,
+                lastError = null,
+            )
+            val saved = withContext(Dispatchers.IO) { store.saveReminder(scheduled) }
+            val workId = WorkspaceReminderScheduler.schedule(context, saved)
+            withContext(Dispatchers.IO) { store.saveReminder(saved.copy(workId = workId)) }
             revision += 1
             busy = false
             error = null
-            onStatus("Reminder resumed.")
+            onStatus(if (recurring) "Recurring automation resumed." else "Reminder resumed.")
         }
     }
 
     fun cancel(automation: WorkspaceReminderAutomation) {
         scope.launch {
             busy = true
-            WorkspaceReminderScheduler.cancel(context, automation.id)
             withContext(Dispatchers.IO) {
                 store.saveReminder(automation.copy(enabled = false, status = WorkspaceReminderStatus.CANCELLED, workId = null))
             }
+            WorkspaceReminderScheduler.cancel(context, automation.id)
             revision += 1
             busy = false
             onStatus("Reminder cancelled.")
@@ -533,8 +595,11 @@ internal fun WorkspaceAutomationsScreen(
     fun delete(automation: WorkspaceReminderAutomation) {
         scope.launch {
             busy = true
+            withContext(Dispatchers.IO) {
+                store.saveReminder(automation.copy(enabled = false, status = WorkspaceReminderStatus.CANCELLED, workId = null))
+                store.deleteReminder(automation.id)
+            }
             WorkspaceReminderScheduler.cancel(context, automation.id)
-            withContext(Dispatchers.IO) { store.deleteReminder(automation.id) }
             deleteTarget = null
             revision += 1
             busy = false
@@ -545,7 +610,7 @@ internal fun WorkspaceAutomationsScreen(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         WorkspaceSecondaryHeader("Automations", onBackToWorkspace)
         Text(
-            "Available now: one-time reminders delivered as local Android notifications. They do not use internet access or run device actions.",
+            "Automations support one-time or repeating time triggers and the approved local notification action only. They do not use internet access or run device actions.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -565,23 +630,76 @@ internal fun WorkspaceAutomationsScreen(
             minLines = 2,
             enabled = !busy,
         )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                enabled = !busy,
+                onClick = {
+                    trigger = WorkspaceAutomationTrigger.ONE_TIME
+                    approveRecurring = false
+                    error = null
+                },
+            ) { Text(if (trigger == WorkspaceAutomationTrigger.ONE_TIME) "✓ One time" else "One time") }
+            OutlinedButton(
+                enabled = !busy,
+                onClick = {
+                    trigger = WorkspaceAutomationTrigger.INTERVAL
+                    error = null
+                },
+            ) { Text(if (trigger == WorkspaceAutomationTrigger.INTERVAL) "✓ Repeat" else "Repeat") }
+        }
         OutlinedTextField(
             value = minutes,
             onValueChange = { minutes = it.filter(Char::isDigit).take(7) },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Run in how many minutes? (1–525,600)") },
+            label = {
+                Text(
+                    if (trigger == WorkspaceAutomationTrigger.ONE_TIME) {
+                        "Run in how many minutes? (1–525,600)"
+                    } else {
+                        "Repeat every how many minutes? (15–43,200)"
+                    },
+                )
+            },
             singleLine = true,
             enabled = !busy,
         )
-        Text(
-            "Android notifications must be enabled when the reminder is due. A delivery failure is recorded here.",
+        Text("Action: ${WorkspaceAutomationAction.LOCAL_NOTIFICATION.label}", style = MaterialTheme.typography.labelMedium)
+        if (trigger == WorkspaceAutomationTrigger.INTERVAL) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = approveRecurring,
+                    onCheckedChange = { approveRecurring = it },
+                    enabled = !busy,
+                )
+                Text("I approve recurring local notifications for this message.")
+            }
+            Text(
+                "WorkManager timing is approximate and battery-aware. The first run is scheduled after one interval; Android notification permission is required at delivery.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                "Android notifications must be enabled when the reminder is due. A delivery failure is recorded here.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = ::persistAutomation, enabled = !busy) {
-                Text(if (busy) "Saving…" else if (editingId == null) "Schedule reminder" else "Save changes")
+            Button(
+                onClick = ::requestSchedule,
+                enabled = !busy && (trigger == WorkspaceAutomationTrigger.ONE_TIME || approveRecurring),
+            ) {
+                Text(
+                    if (busy) "Saving…"
+                    else if (trigger == WorkspaceAutomationTrigger.INTERVAL) "Approve and schedule repeat"
+                    else if (editingId == null) "Schedule reminder"
+                    else "Save changes",
+                )
             }
             if (editingId != null) TextButton(onClick = ::clearForm, enabled = !busy) { Text("Discard edit") }
             OutlinedButton(onClick = {
@@ -591,7 +709,7 @@ internal fun WorkspaceAutomationsScreen(
         }
 
         if (automations.isEmpty()) {
-            WorkspaceEmptyState("No scheduled reminders", "Create a one-time reminder above to add an automation.")
+            WorkspaceEmptyState("No automations yet", "Create a one-time or repeating local notification above.")
         } else {
             Text("Scheduled and past runs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             automations.forEach { automation ->
@@ -600,12 +718,29 @@ internal fun WorkspaceAutomationsScreen(
                         Text(automation.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(automation.message, style = MaterialTheme.typography.bodySmall)
                         Text(
-                            "${automation.status.label} · ${if (automation.enabled) "enabled" else "disabled"} · ${workspaceTime(automation.triggerAtMillis)}",
+                            if (isRecurringReminder(automation)) {
+                                "${automation.status.label} · ${if (automation.enabled) "enabled" else "disabled"} · every ${automation.intervalMinutes} min · next eligible about ${workspaceTime(automation.triggerAtMillis)}"
+                            } else {
+                                "${automation.status.label} · ${if (automation.enabled) "enabled" else "disabled"} · ${workspaceTime(automation.triggerAtMillis)}"
+                            },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         automation.lastRunAtMillis?.let { Text("Last run: ${workspaceTime(it)}", style = MaterialTheme.typography.labelSmall) }
                         automation.lastError?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                        val runs = runHistory[automation.id].orEmpty()
+                        if (runs.isNotEmpty()) {
+                            Text("Recent run history", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                            runs.forEach { run ->
+                                Text(
+                                    "${workspaceTime(run.ranAtMillis)} · ${run.status.label}${run.error?.let { " · $it" }.orEmpty()}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (run.status == WorkspaceReminderStatus.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        } else {
+                            Text("No runs recorded yet.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (automation.status == WorkspaceReminderStatus.SCHEDULED || automation.status == WorkspaceReminderStatus.RUNNING) {
                                 OutlinedButton(enabled = !busy, onClick = { pause(automation) }) { Text("Pause") }
@@ -623,17 +758,37 @@ internal fun WorkspaceAutomationsScreen(
         }
     }
 
+    if (confirmSchedule) {
+        AlertDialog(
+            onDismissRequest = { if (!busy) confirmSchedule = false },
+            title = { Text("Approve recurring automation?") },
+            text = {
+                Text(
+                    "Zalmoxis will post “${title.trim()}” as a local Android notification every $minutes minutes. " +
+                        "This uses WorkManager’s approximate, battery-aware timing. It will not connect to a service or perform device actions. " +
+                        "You can pause or cancel it at any time.",
+                )
+            },
+            confirmButton = {
+                Button(enabled = !busy && approveRecurring, onClick = ::persistAutomation) {
+                    Text("Approve and schedule")
+                }
+            },
+            dismissButton = { TextButton(enabled = !busy, onClick = { confirmSchedule = false }) { Text("Go back") } },
+        )
+    }
+
     if (confirmCancelAll) {
         AlertDialog(
             onDismissRequest = { confirmCancelAll = false },
             title = { Text("Cancel all scheduled reminders?") },
-            text = { Text("All pending one-time reminder automations will be cancelled. Completed history will be kept.") },
+            text = { Text("All scheduled one-time and repeating automations will be cancelled. Run history will be kept.") },
             confirmButton = {
                 Button(enabled = !busy, onClick = {
                     scope.launch {
                         busy = true
-                        WorkspaceReminderScheduler.cancelAll(context)
                         val count = withContext(Dispatchers.IO) { store.cancelPendingReminders() }
+                        WorkspaceReminderScheduler.cancelAll(context)
                         busy = false
                         confirmCancelAll = false
                         revision += 1
