@@ -2,7 +2,20 @@
 
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
-**Commit hash at time of this entry:** `feat/multimodal-fusion-and-federated` (based on `89b3610`)
+
+## 2026-12-09 — Master Completion Reconciliation (Waves 1–4)
+
+- Completed execution Waves 1–3 (PRs #42, #43, #44 merged into `main`) and prepared Wave 4 integration/instrumentation/CI/ledger reconciliation:
+  - **Wave 1 (PR #42)**: Hardened native CMake `libzalmoxis_gguf.so` JNI runtime (`gguf_jni.cpp`/`NativeGguf.kt`), fail-closed `LiteRtBackendPolicy` (JDK 17 CI safe), `AirRuntimeOrchestrator`, MCP/task dashboard controls (`SecurityAuditRegressionTest.kt`, `AirRuntimeOrchestratorTest.kt`, `NativeRuntimeHardeningTest.kt`).
+  - **Wave 2 (PR #43)**: Upgraded `LocalModelCatalog` verification cache & `kotlinx.serialization.json` receipts, `V2Navigation` (4 tabs + 1-tap Voice + Settings `Models & Downloads`), `AudioFocus`/`NOISY` handling in `VoiceAudioRoute`, SQLite schema v6 (`counterparty`, `responsible_person`, `recurrence_rule`), structured Knowledge extraction & JSON backup restore (`Wave2MemoryIngestionAndWorkflowTest.kt`).
+  - **Wave 3 (PR #44)**: Hardened PWA (`pwa/math_eval.mjs` CSP evaluator), MV3 `clipper/` (loopback + HTTPS-only), `bridge/src/federated_aggregator.mjs` (NaN rejection), `LocalMcpInteropTest.kt` (live Ktor CIO loopback Origin/Bearer/64KiB/EmergencyStop/task lifecycle), `GitHubAppUpdates`/`AppUpdateSettings` (`UpdateCheckOutcome`), headless `server/` daemon (`/clip` provenance fix, 403/413/401, `/memory/search`, `DELETE`), Wyoming bridge lookup, and `ota/verify_ota.py` + `ota/tests/test_ota_pipeline.py` (with `aapt2`/`keytool`/`apksigner`).
+  - **Wave 4**: Added `ComprehensiveIntegrationTest.kt` (13 end-to-end scenarios), `ZalmoxisInstrumentationTest.kt` (`androidTest` APK assembled via CI & Gradle), ephemeral keystore release signing verification in `.github/workflows/android-build.yml`, full Python/Node/SBOM checks in `.github/workflows/sbom-security.yml`, SHA-256 `evidenceDigest` freshness gate in `scripts/zalmoxis_evidence_gate.py` + `tests/test_evidence_gate.py` (13 tests), and reproducible `scripts/reconcile-evidence.py`.
+- **Reconciled Ledger State (with `baseline-lock.json` & baseline percents unchanged):**
+  - Execution Ledger (`415` rows): `317` verified (with valid `sourceFiles`, `requiredTests`, and SHA-256 `evidenceDigest`), `54` partial (software-verified; physical device benchmarks, bundled third-party weights/binaries, handset Keystore/Biometric/Accessibility execution, or third-party security audits remain), `44` externally blocked (customer discovery/pilots, persistent production signing secrets, live Cloudflare Worker/OAuth deployments, and live provider OAuth round-trips), `0` not started.
+  - Addendum Ledger (`126` rows): `101` verified (source/test/SHA-256 pinned), `12` partial, `13` externally blocked (human usability studies & external SaaS connector validation), `0` unverified.
+- Release readiness remains **NOT ESTABLISHED** (`release_ready: false`) until physical Android handset testing, persistent owner signing keys, and live hosted deployments are executed externally.
+
+---
 
 ## 2026-12-09 — Batch 3 runtime and acceptance reconciliation
 

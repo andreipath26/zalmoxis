@@ -60,6 +60,33 @@ jobs:
       - name: Android unit tests
         run: ./gradlew :app:testDebugUnitTest --console=plain --build-cache
 
+      - name: Assemble debug instrumentation test APK
+        run: ./gradlew :app:assembleDebugAndroidTest --console=plain --build-cache
+
+      - name: Ephemeral test-keystore release signing verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          EPHEMERAL_KS="$RUNNER_TEMP/ephemeral-test.jks"
+          rm -f "$EPHEMERAL_KS"
+          keytool -genkeypair \
+            -keystore "$EPHEMERAL_KS" \
+            -storepass "zalmoxis-ephemeral-ci-pw" \
+            -alias "ephemeral-ci" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 1 \
+            -dname "CN=ZalmoxisCI, O=Local, C=US"
+          ZALMOXIS_KEYSTORE_PATH="$EPHEMERAL_KS" \
+          ZALMOXIS_KEYSTORE_PASSWORD="zalmoxis-ephemeral-ci-pw" \
+          ZALMOXIS_KEY_ALIAS="ephemeral-ci" \
+          ZALMOXIS_KEY_PASSWORD="zalmoxis-ephemeral-ci-pw" \
+            ./gradlew :app:assembleRelease --console=plain --build-cache
+          RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$RELEASE_APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$RELEASE_APK"
+          rm -f "$EPHEMERAL_KS" "$RELEASE_APK"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
