@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.zalmoxis.app.proactive.BackgroundCommitmentWorker.ensureScheduled(this)
         incomingShare.value = AgentBridgeHandoff.extractIncoming(intent)
         incomingQuickAction.value = intent?.getStringExtra("zalmoxis_quick_action")
         @Suppress("DEPRECATION")
@@ -1255,6 +1256,7 @@ private fun ZalmoxisHome(
                 HomeTab.SETTINGS -> {
                     Text("Settings", style = MaterialTheme.typography.headlineMedium)
                     AppUpdateSettings()
+                    com.zalmoxis.app.proactive.BackgroundAssistanceSettings()
                     Text("Diagnostics", style = MaterialTheme.typography.titleMedium)
         if (modelName != null && session != null) {
             Button(

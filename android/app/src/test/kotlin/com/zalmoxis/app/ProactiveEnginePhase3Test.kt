@@ -50,6 +50,20 @@ class ProactiveEnginePhase3Test {
     )
 
     @Test
+    fun `background reminders exclude unconfirmed snoozed conflicted closed and distant records`() {
+        val now = 1_700_000_000_000L
+        val due = sampleCommitment(id = "due", dueAtMillis = now + 60_000)
+        val candidates = listOf(due,
+            due.copy(id = "unconfirmed", userConfirmed = false),
+            due.copy(id = "snoozed", status = CommitmentStatus.SNOOZED, snoozedUntilMillis = now + 120_000),
+            due.copy(id = "conflict", conflictWithId = "other"),
+            due.copy(id = "closed", status = CommitmentStatus.COMPLETED),
+            due.copy(id = "distant", dueAtMillis = now + 172_800_000),
+            due.copy(id = "undated", dueAtMillis = null))
+        assertEquals(listOf("due"), com.zalmoxis.app.proactive.BackgroundCommitmentPolicy.eligible(candidates, now, 0.6).map { it.id })
+    }
+
+    @Test
     fun `relevance scorer filters low-priority undated items below threshold`() {
         val now = 1_700_000_000_000L
         val low = sampleCommitment(id = "low", priority = CommitmentPriority.LOW, dueAtMillis = null)
