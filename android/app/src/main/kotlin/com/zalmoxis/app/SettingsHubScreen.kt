@@ -68,10 +68,12 @@ internal fun SettingsHubScreen(
     onWorkspace:()->Unit,
     themeMode:String,
     onThemeChange:(String)->Unit,
+    initialCategory:String?=null,
     memoryCore:LocalMemoryCore?=null,
     onVoiceSettingsChanged:(VoiceSettingsSnapshot)->Unit={},
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(initialCategory) { selectedId = initialCategory?.let(SettingsCatalog::byId)?.id }
     var query by rememberSaveable { mutableStateOf("") }
     BackHandler(enabled=selectedId!=null) { selectedId=null }
     val category=selectedId?.let(SettingsCatalog::byId)
