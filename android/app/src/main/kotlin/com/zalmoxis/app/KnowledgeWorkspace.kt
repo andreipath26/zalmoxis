@@ -264,7 +264,7 @@ internal object LocalKnowledgeVault {
 
     suspend fun search(context: Context, query: String): List<KnowledgeMatch> = withContext(Dispatchers.IO) {
         if (query.trim().length < 2) return@withContext emptyList()
-        val docs = list(context).asSequence().filter { it.searchable }.take(128).mapNotNull { source ->
+        val docs = ReachKnowledgeHistory.active(context,list(context)).asSequence().filter { it.searchable }.take(128).mapNotNull { source ->
             readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(64000)) }
         }.toList()
         ReachKnowledgeIndex.search(query.trim(),docs)
@@ -331,6 +331,7 @@ internal object LocalKnowledgeVault {
         val original = File(sources(context), receipt.optString("stored_name"))
         val sourceRemoved = !original.exists() || original.delete()
         val receiptRemoved = !receiptFile.exists() || receiptFile.delete()
+        ReachKnowledgeHistory.invalidate(context)
         sourceRemoved && receiptRemoved && !original.exists() && !receiptFile.exists()
     }
 
@@ -380,6 +381,7 @@ internal fun KnowledgeWorkspace(
     var query by rememberSaveable { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     var matches by remember { mutableStateOf(emptyList<KnowledgeMatch>()) }
+    var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
     var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
 
@@ -402,7 +404,7 @@ internal fun KnowledgeWorkspace(
         matches = LocalKnowledgeVault.search(context, query)
     }
 
-    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context) }
+    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context) }
 
     val collectionExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if(uri!=null) scope.launch {
@@ -672,6 +674,12 @@ internal fun KnowledgeWorkspace(
             TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
         }
         Text("Research records remain unverified; older source versions are retained.")
+        if (mentions.isNotEmpty()) {
+            Text("Entity mentions (unverified): "+mentions.map { it.label }.distinct().size)
+            mentions.groupBy { it.label }.entries.sortedByDescending { it.value.map { m -> m.sourceId }.distinct().size }.take(6).forEach { (label,refs) ->
+                Text(label+" · "+refs.map { it.sourceId }.distinct().size+" source records")
+            }
+        }
         if (sourceEdges.isNotEmpty()) {
             Text("Related sources (shared vocabulary): "+sourceEdges.size)
             sourceEdges.take(5).forEach { edge ->
@@ -745,6 +753,13 @@ internal fun KnowledgeWorkspace(
                         }
                     }
                     if (source.originUrl != null) {
+                        val versions = ReachKnowledgeIndex.versions(items,source.originUrl)
+                        if (versions.size > 1) {
+                            Text("Source history: "+versions.size+" versions; captured dates are not fact-validity dates.")
+                            TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.select(context,source); scope.launch { refresh(); onStatus("Selected this source version for retrieval.") } }) { Text("Use this version") }
+                            TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.reset(context,source.originUrl); scope.launch { refresh(); onStatus("Restored latest captured version.") } }) { Text("Use latest version") }
+                        }
+                        if (ReachKnowledgeIndex.stale(source,System.currentTimeMillis())) Text("Source may be stale; review before relying on it.")
                         Text(
                             "Online source: ${source.originUrl}",
                             style = MaterialTheme.typography.bodySmall,

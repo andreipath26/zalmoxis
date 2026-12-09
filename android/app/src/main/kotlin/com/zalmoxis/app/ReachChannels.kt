@@ -55,6 +55,9 @@ internal object ReachChannels {
                 if(date==null) "" else (0 until date.length()).joinToString("-") { date.optInt(it).toString().padStart(if(it==0) 4 else 2,'0') },"crossref")
         }
     }
+    private val archives = site("archives","web.archive.org")
+    private val wikidata = site("wikidata","wikidata.org")
+    private val packages = site("packages","pypi.org")
     internal fun channels(query: String): List<Adapter> {
         val q = query.lowercase()
         return buildList {
@@ -69,6 +72,9 @@ internal object ReachChannels {
             if ("stackoverflow" in q || "stack overflow" in q) add(stackoverflow)
             if ("eu law" in q || "eur-lex" in q || "legislation" in q) add(legislation)
             if ("data.gouv" in q || "french public data" in q) add(data)
+            if ("wayback" in q || "internet archive" in q || "historical webpage" in q) add(archives)
+            if ("wikidata" in q) add(wikidata)
+            if ("pypi" in q || "python package" in q) add(packages)
         }.take(3)
     }
     suspend fun discover(query: String): List<ResearchSearchHit> = supervisorScope {

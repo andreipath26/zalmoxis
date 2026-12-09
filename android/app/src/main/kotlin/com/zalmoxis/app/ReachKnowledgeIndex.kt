@@ -25,17 +25,19 @@ internal object ReachKnowledgeIndex {
         val rows = corpus.map { terms(it.source.name+" "+it.text.take(64000)).groupingBy { x -> x }.eachCount() }
         val idf = q.associateWith { t -> ln(1.0+(corpus.size+1.0)/(1+rows.count { t in it })) }
         val queryGrams = grams(query)
+        val queryVector = LocalMemoryVectorCodec.computeEmbedding(query,256)
         return corpus.indices.mapNotNull { i ->
             val d = corpus[i]
             val row = rows[i]
             val lex = q.sumOf { t -> val count = row[t] ?: 0; if (count==0) 0.0 else idf.getValue(t)*(1.0+ln(count.toDouble())) }
             val phrase = if(d.text.contains(query,true)) 4.0 else 0.0
             val fuzzy = cosine(queryGrams,grams(d.source.name+" "+d.text.take(12000)))
+            val vector = LocalMemoryVectorCodec.cosineSimilarity(queryVector,LocalMemoryVectorCodec.computeEmbedding(d.source.name+" "+d.text.take(4000),256)).coerceAtLeast(0.0)
             if (lex==0.0 && phrase==0.0 && fuzzy<0.24) return@mapNotNull null
             val position = d.text.indexOf(query,true).takeIf { it>=0 } ?: q.map { d.text.indexOf(it,true) }.filter { it>=0 }.minOrNull() ?: 0
             val excerpt = d.text.substring((position-90).coerceAtLeast(0),(position+230).coerceAtMost(d.text.length))
                 .replace(Regex("\\s+")," ").trim()
-            (lex+phrase+fuzzy*2.0) to KnowledgeMatch(d.source,excerpt)
+            (lex+phrase+fuzzy*2.0+vector) to KnowledgeMatch(d.source,excerpt)
         }.sortedByDescending { it.first }.take(30).map { it.second }
     }
     internal fun graph(docs: List<Document>): List<Edge> {
