@@ -23,6 +23,20 @@ def unchecked_requirements(text):
     return result
 
 
+def valid_repo_file(root, value):
+    """Only existing regular files inside the checkout count as references."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    candidate = Path(value)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        return False
+    try:
+        resolved = (root / candidate).resolve(strict=True)
+        return resolved.is_relative_to(root.resolve()) and resolved.is_file()
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
 def run_evidence_gate(root=ROOT):
     def read(name):
         return json.loads((root / "docs/progress" / name).read_text(encoding="utf-8"))
@@ -52,16 +66,22 @@ def run_evidence_gate(root=ROOT):
         }
         missing = [row["id"] for row in rows if row["status"] == "verified" and
                    (not row.get("sourceFiles") or not row.get("requiredTests"))]
+        invalid = [row["id"] for row in rows if row["status"] == "verified" and
+                   row.get("sourceFiles") and row.get("requiredTests") and
+                   any(not valid_repo_file(root, ref) for ref in
+                       row["sourceFiles"] + row["requiredTests"])]
         integrity = all(checks.values())
         return {"gate": "zalmoxis-evidence-gate-02", "passed": integrity,
                 "checks": checks, "recorded_summary": summary,
                 "verified_without_explicit_source_or_test_refs": missing,
+                "verified_with_invalid_file_refs": invalid,
                 "unchecked_addenda": len(extra),
                 "release_ready": False,
                 "release_blockers": ["Independent runtime and release evidence is not evaluated by this structural gate.",
                                      f"{len(rows) - counts['verified']} baseline entries not recorded verified.",
                                      f"{len(extra)} unchecked roadmap entries.",
-                                     f"{len(missing)} recorded verified entries lack source or test references."]}
+                                     f"{len(missing)} recorded verified entries lack source or test references.",
+                                     f"{len(invalid)} recorded verified entries contain invalid file references."]}
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"gate": "zalmoxis-evidence-gate-02", "passed": False,
                 "release_ready": False, "error": str(error)}
