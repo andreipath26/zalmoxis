@@ -50,8 +50,8 @@ fun KnowledgePagesWiki(
     ) {
         Text("Local Knowledge Pages (LLM Wiki)", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Synthesized, evolving concepts linked to verified local sources. " +
-                "Inspect temporal freshness and revision history with full rollback.",
+            "Evolving concepts link to local sources by their content hashes. " +
+                "Inspect revisions and open attached sources; source links preserve provenance, not verification.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
