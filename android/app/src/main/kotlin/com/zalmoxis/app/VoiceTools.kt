@@ -8,6 +8,12 @@ internal object VoiceTools {
     suspend fun execute(context: Context, utterance: String): String? {
         val text = utterance.trim()
         return try {
+            val stopActive = LocalMemoryCore(context).use {
+                runCatching { it.getAutonomySettings().emergencyStopActive }.getOrDefault(false)
+            }
+            if (stopActive) {
+                return "Emergency Stop is active. Voice tool actions are paused until you reset safety controls."
+            }
             if (text.startsWith("remember that ", ignoreCase = true)) {
                 val fact = text.substring(14).trim()
                 LocalMemoryCore(context).use { it.saveUserFact(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT, fact) }

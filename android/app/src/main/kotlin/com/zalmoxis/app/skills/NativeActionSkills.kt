@@ -87,15 +87,19 @@ object FileManagementSkill {
     }
 
     fun readApprovedFile(baseDir: File, fileName: String): String {
-        val target = File(baseDir, fileName).canonicalFile
-        require(target.startsWith(baseDir.canonicalFile)) { "Path traversal attempt blocked" }
-        require(target.exists()) { "File not found: $fileName" }
+        val basePath = baseDir.canonicalFile.toPath().normalize()
+        val targetPath = basePath.resolve(fileName).normalize()
+        require(targetPath.startsWith(basePath) && targetPath != basePath) { "Path traversal attempt blocked" }
+        val target = targetPath.toFile()
+        require(target.exists() && target.isFile) { "File not found: $fileName" }
         return target.readText(Charsets.UTF_8)
     }
 
     fun writeApprovedFile(baseDir: File, fileName: String, content: String): ActionResult {
-        val target = File(baseDir, fileName).canonicalFile
-        require(target.startsWith(baseDir.canonicalFile)) { "Path traversal attempt blocked" }
+        val basePath = baseDir.canonicalFile.toPath().normalize()
+        val targetPath = basePath.resolve(fileName).normalize()
+        require(targetPath.startsWith(basePath) && targetPath != basePath) { "Path traversal attempt blocked" }
+        val target = targetPath.toFile()
         target.parentFile?.mkdirs()
         target.writeText(content, Charsets.UTF_8)
         val hash = sha256("WRITE_FILE:${target.name}:${content.length}")

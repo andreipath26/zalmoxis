@@ -1,6 +1,7 @@
 #include <jni.h>
 #include "llama.h"
 #include <algorithm>
+#include <atomic>
 #include <mutex>
 #include <memory>
 #include <string>
@@ -14,6 +15,7 @@ struct State {
     llama_context * ctx = nullptr;
     llama_sampler * sampler = nullptr;
     int remaining = 0;
+    std::atomic<bool> cancelled{false};
     ~State() {
         if (sampler) llama_sampler_free(sampler);
         if (ctx) llama_free(ctx);
@@ -37,6 +39,20 @@ std::string bytes(JNIEnv * env, jbyteArray input) {
     if (env->ExceptionCheck()) throw std::runtime_error("Cannot read input");
     return s;
 }
+}
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_zalmoxis_app_NativeGguf_probe(JNIEnv * env, jobject) {
+    try {
+        std::call_once(init, [] { llama_backend_init(); });
+        return env->NewStringUTF("llama.cpp/arm64-cpu-initialized");
+    } catch (...) {
+        return nullptr;
+    }
+}
+extern "C" JNIEXPORT void JNICALL
+Java_com_zalmoxis_app_NativeGguf_cancel(JNIEnv *, jobject, jlong h) {
+    if (!h) return;
+    reinterpret_cast<State *>(static_cast<intptr_t>(h))->cancelled.store(true, std::memory_order_relaxed);
 }
 extern "C" JNIEXPORT jlong JNICALL
 Java_com_zalmoxis_app_NativeGguf_open(JNIEnv * env, jobject, jbyteArray path, jint threads, jint context) {
@@ -64,6 +80,7 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_zalmoxis_app_NativeGguf_begin(JNIEnv * env, jobject, jlong h, jbyteArray input, jint limit) {
     try {
         auto & s = state(h);
+        s.cancelled.store(false, std::memory_order_relaxed);
         auto prompt = bytes(env, input);
         if (prompt.find('\0') != std::string::npos) throw std::runtime_error("Invalid prompt");
         const auto * vocab = llama_model_get_vocab(s.model);
@@ -87,6 +104,7 @@ Java_com_zalmoxis_app_NativeGguf_begin(JNIEnv * env, jobject, jlong h, jbyteArra
         s.sampler = llama_sampler_init_greedy();
         if (!s.sampler) throw std::runtime_error("Sampler allocation failed");
         for (int i = 0; i < count; i += 128) {
+            if (s.cancelled.load(std::memory_order_relaxed)) throw std::runtime_error("Inference cancelled");
             if (llama_decode(s.ctx, llama_batch_get_one(tokens.data() + i, std::min(128, count-i))) != 0)
                 throw std::runtime_error("Prompt evaluation failed");
         }
@@ -96,7 +114,10 @@ extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_zalmoxis_app_NativeGguf_next(JNIEnv * env, jobject, jlong h) {
     try {
         auto & s = state(h);
-        if (!s.sampler || s.remaining <= 0) return nullptr;
+        if (!s.sampler || s.remaining <= 0 || s.cancelled.load(std::memory_order_relaxed)) {
+            s.remaining = 0;
+            return nullptr;
+        }
         auto token = llama_sampler_sample(s.sampler, s.ctx, -1);
         const auto * vocab = llama_model_get_vocab(s.model);
         if (llama_vocab_is_eog(vocab, token)) { s.remaining = 0; return nullptr; }
@@ -108,7 +129,9 @@ Java_com_zalmoxis_app_NativeGguf_next(JNIEnv * env, jobject, jlong h) {
         }
         if (n < 0 || n > static_cast<int>(piece.size())) throw std::runtime_error("Token conversion failed");
         --s.remaining;
-        if (s.remaining > 0 && llama_decode(s.ctx, llama_batch_get_one(&token, 1)) != 0) throw std::runtime_error("Token evaluation failed");
+        if (s.remaining > 0 && !s.cancelled.load(std::memory_order_relaxed)) {
+            if (llama_decode(s.ctx, llama_batch_get_one(&token, 1)) != 0) throw std::runtime_error("Token evaluation failed");
+        }
         auto out = env->NewByteArray(n);
         if (out && n) env->SetByteArrayRegion(out, 0, n, reinterpret_cast<const jbyte *>(piece.data()));
         return out;

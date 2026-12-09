@@ -16,10 +16,20 @@ import kotlinx.coroutines.sync.withLock
 
 internal object NativeGguf {
     val available: Boolean by lazy { runCatching { System.loadLibrary("zalmoxis_gguf") }.isSuccess }
+    external fun probe(): String?
+    external fun cancel(handle: Long)
     external fun open(path: ByteArray, threads: Int, context: Int): Long
     external fun begin(handle: Long, prompt: ByteArray, limit: Int)
     external fun next(handle: Long): ByteArray?
     external fun release(handle: Long)
+
+    fun probeBackend(): String? = if (!available) null else runCatching { probe() }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    fun tryCancel(handle: Long) {
+        if (available && handle != 0L) {
+            runCatching { cancel(handle) }
+        }
+    }
 }
 
 internal class GgufUtf8Stream {
@@ -53,6 +63,7 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     override suspend fun load(context: Context, modelFile: File) = withContext(Dispatchers.IO) {
         require(modelFile.isFile && modelFile.extension.equals("gguf", true))
         check(NativeGguf.available) { "Native GGUF backend is unavailable on this ABI." }
+        check(NativeGguf.probeBackend() != null) { "Native GGUF backend probe failed on this device." }
         val snapshot = DeviceQualificationInspector.capture(context)
         val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
         check(budget.allowHeavyInference) { budget.warningReason ?: "Insufficient device resources." }
@@ -62,7 +73,10 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
         turns.withLock {
             synchronized(nativeLock) {
                 check(!closed)
-                if (handle != 0L) NativeGguf.release(handle)
+                if (handle != 0L) {
+                    NativeGguf.tryCancel(handle)
+                    NativeGguf.release(handle)
+                }
                 handle = 0L
                 maxTokens = budget.recommendedMaxTokens.coerceIn(1, 512)
                 handle = NativeGguf.open(modelFile.absolutePath.toByteArray(Charsets.UTF_8),
@@ -82,17 +96,24 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
                 handle
             }
             val decoder = GgufUtf8Stream()
-            while (true) {
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                val piece = synchronized(nativeLock) {
-                    check(!closed && handle == current) { "GGUF model was closed." }
-                    NativeGguf.next(current)
-                } ?: break
-                val text = decoder.append(piece)
-                if (text.isNotEmpty()) emit(text)
+            try {
+                while (true) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    val piece = synchronized(nativeLock) {
+                        check(!closed && handle == current) { "GGUF model was closed." }
+                        NativeGguf.next(current)
+                    } ?: break
+                    val text = decoder.append(piece)
+                    if (text.isNotEmpty()) emit(text)
+                }
+                val final = decoder.append(byteArrayOf(), true)
+                if (final.isNotEmpty()) emit(final)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                synchronized(nativeLock) {
+                    if (!closed && handle == current) NativeGguf.tryCancel(current)
+                }
+                throw cancelled
             }
-            val final = decoder.append(byteArrayOf(), true)
-            if (final.isNotEmpty()) emit(final)
         }
     }.flowOn(Dispatchers.IO)
 
@@ -115,7 +136,10 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     override fun close() {
         closed = true
         synchronized(nativeLock) {
-            if (handle != 0L) NativeGguf.release(handle)
+            if (handle != 0L) {
+                NativeGguf.tryCancel(handle)
+                NativeGguf.release(handle)
+            }
             handle = 0L
         }
     }

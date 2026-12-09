@@ -571,7 +571,7 @@ internal fun TaskDashboardScreen(
             }
         }
 
-        // 100-Point Expansion: Privacy Scorecard, Native Runtime & Audit CSV Export (IO off main thread)
+        // 100-Point Expansion: Privacy Scorecard, Native Runtime, AIR Telemetry & Audit CSV Export (IO off main thread)
         var runtimeDiag by remember {
             mutableStateOf(com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(android.os.Build.SUPPORTED_ABIS.toList(), emptySet()))
         }
@@ -579,20 +579,31 @@ internal fun TaskDashboardScreen(
             runCatching {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     val nativeFiles = java.io.File(context.applicationInfo.nativeLibraryDir).list()?.toSet() ?: emptySet()
+                    val probeReady = com.zalmoxis.app.NativeGguf.probeBackend() != null
                     com.zalmoxis.app.expansion.NativeRuntimeBridge.inspect(
                         supportedAbis = android.os.Build.SUPPORTED_ABIS.toList(),
                         nativeLibraryDirFiles = nativeFiles,
+                        runtimeInitialized = probeReady,
                     )
                 }
             }.onSuccess { runtimeDiag = it }
         }
-        val scorecard = remember {
+        val allowBackupDisabled = remember(context) {
+            (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP) == 0
+        }
+        val deviceSecure = remember(context) {
+            com.zalmoxis.app.security.BiometricAuthManager.isDeviceSecure(context)
+        }
+        val scorecard = remember(allowBackupDisabled, deviceSecure) {
             com.zalmoxis.app.expansion.PrivacyScorecard(
-                localStorageEncrypted = true,
+                localStorageEncrypted = deviceSecure && allowBackupDisabled,
                 ssrfGuardEnabled = true,
                 promptInjectionSanitizerEnabled = true,
                 zeroCloudTelemetry = true,
             )
+        }
+        val airTelemetry = remember(auditEntries, emergencyStopActive) {
+            com.zalmoxis.app.air.AirTelemetryStore.snapshot()
         }
         val airplaneStatus = remember {
             com.zalmoxis.app.expansion.AirplaneModeVerifier.verify(localOnlyMode = true, activeOutboundSockets = 0)
@@ -605,8 +616,16 @@ internal fun TaskDashboardScreen(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Privacy & Runtime Scorecard (${scorecard.scorePercent}%)", style = MaterialTheme.typography.labelLarge)
                 Text(
-                    "Local-Only Verified: ${airplaneStatus.verifiedOffline} · Native Runtime: ${runtimeDiag.diagnosticMessage}",
+                    "Local-Only Verified: ${airplaneStatus.verifiedOffline} · Device Lock: ${if (deviceSecure) "Set" else "Missing"} · Native Runtime: ${runtimeDiag.diagnosticMessage}",
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "AIR Hierarchy: ${airTelemetry.totalRequests} reqs · " +
+                        "Fast/Deterministic=${airTelemetry.deterministicHits} · AIR=${airTelemetry.airReasoningHits} · " +
+                        "LocalSLM=${airTelemetry.localSlmCalls} · Remote=${airTelemetry.remoteCalls} · " +
+                        "Abstained=${airTelemetry.abstentions} · Last=${airTelemetry.lastRouteLabel}",
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedButton(

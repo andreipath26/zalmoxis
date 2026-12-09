@@ -14,12 +14,12 @@ class Expansion50PointTest {
         val diagMissing = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), emptySet())
         assertFalse(diagMissing.readyForInference)
         // File presence alone is not evidence of a working runtime.
-        val diagPresentOnly = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libllama.so"))
+        val diagPresentOnly = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libzalmoxis_gguf.so"))
         assertFalse(diagPresentOnly.readyForInference)
         assertTrue(diagPresentOnly.diagnosticMessage.startsWith("Not verified"))
-        val diagWrongAbi = NativeRuntimeBridge.inspect(listOf("x86_64"), setOf("libllama.so"), runtimeInitialized = true)
+        val diagWrongAbi = NativeRuntimeBridge.inspect(listOf("x86_64"), setOf("libzalmoxis_gguf.so"), runtimeInitialized = true)
         assertFalse(diagWrongAbi.readyForInference)
-        val diagReady = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libllama.so"), runtimeInitialized = true)
+        val diagReady = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libzalmoxis_gguf.so"), runtimeInitialized = true)
         assertTrue(diagReady.readyForInference)
 
         // A Qualcomm SoC name is not QNN evidence; only a verified backend probe selects QNN.

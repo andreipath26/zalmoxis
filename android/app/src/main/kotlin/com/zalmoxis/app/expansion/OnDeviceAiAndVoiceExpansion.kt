@@ -20,7 +20,7 @@ object NativeRuntimeBridge {
     fun inspect(
         supportedAbis: List<String> = listOf("arm64-v8a"),
         nativeLibraryDirFiles: Set<String> = emptySet(),
-        libraryName: String = "libllama.so",
+        libraryName: String = "libzalmoxis_gguf.so",
         /** Result of an actual JNI initialization + model-free self-test; never inferred from file presence. */
         runtimeInitialized: Boolean = false,
     ): NativeRuntimeDiagnostic {
