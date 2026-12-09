@@ -363,7 +363,14 @@ private fun ZalmoxisHome(
         }
         liveMuted = false
         liveDetectedLanguage = null
-        liveAudioRoute = VoiceAudioRoute(context)
+        liveAudioRoute = VoiceAudioRoute(
+            context = context,
+            onAudioInterrupted = {
+                liveMuted = true
+                speechOutput?.stop()
+                livePhase = "Paused (audio interrupted)"
+            },
+        )
         liveMetrics = ""
         liveVoice = true
         val epoch = ++liveEpoch
@@ -463,7 +470,15 @@ private fun ZalmoxisHome(
                                 }
                             }
                             val generation = launch {
-                                val spokenPrompt = VoiceInteractionPolicy.prompt(heard, dictationLanguage)
+                                val baseSpokenPrompt = VoiceInteractionPolicy.prompt(heard, dictationLanguage)
+                                val recentContext = priorTurns.takeLast(3).joinToString("\n") { (u, a) ->
+                                    "User: ${u.take(180)}\nAssistant: ${a.take(220)}"
+                                }
+                                val spokenPrompt = if (recentContext.isNotBlank()) {
+                                    "Recent conversation:\n$recentContext\n\n$baseSpokenPrompt"
+                                } else {
+                                    baseSpokenPrompt
+                                }
                                 val toolAnswer = if (liveToolsAllowed) VoiceTools.execute(context, heard) else null
                                 if (toolAnswer != null) commitmentsVersion += 1
                                 val stream = if (toolAnswer != null) kotlinx.coroutines.flow.flowOf(toolAnswer) else checkNotNull(session).stream(spokenPrompt).flowOn(Dispatchers.Default)
@@ -721,7 +736,16 @@ private fun ZalmoxisHome(
 
 
     Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
-        V2Header(onSettings = { selectedTab = HomeTab.SETTINGS })
+        V2Header(
+            onSettings = { selectedTab = HomeTab.SETTINGS },
+            onVoice = {
+                if (emergencyStopActive) {
+                    status = "Emergency Stop is active. Reset Safety & Audit Controls first."
+                } else {
+                    selectedTab = HomeTab.VOICE
+                }
+            },
+        )
         if (availableAppUpdate != null && selectedTab != HomeTab.SETTINGS) {
             androidx.compose.material3.TextButton(
                 onClick = { selectedTab = HomeTab.SETTINGS },
@@ -1269,6 +1293,10 @@ private fun ZalmoxisHome(
                 }
                 HomeTab.SETTINGS -> {
                     Text("Settings", style = MaterialTheme.typography.headlineMedium)
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { selectedTab = HomeTab.DOWNLOADS },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Models & Downloads") }
                     AppUpdateSettings()
                     com.zalmoxis.app.proactive.BackgroundAssistanceSettings()
                     Text("Diagnostics", style = MaterialTheme.typography.titleMedium)
@@ -2159,7 +2187,7 @@ private fun ZalmoxisHome(
         V2Navigation(
             selected = when (selectedTab) {
                 HomeTab.VOICE, HomeTab.SETTINGS -> "CHAT"
-                HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE -> "WORKSPACE"
+                HomeTab.RESEARCH, HomeTab.AGENT_BRIDGE, HomeTab.DOWNLOADS -> "WORKSPACE"
                 else -> selectedTab.name
             },
             onNavigate = { key ->

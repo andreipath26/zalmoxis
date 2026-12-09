@@ -45,7 +45,10 @@ internal object ZalmoxisV2 {
 }
 
 @Composable
-internal fun V2Header(onSettings: () -> Unit) {
+internal fun V2Header(
+    onSettings: () -> Unit,
+    onVoice: (() -> Unit)? = null,
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -55,6 +58,22 @@ internal fun V2Header(onSettings: () -> Unit) {
         Text("ZALMOXIS", style = MaterialTheme.typography.titleMedium, letterSpacing = 2.8.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.weight(1f))
         Text("● LOCAL", color = ZalmoxisV2.accent, style = MaterialTheme.typography.labelSmall)
+        if (onVoice != null) {
+            Box(
+                modifier = Modifier
+                    .background(Color(0xFF25341B), RoundedCornerShape(18.dp))
+                    .clickable(onClickLabel = "Start voice session", onClick = onVoice)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    V2Icon("Voice", modifier = Modifier.size(16.dp), tint = ZalmoxisV2.accent)
+                    Text("Voice", color = ZalmoxisV2.accent, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
         Text(
             "⚙",
             color = MaterialTheme.colorScheme.onSurface,
@@ -109,7 +128,6 @@ internal fun V2Navigation(
         Triple("Chat", "Chat", "CHAT"),
         Triple("Knowledge", "Knowledge", "KNOWLEDGE"),
         Triple("Workspace", "Workspace", "WORKSPACE"),
-        Triple("Models", "Models", "DOWNLOADS"),
     )
     Surface(
         modifier = Modifier.fillMaxWidth(),

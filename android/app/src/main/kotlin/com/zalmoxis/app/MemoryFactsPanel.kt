@@ -174,12 +174,26 @@ internal fun MemoryFactsPanel() {
                             .toString(2)
                         val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                         clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("zalmoxis-export", json))
-                        notice = "Copied portable JSON export (${facts.size} facts, ${commitments.size} commitments, ${certs.size} deletion certs) to clipboard."
+                        val backupFile = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            java.io.File(context.filesDir, "zalmoxis-memory-export-latest.json").apply {
+                                writeText(json, Charsets.UTF_8)
+                            }
+                        }
+                        val sha = java.security.MessageDigest.getInstance("SHA-256")
+                            .digest(json.toByteArray(Charsets.UTF_8))
+                            .joinToString("") { "%02x".format(it) }
+                        notice = "Exported portable JSON (${facts.size} facts, ${commitments.size} commitments, ${certs.size} deletion certs) to clipboard & ${backupFile.name} (sha=${sha.take(12)})."
                     }
                 },
             ) { Text("Export") }
 
-            TextButton(enabled = !busy, onClick = { showImportDialog = true }) {
+            TextButton(enabled = !busy, onClick = {
+                val latest = java.io.File(context.filesDir, "zalmoxis-memory-export-latest.json")
+                if (importJsonText.isBlank() && latest.isFile) {
+                    importJsonText = runCatching { latest.readText(Charsets.UTF_8) }.getOrDefault("")
+                }
+                showImportDialog = true
+            }) {
                 Text("Import")
             }
         }

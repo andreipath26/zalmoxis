@@ -121,17 +121,39 @@ internal object LocalKnowledgeVault {
                 }
             }
             val sha = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
-            val visual = extension.lowercase() in setOf("png","jpg","jpeg","webp","bmp","pdf")
-            val searchable = (isText(name, mime) && temp.length() <= MAX_INDEX_BYTES) || visual
+            val extLower = extension.lowercase()
+            val visual = extLower in setOf("png","jpg","jpeg","webp","bmp","pdf")
             check(temp.renameTo(destination)) { "Could not safely save the selected source." }
+            var extractedStructured = ""
             if (visual) {
-                val extracted = if(extension.equals("pdf",true)) runCatching { DocumentIngestionPolicy.extractPdfText(destination.readBytes()) }.getOrNull().orEmpty() else ""
-                if(extracted.isBlank()) {
-                    try { val text=ReachOcr.extract(destination); if(text.isNotBlank()) File(directory,"$id.ocr.txt").writeText(text) }
-                    catch(e: kotlinx.coroutines.CancellationException) { throw e }
-                    catch(_: Exception) { /* source remains available for manual review */ }
+                val extracted = if (extLower == "pdf") {
+                    val pdfBytes = destination.readBytes()
+                    require(!com.zalmoxis.app.knowledge.EncryptedPdfDetector.isEncryptedPdf(pdfBytes)) {
+                        "Encrypted PDFs are rejected; unlock before importing."
+                    }
+                    runCatching { DocumentIngestionPolicy.extractPdfText(pdfBytes) }.getOrNull().orEmpty()
+                } else ""
+                if (extracted.isNotBlank()) {
+                    extractedStructured = extracted
+                    File(directory, "$id.extracted.txt").writeText(extracted.take(64000))
+                } else {
+                    try {
+                        val text = ReachOcr.extract(destination)
+                        if (text.isNotBlank()) File(directory, "$id.ocr.txt").writeText(text)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Exception) { /* source remains available for manual review */ }
+                }
+            } else if (destination.length() <= MAX_INDEX_BYTES) {
+                val candidateBytes = destination.readBytes()
+                val structured = extractStructuredText(name, candidateBytes)
+                if (!structured.isNullOrBlank()) {
+                    extractedStructured = structured
+                    File(directory, "$id.extracted.txt").writeText(structured.take(64000))
                 }
             }
+            val searchable = (isText(name, mime) && destination.length() <= MAX_INDEX_BYTES) ||
+                visual || extractedStructured.isNotBlank()
             val importedAt = System.currentTimeMillis()
             val receipt = JSONObject()
                 .put("id", id).put("name", name).put("mime_type", mime)
@@ -141,11 +163,25 @@ internal object LocalKnowledgeVault {
             val receiptTemp = File(metadata(context), "$id.json.partial")
             receiptTemp.writeText(receipt.toString())
             check(receiptTemp.renameTo(receiptFile)) { "Could not save the source receipt." }
+            runCatching {
+                LocalMemoryCore(context).use { core ->
+                    core.saveNode(
+                        layer = MemoryLayer.EPISODIC_EVENT,
+                        userId = MemoryScopePolicy.PERSONAL_USER,
+                        clientId = MemoryScopePolicy.PERSONAL_CLIENT,
+                        content = "Imported Knowledge source: $name (sha256=${sha.take(16)}, ${destination.length()} bytes)",
+                        sourceType = "knowledge_import",
+                        sourceUri = "knowledge://$id",
+                        provenanceSha256 = sha,
+                    )
+                }
+            }
             KnowledgeSource(id, name, mime, destination.length(), sha, importedAt, searchable)
         } catch (error: Throwable) {
             temp.delete()
             destination.delete()
-            File(directory,"$id.ocr.txt").delete()
+            File(directory, "$id.ocr.txt").delete()
+            File(directory, "$id.extracted.txt").delete()
             File(metadata(context), "$id.json.partial").delete()
             throw error
         }
@@ -341,15 +377,89 @@ internal object LocalKnowledgeVault {
             ?: return@withContext false
         val original = File(sources(context), receipt.optString("stored_name"))
         val sourceRemoved = !original.exists() || original.delete()
-        File(sources(context),source.id+".ocr.txt").delete()
+        File(sources(context), source.id + ".ocr.txt").delete()
+        File(sources(context), source.id + ".extracted.txt").delete()
         val receiptRemoved = !receiptFile.exists() || receiptFile.delete()
         ReachKnowledgeHistory.invalidate(context)
-        ReachValidity.removeSource(context,source.id)
+        ReachValidity.removeSource(context, source.id)
         sourceRemoved && receiptRemoved && !original.exists() && !receiptFile.exists()
     }
 
     suspend fun readIndexedText(context: Context, source: KnowledgeSource): String? = withContext(Dispatchers.IO) {
         readIndexedTextSync(context, source)
+    }
+
+    internal fun extractStructuredText(name: String, bytes: ByteArray): String? {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        return when (ext) {
+            "png", "jpg", "jpeg", "webp", "bmp" -> ""
+            "docx" -> runCatching { DocumentIngestionPolicy.extractDocxText(bytes) }.getOrNull()
+            "pdf" -> {
+                require(!com.zalmoxis.app.knowledge.EncryptedPdfDetector.isEncryptedPdf(bytes)) {
+                    "Encrypted PDFs are rejected."
+                }
+                runCatching { DocumentIngestionPolicy.extractPdfText(bytes) }.getOrNull()
+            }
+            "pptx", "xlsx", "epub" -> runCatching {
+                com.zalmoxis.app.knowledge.OfficeDocumentParser.extractTextFromOfficeZip(name, bytes)
+            }.getOrNull()
+            "zip" -> {
+                val entries = com.zalmoxis.app.knowledge.SafeZipArchiveExtractor.extract(bytes)
+                entries.mapNotNull { entry ->
+                    val innerExt = entry.relativePath.substringAfterLast('.', "").lowercase()
+                    if (innerExt in setOf("txt", "md", "markdown", "json", "csv", "tsv", "xml", "html", "ics", "vcf")) {
+                        val content = entry.bytes.toString(Charsets.UTF_8).trim()
+                        if (content.isNotBlank()) "### ${entry.relativePath}\n$content" else null
+                    } else null
+                }.joinToString("\n\n").takeIf { it.isNotBlank() }
+            }
+            "ics" -> runCatching {
+                com.zalmoxis.app.knowledge.CalendarAndContactsImporter.parseIcs(bytes.toString(Charsets.UTF_8))
+                    .joinToString("\n") { "${it.summary} (${it.dtStart})" }
+            }.getOrNull()
+            "vcf" -> runCatching {
+                com.zalmoxis.app.knowledge.CalendarAndContactsImporter.parseVcf(bytes.toString(Charsets.UTF_8))
+                    .joinToString("\n") { c -> listOfNotNull(c.fullName, c.email, c.org).joinToString(" · ") }
+            }.getOrNull()
+            "eml" -> runCatching {
+                val m = com.zalmoxis.app.knowledge.EmailArchiveImporter.parseEml(bytes.toString(Charsets.UTF_8))
+                "Subject: ${m.subject}\nFrom: ${m.from}\nDate: ${m.date}\n\n${m.body}"
+            }.getOrNull()
+            "mbox" -> runCatching {
+                com.zalmoxis.app.knowledge.EmailArchiveImporter.parseMbox(bytes.toString(Charsets.UTF_8))
+                    .take(25)
+                    .joinToString("\n\n---\n\n") { m -> "Subject: ${m.subject}\nFrom: ${m.from}\n${m.body}" }
+            }.getOrNull()
+            "opml" -> runCatching {
+                com.zalmoxis.app.knowledge.RssAtomOpmlParser.parseOpml(bytes.toString(Charsets.UTF_8))
+                    .joinToString("\n") { "${it.title}: ${it.xmlUrl}" }
+            }.getOrNull()
+            "rss", "atom", "xml" -> runCatching {
+                val raw = bytes.toString(Charsets.UTF_8)
+                val feed = com.zalmoxis.app.knowledge.RssAtomOpmlParser.parseFeedItems(raw)
+                if (feed.isNotEmpty()) {
+                    feed.joinToString("\n\n") { "${it.title} (${it.link})\n${it.summary}" }
+                } else raw
+            }.getOrNull()
+            "enex" -> runCatching {
+                com.zalmoxis.app.knowledge.NotesTakeoutImporter.parseEvernoteEnex(bytes.toString(Charsets.UTF_8))
+                    .joinToString("\n\n") { "# ${it.title}\nTags: ${it.tags.joinToString(", ")}\n${it.body}" }
+            }.getOrNull()
+            "csv", "tsv" -> runCatching {
+                val text = bytes.toString(Charsets.UTF_8)
+                val profile = com.zalmoxis.app.knowledge.TabularDataProfiler.profileCsvOrTsv(text, if (ext == "tsv") '\t' else ',')
+                "Tabular profile: ${profile.rowCount} rows, columns=${profile.columns.keys.joinToString(", ")}\n$text"
+            }.getOrNull()
+            "jsonl" -> runCatching {
+                val text = bytes.toString(Charsets.UTF_8)
+                val profile = com.zalmoxis.app.knowledge.TabularDataProfiler.profileJsonl(text)
+                "JSONL profile: ${profile.rowCount} rows, keys=${profile.columns.keys.joinToString(", ")}\n$text"
+            }.getOrNull()
+            "html", "htm" -> runCatching {
+                org.jsoup.Jsoup.parse(bytes.toString(Charsets.UTF_8)).apply { select("script,style,nav,iframe").remove() }.text()
+            }.getOrNull()
+            else -> runCatching { bytes.toString(Charsets.UTF_8) }.getOrNull()
+        }?.takeIf { it.isNotBlank() }
     }
 
     private fun readIndexedTextSync(context: Context, source: KnowledgeSource): String? {
@@ -359,19 +469,11 @@ internal object LocalKnowledgeVault {
         }.getOrNull() ?: return null
         val sourceFile = File(sources(context), receipt.optString("stored_name"))
         if (!sourceFile.isFile) return null
-        val ocr = File(sources(context),source.id+".ocr.txt")
+        val extractedCache = File(sources(context), source.id + ".extracted.txt")
+        if (extractedCache.isFile) return runCatching { extractedCache.readText().take(64000) }.getOrNull()
+        val ocr = File(sources(context), source.id + ".ocr.txt")
         if (ocr.isFile) return runCatching { ocr.readText().take(64000) }.getOrNull()
-        val ext = sourceFile.extension.lowercase()
-        return runCatching {
-            when (ext) {
-                "png", "jpg", "jpeg", "webp", "bmp" -> ""
-                "docx" -> DocumentIngestionPolicy.extractDocxText(sourceFile.readBytes())
-                "pdf" -> DocumentIngestionPolicy.extractPdfText(sourceFile.readBytes())
-                "pptx", "xlsx", "epub" -> com.zalmoxis.app.knowledge.OfficeDocumentParser.extractTextFromOfficeZip(source.name,sourceFile.readBytes())
-                "html", "htm" -> org.jsoup.Jsoup.parse(sourceFile.readText()).apply { select("script,style,nav,iframe").remove() }.text()
-                else -> sourceFile.readText(Charsets.UTF_8)
-            }
-        }.getOrNull()?.takeIf { it.isNotBlank() }
+        return runCatching { extractStructuredText(source.name, sourceFile.readBytes()) }.getOrNull()
     }
 
     private fun isText(name: String, mime: String): Boolean {
@@ -379,7 +481,11 @@ internal object LocalKnowledgeVault {
         return mime.startsWith("text/") ||
             mime == "application/pdf" ||
             mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-            ext in setOf("txt", "md", "markdown", "csv", "json", "xml", "eml", "docx", "pdf", "vtt", "srt", "pptx", "xlsx", "epub", "html", "htm", "tsv", "jsonl")
+            ext in setOf(
+                "txt", "md", "markdown", "csv", "json", "xml", "eml", "mbox", "docx", "pdf",
+                "vtt", "srt", "pptx", "xlsx", "epub", "html", "htm", "tsv", "jsonl",
+                "zip", "ics", "vcf", "opml", "rss", "atom", "enex", "bib", "tex", "qif",
+            )
     }
 }
 
