@@ -32,18 +32,18 @@ internal object SettingsCatalog {
     val categories = listOf(
         SettingsCategory("personalization","Personalization","Choose the active assistant style.",setOf("profile","persona","assistant","style","language","instructions")),
         SettingsCategory("appearance","Appearance & accessibility","Theme and Android accessibility options.",setOf("dark","light","system","contrast","text","motion","talkback","font")),
-        SettingsCategory("ai","AI & intelligence","Choose models and review local-first behavior.",setOf("model","runtime","automatic","local","remote","air","inference")),
+        SettingsCategory("ai","AI & intelligence","Choose models and review local-first behavior.",setOf("model","runtime","automatic","local","remote","air","inference","installed models","license","provenance")),
         SettingsCategory("voice","Voice & conversation","Dictation, speech output, and optional local voices.",setOf("microphone","speech","recognition","synthesis","voice pack","captions","dictation")),
         SettingsCategory("memory","Memory & knowledge","Review and manage information Zalmoxis keeps.",setOf("facts","documents","knowledge","retention","export","embedding")),
-        SettingsCategory("research","Internet & research","Control public research and open the research workspace.",setOf("internet","web","online","sources","multilingual","search")),
+        SettingsCategory("research","Internet & research","Control public research and open the research workspace.",setOf("internet","web","online","sources","multilingual","search","scheduled","background research")),
         SettingsCategory("autonomy","Autonomy & proactive assistance","Review reminders and safety controls.",setOf("assist","act","delegate","approval","emergency stop","reminder","quiet hours")),
         SettingsCategory("connections","Connections & integrations","Manage connected agents and external services.",setOf("provider","agent","mcp","pairing","credential","account","integration")),
-        SettingsCategory("privacy","Privacy & security","Check Android permissions and open system controls.",setOf("permission","microphone","calendar","camera","biometric","security","privacy")),
-        SettingsCategory("storage","Storage, backup & data","Inspect app cache and remove temporary files.",setOf("space","backup","restore","delete","export","cache","models")),
-        SettingsCategory("performance","Performance & battery","Review model resources and downloads.",setOf("memory","ram","thermal","battery","download","performance")),
-        SettingsCategory("notifications","Notifications","Manage notification permission and channels.",setOf("alerts","reminders","quiet hours","channel")),
+        SettingsCategory("privacy","Privacy & security","Check Android permissions and open system controls.",setOf("permission","microphone","calendar","camera","biometric","security","privacy","authorization","scoped grant","revoke")),
+        SettingsCategory("storage","Storage, backup & data","Inspect app cache and remove temporary files.",setOf("space","backup","restore","delete","export","cache","models","storage","temporary files")),
+        SettingsCategory("performance","Performance & battery","Review model resources and downloads.",setOf("memory","ram","thermal","battery","download","performance","power saving")),
+        SettingsCategory("notifications","Notifications","Manage notification permission and channels.",setOf("alerts","reminders","quiet hours","channel","proactive","daily limit")),
         SettingsCategory("advanced","Advanced & diagnostics","Open runtime diagnostics and technical tools.",setOf("benchmark","telemetry","logs","device","offline","audit","developer")),
-        SettingsCategory("about","About Zalmoxis","Version, updates, documentation, and licensing.",setOf("version","update","repository","license","help","terms")),
+        SettingsCategory("about","About Zalmoxis","Version, updates, documentation, and licensing.",setOf("version","update","repository","license","help","terms","threat model","third-party notices")),
     )
     fun search(query:String):List<SettingsCategory> {
         val q=query.trim().lowercase(Locale.ROOT)
@@ -70,12 +70,13 @@ internal fun SettingsHubScreen(
     onThemeChange:(String)->Unit,
     memoryCore:LocalMemoryCore?=null,
     onVoiceSettingsChanged:(VoiceSettingsSnapshot)->Unit={},
+    modifier:Modifier=Modifier,
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     BackHandler(enabled=selectedId!=null) { selectedId=null }
     val category=selectedId?.let(SettingsCatalog::byId)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp, vertical=14.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             TextButton(onClick={ if(selectedId!=null) selectedId=null else onBack() }) { Text(if(selectedId!=null) "‹ Settings" else "‹ Back") }
             Column(Modifier.weight(1f)) {
@@ -98,18 +99,18 @@ internal fun SettingsHubScreen(
         } else when(category.id) {
             "personalization" -> PersonalizationSettings()
             "appearance" -> AppearanceSettings(themeMode,onThemeChange)
-            "ai" -> IntelligenceSettings(onModels)
+            "ai" -> ModelIntelligenceSettings(onModels)
             "voice" -> VoiceSettingsScreen(onVoiceSettingsChanged)
             "memory" -> NavigationSettings("Knowledge", "Review saved facts, source details, documents, and corrections in the Knowledge library.", "Open Knowledge", onKnowledge)
-            "research" -> ResearchSettings(onResearch)
+            "research" -> ResearchControlsSettings(onResearch)
             "autonomy" -> AutonomySettings(memoryCore,onDiagnostics,onWorkspace)
             "connections" -> NavigationSettings("Connections", "A configured provider is not necessarily authenticated or available. Review live connection status and pairing in the Connections workspace.", "Open connections", onConnections)
-            "privacy" -> PrivacySettings()
-            "storage" -> StorageSettings()
-            "performance" -> PerformanceSettings(onModels)
-            "notifications" -> NotificationSettings()
+            "privacy" -> PrivacySecuritySettings()
+            "storage" -> StorageDataSettings(onModels)
+            "performance" -> DevicePerformanceSettings(onModels)
+            "notifications" -> ProactiveNotificationSettings()
             "advanced" -> NavigationSettings("Diagnostics", "Runtime and audit details are kept separate from ordinary assistant workflows.", "Open diagnostics", onDiagnostics)
-            "about" -> AboutSettings()
+            "about" -> AboutInformationSettings()
         }
     }
 }
