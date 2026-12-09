@@ -3,8 +3,11 @@ package com.zalmoxis.app.ui
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
+import android.provider.Settings
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -172,11 +175,13 @@ internal fun TodayPersonalDashboard(
     val projection = remember(commitments, now) { TodayDashboardPolicy.project(commitments, now) }
     val context = LocalContext.current
     var calendarPermission by remember(context) { mutableStateOf(TodayCalendarReader.hasPermission(context)) }
+    var calendarPermissionDenied by remember { mutableStateOf(false) }
     var calendarEvents by remember { mutableStateOf(emptyList<TodayCalendarEvent>()) }
     var calendarLoading by remember { mutableStateOf(false) }
     var calendarReadRevision by remember { mutableStateOf(0) }
     val calendarLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         calendarPermission = granted
+        calendarPermissionDenied = !granted
         if (granted) calendarReadRevision++
     }
     val delegationStore = remember(context) { ScopedDelegationStore(context) }
@@ -211,6 +216,16 @@ internal fun TodayPersonalDashboard(
                 )
                 Button(onClick = { calendarLauncher.launch(Manifest.permission.READ_CALENDAR) }) {
                     Text("Connect calendar")
+                }
+                if (calendarPermissionDenied) {
+                    Text("Calendar permission was denied. You can enable it in app settings.", style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = {
+                        val intent = Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null),
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(intent)
+                    }) { Text("Open app settings") }
                 }
             } else if (calendarLoading) {
                 Text("Loading today's calendar…", style = MaterialTheme.typography.bodySmall)
