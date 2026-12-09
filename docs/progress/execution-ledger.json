@@ -14299,27 +14299,30 @@
         "Execute automated test suites to verify compliance"
       ],
       "sourceFiles": [
-        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/security/ActionApproval.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/Commitments.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/execution/DeterministicWorkflows.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/WorkspaceOperations.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/WorkspaceSecondaryScreens.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/execution/DeterministicWorkflows.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/security/ActionApproval.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt"
       ],
       "requiredTests": [
-        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/WorkspaceOperationsPolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5785a8853ffe across 5 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest efd352bbdb99 across 7 source files and 4 test suites); Android assemble, unit tests and instrumentation APK assembly passed on PR #71."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Runtime delivery timing remains subject to Android WorkManager scheduling and notification permission; unsupported triggers and actions remain disabled.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5785a8853ffe4bd2c2ff2757dfebb6aa5669f95ba98df71eab9368f9061aaaa1"
+      "evidenceDigest": "efd352bbdb994ca8e6d66f769d868dd05dca946507f94a71aeda95725e30921f"
     },
     {
       "id": "requirements.002",
