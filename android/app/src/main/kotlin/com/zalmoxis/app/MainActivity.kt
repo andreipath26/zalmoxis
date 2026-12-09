@@ -74,12 +74,36 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     private val incomingShare = mutableStateOf<String?>(null)
     private val incomingQuickAction = mutableStateOf<String?>(null)
+    private val memoryTrimNotice = mutableStateOf<String?>(null)
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         incomingShare.value = AgentBridgeHandoff.extractIncoming(intent)
         incomingQuickAction.value = intent.getStringExtra("zalmoxis_quick_action")
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        when (AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.handleTrimMemory(level)) {
+            AdaptiveModelLoadPolicy.TrimAction.RELEASE_ALL_RUNTIMES -> {
+                memoryTrimNotice.value =
+                    "Android reported severe memory pressure; unloaded cached runtime weights while preserving local memory."
+            }
+            AdaptiveModelLoadPolicy.TrimAction.RELEASE_AUXILIARY_CACHES -> {
+                memoryTrimNotice.value =
+                    "Android reported moderate memory pressure; released cached voice and verification buffers."
+            }
+            AdaptiveModelLoadPolicy.TrimAction.NONE -> Unit
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onLowMemory() {
+        super.onLowMemory()
+        AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.handleTrimMemory(AdaptiveModelLoadPolicy.TRIM_COMPLETE)
+        memoryTrimNotice.value =
+            "Android reported low memory; unloaded cached runtime weights while preserving local memory."
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,6 +130,8 @@ class MainActivity : ComponentActivity() {
                     onSharedTextHandled = { incomingShare.value = null },
                     incomingQuickAction = incomingQuickAction.value,
                     onQuickActionHandled = { incomingQuickAction.value = null },
+                    memoryTrimNotice = memoryTrimNotice.value,
+                    onMemoryTrimHandled = { memoryTrimNotice.value = null },
                 ) }
             }
         }
@@ -150,6 +176,8 @@ private fun ZalmoxisHome(
     onSharedTextHandled: () -> Unit,
     incomingQuickAction: String? = null,
     onQuickActionHandled: () -> Unit = {},
+    memoryTrimNotice: String? = null,
+    onMemoryTrimHandled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -545,6 +573,12 @@ private fun ZalmoxisHome(
             observed=signal
         }
     }
+    LaunchedEffect(memoryTrimNotice) {
+        val notice = memoryTrimNotice ?: return@LaunchedEffect
+        status = notice
+        onMemoryTrimHandled()
+    }
+
     DisposableEffect(context, liveBackgroundEnabled) {
         val owner = context as? LifecycleOwner
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -552,7 +586,33 @@ private fun ZalmoxisHome(
             if (event == androidx.lifecycle.Lifecycle.Event.ON_DESTROY) stopLiveVoice()
         }
         owner?.lifecycle?.addObserver(observer)
-        onDispose { owner?.lifecycle?.removeObserver(observer) }
+        val unregisterAux = AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.registerAuxiliaryReleaser {
+            if (!liveVoice) {
+                speechInput?.close()
+                speechInput = null
+                speechActive = false
+                speechOutput?.close()
+                speechOutput = null
+                speechOutputReady = false
+            }
+        }
+        val unregisterRuntime = AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.registerRuntimeReleaser {
+            stopLiveVoice()
+            activeInferenceJob?.cancel()
+            activeInferenceJob = null
+            val active = session
+            session = null
+            modelName = null
+            modelSha256 = null
+            if (active != null) {
+                scope.launch(Dispatchers.IO) { runCatching { active.close() } }
+            }
+        }
+        onDispose {
+            owner?.lifecycle?.removeObserver(observer)
+            unregisterAux()
+            unregisterRuntime()
+        }
     }
 
     val livePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -567,6 +627,17 @@ private fun ZalmoxisHome(
         else status = "Microphone permission was declined. You can still type."
     }
 
+    fun releaseCompetingBuffersBeforeModelLoad() {
+        stopLiveVoice()
+        speechInput?.close()
+        speechInput = null
+        speechActive = false
+        speechOutput?.close()
+        speechOutput = null
+        speechOutputReady = false
+        AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAuxiliaryCaches()
+    }
+
     fun loadModel(file: File) {
         if (busy) return
         busy = true
@@ -578,18 +649,19 @@ private fun ZalmoxisHome(
                 busy = false
                 return@launch
             }
-            status = "Verifying model integrity and selecting a memory-aware backend…"
+            status = "Verifying model integrity and releasing cached buffers before loading…"
             try {
                 val verifiedSha256 = withContext(Dispatchers.IO) {
                     LocalModelCatalog.verify(context, file)
                 }
-                // Verify before unloading; never hold two large inference engines at once.
+                // Release prior session and competing voice/verification caches BEFORE assessing memory & loading.
                 val previousRuntime = session
                 session = null
                 modelName = null
                 modelSha256 = null
                 context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
                     .edit().remove("last_model_name").apply()
+                releaseCompetingBuffersBeforeModelLoad()
                 withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { previousRuntime?.close() }
                 newRuntime.load(context, file)
                 session = newRuntime
@@ -637,6 +709,7 @@ private fun ZalmoxisHome(
             status = "Restoring the last local model…"
             var restoringRuntime: OnDeviceInferenceRuntime? = null
             try {
+                releaseCompetingBuffersBeforeModelLoad()
                 val restoredRuntime = LocalInferenceRuntimeFactory.createFor(savedFile)
                 restoringRuntime = restoredRuntime
                 modelSha256 = withContext(Dispatchers.IO) {
@@ -648,7 +721,7 @@ private fun ZalmoxisHome(
                 modelName = savedFile.name
                 context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
                     .edit().putString("last_model_name", savedFile.name).apply()
-                status = "Ready. Inference stays on this device."
+                status = "Ready (${restoredRuntime.backendName}). Inference stays on this device."
             } catch (error: Exception) {
                 withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
                     runCatching { restoringRuntime?.close() }
@@ -656,6 +729,9 @@ private fun ZalmoxisHome(
                 session = null
                 modelName = null
                 modelSha256 = null
+                // Clear saved model pointer if restoration failed so process recreation does not enter an allocation crash loop.
+                context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
+                    .edit().remove("last_model_name").apply()
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 status = error.message ?: "Could not restore the local model."
             } finally {

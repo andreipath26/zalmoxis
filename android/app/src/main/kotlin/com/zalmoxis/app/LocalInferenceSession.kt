@@ -81,16 +81,31 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             "Choose a .litertlm model file."
         }
         closeResources()
+        AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAllBeforeModelLoad()
         val entry = ModelCatalog.entries.firstOrNull { it.fileName == modelFile.name && it.sizeBytes == modelFile.length() }
+        val modelKey = "${modelFile.absolutePath}:${modelFile.length()}"
         val initial = DeviceQualificationInspector.capture(context)
-        val plan = AdaptiveModelLoadPolicy.plan(initial, modelFile.length(), entry?.minimumMemoryGb,
-            LiteRtBackendPolicy.candidateBackendLabels(initial).contains("GPU"))
+        AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.checkAllowed(modelKey, initial, modelFile.length())
+        val plan = AdaptiveModelLoadPolicy.plan(
+            snapshot = initial,
+            modelBytes = modelFile.length(),
+            catalogMinimumGb = entry?.minimumMemoryGb,
+            gpuEligible = LiteRtBackendPolicy.candidateBackendLabels(initial).contains("GPU"),
+            modelFormat = "litertlm",
+            availableProcessors = Runtime.getRuntime().availableProcessors(),
+        )
         val failures = mutableListOf<String>()
         for (label in plan.backends) {
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             val fresh = DeviceQualificationInspector.capture(context)
-            val attempt = AdaptiveModelLoadPolicy.plan(fresh, modelFile.length(), entry?.minimumMemoryGb,
-                LiteRtBackendPolicy.candidateBackendLabels(fresh).contains("GPU"))
+            val attempt = AdaptiveModelLoadPolicy.plan(
+                snapshot = fresh,
+                modelBytes = modelFile.length(),
+                catalogMinimumGb = entry?.minimumMemoryGb,
+                gpuEligible = LiteRtBackendPolicy.candidateBackendLabels(fresh).contains("GPU"),
+                modelFormat = "litertlm",
+                availableProcessors = Runtime.getRuntime().availableProcessors(),
+            )
             if (label !in attempt.backends) continue
             var candidate: Engine? = null
             try {
@@ -106,20 +121,37 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 engine = newEngine
                 conversation = newConversation
                 backendName = label
+                AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordSuccess(modelKey)
                 return@withContext
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 runCatching { candidate?.close() }
                 throw cancelled
             } catch (error: OutOfMemoryError) {
                 runCatching { candidate?.close() }
-                throw IllegalStateException("Local $label initialization ran out of memory. Choose a smaller model.", error)
+                AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAllBeforeModelLoad()
+                AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordFailure(modelKey, fresh.availableRamMb)
+                throw IllegalStateException(
+                    AdaptiveModelLoadPolicy.formatLoadFailureMessage(
+                        "Local $label initialization ran out of memory.",
+                        fresh,
+                        modelFile.length(),
+                    ),
+                    error,
+                )
             } catch (error: Exception) {
                 runCatching { candidate?.close() }
                 failures.add("$label: " + (error.message ?: error.javaClass.simpleName).take(200))
             }
         }
-        throw IllegalStateException("Local model initialization failed. " + failures.joinToString("; ") +
-            " Try a smaller model or retry when memory pressure is lower.")
+        val latest = runCatching { DeviceQualificationInspector.capture(context) }.getOrDefault(initial)
+        AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordFailure(modelKey, latest.availableRamMb)
+        throw IllegalStateException(
+            AdaptiveModelLoadPolicy.formatLoadFailureMessage(
+                "Local model initialization failed (${failures.joinToString("; ")}).",
+                latest,
+                modelFile.length(),
+            )
+        )
     }
 
     override fun stream(prompt: String, imageFile: File?): Flow<String> {
