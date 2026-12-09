@@ -17,8 +17,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zalmoxis.app.StoredConversation
 import com.zalmoxis.app.StoredConversationMessage
 
 internal enum class AssistantActivity(val label: String) {
@@ -322,3 +325,150 @@ internal fun StoredConversationMessage.toChatScreenMessage(): ChatScreenMessage 
         },
         content = content,
     )
+
+
+@Composable
+internal fun ConversationHistoryScreen(
+    conversations: List<StoredConversation>,
+    query: String,
+    includeArchived: Boolean,
+    onQueryChanged: (String) -> Unit,
+    onIncludeArchivedChanged: (Boolean) -> Unit,
+    onSelectConversation: (String) -> Unit,
+    onNewConversation: () -> Unit,
+    onPinConversation: (StoredConversation) -> Unit,
+    onArchiveConversation: (StoredConversation) -> Unit,
+    onRenameConversation: (StoredConversation, String) -> Unit,
+    onDeleteConversation: (StoredConversation) -> Unit,
+    onExportConversation: (StoredConversation) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var renameTarget by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<StoredConversation?>(null) }
+    var renameValue by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var deleteTarget by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<StoredConversation?>(null) }
+
+    Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onBack) { Text("Back to chat") }
+            Text("Conversations", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
+            Button(onClick = onNewConversation) { Text("New") }
+        }
+        OutlinedTextField(
+            value = query,
+            onValueChange = { onQueryChanged(it.take(160)) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Search conversations") },
+            singleLine = true,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.Switch(checked = includeArchived, onCheckedChange = onIncludeArchivedChanged)
+            Text("Show archived")
+        }
+        if (conversations.isEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+                Text(
+                    if (query.isBlank()) "No conversations yet. Start a new conversation to keep it here."
+                    else "No conversations match that search.",
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            androidx.compose.foundation.lazy.LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(conversations, key = { it.id }) { conversation ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onSelectConversation(conversation.id) },
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    conversation.title,
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (conversation.pinned) Text("Pinned", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                if (conversation.archived) Text("Archived", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(
+                                java.text.DateFormat.getDateTimeInstance().format(java.util.Date(conversation.updatedAtMillis)),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                TextButton(onClick = { onPinConversation(conversation) }) { Text(if (conversation.pinned) "Unpin" else "Pin") }
+                                TextButton(onClick = { onArchiveConversation(conversation) }) { Text(if (conversation.archived) "Restore" else "Archive") }
+                                TextButton(onClick = { renameValue = conversation.title; renameTarget = conversation }) { Text("Rename") }
+                                TextButton(onClick = { onExportConversation(conversation) }) { Text("Export") }
+                                TextButton(onClick = { deleteTarget = conversation }) { Text("Delete") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    renameTarget?.let { conversation ->
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            title = { Text("Rename conversation") },
+            text = {
+                OutlinedTextField(
+                    value = renameValue,
+                    onValueChange = { renameValue = it.take(160) },
+                    label = { Text("Title") },
+                    singleLine = true,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRenameConversation(conversation, renameValue)
+                        renameTarget = null
+                    },
+                    enabled = renameValue.isNotBlank(),
+                ) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { renameTarget = null }) { Text("Cancel") } },
+        )
+    }
+
+    deleteTarget?.let { conversation ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Delete conversation?") },
+            text = { Text("“${conversation.title}” and its messages will be permanently removed from this device.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteConversation(conversation)
+                        deleteTarget = null
+                    },
+                ) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Cancel") } },
+        )
+    }
+}
