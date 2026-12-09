@@ -61,20 +61,20 @@ class NativeRuntimeHardeningTest {
             powerSaveMode = false,
             thermalTier = ThermalTier.NOMINAL,
         )
-        val nominalCandidates = LiteRtBackendPolicy.candidateBackends(nominal)
-        assertEquals(listOf("GPU", "CPU"), nominalCandidates.map { it.second })
+        val nominalCandidates = LiteRtBackendPolicy.candidateBackendLabels(nominal)
+        assertEquals(listOf("GPU", "CPU"), nominalCandidates)
 
         val warmThrottled = nominal.copy(thermalTier = ThermalTier.THROTTLED)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackends(warmThrottled).map { it.second })
+        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(warmThrottled))
 
         val lowBattery = nominal.copy(batteryPercent = 18)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackends(lowBattery).map { it.second })
+        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(lowBattery))
 
         val powerSave = nominal.copy(powerSaveMode = true)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackends(powerSave).map { it.second })
+        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(powerSave))
 
         val lowMemory = nominal.copy(lowMemory = true)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackends(lowMemory).map { it.second })
+        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(lowMemory))
     }
 
     @Test

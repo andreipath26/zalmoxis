@@ -46,17 +46,21 @@ object LocalInferenceRuntimeFactory {
 
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
 internal object LiteRtBackendPolicy {
-    fun candidateBackends(snapshot: DeviceSnapshot): List<Pair<Backend, String>> {
+    fun candidateBackendLabels(snapshot: DeviceSnapshot): List<String> {
         val tryGpu = snapshot.thermalTier == ThermalTier.NOMINAL &&
             !snapshot.powerSaveMode &&
             (snapshot.batteryPercent == null || snapshot.batteryPercent >= 25) &&
             !snapshot.lowMemory
-        return if (tryGpu) {
-            listOf(Backend.GPU() to "GPU", Backend.CPU() to "CPU")
-        } else {
-            listOf(Backend.CPU() to "CPU")
-        }
+        return if (tryGpu) listOf("GPU", "CPU") else listOf("CPU")
     }
+
+    fun candidateBackends(snapshot: DeviceSnapshot): List<Pair<Backend, String>> =
+        candidateBackendLabels(snapshot).map { label ->
+            when (label) {
+                "GPU" -> Backend.GPU() to "GPU"
+                else -> Backend.CPU() to "CPU"
+            }
+        }
 }
 
 class LiteRtLmRuntime : OnDeviceInferenceRuntime {
