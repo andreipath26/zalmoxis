@@ -64,12 +64,6 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
         require(modelFile.isFile && modelFile.extension.equals("gguf", true))
         check(NativeGguf.available) { "Native GGUF backend is unavailable on this ABI." }
         check(NativeGguf.probeBackend() != null) { "Native GGUF backend probe failed on this device." }
-        val snapshot = DeviceQualificationInspector.capture(context)
-        val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
-        check(budget.allowHeavyInference) { budget.warningReason ?: "Insufficient device resources." }
-        check(modelFile.length() + 768L * 1024 * 1024 <= snapshot.availableRamMb * 1024 * 1024) {
-            "Insufficient available RAM for this GGUF model."
-        }
         turns.withLock {
             synchronized(nativeLock) {
                 check(!closed)
@@ -78,9 +72,12 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
                     NativeGguf.release(handle)
                 }
                 handle = 0L
-                maxTokens = budget.recommendedMaxTokens.coerceIn(1, 512)
+                val snapshot = DeviceQualificationInspector.capture(context)
+                val plan = AdaptiveModelLoadPolicy.plan(snapshot, modelFile.length(), null, false)
+                val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
+                maxTokens = budget.recommendedMaxTokens.coerceIn(1, if (plan.reducedMemory) 256 else 512)
                 handle = NativeGguf.open(modelFile.absolutePath.toByteArray(Charsets.UTF_8),
-                    Runtime.getRuntime().availableProcessors().coerceIn(1, 4), 2048)
+                    Runtime.getRuntime().availableProcessors().coerceIn(1, if (plan.reducedMemory) 2 else 4), plan.contextTokens)
                 check(handle != 0L)
             }
         }

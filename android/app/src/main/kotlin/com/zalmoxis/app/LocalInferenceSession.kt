@@ -9,6 +9,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -79,42 +80,46 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         require(modelFile.isFile && modelFile.extension.equals("litertlm", ignoreCase = true)) {
             "Choose a .litertlm model file."
         }
-        val snapshot = runCatching { DeviceQualificationInspector.capture(context) }.getOrNull()
-        if (snapshot != null && snapshot.totalRamGb > 0.0) {
-            val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
-            check(budget.allowHeavyInference) {
-                budget.warningReason ?: "Device resource budget paused heavy local model loading."
-            }
-            if (snapshot.availableRamMb > 0L) {
-                check(modelFile.length() + 512L * 1024L * 1024L <= snapshot.availableRamMb * 1024L * 1024L) {
-                    "Insufficient free RAM (${snapshot.availableRamMb} MB available) for this model."
-                }
-            }
-        }
         closeResources()
-        val candidates = snapshot?.let { LiteRtBackendPolicy.candidateBackends(it) } ?: listOf(Backend.CPU() to "CPU")
-        var lastError: Throwable? = null
-        for ((candidateBackend, label) in candidates) {
-            val newEngine = Engine(
-                EngineConfig(
-                    modelPath = modelFile.absolutePath,
-                    backend = candidateBackend,
-                    cacheDir = context.cacheDir.absolutePath,
-                )
-            )
+        val entry = ModelCatalog.entries.firstOrNull { it.fileName == modelFile.name && it.sizeBytes == modelFile.length() }
+        val initial = DeviceQualificationInspector.capture(context)
+        val plan = AdaptiveModelLoadPolicy.plan(initial, modelFile.length(), entry?.minimumMemoryGb,
+            LiteRtBackendPolicy.candidateBackendLabels(initial).contains("GPU"))
+        val failures = mutableListOf<String>()
+        for (label in plan.backends) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val fresh = DeviceQualificationInspector.capture(context)
+            val attempt = AdaptiveModelLoadPolicy.plan(fresh, modelFile.length(), entry?.minimumMemoryGb,
+                LiteRtBackendPolicy.candidateBackendLabels(fresh).contains("GPU"))
+            if (label !in attempt.backends) continue
+            var candidate: Engine? = null
             try {
+                val newEngine = Engine(EngineConfig(
+                    modelPath = modelFile.absolutePath,
+                    backend = if (label == "GPU") Backend.GPU() else Backend.CPU(),
+                    maxNumTokens = minOf(plan.contextTokens, attempt.contextTokens),
+                    cacheDir = context.cacheDir.absolutePath,
+                ))
+                candidate = newEngine
                 newEngine.initialize()
                 val newConversation = createConversation(newEngine)
                 engine = newEngine
                 conversation = newConversation
                 backendName = label
                 return@withContext
-            } catch (error: Throwable) {
-                runCatching { newEngine.close() }
-                lastError = error
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                runCatching { candidate?.close() }
+                throw cancelled
+            } catch (error: OutOfMemoryError) {
+                runCatching { candidate?.close() }
+                throw IllegalStateException("Local $label initialization ran out of memory. Choose a smaller model.", error)
+            } catch (error: Exception) {
+                runCatching { candidate?.close() }
+                failures.add("$label: " + (error.message ?: error.javaClass.simpleName).take(200))
             }
         }
-        throw lastError ?: IllegalStateException("Could not initialize LiteRT-LM on any local backend.")
+        throw IllegalStateException("Local model initialization failed. " + failures.joinToString("; ") +
+            " Try a smaller model or retry when memory pressure is lower.")
     }
 
     override fun stream(prompt: String, imageFile: File?): Flow<String> {
@@ -176,9 +181,10 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         )
 
     private fun closeResources() {
-        conversation?.close()
+        val oldConversation = conversation
+        val oldEngine = engine
         conversation = null
-        engine?.close()
         engine = null
+        try { oldConversation?.close() } finally { oldEngine?.close() }
     }
 }

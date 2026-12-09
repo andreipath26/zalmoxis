@@ -27,6 +27,7 @@ data class DeviceSnapshot(
     val isCharging: Boolean,
     val powerSaveMode: Boolean,
     val thermalTier: ThermalTier,
+    val lowMemoryThresholdMb: Long = 0L,
 )
 
 data class InferenceBudget(
@@ -160,6 +161,7 @@ object DeviceQualificationInspector {
             isCharging = isCharging,
             powerSaveMode = powerSave,
             thermalTier = thermalTier,
+            lowMemoryThresholdMb = memInfo.threshold / (1024L * 1024L),
         )
     }
 }

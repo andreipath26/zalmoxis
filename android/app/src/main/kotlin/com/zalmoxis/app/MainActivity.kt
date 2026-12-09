@@ -578,7 +578,7 @@ private fun ZalmoxisHome(
                 busy = false
                 return@launch
             }
-            status = "Verifying local model digest and loading on CPU…"
+            status = "Verifying model integrity and selecting a memory-aware backend…"
             try {
                 val verifiedSha256 = withContext(Dispatchers.IO) {
                     LocalModelCatalog.verify(context, file)
@@ -603,7 +603,7 @@ private fun ZalmoxisHome(
                 metrics = ""
                 benchmarkSummary = ""
                 latestBenchmarkFile = null
-                status = "Ready. Inference stays on this device."
+                status = "Ready (${newRuntime.backendName}). Inference stays on this device."
             } catch (error: Exception) {
                 if (session === newRuntime) {
                     session = null
@@ -1109,7 +1109,7 @@ private fun ZalmoxisHome(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    "Device Qualification: ${inferenceBudget.ramTier.label} (${"%.1f".format(deviceSnapshot.totalRamGb)} GB total · ${deviceSnapshot.availableRamMb} MB free)",
+                    "Device Qualification: ${inferenceBudget.ramTier.label} (${"%.1f".format(deviceSnapshot.totalRamGb)} GB total · ${deviceSnapshot.availableRamMb} MB available)",
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
