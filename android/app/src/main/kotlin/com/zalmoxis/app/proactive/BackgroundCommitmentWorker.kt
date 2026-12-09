@@ -55,9 +55,9 @@ class BackgroundCommitmentWorker(context: Context, params: WorkerParameters) : C
                 return Result.success()
             manager.createNotificationChannel(NotificationChannel(CHANNEL, "Commitment reminders", NotificationManager.IMPORTANCE_DEFAULT))
             if (manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return Result.success()
-            val intent = PendingIntent.getActivity(ctx, 812, Intent(ctx, MainActivity::class.java),
+            val intent = PendingIntent.getActivity(ctx, 32842, Intent(ctx, MainActivity::class.java),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            manager.notify(812, NotificationCompat.Builder(ctx, CHANNEL)
+            manager.notify(32842, NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle("Zalmoxis Today")
                 .setContentText("You have commitments requiring attention. Open Today to review.")
@@ -85,7 +85,7 @@ class BackgroundCommitmentWorker(context: Context, params: WorkerParameters) : C
             if (enabled) ensureScheduled(context)
             else {
                 WorkManager.getInstance(context).cancelUniqueWork(WORK)
-                context.getSystemService(NotificationManager::class.java).cancel(812)
+                context.getSystemService(NotificationManager::class.java).cancel(32842)
             }
         }
 
