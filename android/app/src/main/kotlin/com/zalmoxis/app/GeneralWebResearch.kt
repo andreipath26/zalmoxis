@@ -158,6 +158,7 @@ internal object GeneralWebResearch {
         results
     }
     suspend fun fetch(url: String, context: android.content.Context? = null): ResearchResult {
+        if (context != null) ReachPolicy.requirePublic(context)
         if (context != null && ReachRemote.videoId(url) != null && ReachRemote.enabled(context)) {
             try { return ReachRemote.subtitle(context,url) } catch (e: CancellationException) { throw e } catch (_: Exception) { /* fall back to ordinary page; never label it transcript */ }
         }
@@ -175,14 +176,15 @@ internal object GeneralWebResearch {
             bytesRead=bytes.size,truncated=bytes.size>=524288 || content.text().length>16000)
     }
     suspend fun brief(query: String, runtime: OnDeviceInferenceRuntime? = null, context: android.content.Context? = null): String = supervisorScope {
-        val hits = if (validUrl(query.trim())) { val item = fetch(query.trim(),context); listOf(ResearchSearchHit(item.title,item.canonicalUrl,item.text.take(500),0,"","direct")) } else if (context != null) ReachPersistence.search(context,query) else search(query)
+        if (context != null) ReachPolicy.requirePublic(context)
+        val hits = if (validUrl(query.trim())) { val item = fetch(query.trim(),context); listOf(ResearchSearchHit(item.title,item.canonicalUrl,item.text.take(500),0,"","direct")) } else if (context != null) ReachPlanner.investigate(context,query,ReachDepth.STANDARD) else search(query)
         val sources = hits.take(4).map { h -> async {
             val excerpt = try { if (h.description.startsWith("[Cached;")) h.description else fetch(h.url,context).text.take(650) } catch (e: CancellationException) { throw e }
             catch (_: Exception) { "[Search snippet only] "+h.description.take(500) }
             h to excerpt
         } }.awaitAll()
         val evidence = sources.mapIndexed { i,(h,t) -> "[%d] %s (source date: %s)\n%s\n%s".format(i+1,h.title,h.updatedAt.ifBlank {"unknown"},h.url,t) }.joinToString("\n\n")
-        val comparison = ReachChannels.evidenceSummary(sources.map { it.first to it.second })+"\n"+ReachEvidence.compare(sources)
+        val comparison = ReachChannels.evidenceSummary(sources.map { it.first to it.second })+"\n"+ReachEvidence.compare(sources)+"\n"+ReachEvidence.claimReport(sources)
         val links = sources.mapIndexed { i,(h,_) -> "[%d] %s: %s".format(i+1,h.title,h.url) }.joinToString("\n")
         if (runtime == null) return@supervisorScope "Public research results (unverified excerpts):\n\n"+evidence+"\n\n"+comparison
         val draft = StringBuilder()

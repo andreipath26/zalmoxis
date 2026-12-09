@@ -48,6 +48,11 @@ internal fun ResearchWorkspace(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var topic by rememberSaveable { mutableStateOf(initialTopic) }
+    var publicResearch by remember { mutableStateOf(ReachPolicy.publicEnabled(context)) }
+    var autoResearch by remember { mutableStateOf(ReachPolicy.automaticEnabled(context)) }
+    var backgroundResearch by remember { mutableStateOf(ReachPolicy.backgroundEnabled(context)) }
+    var multilingualResearch by remember { mutableStateOf(ReachPolicy.multilingualEnabled(context)) }
+    var searchJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var depthName by rememberSaveable { mutableStateOf(ReachDepth.STANDARD.name) }
     var githubOnly by rememberSaveable { mutableStateOf(initialGithubOnly) }
     var url by rememberSaveable { mutableStateOf("") }
@@ -79,6 +84,7 @@ internal fun ResearchWorkspace(
         status = "Fetching public source…"
         val startedMs = System.currentTimeMillis()
         try {
+            ReachPolicy.requirePublic(context)
             current = GeneralWebResearch.fetch(sourceUrl,context)
             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_fetch", System.currentTimeMillis() - startedMs)
             status = "Source retrieved. Review the evidence and choose what to save."
@@ -96,7 +102,7 @@ internal fun ResearchWorkspace(
         }
     }
 
-    suspend fun search(query: String) {
+    suspend fun search(query: String, resume: Boolean = false) {
         loading = true
         current = null
         saved = false
@@ -108,7 +114,8 @@ internal fun ResearchWorkspace(
         status = "Searching public sources for: $query"
         val startedMs = System.currentTimeMillis()
         try {
-            hits = if (githubOnly) NativeResearch.searchRepositories(query) else ReachPlanner.investigate(context,query,ReachDepth.valueOf(depthName)) { done,total -> status = "Research progress: $done / $total queries" }
+            ReachPolicy.requirePublic(context)
+            hits = if (githubOnly) NativeResearch.searchRepositories(query) else ReachPlanner.investigate(context,query,ReachDepth.valueOf(depthName),resume) { done,total -> status = "Research progress: $done / $total queries" }
             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("github_search", System.currentTimeMillis() - startedMs)
             status = if (hits.isEmpty()) "No public sources found for this query."
                      else "${hits.size} public sources found. Open a result to inspect its source."
@@ -180,6 +187,28 @@ internal fun ResearchWorkspace(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
+        Text("Research privacy",style = MaterialTheme.typography.titleMedium)
+        Row { Checkbox(checked = publicResearch, onCheckedChange = {
+            publicResearch = it; ReachPolicy.setPublic(context,it)
+            if (!it) { searchJob?.cancel(); ReachWatch.stop(context); watchTopic = "" }
+        }); Text("Allow public network research") }
+        Row { Checkbox(checked = autoResearch,onCheckedChange = { autoResearch = it; ReachPolicy.setAutomatic(context,it) }); Text("Automatically research current questions") }
+        Row { Checkbox(checked = backgroundResearch,onCheckedChange = {
+            backgroundResearch = it; ReachPolicy.setBackground(context,it)
+            if (!it) { ReachWatch.stop(context); watchTopic = "" }
+        }); Text("Allow scheduled public research") }
+        Row { Checkbox(checked = multilingualResearch,onCheckedChange = { multilingualResearch = it; ReachPolicy.setMultilingual(context,it) }); Text("Expand searches with multilingual terms") }
+        Row {
+            TextButton(enabled = loading,onClick = { searchJob?.cancel() }) { Text("Pause search") }
+            TextButton(enabled = !loading && publicResearch,onClick = {
+                val saved = ReachCheckpoint.load(context)
+                if (saved != null) {
+                    topic = saved.topic; depthName = saved.depth.name; githubOnly = false
+                    searchJob = scope.launch { search(saved.topic,true) }
+                } else status = "No resumable investigation."
+            }) { Text("Resume saved search") }
+            TextButton(enabled = !loading,onClick = { ReachCheckpoint.clear(context); status = "Checkpoint deleted." }) { Text("Discard checkpoint") }
+        }
         Text("Research depth: "+depthName.lowercase())
         Row {
             ReachDepth.entries.forEach { depth ->
@@ -192,11 +221,11 @@ internal fun ResearchWorkspace(
         }
         Button(
             enabled = !loading && !saving && topic.trim().length in 3..160,
-            onClick = { scope.launch { search(topic.trim()) } },
+            onClick = { searchJob = scope.launch { search(topic.trim()) } },
         ) { Text(if (loading) "Researching…" else "Search for sources") }
 
         Row {
-            Button(enabled = !loading && topic.trim().length in 3..160, onClick = {
+            Button(enabled = publicResearch && backgroundResearch && !loading && topic.trim().length in 3..160, onClick = {
                 ReachWatch.schedule(context,topic); watchTopic = ReachWatch.topic(context); watchReport = ReachWatch.report(context)
             }) { Text("Watch topic daily") }
             TextButton(onClick = { ReachWatch.stop(context); watchTopic = ""; watchReport = ReachWatch.report(context) }) { Text("Stop watch") }
@@ -229,6 +258,7 @@ internal fun ResearchWorkspace(
                         status = "Fetching public web article (SSRF-guarded, HTTPS-only)…"
                         val startedMs = System.currentTimeMillis()
                         try {
+                            ReachPolicy.requirePublic(context)
                             current = GeneralWebResearch.fetch(target,context)
                             com.zalmoxis.app.proactive.AgentReachObserver.recordSuccess("public_web_article", System.currentTimeMillis() - startedMs)
                             status = "Article retrieved (tainted untrusted web data). Review before saving."

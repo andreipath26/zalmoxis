@@ -1471,7 +1471,7 @@ private fun ZalmoxisHome(
                                         }
                                         if (submitted.isNotEmpty()) {
                                             val researchRequest = if (selectedImage == null)
-                                                (researchTopicFromChat(submitted) ?: ReachChannels.currentQuestion(submitted)) else null
+                                                ReachPolicy.topic(context,submitted) else null
                                             if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
                                                 if (emergencyStopActive) {
                                                     status = "Emergency stop is active."
@@ -1947,7 +1947,7 @@ private fun ZalmoxisHome(
                                                              ) {
                                                                  val toolOutput = when (proposal.toolName) {
                                                                      "search_web" -> {
-                                                                         val authorized = researchTopicFromChat(submitted) ?: ReachChannels.currentQuestion(submitted)
+                                                                         val authorized = ReachPolicy.topic(context,submitted)
                                                                          if (authorized == null) "Web access requires an explicit research request; ask Search the web for a topic."
                                                                          else GeneralWebResearch.brief(authorized, context = context)
                                                                      }

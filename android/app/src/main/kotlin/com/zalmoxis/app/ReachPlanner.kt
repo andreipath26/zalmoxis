@@ -19,20 +19,58 @@ internal object ReachPlanner {
         return (listOf(q)+subtopics+listOf("$q primary sources","$q limitations evidence","$q independent analysis","$q recent developments","$q alternative explanations"))
             .map { it.take(160) }.distinct().take(depth.queries)
     }
-    suspend fun investigate(context: Context, topic: String, depth: ReachDepth, progress: (Int,Int)->Unit = {_,_->}): List<ResearchSearchHit> {
-        val queries = plan(topic,depth)
-        val hits = mutableListOf<ResearchSearchHit>()
-        withTimeoutOrNull(depth.budgetMs) {
-            for ((i,q) in queries.withIndex()) {
-                progress(i,queries.size)
-                try { hits += ReachPersistence.search(context,q) }
-                catch (e: CancellationException) { throw e }
-                catch (_: Exception) { /* Continue with remaining providers and subqueries. */ }
-                progress(i+1,queries.size)
-            }
+    /** Expands search terms using fixed multilingual research cues, not a cloud translation service. */
+    internal fun languageQueries(topic: String): List<String> =
+        listOf("sources officielles", "fuentes oficiales", "offizielle Quellen").map { (topic+" "+it).take(160) }
+
+    internal fun nextQuery(topic: String, hits: List<ResearchSearchHit>, done: List<String>): String? {
+        val hosts = hits.mapNotNull { runCatching { java.net.URI(it.url).host }.getOrNull() }.toSet()
+        val suffix = when {
+            hosts.size < 3 -> " independent primary sources"
+            hits.count { it.updatedAt.isNotBlank() } < 2 -> " publication date recent evidence"
+            else -> " contradictory evidence limitations"
         }
+        return (topic+suffix).take(160).takeIf { it !in done }
+    }
+    suspend fun investigate(context: Context, topic: String, depth: ReachDepth, resume: Boolean = false, progress: (Int,Int)->Unit = {_,_->}): List<ResearchSearchHit> {
+        ReachPolicy.requirePublic(context)
+        val multilingual = ReachPolicy.multilingualEnabled(context)
+        val initial = plan(topic,depth)
+        val saved = if (resume) ReachCheckpoint.load(context)?.takeIf { it.topic==topic && it.depth==depth && it.multilingual==multilingual } else null
+        val pending = (saved?.pending ?: initial).toMutableList()
+        val done = saved?.done?.toMutableList() ?: mutableListOf()
+        var hits = saved?.hits ?: emptyList()
+        fun checkpoint() = ReachCheckpoint.save(context,ReachCheckpoint.State(topic,depth,pending.toList(),done.toList(),hits,multilingual))
+        checkpoint()
+        var completed = false
+        withTimeoutOrNull(depth.budgetMs) {
+            while (pending.isNotEmpty() && done.size < depth.queries) {
+                ReachPolicy.requirePublic(context)
+                val q = pending.first()
+                progress(done.size,depth.queries)
+                try {
+                    hits = GeneralWebResearch.rank(topic,hits+ReachPersistence.search(context,q))
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { /* bounded fallback */ }
+                pending.removeAt(0)
+                done.add(q)
+                if (done.size == 1 && depth.queries >= 2 && !GeneralWebResearch.validUrl(topic)) {
+                    val follow = nextQuery(topic,hits,done)
+                    if (follow != null && follow !in pending) pending.add(0,follow)
+                    if (multilingual && depth.queries >= 4) {
+                        val lang = languageQueries(topic).firstOrNull { it !in done && it !in pending }
+                        if (lang != null) pending.add(minOf(1,pending.size),lang)
+                    }
+                }
+                while (pending.size > depth.queries-done.size) pending.removeAt(pending.lastIndex)
+                checkpoint()
+                progress(done.size,depth.queries)
+            }
+            completed = true
+        }
+        if (completed) ReachCheckpoint.clear(context)
         check(hits.isNotEmpty()) { "No research sources retrieved within the selected budget." }
-        return GeneralWebResearch.rank(topic,hits)
+        return hits
     }
 }
 

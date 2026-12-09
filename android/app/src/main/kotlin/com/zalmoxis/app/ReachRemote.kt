@@ -14,8 +14,7 @@ internal object ReachRemote {
         val u = URI(origin.trim().trimEnd('/'))
         require(GeneralWebResearch.validUrl(u.toString()) && u.rawPath.orEmpty().isEmpty() && u.rawQuery == null)
         require(token.length in 32..256 && token.all { it.isLetterOrDigit() || it in "-_" })
-        prefs(c).edit().putString(SECRET,AgentBridgeClient.sealResearchToken(token)).apply()
-        prefs(c).edit().putString("origin",u.toString()).apply()
+        prefs(c).edit().putString(SECRET,AgentBridgeClient.sealResearchToken(token)).putString("origin",u.toString()).apply()
     }
     fun clear(c: Context) {
         prefs(c).edit().clear().apply()
@@ -34,6 +33,7 @@ internal object ReachRemote {
         return id?.takeIf { Regex("[A-Za-z0-9_-]{11}").matches(it) }
     }
     private suspend fun call(c: Context, channel: String, action: String, query: String): JSONObject {
+        ReachPolicy.requirePublic(c)
         val origin = origin(c)
         require(origin.isNotBlank()) { "Optional Agent Reach relay is not configured" }
         val token = AgentBridgeClient.unsealResearchToken(requireNotNull(prefs(c).getString(SECRET,null)))

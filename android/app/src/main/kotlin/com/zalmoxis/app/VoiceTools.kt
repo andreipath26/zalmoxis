@@ -16,9 +16,10 @@ internal object VoiceTools {
                 val facts = LocalMemoryCore(context).use { it.listFacts(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT, 10) }
                 if (facts.isEmpty()) "There are no saved facts yet." else facts.joinToString(". ") { it.text }
             } else if (text.startsWith("find github repositories for ", true)) {
+                ReachPolicy.requirePublic(context)
                 val hits = NativeResearch.searchRepositories(text.substringAfter(" for ").trim())
                 if (hits.isEmpty()) "I found no matching repositories." else hits.take(3).joinToString(". ") { it.title + ": " + it.description }
-            } else if ((researchTopicFromChat(text) ?: ReachChannels.currentQuestion(text)) != null) {
+            } else if (ReachPolicy.topic(context,text) != null) {
                 GeneralWebResearch.brief(requireNotNull(researchTopicFromChat(text) ?: ReachChannels.currentQuestion(text)), context = context)
             } else if (text.equals("check my agent bridge",true)) {
                 val connection=AgentBridgeClient.load(context)

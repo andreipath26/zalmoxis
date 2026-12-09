@@ -24,6 +24,23 @@ internal object ReachEvidence {
         }
         return Comparison(repeated,conflict)
     }
+    data class Claim(val statement: String,val sources: List<Int>,val conflicting: List<Int>)
+    internal fun claims(sources: List<Pair<ResearchSearchHit,String>>): List<Claim> {
+        val rows = sources.map { (_,text) -> if (text.startsWith("[")) emptySet() else sentences(text) }
+        return rows.flatten().distinct().take(24).map { statement ->
+            val same = rows.indices.filter { statement in rows[it] }.map { it+1 }
+            val opposite = rows.indices.filter { idx -> rows[idx].any {
+                negative.containsMatchIn(statement)!=negative.containsMatchIn(it) && core(statement)==core(it)
+            } }.map { it+1 }
+            Claim(statement,same,opposite)
+        }
+    }
+    fun claimReport(sources: List<Pair<ResearchSearchHit,String>>): String =
+        claims(sources).take(8).joinToString("\n",prefix="Extracted evidence (not verified facts):\n") { claim ->
+            val refs = claim.sources.joinToString(" ") { "[$it]" }
+            val conflicts = if(claim.conflicting.isEmpty()) "" else " Possible conflict: "+claim.conflicting.joinToString(" ") { "[$it]" }
+            "- "+claim.statement+" "+refs+conflicts
+        }
     fun compare(sources: List<Pair<ResearchSearchHit,String>>): String {
         val c = assess(sources)
         return "Textual evidence check: "+c.repeated+" repeated statements across different hosts; "+c.possibleConflict+

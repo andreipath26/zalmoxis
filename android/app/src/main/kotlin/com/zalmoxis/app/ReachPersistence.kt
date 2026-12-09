@@ -28,6 +28,7 @@ internal object ReachPersistence {
         }
     }
     suspend fun search(c: Context, query: String, freshOnly: Boolean = false): List<ResearchSearchHit> = withContext(Dispatchers.IO) {
+        ReachPolicy.requirePublic(c)
         val key = hash(query.trim())
         val prefs = prefs(c)
         try {
@@ -59,6 +60,8 @@ internal object ReachWatch {
     fun topic(c: Context) = prefs(c).getString("topic","").orEmpty()
     fun report(c: Context) = prefs(c).getString("report","No research run yet.").orEmpty()
     fun schedule(c: Context, q: String) {
+        ReachPolicy.requirePublic(c)
+        check(ReachPolicy.backgroundEnabled(c)) { "Enable scheduled research first." }
         require(q.trim().length in 3..160 && q.none { it.isISOControl() })
         prefs(c).edit().clear().putString("topic",q.trim()).apply()
         val request = PeriodicWorkRequestBuilder<ReachWatchWorker>(24,TimeUnit.HOURS)
@@ -73,7 +76,7 @@ internal object ReachWatch {
     internal fun changes(previous: List<String>, current: List<String>): List<String> = current.distinct().filterNot { it in previous }
     suspend fun run(c: Context) {
         val q = topic(c)
-        if (q.isBlank()) return
+        if (q.isBlank() || !ReachPolicy.publicEnabled(c) || !ReachPolicy.backgroundEnabled(c)) return
         val hits = ReachPersistence.search(c,q,true)
         val fingerprints = hits.map { ReachPersistence.hash(it.url+"\n"+it.title+"\n"+it.description+"\n"+it.updatedAt) }
         val previous = prefs(c).getString("fingerprints","").orEmpty().split(",").filter { it.isNotBlank() }
