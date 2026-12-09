@@ -51,7 +51,7 @@ internal fun ImmersiveVoiceScreen(
     onToggleMute: () -> Unit,
     onInterrupt: () -> Unit,
     onToggleCaptions: () -> Unit,
-    onChooseAudioOutput: () -> Unit,
+    onChooseAudioOutput: (() -> Unit)? = null,
     onReturnToChat: () -> Unit,
     onOpenVoiceSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -172,8 +172,10 @@ internal fun ImmersiveVoiceScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                OutlinedButton(onClick = onChooseAudioOutput, modifier = Modifier.fillMaxWidth()) {
-                    Text("Audio output")
+                onChooseAudioOutput?.let { chooseOutput ->
+                    OutlinedButton(onClick = chooseOutput, modifier = Modifier.fillMaxWidth()) {
+                        Text("Audio output")
+                    }
                 }
             }
         }
