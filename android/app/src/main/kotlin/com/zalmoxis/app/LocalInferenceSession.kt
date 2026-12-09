@@ -9,6 +9,7 @@ import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -36,7 +37,7 @@ interface OnDeviceInferenceRuntime : AutoCloseable {
         prompt: String,
         imageFile: File? = null,
         conversationId: String? = null,
-        initialContext: String? = null,
+        initialHistory: List<StoredConversationMessage> = emptyList(),
     ): Flow<String>
     suspend fun runWarmBenchmark(
         prompt: String,
@@ -63,6 +64,49 @@ internal object LiteRtTaskRecoveryPolicy {
         }
 }
 
+internal object LiteRtContextBudget {
+    private const val MAX_HISTORY_MESSAGES = 16
+
+    // The LiteRT-LM 0.20.1 Android API does not expose its tokenizer. This estimate guides
+    // history pruning; EngineConfig.maxNumTokens remains the native, tokenizer-exact hard limit.
+    fun estimateTokens(text: String): Int {
+        var tokens = 0
+        var asciiRun = 0
+        fun flushAscii() {
+            if (asciiRun > 0) tokens += (asciiRun + 3) / 4
+            asciiRun = 0
+        }
+        var index = 0
+        while (index < text.length) {
+            val codePoint = text.codePointAt(index)
+            index += Character.charCount(codePoint)
+            when {
+                codePoint in 0x30..0x39 || codePoint in 0x41..0x5A || codePoint in 0x61..0x7A -> asciiRun++
+                Character.isWhitespace(codePoint) -> flushAscii()
+                else -> {
+                    flushAscii()
+                    if (!Character.isISOControl(codePoint)) tokens++
+                }
+            }
+        }
+        flushAscii()
+        return tokens
+    }
+
+    fun fitHistory(messages: List<StoredConversationMessage>, availableTokens: Int): List<StoredConversationMessage> {
+        var remaining = availableTokens.coerceAtLeast(0)
+        val selected = ArrayDeque<StoredConversationMessage>()
+        for (message in messages.asReversed().take(MAX_HISTORY_MESSAGES)) {
+            val cost = estimateTokens(message.content) + 4
+            if (cost > remaining) break
+            selected.addFirst(message)
+            remaining -= cost
+        }
+        return selected.toList()
+    }
+}
+
+/** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
 class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"
@@ -70,9 +114,11 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         private set
     override var promptByteBudget: Int = 512
         private set
-    private data class ConversationState(val native: Conversation)
+    private data class ConversationState(val native: Conversation, var estimatedTokens: Int)
     private val conversations = LinkedHashMap<String, ConversationState>()
     private var activeModel: ModelCatalogEntry? = null
+    private var contextTokenLimit = DEFAULT_MAX_TOKENS
+    private var outputTokenLimit = 512
     companion object {
         private const val MAX_ACTIVE_CONVERSATIONS = 2
         private const val DEFAULT_MAX_TOKENS = 1024
@@ -92,6 +138,11 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 it.fileName == modelFile.name && it.sizeBytes == modelFile.length()
             }
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
+            val inferenceBudget = DeviceQualificationPolicy.evaluateBudget(DeviceQualificationInspector.capture(context))
+            contextTokenLimit = maxTokens
+            outputTokenLimit = inferenceBudget.recommendedMaxTokens
+                .coerceIn(1, (maxTokens - 192).coerceAtLeast(1))
+            promptByteBudget = ((contextTokenLimit - outputTokenLimit - 192).coerceAtLeast(1) * 4)
             activeModel = model
 
             // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
@@ -120,7 +171,6 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     candidate.initialize()
                     engine = candidate
                     backendName = label
-                    promptByteBudget = maxTokens
                     return@withContext
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     runCatching { candidate?.close() }
@@ -139,7 +189,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         prompt: String,
         imageFile: File?,
         conversationId: String?,
-        initialContext: String?,
+        initialHistory: List<StoredConversationMessage>,
     ): Flow<String> {
         require(prompt.isNotBlank()) { "Enter a message first." }
         return flow {
@@ -150,11 +200,23 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 var emittedOutput = false
                 while (true) {
                     var state = conversationKey?.let { conversations[it] }
-                    // Gallery submits the user's current turn directly. LiteRT-LM keeps the
-                    // conversation state itself; persisted UI history is not serialized back in.
+                    val promptTokens = LiteRtContextBudget.estimateTokens(prompt)
+                    val visualReserve = if (imageFile == null) 0 else 1024
+                    if (state != null && state.estimatedTokens + promptTokens + outputTokenLimit + 192 + visualReserve > contextTokenLimit) {
+                        removeConversation(requireNotNull(conversationKey))
+                        state = null
+                    }
+                    val availableHistoryTokens = (contextTokenLimit - outputTokenLimit - 192 - promptTokens - visualReserve).coerceAtLeast(0)
                     val isNewConversation = state == null
+                    val selectedHistory = if (isNewConversation && imageFile == null) {
+                        LiteRtContextBudget.fitHistory(initialHistory, availableHistoryTokens)
+                    } else emptyList()
+                    val historyTokens = selectedHistory.sumOf { LiteRtContextBudget.estimateTokens(it.content) + 4 }
+                    check(promptTokens + historyTokens + outputTokenLimit + 192 + visualReserve <= contextTokenLimit) {
+                        "This turn is too long for the selected model context. Shorten it and try again."
+                    }
                     val boundedPrompt = prompt
-                    val turn = state ?: ConversationState(createConversation(activeEngine))
+                    val turn = state ?: ConversationState(createConversation(activeEngine, selectedHistory), historyTokens)
                     if (conversationKey != null && isNewConversation) {
                         conversations[conversationKey] = turn
                         while (conversations.size > MAX_ACTIVE_CONVERSATIONS) {
@@ -168,13 +230,16 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         add(Content.Text(boundedPrompt))
                     }
                     try {
+                        val generated = StringBuilder()
                         turn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
                             val text = message.toString()
                             if (text.isNotEmpty()) {
+                                generated.append(text)
                                 emit(text)
                                 emittedOutput = true
                             }
                         }
+                        turn.estimatedTokens += promptTokens + LiteRtContextBudget.estimateTokens(generated.toString())
                         if (conversationKey == null) {
                             runCatching { turn.native.close() }
                         } else {
@@ -239,14 +304,25 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
 
     override fun close() = closeResources()
 
-    private fun createConversation(activeEngine: Engine): Conversation =
+    private fun createConversation(
+        activeEngine: Engine,
+        initialHistory: List<StoredConversationMessage> = emptyList(),
+    ): Conversation =
         activeEngine.createConversation(
             ConversationConfig(
+                initialMessages = initialHistory.mapNotNull { message ->
+                    when (message.role.lowercase()) {
+                        "user" -> Message.user(message.content)
+                        "assistant" -> Message.model(message.content)
+                        else -> null
+                    }
+                },
                 samplerConfig = SamplerConfig(
                     topK = activeModel?.topK ?: 64,
                     topP = (activeModel?.topP ?: 0.95f).toDouble(),
                     temperature = (activeModel?.temperature ?: 1.0f).toDouble(),
                 ),
+                maxOutputToken = outputTokenLimit,
             )
         )
 
@@ -280,6 +356,8 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         conversations.values.forEach { state -> runCatching { state.native.close() } }
         conversations.clear()
         promptByteBudget = DEFAULT_MAX_TOKENS
+        contextTokenLimit = DEFAULT_MAX_TOKENS
+        outputTokenLimit = 512
         activeModel = null
         oldEngine?.close()
     }
