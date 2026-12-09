@@ -205,3 +205,26 @@ private fun VoiceStateOrb(state: VoiceSessionState) {
         }
     }
 }
+
+
+internal fun voiceSessionStateFromRuntime(
+    active: Boolean,
+    phase: String,
+    muted: Boolean,
+    permissionRequired: Boolean = false,
+    hasError: Boolean = false,
+): VoiceSessionState {
+    if (permissionRequired) return VoiceSessionState.WAITING_FOR_PERMISSION
+    if (hasError) return VoiceSessionState.FAILED
+    if (!active) return VoiceSessionState.IDLE
+    if (muted || phase.equals("Microphone muted", ignoreCase = true)) return VoiceSessionState.MUTED
+    return when {
+        phase.contains("speak", ignoreCase = true) -> VoiceSessionState.SPEAKING
+        phase.contains("think", ignoreCase = true) ||
+            phase.contains("prepar", ignoreCase = true) ||
+            phase.contains("paused", ignoreCase = true) -> VoiceSessionState.THINKING
+        phase.contains("interrupt", ignoreCase = true) -> VoiceSessionState.INTERRUPTED
+        phase.contains("listen", ignoreCase = true) -> VoiceSessionState.LISTENING
+        else -> VoiceSessionState.LISTENING
+    }
+}
