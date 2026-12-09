@@ -32,18 +32,18 @@ internal object SettingsCatalog {
     val categories = listOf(
         SettingsCategory("personalization","Personalization","Choose the active assistant style.",setOf("profile","persona","assistant","style","language","instructions")),
         SettingsCategory("appearance","Appearance & accessibility","Theme and Android accessibility options.",setOf("dark","light","system","contrast","text","motion","talkback","font")),
-        SettingsCategory("ai","AI & intelligence","Choose models and review local-first behavior.",setOf("model","runtime","automatic","local","remote","air","inference")),
+        SettingsCategory("ai","AI & intelligence","Choose models and review local-first behavior.",setOf("model","runtime","automatic","local","remote","air","inference","installed models","license","provenance")),
         SettingsCategory("voice","Voice & conversation","Dictation, speech output, and optional local voices.",setOf("microphone","speech","recognition","synthesis","voice pack","captions","dictation")),
         SettingsCategory("memory","Memory & knowledge","Review and manage information Zalmoxis keeps.",setOf("facts","documents","knowledge","retention","export","embedding")),
-        SettingsCategory("research","Internet & research","Control public research and open the research workspace.",setOf("internet","web","online","sources","multilingual","search")),
+        SettingsCategory("research","Internet & research","Control public research and open the research workspace.",setOf("internet","web","online","sources","multilingual","search","scheduled","background research")),
         SettingsCategory("autonomy","Autonomy & proactive assistance","Review reminders and safety controls.",setOf("assist","act","delegate","approval","emergency stop","reminder","quiet hours")),
         SettingsCategory("connections","Connections & integrations","Manage connected agents and external services.",setOf("provider","agent","mcp","pairing","credential","account","integration")),
-        SettingsCategory("privacy","Privacy & security","Check Android permissions and open system controls.",setOf("permission","microphone","calendar","camera","biometric","security","privacy")),
-        SettingsCategory("storage","Storage, backup & data","Inspect app cache and remove temporary files.",setOf("space","backup","restore","delete","export","cache","models")),
-        SettingsCategory("performance","Performance & battery","Review model resources and downloads.",setOf("memory","ram","thermal","battery","download","performance")),
-        SettingsCategory("notifications","Notifications","Manage notification permission and channels.",setOf("alerts","reminders","quiet hours","channel")),
+        SettingsCategory("privacy","Privacy & security","Check Android permissions and open system controls.",setOf("permission","microphone","calendar","camera","biometric","security","privacy","authorization","scoped grant","revoke")),
+        SettingsCategory("storage","Storage, backup & data","Inspect app cache and remove temporary files.",setOf("space","backup","restore","delete","export","cache","models","storage","temporary files")),
+        SettingsCategory("performance","Performance & battery","Review model resources and downloads.",setOf("memory","ram","thermal","battery","download","performance","power saving")),
+        SettingsCategory("notifications","Notifications","Manage notification permission and channels.",setOf("alerts","reminders","quiet hours","channel","proactive","daily limit")),
         SettingsCategory("advanced","Advanced & diagnostics","Open runtime diagnostics and technical tools.",setOf("benchmark","telemetry","logs","device","offline","audit","developer")),
-        SettingsCategory("about","About Zalmoxis","Version, updates, documentation, and licensing.",setOf("version","update","repository","license","help","terms")),
+        SettingsCategory("about","About Zalmoxis","Version, updates, documentation, and licensing.",setOf("version","update","repository","license","help","terms","threat model","third-party notices")),
     )
     fun search(query:String):List<SettingsCategory> {
         val q=query.trim().lowercase(Locale.ROOT)
