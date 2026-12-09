@@ -60,8 +60,9 @@ class ConversationStoreInstrumentedTest {
         context.deleteDatabase("zalmoxis_conversations.db")
         val store = ConversationStore(context)
         try {
-            val conversation = store.createConversation("Project planning")
-            val first = store.appendMessage(conversation.id, "user", "Plan Project Cobalt")
+            val conversation = store.createConversation()
+            val first = store.appendMessage(conversation.id, "user", "Plan Project Cobalt. Include milestones.")
+            assertEquals("Plan Project Cobalt", store.listConversations().single().title)
             store.appendMessage(conversation.id, "assistant", "I found three useful steps.")
 
             assertEquals(conversation.id, store.searchConversations("cobalt").single().id)
