@@ -129,7 +129,7 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
         prompt: String,
         imageFile: File?,
         conversationId: String?,
-        initialContext: String?,
+        initialHistory: List<StoredConversationMessage>,
     ): Flow<String> = flow {
         require(prompt.isNotBlank())
         require(imageFile == null) { "This GGUF backend supports text only." }
