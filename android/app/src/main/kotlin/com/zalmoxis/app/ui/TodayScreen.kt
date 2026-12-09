@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import android.content.Intent
+import android.net.Uri
+import android.util.Patterns
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +73,40 @@ internal fun TodayScreen(
     var editResponsible by remember { mutableStateOf("") }
     var editRecurrence by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<CommitmentRecord?>(null) }
-    var pendingActionPreview by remember { mutableStateOf<Pair<CommitmentRecord, com.zalmoxis.app.security.ActionPreviewRequest>?>(null) }
+    val approvalInbox = remember(context) { TodayApprovalInbox(context) }
+    var pendingApprovals by remember { mutableStateOf(approvalInbox.listPending()) }
+    var pendingActionPreview by remember { mutableStateOf<TodayPendingApproval?>(null) }
+    var followUpRecipientTarget by remember { mutableStateOf<CommitmentRecord?>(null) }
+    var followUpRecipient by rememberSaveable { mutableStateOf("") }
+
+    fun queueApproval(
+        record: CommitmentRecord,
+        request: com.zalmoxis.app.security.ActionPreviewRequest,
+        triggerAtMillis: Long? = null,
+        recipientEmail: String? = null,
+    ) {
+        runCatching {
+            val item = approvalInbox.enqueue(record.id, request, triggerAtMillis, recipientEmail)
+            pendingApprovals = approvalInbox.listPending()
+            pendingActionPreview = item
+        }.onFailure { onStatus(it.message ?: "Could not save approval request.") }
+    }
+
+    fun requestReminderApproval(record: CommitmentRecord) {
+        val triggerAt = record.dueAtMillis ?: (System.currentTimeMillis() + 3_600_000L)
+        val preview = com.zalmoxis.app.security.ActionPreviewRequest(
+            actionType = com.zalmoxis.app.security.ConsequentialActionType.SET_REMINDER,
+            title = record.title,
+            destination = "Local Zalmoxis Reminder Store",
+            payloadSummary = "Reminder for '${record.title}' at ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(triggerAt))}",
+            scopeDescription = "Local reminder only (no cloud sync or external messages).",
+            expectedEffect = "Schedules a local reminder and audit entry.",
+            undoOrCompensatingAction = "Dismiss or delete the commitment in Today.",
+            sourceRef = record.sourceRef,
+        )
+        queueApproval(record, preview, triggerAt)
+        onStatus("Reminder request saved to Approvals for review.")
+    }
 
     suspend fun refresh() {
         try {
@@ -85,6 +121,7 @@ internal fun TodayScreen(
     }
 
     LaunchedEffect(store, refreshSignal) { refresh() }
+    LaunchedEffect(approvalInbox, refreshSignal) { pendingApprovals = approvalInbox.listPending() }
 
     val now = System.currentTimeMillis()
     val rankedToday = remember(allCommitments, now) {
