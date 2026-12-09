@@ -27,7 +27,9 @@ data class ProviderEndpoint(
 data class RouteResolution(
     val selectedEndpoint: ProviderEndpoint,
     val fallbackReason: String? = null,
-)
+) {
+    val canExecute: Boolean get() = selectedEndpoint.isAvailable
+}
 
 object ProviderRouter {
 
@@ -38,13 +40,15 @@ object ProviderRouter {
         isSensitiveMemoryQuery: Boolean,
         configuredEndpoints: List<ProviderEndpoint>,
     ): RouteResolution {
-        val defaultLocal = configuredEndpoints.firstOrNull { it.tier == ProviderTier.ON_DEVICE }
+        val defaultLocal = configuredEndpoints.firstOrNull {
+            it.tier == ProviderTier.ON_DEVICE && it.isAvailable && (!requiresImage || it.supportsImages)
+        }
             ?: ProviderEndpoint(
                 id = "litert-local",
-                displayName = "LiteRT On-Device",
+                displayName = "No compatible on-device model available",
                 tier = ProviderTier.ON_DEVICE,
-                isAvailable = true,
-                supportsImages = true,
+                isAvailable = false,
+                supportsImages = false,
                 privacyLevel = "AIR_GAPPED"
             )
 
@@ -84,6 +88,7 @@ object ProviderRouter {
             return RouteResolution(selectedEndpoint = kiln)
         }
 
-        return RouteResolution(selectedEndpoint = defaultLocal)
+        return RouteResolution(selectedEndpoint = defaultLocal,
+            fallbackReason = if (!defaultLocal.isAvailable) "No compatible local provider available; configure or download a model." else null)
     }
 }
