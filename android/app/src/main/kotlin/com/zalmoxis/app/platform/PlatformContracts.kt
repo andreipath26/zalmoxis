@@ -29,12 +29,13 @@ object HardwareBackendSelector {
         thermalTier: ThermalTier,
         kilnNativeAvailable: Boolean,
         networkAvailable: Boolean,
+        remoteInferenceAuthorized: Boolean = false,
     ): InferenceBackend {
         if (thermalTier == ThermalTier.CRITICAL) return InferenceBackend.INSTANT_SKILLS_ONLY
         return when (platform) {
             TargetPlatform.ANDROID -> when {
                 ramGb >= 5.5 -> InferenceBackend.LITERT_LM_CPU
-                networkAvailable -> InferenceBackend.MCP_BRIDGE_RELAY
+                networkAvailable && remoteInferenceAuthorized -> InferenceBackend.MCP_BRIDGE_RELAY
                 else -> InferenceBackend.INSTANT_SKILLS_ONLY
             }
             TargetPlatform.DESKTOP_JVM, TargetPlatform.LINUX_SERVER -> when {
@@ -42,7 +43,7 @@ object HardwareBackendSelector {
                 ramGb >= 6.0 -> InferenceBackend.LITERT_LM_CPU
                 else -> InferenceBackend.INSTANT_SKILLS_ONLY
             }
-            TargetPlatform.WEB_PWA -> if (networkAvailable) InferenceBackend.MCP_BRIDGE_RELAY else InferenceBackend.INSTANT_SKILLS_ONLY
+            TargetPlatform.WEB_PWA -> if (networkAvailable && remoteInferenceAuthorized) InferenceBackend.MCP_BRIDGE_RELAY else InferenceBackend.INSTANT_SKILLS_ONLY
         }
     }
 }

@@ -50,6 +50,14 @@ class ProactiveEnginePhase3Test {
     )
 
     @Test
+    fun `sentinel dates honor calendar boundaries and leap years`() {
+        val sentinel = com.zalmoxis.app.proactive.SentinelWatchWorker
+        assertEquals(AlertPriority.CRITICAL, sentinel.filterRelevantObligations(listOf("due" to "2027-01-01"), "2026-12-31").single().priority)
+        assertEquals(AlertPriority.CRITICAL, sentinel.filterRelevantObligations(listOf("due" to "2028-03-01"), "2028-02-29").single().priority)
+        assertTrue(sentinel.filterRelevantObligations(listOf("invalid" to "2026-02-30"), "2026-02-28").isEmpty())
+    }
+
+    @Test
     fun `background reminders exclude unconfirmed snoozed conflicted closed and distant records`() {
         val now = 1_700_000_000_000L
         val due = sampleCommitment(id = "due", dueAtMillis = now + 60_000)

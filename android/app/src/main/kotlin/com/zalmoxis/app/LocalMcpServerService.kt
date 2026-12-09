@@ -80,8 +80,15 @@ internal object LocalMcpState {
         return true
     }
     @Synchronized fun read(id: String): Task? = tasks[id]
+    @Synchronized fun clearAnswered(): Int {
+        val before = tasks.size
+        tasks.entries.removeAll { it.value.reply != null }
+        val removed = before - tasks.size
+        if (removed > 0) revision++
+        return removed
+    }
 
-    fun credential(context: Context): String {
+    @Synchronized fun credential(context: Context): String {
         val prefs = context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
         val existing = prefs.getString("bearer", null)
         if (existing != null && Regex("[a-f0-9]{64}").matches(existing)) return existing
@@ -91,7 +98,8 @@ internal object LocalMcpState {
         return secret
     }
     internal fun allowed(presented: String?, credential: String): Boolean {
-        if (presented == null || !presented.startsWith("Bearer ")) return false
+        if (presented == null || !presented.matches(Regex("Bearer [a-f0-9]{64}"))) return false
+        if (!credential.matches(Regex("[a-f0-9]{64}"))) return false
         return MessageDigest.isEqual(
             presented.removePrefix("Bearer ").toByteArray(Charsets.US_ASCII),
             credential.toByteArray(Charsets.US_ASCII),
@@ -265,11 +273,9 @@ class LocalMcpServerService : Service() {
         const val ACTION_STOP = "com.zalmoxis.app.LOCAL_MCP_STOP"
         private const val CHANNEL = "zalmoxis_local_mcp"
         fun start(context: Context) {
-            runCatching {
-                androidx.core.content.ContextCompat.startForegroundService(
-                    context, Intent(context, LocalMcpServerService::class.java)
-                )
-            }
+            androidx.core.content.ContextCompat.startForegroundService(
+                context, Intent(context, LocalMcpServerService::class.java)
+            )
         }
         fun stop(context: Context) {
             context.startService(Intent(context, LocalMcpServerService::class.java).setAction(ACTION_STOP))

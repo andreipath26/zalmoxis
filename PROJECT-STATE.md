@@ -4,6 +4,16 @@
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
 **Commit hash at time of this entry:** `feat/multimodal-fusion-and-federated` (based on `89b3610`)
 
+## 2026-12-09 — Batch 3 runtime and acceptance reconciliation
+
+- Merged PRs #38 (evidence references), #39 (provider availability), #40 (opt-in persistent local reminders).
+- PR #41 consolidates voice, native skills, MCP, onboarding, remote inference consent and OTA fixes; Android CI must pass before merge.
+- Audited all 415 baseline rows: 367 of 369 previously verified rows lacked source/test references; two contained descriptions instead of source paths. Reclassified those 369 rows as partial pending feature-specific acceptance. Historical status and percent are retained; 94 is a schema-compatible ceiling, not a measured implementation percentage.
+- Hosted MCP requires an actual configured deployment, OAuth consent, device pairing and provider round-trip evidence. No signed release was listed by the GitHub releases API at inspection. Physical handset and live provider acceptance remain outstanding.
+- Do not infer completion from a successful aggregate build or from class existence.
+
+---
+
 ## 2026-12-08 — Track 1 (Multimodal Sensor Fusion) & Track 2 (Privacy-Preserving Edge Federated Learning)
 
 ### What changed

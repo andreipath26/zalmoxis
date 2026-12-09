@@ -79,8 +79,8 @@ object NativeDeviceSkillsBridge {
         val alarmMatch = Regex("""^set\s+(?:an\s+)?alarm\s+(?:for\s+)?(\d{1,2}):(\d{2})(?:\s+(?:for|about|label)\s+(.+))?$""", RegexOption.IGNORE_CASE)
             .matchEntire(trimmed)
         if (alarmMatch != null) {
-            val hour = alarmMatch.groupValues[1].toIntOrNull()?.coerceIn(0, 23) ?: 8
-            val minute = alarmMatch.groupValues[2].toIntOrNull()?.coerceIn(0, 59) ?: 0
+            val hour = alarmMatch.groupValues[1].toIntOrNull()?.takeIf { it in 0..23 } ?: return null
+            val minute = alarmMatch.groupValues[2].toIntOrNull()?.takeIf { it in 0..59 } ?: return null
             val label = alarmMatch.groupValues[3].trim().ifBlank { "Zalmoxis Alarm" }
             val timeStr = "%02d:%02d".format(Locale.US, hour, minute)
             return SkillActionProposal(
@@ -197,8 +197,10 @@ object NativeDeviceSkillsBridge {
                     putExtra(AlarmClock.EXTRA_SKIP_UI, false)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                runCatching { context.startActivity(intent) }
-                res
+                runCatching { context.startActivity(intent) }.fold(
+                    onSuccess = { res.copy(message = "Opened Android confirmation; completion has not been verified.") },
+                    onFailure = { ActionResult(false, "No available app could open the requested action.", res.auditHash) },
+                )
             }
             NativeSkillRoute.CALENDAR -> {
                 val title = proposal.params["title"].orEmpty()
@@ -211,8 +213,10 @@ object NativeDeviceSkillsBridge {
                     putExtra(CalendarContract.EXTRA_EVENT_END_TIME, now + 7_200_000L)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                runCatching { context.startActivity(intent) }
-                res
+                runCatching { context.startActivity(intent) }.fold(
+                    onSuccess = { res.copy(message = "Opened Android confirmation; completion has not been verified.") },
+                    onFailure = { ActionResult(false, "No available app could open the requested action.", res.auditHash) },
+                )
             }
             NativeSkillRoute.EMAIL_DRAFT -> {
                 val to = proposal.params["to"].orEmpty()
@@ -225,10 +229,10 @@ object NativeDeviceSkillsBridge {
                     putExtra(Intent.EXTRA_TEXT, body)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                runCatching { context.startActivity(intent) }
+                val opened = runCatching { context.startActivity(intent) }
                 ActionResult(
-                    success = true,
-                    message = "Email draft '${draft.id}' created for $to (Subject: $subject). Not auto-sent.",
+                    success = opened.isSuccess,
+                    message = if (opened.isFailure) "Could not open an email client." else "Email draft '${draft.id}' created for $to (Subject: $subject). Not auto-sent.",
                     auditHash = draft.id,
                 )
             }

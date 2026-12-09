@@ -607,6 +607,11 @@ private fun ZalmoxisHome(
         val savedName = context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
             .getString("last_model_name", null)
         val savedFile = savedName?.let { name -> models.firstOrNull { it.name == name }?.file }
+            ?: if (savedName == null && inferenceBudget.allowHeavyInference) {
+                ModelCatalog.entries.filter { DeviceQualificationPolicy.isModelCompatible(it, deviceSnapshot) }
+                    .sortedBy { it.minimumMemoryGb }
+                    .firstNotNullOfOrNull { entry -> models.firstOrNull { ModelProvisioningManager.isVerifiedInstall(entry, it) }?.file }
+            } else null
         if (savedFile != null) {
             busy = true
             status = "Restoring the last local model…"
@@ -621,6 +626,8 @@ private fun ZalmoxisHome(
                 session = restoredRuntime
                 restoringRuntime = null
                 modelName = savedFile.name
+                context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
+                    .edit().putString("last_model_name", savedFile.name).apply()
                 status = "Ready. Inference stays on this device."
             } catch (error: Exception) {
                 withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {

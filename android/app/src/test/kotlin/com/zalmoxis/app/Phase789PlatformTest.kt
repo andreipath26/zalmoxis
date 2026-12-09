@@ -32,8 +32,16 @@ class Phase789PlatformTest {
         )
         assertEquals(
             InferenceBackend.MCP_BRIDGE_RELAY,
-            HardwareBackendSelector.selectBackend(TargetPlatform.WEB_PWA, 4.0, ThermalTier.NOMINAL, false, true),
+            HardwareBackendSelector.selectBackend(TargetPlatform.WEB_PWA, 4.0, ThermalTier.NOMINAL, false, true, remoteInferenceAuthorized = true),
         )
+    }
+
+    @Test
+    fun `network availability is not authorization for remote inference`() {
+        assertEquals(InferenceBackend.INSTANT_SKILLS_ONLY,
+            HardwareBackendSelector.selectBackend(TargetPlatform.WEB_PWA, 4.0, ThermalTier.NOMINAL, false, true))
+        assertEquals(InferenceBackend.INSTANT_SKILLS_ONLY,
+            HardwareBackendSelector.selectBackend(TargetPlatform.ANDROID, 4.0, ThermalTier.NOMINAL, false, true))
     }
 
     @Test

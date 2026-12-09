@@ -47,7 +47,16 @@ class BackgroundCommitmentWorker(context: Context, params: WorkerParameters) : C
                 db.listCommitments(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
             } finally { db.close() }
             val candidates = BackgroundCommitmentPolicy.eligible(records, now, settings.relevanceThreshold)
-            if (candidates.isEmpty()) return Result.success()
+            val alerts = candidates.map {
+                ProactiveAlert(it.id, "Commitment", "", if ((it.dueAtMillis ?: Long.MAX_VALUE) <= now)
+                    AlertPriority.CRITICAL else AlertPriority.HIGH, null, null)
+            }
+            val transition = VeronicaEscalationPolicy.evaluate(
+                runCatching { ProactivePosture.valueOf(settings.lastPosture) }.getOrDefault(ProactivePosture.PASSIVE),
+                alerts, settings, ProactivePolicy.currentHour(now), date, snapshot.batteryPercent,
+                snapshot.isCharging, snapshot.powerSaveMode, snapshot.thermalTier)
+            ProactivePreferences.recordPulseState(ctx, transition.to, transition.decision.name + ": " + transition.reason)
+            if (transition.decision != SuePulseDecision.ACT) return Result.success()
             val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             if (prefs.getString("last_reminder_day", "") == date) return Result.success()
             if (!enabled(ctx) || !ProactivePolicy.shouldDispatchNotification(ProactivePreferences.load(ctx),
@@ -55,9 +64,13 @@ class BackgroundCommitmentWorker(context: Context, params: WorkerParameters) : C
                 return Result.success()
             manager.createNotificationChannel(NotificationChannel(CHANNEL, "Commitment reminders", NotificationManager.IMPORTANCE_DEFAULT))
             if (manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return Result.success()
-            val intent = PendingIntent.getActivity(ctx, 812, Intent(ctx, MainActivity::class.java),
+            val intent = PendingIntent.getActivity(ctx, 32842, Intent(ctx, MainActivity::class.java),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            manager.notify(812, NotificationCompat.Builder(ctx, CHANNEL)
+            val stopCheck = LocalMemoryCore(ctx)
+            try { if (stopCheck.getAutonomySettings().emergencyStopActive) return Result.success() }
+            finally { stopCheck.close() }
+            if (!enabled(ctx)) return Result.success()
+            manager.notify(32842, NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle("Zalmoxis Today")
                 .setContentText("You have commitments requiring attention. Open Today to review.")
@@ -84,8 +97,9 @@ class BackgroundCommitmentWorker(context: Context, params: WorkerParameters) : C
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("enabled", enabled).apply()
             if (enabled) ensureScheduled(context)
             else {
+                SentinelWatchScheduler.cancel(context)
                 WorkManager.getInstance(context).cancelUniqueWork(WORK)
-                context.getSystemService(NotificationManager::class.java).cancel(812)
+                context.getSystemService(NotificationManager::class.java).cancel(32842)
             }
         }
 
