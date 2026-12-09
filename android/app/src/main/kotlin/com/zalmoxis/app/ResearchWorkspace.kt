@@ -57,6 +57,9 @@ internal fun ResearchWorkspace(
     var githubOnly by rememberSaveable { mutableStateOf(initialGithubOnly) }
     var url by rememberSaveable { mutableStateOf("") }
     var hits by remember { mutableStateOf(emptyList<ResearchSearchHit>()) }
+    var browserExcerpt by remember { mutableStateOf("") }
+    var browserTitle by remember { mutableStateOf("") }
+    var browserReview by remember { mutableStateOf(false) }
     var archiveDate by rememberSaveable { mutableStateOf("") }
     var current by remember { mutableStateOf<ResearchResult?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -456,11 +459,11 @@ internal fun ResearchWorkspace(
             enabled = !loading && !saving,
             maxLines = 3,
         )
-        val directHost = runCatching { NativeResearch.hostForConsent(url) }.getOrNull()
+        val directHost = if(GeneralWebResearch.validUrl(url.trim())) java.net.URI(url.trim()).host else null
         Text("Destination: ${directHost ?: "No source selected"}",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall)
-        if (directHost in setOf("github.com", "raw.githubusercontent.com")) {
+        if (directHost != null) {
             Button(
                 enabled = !loading && !saving,
                 onClick = { scope.launch { fetch(url.trim()) } },
@@ -489,6 +492,22 @@ internal fun ResearchWorkspace(
                 finally { loading=false }
             }
         }) { Text("Render downloaded page (isolated)") }
+        Text("Interactive or signed-in websites",style=MaterialTheme.typography.titleMedium)
+        Text("Open the website in your browser. Sign in and navigate yourself. Only text you deliberately paste below enters Zalmoxis; browser sessions are never copied.")
+        Button(enabled=publicResearch && !loading && GeneralWebResearch.validUrl(url.trim()),onClick={
+            try { ReachBrowserHandoff.open(context,url.trim()); browserReview=true }
+            catch(_: Exception) { status="No compatible browser available." }
+        }) { Text("Open in browser") }
+        TextButton(onClick={ browserReview=!browserReview }) { Text("Import reviewed browser excerpt") }
+        if(browserReview) {
+            OutlinedTextField(value=browserTitle,onValueChange={ browserTitle=it.take(140) },label={ Text("Source title") })
+            OutlinedTextField(value=browserExcerpt,onValueChange={ browserExcerpt=it.take(16000) },label={ Text("Paste selected text locally") })
+            Button(enabled=GeneralWebResearch.validUrl(url.trim()) && browserExcerpt.isNotBlank(),onClick={
+                current=ReachBrowserHandoff.reviewedText(url.trim(),browserTitle,browserExcerpt)
+                saved=false; browserExcerpt=""; browserTitle=""; browserReview=false
+                status="User-provided excerpt staged locally. Review provenance before saving."
+            }) { Text("Stage excerpt for review") }
+        }
         current?.let { source ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),

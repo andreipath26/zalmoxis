@@ -8,7 +8,16 @@ import org.json.JSONObject
 internal object ReachValidity {
     data class Revision(val from: Long?,val until: Long?,val note: String,val recorded: Long)
     private fun prefs(c: Context)=c.getSharedPreferences("reach_validity_v1",Context.MODE_PRIVATE)
-    private fun key(sourceId: String,statement: String)=ReachPersistence.hash(sourceId+"\n"+statement)
+    private fun key(sourceId: String,statement: String)="revision_"+sourceId+"_"+ReachPersistence.hash(statement)
+    fun removeSource(c: Context,sourceId: String) {
+        val p=prefs(c); val edit=p.edit()
+        p.all.keys.filter { it.startsWith("revision_"+sourceId+"_") }.forEach { edit.remove(it) }
+        edit.apply()
+    }
+    internal fun parseDate(text: String): Long? {
+        if(text.isBlank()) return null
+        return java.time.LocalDate.parse(text.trim()).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+    }
     fun history(c: Context,sourceId: String,statement: String): List<Revision> = runCatching {
         val a=JSONArray(prefs(c).getString(key(sourceId,statement),"[]"))
         (0 until minOf(a.length(),32)).map { i ->
@@ -19,6 +28,7 @@ internal object ReachValidity {
     @Synchronized fun append(c: Context,sourceId: String,statement: String,from: Long?,until: Long?,note: String) {
         require(note.isNotBlank() && note.length<=500)
         require(from==null || until==null || from<=until)
+        require(statement.length in 1..300)
         require(LocalKnowledgeVault.list(c).any { it.id==sourceId })
         val rows=history(c,sourceId,statement)
         require(rows.size<32)

@@ -344,6 +344,7 @@ internal object LocalKnowledgeVault {
         File(sources(context),source.id+".ocr.txt").delete()
         val receiptRemoved = !receiptFile.exists() || receiptFile.delete()
         ReachKnowledgeHistory.invalidate(context)
+        ReachValidity.removeSource(context,source.id)
         sourceRemoved && receiptRemoved && !original.exists() && !receiptFile.exists()
     }
 
@@ -396,6 +397,12 @@ internal fun KnowledgeWorkspace(
     var query by rememberSaveable { mutableStateOf("") }
     var selectedFilter by rememberSaveable { mutableStateOf("All") }
     var matches by remember { mutableStateOf(emptyList<KnowledgeMatch>()) }
+    var correctionTarget by remember { mutableStateOf<ReachClaimIndex.Observation?>(null) }
+    var correctionFrom by remember { mutableStateOf("") }
+    var correctionUntil by remember { mutableStateOf("") }
+    var correctionNote by remember { mutableStateOf("") }
+    var correctionError by remember { mutableStateOf("") }
+    var correctionRevision by remember { mutableStateOf(0) }
     var claimGroups by remember { mutableStateOf(emptyList<ReachClaimIndex.Group>()) }
     var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
     var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
@@ -705,11 +712,44 @@ internal fun KnowledgeWorkspace(
         Text("Research records remain unverified; older source versions are retained.")
         if (claimGroups.isNotEmpty()) {
             Text("Consolidated observed statements (unverified): "+claimGroups.size)
-            claimGroups.filter { it.observations.size>1 || it.possibleConflicts.isNotEmpty() }.take(5).forEach { group ->
+            claimGroups.sortedByDescending { it.observations.size+it.possibleConflicts.size }.take(12).forEach { group ->
                 Text(group.statement+" · "+group.observations.size+" source records")
                 group.possibleConflicts.take(2).forEach { Text("Possible conflict: "+it) }
                 Text("Observed "+java.util.Date(group.observations.first().observed)+"; observation time is not fact validity.")
+                group.observations.take(3).forEach { obs ->
+                    val history=remember(obs,correctionRevision) { ReachValidity.history(context,obs.sourceId,obs.statement) }
+                    Text("Source: "+(items.firstOrNull { it.id==obs.sourceId }?.name ?: obs.sourceId))
+                    history.forEach { rev ->
+                        Text("Review: "+rev.note+" · "+(rev.from?.let { java.util.Date(it).toString() } ?: "unspecified")+" to "+(rev.until?.let { java.util.Date(it).toString() } ?: "unspecified"),style=MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick={ correctionTarget=obs; correctionFrom=""; correctionUntil=""; correctionNote=""; correctionError="" }) { Text("Annotate or correct") }
+                }
             }
+        }
+        correctionTarget?.let { target ->
+            AlertDialog(onDismissRequest={ correctionTarget=null },
+                title={ Text("Review observed statement") },
+                text={
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text(target.statement)
+                        Text("Dates and notes are user annotations, not automatically verified facts.")
+                        OutlinedTextField(value=correctionFrom,onValueChange={ correctionFrom=it.take(10) },label={ Text("Valid from YYYY-MM-DD (optional)") })
+                        OutlinedTextField(value=correctionUntil,onValueChange={ correctionUntil=it.take(10) },label={ Text("Valid through YYYY-MM-DD (optional)") })
+                        OutlinedTextField(value=correctionNote,onValueChange={ correctionNote=it.take(500) },label={ Text("Correction or review note") })
+                        if(correctionError.isNotBlank()) Text(correctionError,color=MaterialTheme.colorScheme.error)
+                    }
+                },
+                confirmButton={
+                    TextButton(onClick={
+                        try {
+                            val from=ReachValidity.parseDate(correctionFrom)
+                            val until=ReachValidity.parseDate(correctionUntil)?.plus(86399999L)
+                            ReachValidity.append(context,target.sourceId,target.statement,from,until,correctionNote.trim())
+                            correctionRevision++; correctionTarget=null
+                        } catch(_: Exception) { correctionError="Check dates, note and source availability." }
+                    }) { Text("Save revision") }
+                },
+                dismissButton={ TextButton(onClick={ correctionTarget=null }) { Text("Cancel") } })
         }
         if (mentions.isNotEmpty()) {
             Text("Entity mentions (unverified): "+mentions.map { it.label }.distinct().size)
