@@ -3290,20 +3290,24 @@
       "requirement": "Allow users to start a task by typing, speaking, or sharing text/files into Zamolxis, then continue it in another supported input mode without losing context or provenance.",
       "status": "partial",
       "evidence": [
-        "Verified against source & test suite digest 2bddda075792 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt).",
-        "Prior evidence retained; referenced files changed. Revalidation required."
+        "Bounded, escaped conversation history now reaches the local model prompt from encrypted ConversationStore; the current request continues through the existing sanitizer. Policy tests cover ordering, current-turn exclusion, message/character budgets, empty history, and untrusted boundaries (digest ff6ba042ba24).",
+        "Android CI validation and physical-device restart flow remain pending."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/Commitments.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/LocalMemoryCore.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ConversationStore.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ConversationContextProjection.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ConversationContextProjectionTest.kt",
+        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ConversationStoreInstrumentedTest.kt"
       ],
-      "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
+      "evidenceDigest": "ff6ba042ba24e71a4af8db84d80b7891dc76cc5dcd91266158473ea100a2e02c",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
