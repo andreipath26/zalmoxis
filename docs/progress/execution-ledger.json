@@ -15493,17 +15493,22 @@
         "android/app/src/main/kotlin/com/zalmoxis/app/execution/DeterministicWorkflows.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/expansion/SecurityUxReleaseExpansion.kt",
         "android/app/src/main/kotlin/com/zalmoxis/app/security/ActionApproval.kt",
-        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt"
+        "android/app/src/main/kotlin/com/zalmoxis/app/security/SecurityHardeningEngine.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ConversationHistoryBackup.kt",
+        "android/app/src/main/kotlin/com/zalmoxis/app/ConversationStore.kt"
       ],
       "requiredTests": [
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SettingsBackupCodecTest.kt",
-        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
+        "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
+        "android/app/src/test/kotlin/com/zalmoxis/app/ConversationHistoryBackupCodecTest.kt",
+        "android/app/src/androidTest/kotlin/com/zalmoxis/app/ConversationStoreInstrumentedTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d327363430cf across 8 source files and 4 test suites).",
-        "PR #68 adds an encrypted, schema-validated settings-only file-picker export/restore for allowlisted app preferences. Restore previews and confirms replacement, preserving unrelated app data and excluding Knowledge/memory facts, conversations, models, provider credentials, permissions, and scoped grants. Codec tests cover authenticated round-trip, tamper/wrong passphrase, schema/version rejection, inconsistent research policy, and bounded input; Android assemble/unit/instrumentation CI passed in run 48391137073."
+        "Source-bound software & automated test verification passed (digest 98891b88e38b across 10 source files and 6 test suites).",
+        "PR #68 adds an encrypted, schema-validated settings-only file-picker export/restore for allowlisted app preferences. Restore previews and confirms replacement, preserving unrelated app data and excluding Knowledge/memory facts, conversations, models, provider credentials, permissions, and scoped grants. Codec tests cover authenticated round-trip, tamper/wrong passphrase, schema/version rejection, inconsistent research policy, and bounded input; Android assemble/unit/instrumentation CI passed in run 48391137073.",
+        "PR #73 adds a passphrase-encrypted file-picker export containing local conversation history only, atomic deletion of local conversations/messages, and an Android-mediated app-data reset with explicit local/server/external-data scope. Memory facts remain in Knowledge export; settings remain in the encrypted settings-only .zset bundle. Codec and instrumented store tests cover confidentiality, archive validation, bounds, snapshots, cascading deletion, and reset scope."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15511,7 +15516,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d327363430cf9ac370caa421a6c4b1aca78ddc4a53caa86cb582aed0ea43e200"
+      "evidenceDigest": "98891b88e38bb1736665ca662704ca0f5c3c056b9bacd79f00eea4518dc4b931"
     },
     {
       "id": "requirements.034",

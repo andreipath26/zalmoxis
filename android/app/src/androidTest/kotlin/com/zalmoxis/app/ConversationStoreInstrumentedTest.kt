@@ -55,6 +55,30 @@ class ConversationStoreInstrumentedTest {
     }
 
     @Test
+    fun deleteAllConversationsRemovesActiveArchivedRowsAndCascadesMessages() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.deleteDatabase("zalmoxis_conversations.db")
+        val store = ConversationStore(context)
+        try {
+            val active = store.createConversation("Active")
+            store.appendMessage(active.id, "user", "Active private text")
+            val archived = store.createConversation("Archived")
+            store.appendMessage(archived.id, "assistant", "Archived private text")
+            store.setArchived(archived.id, true)
+
+            assertEquals(2, store.listConversations(includeArchived = true).size)
+            assertEquals(2, store.deleteAllConversations())
+            assertTrue(store.listConversations(includeArchived = true).isEmpty())
+            assertTrue(store.getMessages(active.id).isEmpty())
+            assertTrue(store.getMessages(archived.id).isEmpty())
+            assertEquals(0, store.deleteAllConversations())
+        } finally {
+            store.close()
+            context.deleteDatabase("zalmoxis_conversations.db")
+        }
+    }
+
+    @Test
     fun archivePinSearchEditAndExportAreDurableStoreOperations() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         context.deleteDatabase("zalmoxis_conversations.db")
@@ -82,6 +106,9 @@ class ConversationStoreInstrumentedTest {
             val archived = store.listConversations(includeArchived = true).single()
             assertTrue(archived.archived)
             assertTrue(archived.pinned)
+            val snapshot = store.exportAllConversations()
+            assertEquals(1, snapshot.size)
+            assertEquals(2, snapshot.single().messages.size)
             assertTrue(store.deleteConversation(conversation.id))
             assertTrue(store.listConversations(includeArchived = true).isEmpty())
         } finally {
