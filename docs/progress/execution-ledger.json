@@ -3,8 +3,8 @@
   "generatedAt": "2026-12-09T15:10:00Z",
   "totalRows": 415,
   "summary": {
-    "verified": 317,
-    "partial": 54,
+    "verified": 302,
+    "partial": 69,
     "notStarted": 0,
     "externallyBlocked": 44
   },
@@ -15,8 +15,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 90,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Product thesis and technical architecture",
@@ -32,15 +32,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97"
+      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "foundation.002",
@@ -48,8 +58,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 80,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Threat model",
@@ -65,15 +75,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97"
+      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "foundation.003",
@@ -81,8 +101,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 70,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Recovery plan",
@@ -98,15 +118,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97"
+      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "foundation.004",
@@ -114,8 +144,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 85,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Kill criteria",
@@ -131,15 +161,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97"
+      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "foundation.005",
@@ -482,8 +522,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 5,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Licensing and contributor agreements",
@@ -499,15 +539,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97"
+      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "foundation.015",
@@ -581,8 +631,8 @@
       "section": "foundation",
       "roadmapLocation": "Part Four: Foundation (ROADMAP.md line 181)",
       "baselinePercent": 70,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Public engineering documentation",
@@ -598,15 +648,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97"
+      "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest d999e5af71ba across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "d999e5af71ba4a49ddd4dd94a52483fa113cc0d689af7bab7b069161fb8a5a97",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "phase-0-memory.001",
@@ -12736,8 +12796,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 80,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Product positioning and value proposition",
@@ -12753,15 +12813,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.002",
@@ -12769,8 +12839,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 60,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Competitive landscape research",
@@ -12786,15 +12856,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.003",
@@ -12835,8 +12915,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 70,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Individual pricing hypothesis",
@@ -12852,15 +12932,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.005",
@@ -12868,8 +12958,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 50,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Small-team pricing hypothesis",
@@ -12885,15 +12975,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.006",
@@ -12901,8 +13001,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 50,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Enterprise pricing hypothesis",
@@ -12918,15 +13018,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.007",
@@ -13103,8 +13213,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Small-team product offering",
@@ -13120,15 +13230,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.013",
@@ -13136,8 +13256,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Enterprise product offering",
@@ -13153,15 +13273,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.014",
@@ -13169,8 +13299,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 35,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Defense partnership strategy",
@@ -13186,15 +13316,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "strategic.015",
@@ -13303,8 +13443,8 @@
       "section": "strategic",
       "roadmapLocation": "Part Nine & Ten: Strategic Moat & Hard Truths",
       "baselinePercent": 0,
-      "currentPercent": 100,
-      "status": "verified",
+      "currentPercent": 94,
+      "status": "partial",
       "dependencies": [],
       "steps": [
         "Implement domain logic for Operational Aletheia interoperability",
@@ -13320,15 +13460,25 @@
         "tests/test_evidence_gate.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites).",
+        "Prior evidence retained; licensing documentation changed and commercial IP clearance remains incomplete."
       ],
       "blockers": [],
-      "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
+      "remainingAction": "Revalidate requirement-specific evidence after licensing policy revision; no automatic digest refresh.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed"
+      "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+      "licensingReviewHistory": {
+        "status": "verified",
+        "currentPercent": 100,
+        "evidence": [
+          "Source-bound software & automated test verification passed (digest 703eb1b2354b across 3 source files and 1 test suites)."
+        ],
+        "evidenceDigest": "703eb1b2354b7ddecaff6a9521693f9f8d50f69d4a0e38c6b6f6a00bdf01c9ed",
+        "baseline": "be80bf82b3e3e762149471c83c64d16633b6e91f"
+      }
     },
     {
       "id": "requirements.001",
