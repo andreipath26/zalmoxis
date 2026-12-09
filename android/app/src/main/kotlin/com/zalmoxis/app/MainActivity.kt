@@ -207,6 +207,7 @@ private fun ZalmoxisHome(
     var liveBargeInput by remember { mutableStateOf<OnDeviceSpeechInput?>(null) }
     var liveBargeEnabled by rememberSaveable { mutableStateOf(true) }
     var liveBackgroundEnabled by rememberSaveable { mutableStateOf(false) }
+    val voiceController = remember { com.zalmoxis.app.voice.VoiceSessionLifecycleController() }
     val speechPreferences = remember(context) {
         context.getSharedPreferences("zalmoxis_speech", Context.MODE_PRIVATE)
     }
@@ -354,12 +355,17 @@ private fun ZalmoxisHome(
     }
 
     fun stopLiveVoice() {
-        if (!liveVoice) return
+        val wasRunning = liveVoice || liveJob != null || liveTurnJob != null || LiveVoiceService.running.value
         liveEpoch++
         liveVoice = false
+        voiceController.stopAll()
+        liveTurnJob?.cancel()
+        liveTurnJob = null
         liveJob?.cancel()
+        liveJob = null
         LiveVoiceService.stop(context)
         liveListenResult?.cancel()
+        liveListenResult = null
         liveAudioRoute?.close()
         liveAudioRoute = null
         liveBargeInput?.close()
@@ -370,6 +376,7 @@ private fun ZalmoxisHome(
         speechOutput?.close()
         speechOutput = null
         speechOutputReady = false
+        if (wasRunning) busy = false
         livePhase = "Idle"
     }
 
@@ -402,6 +409,23 @@ private fun ZalmoxisHome(
         liveMetrics = ""
         liveVoice = true
         val epoch = ++liveEpoch
+        voiceController.beginSession(
+            onCancelCapture = {
+                speechInput?.cancel()
+                liveBargeInput?.cancel()
+                liveListenResult?.cancel()
+            },
+            onStopPlayback = { speechOutput?.stop() },
+            onCancelInference = {
+                liveTurnJob?.cancel()
+                liveJob?.cancel()
+            },
+            onCloseAudioRoute = {
+                liveAudioRoute?.close()
+                liveAudioRoute = null
+            },
+            onStopForegroundService = { LiveVoiceService.stop(context) },
+        )
         liveJob = scope.launch {
             try {
                 livePhase = "Preparing voice"
@@ -1957,62 +1981,34 @@ private fun ZalmoxisHome(
                                                      busy = true
                                                      scope.launch {
                                                          try {
-                                                             if (selectedImage == null) {
-                                                                 val confirmedFacts = withContext(Dispatchers.IO) {
+                                                             val confirmedFacts = if (selectedImage == null) {
+                                                                 withContext(Dispatchers.IO) {
                                                                      memoryCore.listFacts(
                                                                          MemoryScopePolicy.PERSONAL_USER,
                                                                          MemoryScopePolicy.PERSONAL_CLIENT,
                                                                      )
                                                                  }
-                                                                 when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
-                                                                     query = submitted,
-                                                                     facts = confirmedFacts,
-                                                                 )) {
-                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
-                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
-                                                                             airOutcome.solverTier,
-                                                                             airOutcome.latencyMs,
-                                                                         )
-                                                                         if (activePrompt.isNotBlank()) {
-                                                                             priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                                         }
-                                                                         activePrompt = submitted
-                                                                         prompt = ""
-                                                                         imageFile = null
-                                                                         response = airOutcome.answerText
-                                                                         metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
-                                                                         status = "Solved locally via AIR reasoning."
-                                                                         return@launch
-                                                                     }
-                                                                     is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
-                                                                         com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
-                                                                             airOutcome.reason,
-                                                                             airOutcome.latencyMs,
-                                                                         )
-                                                                     }
+                                                             } else emptyList()
+                                                             val preModel = com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator.tryResolveBeforeModel(
+                                                                 query = submitted,
+                                                                 confirmedFacts = confirmedFacts,
+                                                                 memoryCore = memoryCore,
+                                                                 hasImage = selectedImage != null,
+                                                             )
+                                                             if (preModel != null) {
+                                                                 if (activePrompt.isNotBlank()) {
+                                                                     priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                                                                  }
+                                                                 activePrompt = submitted
+                                                                 prompt = ""
+                                                                 imageFile = null
+                                                                 response = preModel.responseText
+                                                                 metrics = preModel.metricsLabel
+                                                                 status = preModel.statusLabel
+                                                                 return@launch
                                                              }
                                                              if (!cloudSettings.enabled) {
-                                                                 status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"run daily brief\", or \"Remind me to…\" here."
-                                                                 return@launch
-                                                             }
-                                                             val privacyTags = buildSet {
-                                                                 if (submitted.contains("Confidential", ignoreCase = true) ||
-                                                                     submitted.contains("Private", ignoreCase = true) ||
-                                                                     submitted.contains("Secret", ignoreCase = true)
-                                                                 ) {
-                                                                     add("Confidential")
-                                                                 }
-                                                             }
-                                                             if (!com.zalmoxis.app.expansion.ConfidentialContactGuard().allowCloudRouting(privacyTags, contactIdentifier = null)) {
-                                                                 status = "Blocked by ConfidentialContactGuard: prompts marked Confidential stay local-only."
-                                                                 return@launch
-                                                             }
-                                                             val (egressOk, egressReason) = com.zalmoxis.app.security.EgressGuardPolicy.validateOutboundUrl(
-                                                                 cloudSettings.resolvedEndpointUrl()
-                                                             )
-                                                             if (!egressOk) {
-                                                                 status = "Blocked by EgressGuardPolicy: $egressReason"
+                                                                 status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Dashboard). Try a calculation, conversion, date question, \"search knowledge: …\", \"run daily brief\", or \"Remind me to…\" here."
                                                                  return@launch
                                                              }
                                                              if (activePrompt.isNotBlank()) {
@@ -2023,23 +2019,17 @@ private fun ZalmoxisHome(
                                                              imageFile = null
                                                              response = ""
                                                              metrics = ""
-                                                             val cloudStartNs = System.nanoTime()
-                                                             val result = com.zalmoxis.app.cloud.CloudLlmProviderClient.complete(
+                                                             val result = com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator.executeCloudViaRouter(
                                                                  context = context,
                                                                  settings = cloudSettings,
                                                                  systemPrompt = "You are Zalmoxis, a concise private assistant.",
                                                                  userPrompt = submitted,
                                                              )
-                                                             val cloudElapsedMs = ((System.nanoTime() - cloudStartNs) / 1_000_000L).coerceAtLeast(0L)
-                                                             com.zalmoxis.app.air.AirTelemetryStore.recordRemoteCall(
-                                                                 result.provider.displayName,
-                                                                 cloudElapsedMs,
-                                                             )
-                                                             response = result.text
-                                                             metrics = "Cloud: ${result.provider.displayName} (${result.modelName}) · ${cloudElapsedMs} ms"
-                                                             status = "Answered via ${result.provider.displayName}."
+                                                             response = result.responseText
+                                                             metrics = result.metricsLabel
+                                                             status = result.statusLabel
                                                          } catch (err: Exception) {
-                                                             status = err.message ?: "Cloud provider request failed."
+                                                             status = err.message ?: "Provider request blocked or failed."
                                                          } finally {
                                                              busy = false
                                                          }
@@ -2048,46 +2038,37 @@ private fun ZalmoxisHome(
                                                  }
 
                                                  val cloudSettingsUnusedCheck = inferenceBudget
-                                                 // 4. Tier 2 AIR pre-SLM check + Prompt Injection Scanning (Pipelock) + Local SLM
+                                                 // 4. Unified Tiers 1–3 pre-SLM check + Prompt Injection Scanning (Pipelock) + Tier 4 Local SLM
                                                  val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
                                                  busy = true
                                                  activeInferenceJob = scope.launch {
                                                      var startedInference = false
                                                      try {
-                                                         if (selectedImage == null) {
-                                                             val confirmedFacts = withContext(Dispatchers.IO) {
+                                                         val confirmedFacts = if (selectedImage == null) {
+                                                             withContext(Dispatchers.IO) {
                                                                  memoryCore.listFacts(
                                                                      MemoryScopePolicy.PERSONAL_USER,
                                                                      MemoryScopePolicy.PERSONAL_CLIENT,
                                                                  )
                                                              }
-                                                             when (val airOutcome = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(
-                                                                 query = submitted,
-                                                                 facts = confirmedFacts,
-                                                             )) {
-                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Solved -> {
-                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAirHit(
-                                                                         airOutcome.solverTier,
-                                                                         airOutcome.latencyMs,
-                                                                     )
-                                                                     if (activePrompt.isNotBlank()) {
-                                                                         priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
-                                                                     }
-                                                                     activePrompt = submitted
-                                                                     prompt = ""
-                                                                     imageFile = null
-                                                                     response = airOutcome.answerText
-                                                                     metrics = "Tier 2 AIR (${airOutcome.solverTier.name}) · 0 LLM tokens · ${airOutcome.latencyMs} ms"
-                                                                     status = "Solved locally via AIR reasoning."
-                                                                     return@launch
-                                                                 }
-                                                                 is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
-                                                                     com.zalmoxis.app.air.AirTelemetryStore.recordAbstention(
-                                                                         airOutcome.reason,
-                                                                         airOutcome.latencyMs,
-                                                                     )
-                                                                 }
+                                                         } else emptyList()
+                                                         val preModel = com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator.tryResolveBeforeModel(
+                                                             query = submitted,
+                                                             confirmedFacts = confirmedFacts,
+                                                             memoryCore = memoryCore,
+                                                             hasImage = selectedImage != null,
+                                                         )
+                                                         if (preModel != null) {
+                                                             if (activePrompt.isNotBlank()) {
+                                                                 priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                                                              }
+                                                             activePrompt = submitted
+                                                             prompt = ""
+                                                             imageFile = null
+                                                             response = preModel.responseText
+                                                             metrics = preModel.metricsLabel
+                                                             status = preModel.statusLabel
+                                                             return@launch
                                                          }
 
                                                          if (!cloudSettingsUnusedCheck.allowHeavyInference) {
@@ -2119,9 +2100,8 @@ private fun ZalmoxisHome(
                                                              scan.sanitizedText
                                                          }
                                                          val activeSession = checkNotNull(session) { "Load a local model first." }
-                                                         activeSession
-                                                             .stream(contextualPrompt, selectedImage)
-                                                             .flowOn(Dispatchers.Default)
+                                                         com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator
+                                                             .streamLocalModel(activeSession, contextualPrompt, selectedImage)
                                                              .collect { piece ->
                                                                  if (firstOutputMs == null) {
                                                                      firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L

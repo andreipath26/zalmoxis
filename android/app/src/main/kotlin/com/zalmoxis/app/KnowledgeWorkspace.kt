@@ -164,14 +164,21 @@ internal object LocalKnowledgeVault {
             receiptTemp.writeText(receipt.toString())
             check(receiptTemp.renameTo(receiptFile)) { "Could not save the source receipt." }
             runCatching {
+                val structured = if (destination.length() <= MAX_INDEX_BYTES) {
+                    com.zalmoxis.app.knowledge.StructuredKnowledgeIngestionCoordinator.ingestBytesIntoMemory(
+                        context = context,
+                        filename = name,
+                        bytes = destination.readBytes(),
+                    )
+                } else null
                 LocalMemoryCore(context).use { core ->
                     core.saveNode(
                         layer = MemoryLayer.EPISODIC_EVENT,
                         userId = MemoryScopePolicy.PERSONAL_USER,
                         clientId = MemoryScopePolicy.PERSONAL_CLIENT,
-                        content = "Imported Knowledge source: $name (sha256=${sha.take(16)}, ${destination.length()} bytes)",
+                        content = "Imported Knowledge source: $name (sha256=${sha.take(16)}, ${destination.length()} bytes, dedup=${structured?.deduplicated ?: false})",
                         sourceType = "knowledge_import",
-                        sourceUri = "knowledge://$id",
+                        sourceUri = structured?.citationRef ?: "knowledge://$id",
                         provenanceSha256 = sha,
                     )
                 }

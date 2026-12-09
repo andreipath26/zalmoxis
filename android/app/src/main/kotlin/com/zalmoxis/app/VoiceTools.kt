@@ -65,6 +65,24 @@ internal object VoiceTools {
                         "${item.record.title}$due"
                     }
                 }
+            } else if (
+                text.startsWith("search knowledge for ", true) ||
+                text.startsWith("search my knowledge ", true) ||
+                text.startsWith("what is my ", true) ||
+                text.startsWith("recall ", true)
+            ) {
+                val facts = LocalMemoryCore(context).use {
+                    it.listFacts(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT, 100)
+                }
+                when (val air = com.zalmoxis.app.air.AirRuntimeOrchestrator.trySolveFromConfirmedMemory(text, facts)) {
+                    is com.zalmoxis.app.air.AirSolveOutcome.Solved -> air.answerText
+                    is com.zalmoxis.app.air.AirSolveOutcome.Abstained -> {
+                        val query = text.substringAfter(" for ", "").ifBlank { text.substringAfter("knowledge ", "").ifBlank { text } }
+                        val matches = LocalKnowledgeVault.search(context, query).take(2)
+                        if (matches.isEmpty()) null
+                        else matches.joinToString(". ") { "${it.source.name}: ${it.excerpt.take(180)}" }
+                    }
+                }
             } else {
                 val instant = com.zalmoxis.app.execution.InstantSkills.tryExecute(text)
                 if (instant != null) {

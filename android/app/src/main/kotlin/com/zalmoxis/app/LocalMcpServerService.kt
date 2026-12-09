@@ -59,7 +59,13 @@ internal object LocalMcpState {
     var emergencyStopActive by mutableStateOf(false)
         private set
 
-    internal data class Task(val id: String, val message: String, val createdAt: Long, val reply: String? = null)
+    internal data class Task(
+        val id: String,
+        val message: String,
+        val createdAt: Long,
+        val reply: String? = null,
+        val correlationId: String = UUID.randomUUID().toString().take(12),
+    )
     private val tasks = LinkedHashMap<String, Task>()
     private val requestTimestampsMs = ArrayDeque<Long>()
     var revision by mutableStateOf(0)
@@ -87,12 +93,13 @@ internal object LocalMcpState {
 
     @Synchronized fun inbox(): List<Task> = tasks.values.filter { it.reply == null }.toList()
     @Synchronized fun all(): List<Task> = tasks.values.toList()
-    @Synchronized fun submit(message: String): String {
+    @Synchronized fun submit(message: String, correlationId: String? = null): String {
         check(!emergencyStopActive) { "Emergency Stop is active. Local MCP task submission is blocked." }
         require(message.isNotBlank() && message.length <= 6000) { "Message must be 1–6000 characters." }
         require(tasks.size < 50) { "The local approval inbox is full." }
         val id = UUID.randomUUID().toString()
-        tasks[id] = Task(id, message, System.currentTimeMillis())
+        val corr = correlationId?.take(32)?.ifBlank { null } ?: UUID.randomUUID().toString().take(12)
+        tasks[id] = Task(id, message, System.currentTimeMillis(), correlationId = corr)
         revision++
         return id
     }
@@ -114,14 +121,56 @@ internal object LocalMcpState {
         return removed
     }
 
+    @Synchronized fun rotateCredential(context: Context): String {
+        val prefs = context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        val bytes = ByteArray(32).also(random::nextBytes)
+        val secret = bytes.joinToString("") { "%02x".format(it) }
+        check(prefs.edit().putString("bearer", secret).commit()) { "Local MCP credential rotation failed." }
+        return secret
+    }
+
+    @Synchronized fun persistPendingTasks(context: Context) {
+        val arr = org.json.JSONArray()
+        tasks.values.forEach { t ->
+            arr.put(org.json.JSONObject()
+                .put("id", t.id)
+                .put("message", t.message)
+                .put("created_at", t.createdAt)
+                .put("correlation_id", t.correlationId)
+                .apply { if (t.reply != null) put("reply", t.reply) })
+        }
+        context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+            .edit().putString("persisted_tasks_json", arr.toString()).apply()
+    }
+
+    @Synchronized fun restorePendingTasks(context: Context): Int {
+        val raw = context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+            .getString("persisted_tasks_json", null) ?: return 0
+        val arr = runCatching { org.json.JSONArray(raw) }.getOrNull() ?: return 0
+        var restored = 0
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val id = obj.optString("id").takeIf { it.isNotBlank() } ?: continue
+            if (!tasks.containsKey(id) && tasks.size < 50) {
+                tasks[id] = Task(
+                    id = id,
+                    message = obj.optString("message"),
+                    createdAt = obj.optLong("created_at", System.currentTimeMillis()),
+                    reply = if (obj.has("reply") && !obj.isNull("reply")) obj.optString("reply") else null,
+                    correlationId = obj.optString("correlation_id", id.take(8)),
+                )
+                restored++
+            }
+        }
+        if (restored > 0) revision++
+        return restored
+    }
+
     @Synchronized fun credential(context: Context): String {
         val prefs = context.applicationContext.getSharedPreferences(STORE, Context.MODE_PRIVATE)
         val existing = prefs.getString("bearer", null)
         if (existing != null && Regex("[a-f0-9]{64}").matches(existing)) return existing
-        val bytes = ByteArray(32).also(random::nextBytes)
-        val secret = bytes.joinToString("") { "%02x".format(it) }
-        check(prefs.edit().putString("bearer", secret).commit()) { "Local MCP authentication setup failed." }
-        return secret
+        return rotateCredential(context)
     }
     internal fun allowed(presented: String?, credential: String): Boolean {
         if (presented == null || !presented.matches(Regex("Bearer [a-f0-9]{64}"))) return false

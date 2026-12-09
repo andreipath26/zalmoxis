@@ -770,6 +770,8 @@ def main():
     # Reconcile all 126 addendum rows
     for row in add_data["rows"]:
         aid = row["id"]
+        if int(aid.split("-")[1]) >= 127 and row.get("status") == "unverified":
+            continue  # commercialization rows are never auto-verified
         srcs, tests = pick_evidence_for_addendum(aid, row["requirement"])
         srcs = list(dict.fromkeys(srcs))
         tests = list(dict.fromkeys(tests))
