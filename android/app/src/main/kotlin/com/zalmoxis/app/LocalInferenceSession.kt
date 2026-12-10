@@ -144,6 +144,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 "Choose a .litertlm model file."
             }
             closeResources()
+            AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAllBeforeModelLoad()
 
             val verifiedDigest = LocalModelCatalog.verify(context, modelFile)
             val model = ModelCatalog.entries.firstOrNull {
@@ -205,6 +206,13 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     runCatching { candidate?.close() }
                     throw cancelled
+                } catch (error: OutOfMemoryError) {
+                    runCatching { candidate?.close() }
+                    AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAllBeforeModelLoad()
+                    throw IllegalStateException(
+                        "Local $label initialization ran out of memory. Close other apps and retry.",
+                        error,
+                    )
                 } catch (error: Exception) {
                     runCatching { candidate?.close() }
                     failures += "$label: ${error.message ?: error.javaClass.simpleName}"
