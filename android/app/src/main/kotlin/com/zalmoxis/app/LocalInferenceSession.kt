@@ -19,6 +19,34 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
+
+// Adapted verbatim from Google AI Edge Gallery Utils.kt at f897c22.
+private val pixelExperienceFeatures = listOf(
+    "com.google.android.feature.PIXEL_EXPERIENCE",
+    "com.google.android.feature.PIXEL_2024_EXPERIENCE",
+    "com.google.android.feature.PIXEL_2025_MIDYEAR_EXPERIENCE",
+    "com.google.android.feature.PIXEL_2025_EXPERIENCE",
+    "com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE",
+    "com.google.android.feature.PIXEL_2026_EXPERIENCE",
+    "com.google.android.feature.PIXEL_2027_MIDYEAR_EXPERIENCE",
+    "com.google.android.feature.PIXEL_2027_EXPERIENCE",
+)
+
+private fun matchesPixelGeneration(
+    context: Context?,
+    requiredFeature: String,
+    excludedFeatures: List<String>,
+    modelPredicate: (String) -> Boolean,
+): Boolean {
+    if (context != null && pixelExperienceFeatures.any(context.packageManager::hasSystemFeature)) {
+        val packageManager = context.packageManager
+        return packageManager.hasSystemFeature(requiredFeature) &&
+            excludedFeatures.none(packageManager::hasSystemFeature)
+    }
+    val model = Build.MODEL?.lowercase(Locale.ROOT) ?: return false
+    return modelPredicate(model)
+}
 
 data class InferenceSample(
     val run: Int,
@@ -386,24 +414,16 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         )
 
 
-    private fun isPixel10Flagship(context: Context): Boolean {
-        val packageManager = context.packageManager
-        val hasPixelExperienceFlags = listOf(
-            "com.google.android.feature.PIXEL_EXPERIENCE",
-            "com.google.android.feature.PIXEL_2024_EXPERIENCE",
-            "com.google.android.feature.PIXEL_2025_MIDYEAR_EXPERIENCE",
-            "com.google.android.feature.PIXEL_2025_EXPERIENCE",
-            "com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE",
-            "com.google.android.feature.PIXEL_2026_EXPERIENCE",
-        ).any(packageManager::hasSystemFeature)
-        if (hasPixelExperienceFlags) {
-            return packageManager.hasSystemFeature("com.google.android.feature.PIXEL_2025_EXPERIENCE") &&
-                !packageManager.hasSystemFeature("com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE") &&
-                !packageManager.hasSystemFeature("com.google.android.feature.PIXEL_2026_EXPERIENCE")
-        }
-        val model = Build.MODEL.orEmpty().lowercase()
-        return "pixel 10" in model && "pixel 10a" !in model
-    }
+    private fun isPixel10Flagship(context: Context): Boolean =
+        matchesPixelGeneration(
+            context = context,
+            requiredFeature = "com.google.android.feature.PIXEL_2025_EXPERIENCE",
+            excludedFeatures = listOf(
+                "com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE",
+                "com.google.android.feature.PIXEL_2026_EXPERIENCE",
+            ),
+            modelPredicate = { model -> "pixel 10" in model && "pixel 10a" !in model },
+        )
 
     private fun removeConversation(key: String) {
         conversations.remove(key)?.let { state -> runCatching { state.native.close() } }
