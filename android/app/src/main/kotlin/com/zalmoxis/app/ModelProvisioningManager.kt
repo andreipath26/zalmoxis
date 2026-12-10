@@ -98,6 +98,6 @@ object ModelProvisioningManager {
         budget.recommendedCatalogEntryId?.let { recId ->
             compatible.firstOrNull { it.id == recId }?.let { return it }
         }
-        return compatible.maxByOrNull { it.minimumMemoryGb }
+        return compatible.firstOrNull()
     }
 }
