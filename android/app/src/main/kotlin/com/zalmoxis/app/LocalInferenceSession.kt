@@ -337,11 +337,9 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         add(Content.Text(prompt))
                     }
                     try {
-                        val generated = StringBuilder()
                         activeTurn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
                             val text = message.toString()
                             if (text.isNotEmpty()) {
-                                generated.append(text)
                                 // Mark before emit: a downstream collector can throw from emit itself. Such errors
                                 // must propagate to the UI and must never trigger a second inference.
                                 emittedOutput = true
@@ -349,10 +347,10 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                             }
                         }
                         if (conversationKey == null) {
-                            runCatching { turn.native.close() }
+                            runCatching { activeTurn.native.close() }
                         } else {
                             conversations.remove(conversationKey)
-                            conversations[conversationKey] = turn
+                            conversations[conversationKey] = activeTurn
                         }
                         break
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
