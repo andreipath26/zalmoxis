@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
-// Adapted verbatim from Google AI Edge Gallery Utils.kt at f897c22.
+// Adapted from Google AI Edge Gallery Utils.kt at f897c22 (Apache-2.0).
 private val pixelExperienceFeatures = listOf(
     "com.google.android.feature.PIXEL_EXPERIENCE",
     "com.google.android.feature.PIXEL_2024_EXPERIENCE",
