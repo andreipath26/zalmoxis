@@ -256,8 +256,10 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                             val text = message.toString()
                             if (text.isNotEmpty()) {
                                 generated.append(text)
-                                emit(text)
+                                // Mark before emit: a downstream collector can throw from emit itself. Such errors
+                                // must propagate to the UI and must never trigger a second inference.
                                 emittedOutput = true
+                                emit(text)
                             }
                         }
                         turn.estimatedTokens += promptTokens + LiteRtContextBudget.estimateTokens(generated.toString())
