@@ -57,11 +57,10 @@ object LocalInferenceRuntimeFactory {
 }
 
 internal object LiteRtTaskRecoveryPolicy {
+    // A native conversation is discarded after every failed turn. Retry once on a clean
+    // conversation only when no text escaped to the UI, so callers never see duplicate output.
     fun shouldRetryWithFreshConversation(error: Throwable, attempt: Long): Boolean =
-        attempt == 0L && generateSequence(error) { it.cause }.any { cause ->
-            cause.message.orEmpty().contains("Status Code: 13") &&
-                cause.message.orEmpty().contains("Task failed with state: 7")
-        }
+        attempt == 0L && error !is kotlinx.coroutines.CancellationException
 }
 
 internal object LiteRtContextBudget {
