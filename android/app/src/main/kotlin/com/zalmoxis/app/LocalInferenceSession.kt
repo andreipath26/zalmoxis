@@ -98,8 +98,11 @@ internal object LiteRtBackendPolicy {
     ): List<String> {
         val configured = configuredAccelerators.map { it.trim().uppercase(Locale.ROOT) }
             .filter { it == "GPU" || it == "CPU" }
-        // Gallery removes GPU from Pixel 10 LLM model accelerator metadata.
-        return if (isPixel10Flagship) configured.filterNot { it == "GPU" } else configured
+        // Gallery removes GPU from Pixel 10 LLM model accelerator metadata, then uses
+        // the first configured accelerator. If the list becomes empty, Gallery keeps its
+        // default accelerator (GPU).
+        val compatible = if (isPixel10Flagship) configured.filterNot { it == "GPU" } else configured
+        return (compatible.ifEmpty { listOf("GPU") }).take(1)
     }
 
     fun candidateBackends(
