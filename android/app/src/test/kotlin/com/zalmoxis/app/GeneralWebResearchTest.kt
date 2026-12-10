@@ -3,6 +3,21 @@ import org.junit.Test
 import org.junit.Assert.*
 import java.net.InetAddress
 class GeneralWebResearchTest {
+    @Test fun explicitChatLinksRouteToLiveResearch() {
+        assertEquals(
+            "https://github.com/google-ai-edge/gallery",
+            researchTopicFromChat("Look at this repo: https://github.com/google-ai-edge/gallery"),
+        )
+        assertEquals(
+            "https://example.org/article",
+            researchTopicFromChat("Can you summarize this page? https://example.org/article#section."),
+        )
+        assertEquals(
+            "https://example.org/article",
+            researchTopicFromChat("https://example.org/article"),
+        )
+        assertNull(researchTopicFromChat("This error output mentioned https://example.org/article"))
+    }
     @Test fun rejectsUnsafeDestinations() {
         for (u in listOf("http://example.org","https://127.0.0.1","https://user@example.org","https://example.org:8080","https://host.local","https://[::1]")) assertFalse(u,GeneralWebResearch.validUrl(u))
         assertTrue(GeneralWebResearch.validUrl("https://example.org/article"))
