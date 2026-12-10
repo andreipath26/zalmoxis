@@ -27,7 +27,7 @@ data class ProvisioningLaunchResult(
 object ModelProvisioningManager {
 
     private val capabilityModelMap: Map<ModelCapability, String> = mapOf(
-        ModelCapability.TEXT_AND_COMMITMENTS to "qwen2.5-1.5b-instruct",
+        ModelCapability.TEXT_AND_COMMITMENTS to "gemma-4-e2b-it",
         ModelCapability.MULTIMODAL_AUDIO_VISION to "gemma-4-e2b-it",
     )
 
@@ -44,10 +44,10 @@ object ModelProvisioningManager {
         model.provenanceValid &&
             model.name == entry.fileName &&
             model.sizeBytes == entry.sizeBytes &&
-            model.sha256.equals(entry.sha256, ignoreCase = true)
+            (entry.sha256.isBlank() || model.sha256.equals(entry.sha256, ignoreCase = true))
 
     fun inspectStatus(installedModels: List<LocalModel>): ProvisioningStatus {
-        val required = ModelCatalog.entries
+        val required = capabilityModelMap.values.distinct().mapNotNull(ModelCatalog::find)
         val installedIds = required.filter { entry ->
             installedModels.any { isVerifiedInstall(entry, it) }
         }.map { it.id }.toSet()
