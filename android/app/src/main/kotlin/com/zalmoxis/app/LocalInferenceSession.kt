@@ -27,7 +27,7 @@ data class InferenceSample(
     val streamEvents: Int,
 )
 
-interface OnDeviceInferenceRuntime : AutoCloseable {
+internal interface OnDeviceInferenceRuntime : AutoCloseable {
     val runtimeName: String
     val backendName: String
     val promptByteBudget: Int get() = 512
@@ -45,7 +45,7 @@ interface OnDeviceInferenceRuntime : AutoCloseable {
     ): List<InferenceSample>
 }
 
-object LocalInferenceRuntimeFactory {
+internal object LocalInferenceRuntimeFactory {
     fun createFor(modelFile: File): OnDeviceInferenceRuntime {
         val ext = modelFile.extension.lowercase()
         return when (ext) {
@@ -120,7 +120,7 @@ internal object LiteRtContextBudget {
 }
 
 /** LiteRT-LM adapter; model output cannot directly execute tools or change permissions. */
-class LiteRtLmRuntime : OnDeviceInferenceRuntime {
+internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"
     override var backendName: String = "CPU"
         private set
