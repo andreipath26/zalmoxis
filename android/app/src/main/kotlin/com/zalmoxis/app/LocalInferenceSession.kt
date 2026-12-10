@@ -63,6 +63,16 @@ internal object LiteRtTaskRecoveryPolicy {
         attempt == 0L && error !is kotlinx.coroutines.CancellationException
 }
 
+internal object LiteRtBackendPolicy {
+    fun candidateBackendLabels(isPixel10Flagship: Boolean): List<String> =
+        if (isPixel10Flagship) listOf("CPU") else listOf("GPU", "CPU")
+
+    fun candidateBackends(isPixel10Flagship: Boolean): List<Pair<Backend, String>> =
+        candidateBackendLabels(isPixel10Flagship).map { label ->
+            (if (label == "GPU") Backend.GPU() else Backend.CPU()) to label
+        }
+}
+
 internal object LiteRtContextBudget {
     private const val MAX_HISTORY_MESSAGES = 16
 
@@ -181,11 +191,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             // compatible accelerator set on Pixel 10 flagship devices. Other devices follow the
             // model's normal GPU-first order, with CPU retained as a fallback.
             val isPixel10Flagship = isPixel10Flagship(context)
-            val backends = if (isPixel10Flagship) {
-                listOf(Backend.CPU() to "CPU")
-            } else {
-                listOf(Backend.GPU() to "GPU", Backend.CPU() to "CPU")
-            }
+            val backends = LiteRtBackendPolicy.candidateBackends(isPixel10Flagship)
             val failures = mutableListOf<String>()
             for ((backend, label) in backends) {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
