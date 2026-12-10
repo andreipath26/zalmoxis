@@ -187,8 +187,9 @@ object LocalModelCatalog {
 
 
     /**
-     * Installs an allowlisted catalog download only after rechecking its pinned size and digest.
-     * The partial file is created under filesDir, so the final rename stays on one filesystem.
+     * Installs an allowlisted download after rechecking its pinned size and any published digest.
+     * If Gallery supplies no digest, records a local SHA-256 receipt after the size check. The
+     * partial file is created under filesDir, so the final rename stays on one filesystem.
      */
     fun installDownloaded(context: Context, entry: ModelCatalogEntry, partial: File): File =
         synchronized(this) {
