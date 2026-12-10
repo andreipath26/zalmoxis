@@ -488,7 +488,7 @@ object UnifiedInferenceOrchestrator {
     /**
      * Streams local model output while tracking telemetry and digesting context bounds consistently.
      */
-    fun streamLocalModel(
+    internal fun streamLocalModel(
         runtime: OnDeviceInferenceRuntime,
         prompt: String,
         imageFile: File? = null,
