@@ -142,7 +142,6 @@ internal class OfflineSpeechOutput(
     }
 
     private suspend fun prepareKokoro(): Boolean {
-        if (VoiceDevicePolicy.lowMemory(context)) return false
         val extra = ExtraVoicePacks.ordered(mode,preferredPack,ExtraVoicePacks.available(locale).filter { ExtraVoicePacks.installed(context,it) })
         val candidates = mutableListOf<VoicePack?>()
         val hasKokoro = KokoroPack.installed(context) && KokoroVoices.forLocale(locale).isNotEmpty()
