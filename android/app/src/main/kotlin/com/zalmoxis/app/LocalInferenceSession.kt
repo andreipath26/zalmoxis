@@ -497,17 +497,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         )
 
 
-    private fun isPixel10Flagship(context: Context): Boolean =
-        matchesPixelGeneration(
-            context = context,
-            requiredFeature = "com.google.android.feature.PIXEL_2025_EXPERIENCE",
-            excludedFeatures = listOf(
-                "com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE",
-                "com.google.android.feature.PIXEL_2026_EXPERIENCE",
-            ),
-            modelPredicate = { model -> "pixel 10" in model && "pixel 10a" !in model },
-        )
-
     private fun removeConversation(key: String) {
         conversations.remove(key)?.let { state -> runCatching { state.native.close() } }
     }
