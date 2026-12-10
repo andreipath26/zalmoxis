@@ -65,7 +65,7 @@ internal object LiteRtTaskRecoveryPolicy {
 
 internal object LiteRtBackendPolicy {
     fun candidateBackendLabels(isPixel10Flagship: Boolean): List<String> =
-        if (isPixel10Flagship) listOf("CPU") else listOf("GPU", "CPU")
+        if (isPixel10Flagship) listOf("CPU") else listOf("GPU")
 
     fun candidateBackends(isPixel10Flagship: Boolean): List<Pair<Backend, String>> =
         candidateBackendLabels(isPixel10Flagship).map { label ->
@@ -140,10 +140,10 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     private val conversations = LinkedHashMap<String, ConversationState>()
     private var activeModel: ModelCatalogEntry? = null
     private var contextTokenLimit = DEFAULT_MAX_TOKENS
-    private var outputTokenLimit = 512
     companion object {
         private const val MAX_ACTIVE_CONVERSATIONS = 2
         private const val DEFAULT_MAX_TOKENS = 1024
+        private const val CONTEXT_GENERATION_RESERVE = 192
 
     }
     private var engine: Engine? = null
@@ -155,35 +155,23 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 "Choose a .litertlm model file."
             }
             closeResources()
-            AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAllBeforeModelLoad()
-
             val verifiedDigest = LocalModelCatalog.verify(context, modelFile)
             val model = ModelCatalog.entries.firstOrNull {
                 it.fileName == modelFile.name &&
                     it.sizeBytes == modelFile.length() &&
                     it.sha256.equals(verifiedDigest, ignoreCase = true)
             }
+            // Gallery's allowlist minimum RAM is model compatibility metadata. Do not add a
+            // separate free-memory, battery, thermal, or power-save admission heuristic here.
             val snapshot = DeviceQualificationInspector.capture(context)
-            check(snapshot.totalRamGb > 0 && snapshot.availableRamMb > 0) {
-                "Could not read device memory. Retry model loading."
-            }
-            val inferenceBudget = DeviceQualificationPolicy.evaluateBudget(snapshot)
-            check(inferenceBudget.allowHeavyInference) {
-                inferenceBudget.warningReason ?: "Device conditions currently block local inference."
-            }
             if (model != null) {
                 check(DeviceQualificationPolicy.isModelCompatible(model, snapshot)) {
                     "This model requires a device with at least ${model.minimumMemoryGb} GB RAM."
                 }
             }
-            // Do not infer free-RAM requirements from the model file size: LiteRT may map
-            // model weights instead of keeping the entire file in the Java heap. Android's
-            // low-memory signal and the device qualification budget above are the admission gate.
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
             contextTokenLimit = maxTokens
-            outputTokenLimit = inferenceBudget.recommendedMaxTokens
-                .coerceIn(1, (maxTokens - 192).coerceAtLeast(1))
-            promptByteBudget = ((contextTokenLimit - outputTokenLimit - 192).coerceAtLeast(1) * 4)
+            promptByteBudget = ((contextTokenLimit - CONTEXT_GENERATION_RESERVE).coerceAtLeast(1) * 4)
             activeModel = model
 
             // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
@@ -214,7 +202,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     throw cancelled
                 } catch (error: OutOfMemoryError) {
                     runCatching { candidate?.close() }
-                    AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAllBeforeModelLoad()
                     throw IllegalStateException(
                         "Local $label initialization ran out of memory. Close other apps and retry.",
                         error,
@@ -255,18 +242,18 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         state = null
                         0
                     }
-                    if (state != null && occupiedTokens + promptTokens + outputTokenLimit + 192 + visualReserve > contextTokenLimit) {
+                    if (state != null && occupiedTokens + promptTokens + CONTEXT_GENERATION_RESERVE + visualReserve > contextTokenLimit) {
                         removeConversation(requireNotNull(conversationKey))
                         state = null
                         occupiedTokens = 0
                     }
-                    val availableHistoryTokens = (contextTokenLimit - outputTokenLimit - 192 - promptTokens - visualReserve).coerceAtLeast(0)
+                    val availableHistoryTokens = (contextTokenLimit - CONTEXT_GENERATION_RESERVE - promptTokens - visualReserve).coerceAtLeast(0)
                     val isNewConversation = state == null
                     val selectedHistory = if (isNewConversation && imageFile == null && !recoverWithoutHistory) {
                         LiteRtContextBudget.fitHistory(initialHistory, availableHistoryTokens)
                     } else emptyList()
                     val historyTokens = selectedHistory.sumOf { LiteRtContextBudget.estimateTokens(it.content) + 4 }
-                    check(promptTokens + historyTokens + outputTokenLimit + 192 + visualReserve <= contextTokenLimit) {
+                    check(promptTokens + historyTokens + CONTEXT_GENERATION_RESERVE + visualReserve <= contextTokenLimit) {
                         "This turn is too long for the selected model context. Shorten it and try again."
                     }
                     val boundedPrompt = prompt
@@ -281,7 +268,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                             runCatching { turn.native.close() }
                             throw error
                         }
-                        if (nativeHistoryTokens + promptTokens + outputTokenLimit + 192 + visualReserve > contextTokenLimit) {
+                        if (nativeHistoryTokens + promptTokens + CONTEXT_GENERATION_RESERVE + visualReserve > contextTokenLimit) {
                             runCatching { turn.native.close() }
                             if (selectedHistory.isNotEmpty() && !recoverWithoutHistory) {
                                 recoverWithoutHistory = true
@@ -406,7 +393,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     topP = (activeModel?.topP ?: 0.95f).toDouble(),
                     temperature = (activeModel?.temperature ?: 1.0f).toDouble(),
                 ),
-                maxOutputToken = outputTokenLimit,
             )
         )
 
@@ -441,7 +427,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         conversations.clear()
         promptByteBudget = DEFAULT_MAX_TOKENS
         contextTokenLimit = DEFAULT_MAX_TOKENS
-        outputTokenLimit = 512
         activeModel = null
         oldEngine?.close()
     }
