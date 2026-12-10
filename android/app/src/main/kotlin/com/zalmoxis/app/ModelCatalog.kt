@@ -1,10 +1,12 @@
 package com.zalmoxis.app
 
 /**
- * Public model files reviewed against the Google AI Edge Gallery model allowlist.
+ * Android LLM model entries mirrored from Google AI Edge Gallery 1.0.24
+ * (f897c22cb4a09a5b1f6746407ce5bf6573872436), model_allowlists/1_0_24.json.
  *
- * Each entry is pinned to a Hugging Face commit and exact file digest. Do not accept
- * arbitrary repository names, revisions, URLs, or filenames from UI/worker input.
+ * Gallery pins repository revision and file size. SHA-256 is kept only where Zalmoxis already
+ * has a verified digest; the local install receipt computes and checks a digest for the other
+ * Gallery entries.
  */
 data class ModelCatalogEntry(
     val id: String,
@@ -19,12 +21,10 @@ data class ModelCatalogEntry(
     val minimumMemoryGb: Int,
     val modalities: Set<String>,
     val summary: String,
-    /** Model settings mirrored from Google AI Edge Gallery's allowlist/default config. */
     val maxTokens: Int? = null,
     val topK: Int = 64,
     val topP: Float = 0.95f,
     val temperature: Float = 1.0f,
-    /** Default accelerator order from Gallery's model allowlist. */
     val accelerators: List<String> = listOf("gpu"),
 ) {
     val downloadUrl: String
@@ -32,25 +32,10 @@ data class ModelCatalogEntry(
 }
 
 object ModelCatalog {
+    private const val APACHE_2 = "https://www.apache.org/licenses/LICENSE-2.0"
+    private const val GEMMA_TERMS = "https://ai.google.dev/gemma/terms"
+
     val entries: List<ModelCatalogEntry> = listOf(
-        ModelCatalogEntry(
-            id = "qwen2.5-1.5b-instruct",
-            displayName = "Qwen 2.5 1.5B Instruct",
-            repoId = "litert-community/Qwen2.5-1.5B-Instruct",
-            revision = "19edb84c69a0212f29a6ef17ba0d6f278b6a1614",
-            fileName = "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
-            sizeBytes = 1_597_931_520L,
-            sha256 = "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
-            licenseName = "Apache-2.0",
-            licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
-            minimumMemoryGb = 6,
-            modalities = setOf("text"),
-            summary = "Compact text model prepared for LiteRT-LM.",
-            maxTokens = 4096,
-            topK = 20,
-            topP = 0.8f,
-            temperature = 0.7f,
-        ),
         ModelCatalogEntry(
             id = "gemma-4-e2b-it",
             displayName = "Gemma 4 E2B IT",
@@ -60,11 +45,90 @@ object ModelCatalog {
             sizeBytes = 2_588_147_712L,
             sha256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
             licenseName = "Apache-2.0",
-            licenseUrl = "https://www.apache.org/licenses/LICENSE-2.0",
+            licenseUrl = APACHE_2,
             minimumMemoryGb = 8,
             modalities = setOf("text", "image", "audio"),
-            summary = "Multimodal Gemma 4 model; verify device/runtime compatibility before loading.",
+            summary = "Gallery allowlist: Gemma 4 E2B; multimodal, 32K context.",
             maxTokens = 4000,
+            topK = 64,
+            topP = 0.95f,
+            temperature = 1.0f,
+            accelerators = listOf("gpu", "cpu"),
+        ),
+        ModelCatalogEntry(
+            id = "gemma-4-e4b-it",
+            displayName = "Gemma 4 E4B IT",
+            repoId = "litert-community/gemma-4-E4B-it-litert-lm",
+            revision = "28299f30ee4d43294517a4ac93abd6163412f07f",
+            fileName = "gemma-4-E4B-it.litertlm",
+            sizeBytes = 3_659_530_240L,
+            sha256 = "",
+            licenseName = "Apache-2.0",
+            licenseUrl = APACHE_2,
+            minimumMemoryGb = 12,
+            modalities = setOf("text", "image", "audio"),
+            summary = "Gallery allowlist: Gemma 4 E4B; multimodal, 32K context.",
+            maxTokens = 4000,
+            topK = 64,
+            topP = 0.95f,
+            temperature = 1.0f,
+            accelerators = listOf("gpu", "cpu"),
+        ),
+        ModelCatalogEntry(
+            id = "gemma-3n-e2b-it",
+            displayName = "Gemma 3n E2B IT",
+            repoId = "google/gemma-3n-E2B-it-litert-lm",
+            revision = "ba9ca88da013b537b6ed38108be609b8db1c3a16",
+            fileName = "gemma-3n-E2B-it-int4.litertlm",
+            sizeBytes = 3_655_827_456L,
+            sha256 = "",
+            licenseName = "Gemma license",
+            licenseUrl = GEMMA_TERMS,
+            minimumMemoryGb = 8,
+            modalities = setOf("text", "image", "audio"),
+            summary = "Gallery allowlist: Gemma 3n E2B; 4096-token context.",
+            maxTokens = 4096,
+            topK = 64,
+            topP = 0.95f,
+            temperature = 1.0f,
+            accelerators = listOf("cpu", "gpu"),
+        ),
+        ModelCatalogEntry(
+            id = "gemma-3n-e4b-it",
+            displayName = "Gemma 3n E4B IT",
+            repoId = "google/gemma-3n-E4B-it-litert-lm",
+            revision = "297ed75955702dec3503e00c2c2ecbbf475300bc",
+            fileName = "gemma-3n-E4B-it-int4.litertlm",
+            sizeBytes = 4_919_541_760L,
+            sha256 = "",
+            licenseName = "Gemma license",
+            licenseUrl = GEMMA_TERMS,
+            minimumMemoryGb = 12,
+            modalities = setOf("text", "image", "audio"),
+            summary = "Gallery allowlist: Gemma 3n E4B; 4096-token context.",
+            maxTokens = 4096,
+            topK = 64,
+            topP = 0.95f,
+            temperature = 1.0f,
+            accelerators = listOf("cpu", "gpu"),
+        ),
+        ModelCatalogEntry(
+            id = "gemma3-1b-it",
+            displayName = "Gemma 3 1B IT",
+            repoId = "litert-community/Gemma3-1B-IT",
+            revision = "42d538a932e8d5b12e6b3b455f5572560bd60b2c",
+            fileName = "gemma3-1b-it-int4.litertlm",
+            sizeBytes = 584_417_280L,
+            sha256 = "",
+            licenseName = "Gemma license",
+            licenseUrl = GEMMA_TERMS,
+            minimumMemoryGb = 6,
+            modalities = setOf("text"),
+            summary = "Gallery allowlist: Gemma 3 1B.",
+            maxTokens = 1024,
+            topK = 64,
+            topP = 0.95f,
+            temperature = 1.0f,
             accelerators = listOf("gpu", "cpu"),
         ),
     )
