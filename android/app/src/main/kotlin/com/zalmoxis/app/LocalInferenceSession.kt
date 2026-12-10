@@ -265,7 +265,12 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         "This turn is too long for the selected model context. Shorten it and try again."
                     }
                     val boundedPrompt = prompt
-                    val turn = state ?: ConversationState(createConversation(activeEngine, selectedHistory))
+                    val turn = state ?: try {
+                        ConversationState(createConversation(activeEngine, selectedHistory))
+                    } catch (error: OutOfMemoryError) {
+                        AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAuxiliaryCaches()
+                        throw IllegalStateException("Local inference ran out of memory. Close other apps and retry.", error)
+                    }
                     if (isNewConversation) {
                         val nativeHistoryTokens = runCatching { turn.native.getTokenCount().coerceAtLeast(0) }.getOrElse { error ->
                             runCatching { turn.native.close() }
@@ -317,6 +322,11 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         if (conversationKey != null) removeConversation(conversationKey)
                         else runCatching { turn.native.close() }
                         throw cancelled
+                    } catch (error: OutOfMemoryError) {
+                        if (conversationKey != null) removeConversation(conversationKey)
+                        else runCatching { turn.native.close() }
+                        AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAuxiliaryCaches()
+                        throw IllegalStateException("Local inference ran out of memory. Close other apps and retry.", error)
                     } catch (error: Exception) {
                         if (conversationKey != null) removeConversation(conversationKey)
                         else runCatching { turn.native.close() }
