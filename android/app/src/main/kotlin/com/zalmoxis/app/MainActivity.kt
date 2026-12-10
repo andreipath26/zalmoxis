@@ -1474,7 +1474,7 @@ private fun ZalmoxisHome(
                                                          }
 
                                                          if (session?.runtimeName != "LiteRT-LM" && !inferenceBudget.allowHeavyInference) {
-                                                             status = cloudSettingsUnusedCheck.warningReason
+                                                             status = inferenceBudget.warningReason
                                                                  ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
                                                              return@launch
                                                          }
