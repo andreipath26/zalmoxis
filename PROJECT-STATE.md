@@ -7,7 +7,7 @@
 
 - Refreshed SHA-256 evidence digests for verified rows against the current source and test files on `codex/gallery-runtime-parity-20261210`: 150 execution rows and 37 addendum rows had stale digests.
 - Every referenced source and test path used for those digests exists on the branch. Current ledger counts are 249 verified, 122 partial, 44 externally blocked (415 execution rows); and 37 verified, 76 partial, 13 externally blocked (126 addendum rows).
-- The GitHub Actions evidence gate and its complete downstream Python/Node suites must pass on this commit before treating the refresh as CI-validated. Physical-device acceptance, persistent release signing keys, and live hosted/provider validation remain outstanding.
+- CI validation passed on commit `310b78f1317154d8157bbc6546c84d664a75738b`: Android workflow [run 48536913980](https://github.com/andreipath26/zalmoxis/actions/runs/48536913980) passed APK assembly, unit tests, instrumentation APK assembly, ephemeral signing verification, and Android license inventory; SBOM/security workflow [run 48536913990](https://github.com/andreipath26/zalmoxis/actions/runs/48536913990) passed ledger integrity plus all Python, Node/TypeScript, PWA, and clipper suites; roadmap ledger workflow [run 48536914162](https://github.com/andreipath26/zalmoxis/actions/runs/48536914162) passed. Debug APK artifact ID `16403181205` is available until 2027-03-10. These are build and software-test results; physical-device acceptance, persistent production signing keys, and live hosted/provider validation remain outstanding.
 
 ## 2026-12-09 — Master Completion Reconciliation (Waves 1–4)
 
