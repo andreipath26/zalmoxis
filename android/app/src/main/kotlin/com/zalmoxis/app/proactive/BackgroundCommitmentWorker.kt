@@ -51,10 +51,20 @@ class BackgroundCommitmentWorker(context: Context, params: WorkerParameters) : C
                 ProactiveAlert(it.id, "Commitment", "", if ((it.dueAtMillis ?: Long.MAX_VALUE) <= now)
                     AlertPriority.CRITICAL else AlertPriority.HIGH, null, null)
             }
-            val transition = VeronicaEscalationPolicy.evaluate(
-                runCatching { ProactivePosture.valueOf(settings.lastPosture) }.getOrDefault(ProactivePosture.PASSIVE),
-                alerts, settings, ProactivePolicy.currentHour(now), date, snapshot.batteryPercent,
-                snapshot.isCharging, snapshot.powerSaveMode, snapshot.thermalTier)
+            val transition = UnifiedProactiveCoordinator.evaluatePulse(
+                context = ctx,
+                settings = settings,
+                currentPosture = runCatching { ProactivePosture.valueOf(settings.lastPosture) }.getOrDefault(ProactivePosture.PASSIVE),
+                alerts = alerts,
+                currentHourOfDay = ProactivePolicy.currentHour(now),
+                currentDateIso = date,
+                batteryPercent = snapshot.batteryPercent,
+                isCharging = snapshot.isCharging,
+                powerSaveMode = snapshot.powerSaveMode,
+                thermalTier = snapshot.thermalTier,
+                emergencyStopActive = false,
+                nowMs = now,
+            )
             ProactivePreferences.recordPulseState(ctx, transition.to, transition.decision.name + ": " + transition.reason)
             if (transition.decision != SuePulseDecision.ACT) return Result.success()
             val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
