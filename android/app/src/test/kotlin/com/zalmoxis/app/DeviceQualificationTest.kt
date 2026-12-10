@@ -28,7 +28,7 @@ class DeviceQualificationTest {
     }
 
     @Test
-    fun `6gb device recommends qwen1_5b and flags gemma4 incompatibility`() {
+    fun `6gb device recommends Gallery Gemma 3 1B and flags Gemma 4 incompatibility`() {
         val snapshot = DeviceSnapshot(
             totalRamGb = 6.0,
             availableRamMb = 2100,
@@ -41,7 +41,7 @@ class DeviceQualificationTest {
         val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
         assertEquals(DeviceRamTier.RAM_6_TO_7GB, budget.ramTier)
         assertTrue(budget.allowHeavyInference)
-        assertEquals("qwen2.5-1.5b-instruct", budget.recommendedCatalogEntryId)
+        assertEquals("gemma3-1b-it", budget.recommendedCatalogEntryId)
         val gemma = ModelCatalog.find("gemma-4-e2b-it")!!
         assertFalse(DeviceQualificationPolicy.isModelCompatible(gemma, snapshot))
     }
