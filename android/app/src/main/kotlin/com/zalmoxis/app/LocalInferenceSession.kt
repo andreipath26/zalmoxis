@@ -125,7 +125,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         private set
     override var promptByteBudget: Int = 512
         private set
-    private data class ConversationState(val native: Conversation, var estimatedTokens: Int)
+    private data class ConversationState(val native: Conversation)
     private val conversations = LinkedHashMap<String, ConversationState>()
     private var activeModel: ModelCatalogEntry? = null
     private var contextTokenLimit = DEFAULT_MAX_TOKENS
@@ -242,9 +242,17 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     var state = conversationKey?.let { conversations[it] }
                     val promptTokens = LiteRtContextBudget.estimateTokens(prompt)
                     val visualReserve = if (imageFile == null) 0 else 1024
-                    if (state != null && state.estimatedTokens + promptTokens + outputTokenLimit + 192 + visualReserve > contextTokenLimit) {
+                    var occupiedTokens = if (state == null) 0 else runCatching {
+                        state!!.native.getTokenCount().coerceAtLeast(0)
+                    }.getOrElse {
+                        conversationKey?.let(::removeConversation)
+                        state = null
+                        0
+                    }
+                    if (state != null && occupiedTokens + promptTokens + outputTokenLimit + 192 + visualReserve > contextTokenLimit) {
                         removeConversation(requireNotNull(conversationKey))
                         state = null
+                        occupiedTokens = 0
                     }
                     val availableHistoryTokens = (contextTokenLimit - outputTokenLimit - 192 - promptTokens - visualReserve).coerceAtLeast(0)
                     val isNewConversation = state == null
@@ -256,7 +264,21 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         "This turn is too long for the selected model context. Shorten it and try again."
                     }
                     val boundedPrompt = prompt
-                    val turn = state ?: ConversationState(createConversation(activeEngine, selectedHistory), historyTokens)
+                    val turn = state ?: ConversationState(createConversation(activeEngine, selectedHistory))
+                    if (isNewConversation) {
+                        val nativeHistoryTokens = runCatching { turn.native.getTokenCount().coerceAtLeast(0) }.getOrElse { error ->
+                            runCatching { turn.native.close() }
+                            throw error
+                        }
+                        if (nativeHistoryTokens + promptTokens + outputTokenLimit + 192 + visualReserve > contextTokenLimit) {
+                            runCatching { turn.native.close() }
+                            if (selectedHistory.isNotEmpty() && !recoverWithoutHistory) {
+                                recoverWithoutHistory = true
+                                continue
+                            }
+                            error("Saved conversation history exceeds the selected model context.")
+                        }
+                    }
                     if (conversationKey != null && isNewConversation) {
                         conversations[conversationKey] = turn
                         while (conversations.size > MAX_ACTIVE_CONVERSATIONS) {
@@ -281,7 +303,8 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                                 emit(text)
                             }
                         }
-                        turn.estimatedTokens += promptTokens + LiteRtContextBudget.estimateTokens(generated.toString())
+                        occupiedTokens = runCatching { turn.native.getTokenCount().coerceAtLeast(0) }
+                            .getOrDefault(occupiedTokens + promptTokens + LiteRtContextBudget.estimateTokens(generated.toString()))
                         if (conversationKey == null) {
                             runCatching { turn.native.close() }
                         } else {
