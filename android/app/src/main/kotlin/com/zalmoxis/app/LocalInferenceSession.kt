@@ -1,6 +1,8 @@
 package com.zalmoxis.app
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
@@ -19,6 +21,51 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+
+// Apache-2.0: encodeTga is copied from Google AI Edge Gallery's ImageUtils.kt
+// at f897c22cb4a09a5b1f6746407ce5bf6573872436.
+private object GalleryImageUtils {
+    fun encodeTga(bitmap: Bitmap): ByteArray {
+        val width = bitmap.width
+        val height = bitmap.height
+        val pixels = IntArray(width * height)
+        val isHardwareBitmap =
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+                bitmap.config == Bitmap.Config.HARDWARE
+        if (isHardwareBitmap) {
+            val softwareBitmap = checkNotNull(bitmap.copy(Bitmap.Config.ARGB_8888, false)) {
+                "Failed to copy hardware bitmap"
+            }
+            try {
+                softwareBitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+            } finally {
+                softwareBitmap.recycle()
+            }
+        } else {
+            bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+        }
+
+        val tgaData = ByteArray(20 + width * height * 4)
+        val buffer = ByteBuffer.wrap(tgaData)
+        buffer.order(ByteOrder.LITTLE_ENDIAN)
+        tgaData[0] = 2
+        tgaData[2] = 2
+        tgaData[12] = (width and 0xFF).toByte()
+        tgaData[13] = ((width shr 8) and 0xFF).toByte()
+        tgaData[14] = (height and 0xFF).toByte()
+        tgaData[15] = ((height shr 8) and 0xFF).toByte()
+        tgaData[16] = 32
+        tgaData[17] = 0x28
+        tgaData[18] = 0
+        tgaData[19] = 0
+        buffer.position(20)
+        buffer.asIntBuffer().put(pixels)
+        return tgaData
+    }
+}
 
 data class InferenceSample(
     val run: Int,
@@ -296,7 +343,16 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         }
                     }
                     val contents = buildList {
-                        imageFile?.let { add(Content.ImageFile(it.absolutePath)) }
+                        imageFile?.let { file ->
+                            val bitmap = requireNotNull(BitmapFactory.decodeFile(file.absolutePath)) {
+                                "Could not decode the attached image."
+                            }
+                            try {
+                                add(Content.ImageBytes(GalleryImageUtils.encodeTga(bitmap)))
+                            } finally {
+                                bitmap.recycle()
+                            }
+                        }
                         add(Content.Text(prompt))
                     }
                     try {
