@@ -787,13 +787,13 @@ internal fun TaskDashboardScreen(
                     onClick = {
                         scope.launch {
                             try {
-                                val res = com.zalmoxis.app.cloud.CloudLlmProviderClient.complete(
+                                val res = com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator.executeCloudViaRouter(
                                     context = context,
                                     settings = cloudSettings,
                                     systemPrompt = "Reply with OK.",
                                     userPrompt = "Connection test",
                                 )
-                                onStatus("${res.provider.displayName} connection OK: ${res.text.take(60)}")
+                                onStatus("${res.providerLabel ?: cloudSettings.provider.displayName} connection OK: ${res.responseText.take(60)}")
                             } catch (err: Exception) {
                                 onStatus("Connection test failed: ${err.message}")
                             }
