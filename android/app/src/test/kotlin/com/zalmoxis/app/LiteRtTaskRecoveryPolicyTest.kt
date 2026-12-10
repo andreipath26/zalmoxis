@@ -25,16 +25,22 @@ class LiteRtTaskRecoveryPolicyTest {
     }
 
     @Test
-    fun doesNotRetryOtherFailures() {
-        assertFalse(
+    fun retriesOtherInferenceFailuresOnceButNotCancellation() {
+        assertTrue(
             LiteRtTaskRecoveryPolicy.shouldRetryWithFreshConversation(
-                IllegalStateException("Status Code: 13. Message: GPU invocation failed."),
+                IllegalStateException("GPU invocation failed."),
                 0,
             ),
         )
         assertFalse(
             LiteRtTaskRecoveryPolicy.shouldRetryWithFreshConversation(
-                IllegalStateException("Status Code: 8. Message: context exhausted"),
+                IllegalStateException("GPU invocation failed."),
+                1,
+            ),
+        )
+        assertFalse(
+            LiteRtTaskRecoveryPolicy.shouldRetryWithFreshConversation(
+                kotlinx.coroutines.CancellationException("turn cancelled"),
                 0,
             ),
         )
