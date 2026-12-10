@@ -381,7 +381,7 @@ internal class OfflineSpeechOutput(
                 ((expectedFrames * 1000L) / NeuralTtsAudioPlayback.SAMPLE_RATE_HZ) + 250L
             while (
                 currentCoroutineContext().isActive &&
-                    track.playbackHeadPosition in 0 until expectedFrames &&
+                    track.playbackHeadPosition.toLong() in 0L until expectedFrames &&
                     android.os.SystemClock.elapsedRealtime() < deadline
             ) {
                 delay(15L)
