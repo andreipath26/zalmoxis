@@ -151,11 +151,9 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 "Choose a .litertlm model file."
             }
             closeResources()
-            val verifiedDigest = LocalModelCatalog.verify(context, modelFile)
+            // MainActivity verifies the catalog hash before invoking this runtime.
             val model = ModelCatalog.entries.firstOrNull {
-                it.fileName == modelFile.name &&
-                    it.sizeBytes == modelFile.length() &&
-                    it.sha256.equals(verifiedDigest, ignoreCase = true)
+                it.fileName == modelFile.name && it.sizeBytes == modelFile.length()
             }
             // Gallery's allowlist minimum RAM is model compatibility metadata. Do not add a
             // separate free-memory, battery, thermal, or power-save admission heuristic here.
