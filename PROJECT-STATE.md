@@ -3,6 +3,15 @@
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
 
+## 2026-12-10 — Evidence refresh in progress
+
+- Refreshed SHA-256 evidence digests for verified rows against the current source and test files on `codex/gallery-runtime-parity-20261210`: 150 execution rows and 37 addendum rows had stale digests.
+- Every referenced source and test path used for those digests exists on the branch. Current ledger counts are 249 verified, 122 partial, 44 externally blocked (415 execution rows); and 37 verified, 76 partial, 13 externally blocked (126 addendum rows).
+- The GitHub Actions evidence gate and its complete downstream Python/Node suites must pass on this commit before treating the refresh as CI-validated. Physical-device acceptance, persistent release signing keys, and live hosted/provider validation remain outstanding.
+
+**Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
+**Read this first** if context is lost. It is the authoritative "where we are" document.  
+
 ## 2026-12-09 — Master Completion Reconciliation (Waves 1–4)
 
 - Completed execution Waves 1–3 (PRs #42, #43, #44 merged into `main`) and prepared Wave 4 integration/instrumentation/CI/ledger reconciliation:
@@ -11,8 +20,8 @@
   - **Wave 3 (PR #44)**: Hardened PWA (`pwa/math_eval.mjs` CSP evaluator), MV3 `clipper/` (loopback + HTTPS-only), `bridge/src/federated_aggregator.mjs` (NaN rejection), `LocalMcpInteropTest.kt` (live Ktor CIO loopback Origin/Bearer/64KiB/EmergencyStop/task lifecycle), `GitHubAppUpdates`/`AppUpdateSettings` (`UpdateCheckOutcome`), headless `server/` daemon (`/clip` provenance fix, 403/413/401, `/memory/search`, `DELETE`), Wyoming bridge lookup, and `ota/verify_ota.py` + `ota/tests/test_ota_pipeline.py` (with `aapt2`/`keytool`/`apksigner`).
   - **Wave 4**: Added `ComprehensiveIntegrationTest.kt` (13 end-to-end scenarios), `ZalmoxisInstrumentationTest.kt` (`androidTest` APK assembled via CI & Gradle), ephemeral keystore release signing verification in `.github/workflows/android-build.yml`, full Python/Node/SBOM checks in `.github/workflows/sbom-security.yml`, SHA-256 `evidenceDigest` freshness gate in `scripts/zalmoxis_evidence_gate.py` + `tests/test_evidence_gate.py` (13 tests), and reproducible `scripts/reconcile-evidence.py`.
 - **Reconciled Ledger State (with `baseline-lock.json` & baseline percents unchanged):**
-  - Execution Ledger (`415` rows): `317` verified (with valid `sourceFiles`, `requiredTests`, and SHA-256 `evidenceDigest`), `54` partial (software-verified; physical device benchmarks, bundled third-party weights/binaries, handset Keystore/Biometric/Accessibility execution, or third-party security audits remain), `44` externally blocked (customer discovery/pilots, persistent production signing secrets, live Cloudflare Worker/OAuth deployments, and live provider OAuth round-trips), `0` not started.
-  - Addendum Ledger (`126` rows): `101` verified (source/test/SHA-256 pinned), `12` partial, `13` externally blocked (human usability studies & external SaaS connector validation), `0` unverified.
+  - Execution Ledger (`415` rows): `249` verified, `122` partial, `44` externally blocked, `0` not started. The previous `317` verified figure did not match `docs/progress/execution-ledger.json` and has been corrected.
+  - Addendum Ledger (`126` rows): `37` verified, `76` partial, `13` externally blocked, `0` unverified. The previous `101` verified figure did not match `docs/progress/addendum-ledger.json` and has been corrected.
 - Release readiness remains **NOT ESTABLISHED** (`release_ready: false`) until physical Android handset testing, persistent owner signing keys, and live hosted deployments are executed externally.
 
 ---
