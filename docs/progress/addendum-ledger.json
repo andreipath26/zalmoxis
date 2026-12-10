@@ -306,7 +306,7 @@
       "requirement": "Evaluate least-privilege access, explicit approval, isolation, data retention and redaction, and auditable failure handling wherever applicable. Use synthetic or authorized test data only.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -321,7 +321,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -877,7 +877,7 @@
       "requirement": "Provide Draft-only and Ask-before-action as the safe defaults. Any future scoped delegation must have an allowlisted action and destination, user-set limits, an expiry, a visible audit trail, and immediate revocation.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -892,7 +892,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -902,7 +902,7 @@
       "requirement": "Bind each approval to the exact action, parameters, destination, data sources, and material consequences. Reconfirm if any of these change before execution.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -917,7 +917,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -927,7 +927,7 @@
       "requirement": "Keep send, publish, spend, delete, permission change, external sharing, and other irreversible actions behind explicit approval unless a narrowly scoped, expiring authorization has been separately granted.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -942,7 +942,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -952,7 +952,7 @@
       "requirement": "Make execution idempotent where possible. Record proposal, approval, execution result, error, retry, cancellation, and rollback status.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -967,7 +967,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -977,7 +977,7 @@
       "requirement": "Support edit, approve, reject, and discard for drafts. Never describe a draft as sent or a workflow as completed without an execution receipt or verified result.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -992,7 +992,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -1002,7 +1002,7 @@
       "requirement": "Ensure a revoked grant aborts pending and active work, including queued jobs and child processes where relevant.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -1017,7 +1017,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -1353,7 +1353,7 @@
       "requirement": "Use only authorized, relevant context. Attach source references to facts in drafts and flag missing information, assumptions, and numbers that require confirmation.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -1368,7 +1368,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -1414,7 +1414,7 @@
       "requirement": "Provide template previews and editable outputs; do not transmit or publish a generated artifact without the appropriate action approval.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -1429,7 +1429,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -1562,7 +1562,7 @@
       "requirement": "Make disconnect/revoke immediately stop new reads and pending actions. Document what derived data remains, let users delete it, and verify deletion.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -1577,7 +1577,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -1984,7 +1984,7 @@
       "requirement": "Preserve the roadmap's rule that autonomy does not silently expand permissions or memory ownership. Biometric presence is not approval of a particular consequential action.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -1999,7 +1999,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -2248,7 +2248,7 @@
       "requirement": "Start with Assist posture, minimal permissions, local processing, microphone off unless explicitly invoked, and no connected external account. Request access only when a user invokes a feature that needs it, with a plain-language explanation.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -2263,7 +2263,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -2447,7 +2447,7 @@
       "requirement": "Preserve direct access to essential controls: stop voice, revoke a permission, inspect a source, correct/delete a memory, and review or cancel a pending action.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -2462,7 +2462,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -2616,7 +2616,7 @@
       "requirement": "Keep autonomy explicit: Assist is the default. Action approvals and scoped delegation remain understandable and action-specific even when the rest of the interface is simplified.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -2631,7 +2631,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -2709,7 +2709,7 @@
       "requirement": "Keep Chat, Voice, Knowledge, Models, Workspace, Research and Agent Bridge as coordinated parts of one product; prevent parallel memory, identity, or approval paths between screens.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -2724,7 +2724,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -3184,7 +3184,7 @@
       "requirement": "Before an external or consequential action, preview the exact content, destination, scope, and expected effect in plain language.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -3199,7 +3199,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -3209,7 +3209,7 @@
       "requirement": "Bind approval to the specific action and payload being reviewed; require fresh approval if the payload or destination changes.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -3224,7 +3224,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },
@@ -3265,7 +3265,7 @@
       "requirement": "Keep read, draft, and execute permissions distinct. The default remains Assist; integrations and autonomous execution are opt-in and scoped.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest bd303983c56c (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
+        "Verified against source & test suite digest d755b76d8468 (android/app/src/test/kotlin/com/zalmoxis/app/ProactiveAndActionApprovalTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ExecutionEnginesTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/ui/ActionPreviewDialog.kt",
@@ -3280,7 +3280,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "bd303983c56c1202d3f23e13879831313f81781a8bd8a3624164bb90a3be80dd",
+      "evidenceDigest": "d755b76d846821ab58225a03357b5496d8a03b1ce9c2b4aae457573e40d76d2e",
       "lastReviewed": "2026-12-10",
       "blockers": []
     },

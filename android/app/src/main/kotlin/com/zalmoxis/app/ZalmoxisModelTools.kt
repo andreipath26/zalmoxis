@@ -17,6 +17,7 @@ import com.zalmoxis.app.security.ActionPreviewRequest
 import com.zalmoxis.app.security.ConsequentialActionType
 import com.zalmoxis.app.skills.EmailDraftingSkill
 import com.zalmoxis.app.skills.FileManagementSkill
+import com.zalmoxis.app.skills.NativeDeviceSkillsBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.io.File
