@@ -142,6 +142,9 @@ internal object LiteRtContextBudget {
         return tokens
     }
 
+    fun dropOldestTurn(messages: List<StoredConversationMessage>): List<StoredConversationMessage> =
+        if (messages.size >= 2) messages.drop(2) else emptyList()
+
     fun fitHistory(messages: List<StoredConversationMessage>, availableTokens: Int): List<StoredConversationMessage> {
         val completed = mutableListOf<List<StoredConversationMessage>>()
         var pendingUser: StoredConversationMessage? = null
@@ -288,32 +291,43 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     val selectedHistory = if (isNewConversation && !recoverWithoutHistory) {
                         LiteRtContextBudget.fitHistory(initialHistory, availableHistoryTokens)
                     } else emptyList()
-                    val historyTokens = selectedHistory.sumOf { LiteRtContextBudget.estimateTokens(it.content) + 4 }
-                    check(promptTokens + historyTokens + CONTEXT_GENERATION_RESERVE <= contextTokenLimit) {
+                    check(promptTokens + CONTEXT_GENERATION_RESERVE <= contextTokenLimit) {
                         "This turn is too long for the selected model context. Shorten it and try again."
                     }
-                    val turn = state ?: try {
-                        ConversationState(createConversation(activeEngine, selectedHistory))
-                    } catch (error: OutOfMemoryError) {
-                        AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAuxiliaryCaches()
-                        throw IllegalStateException("Local inference ran out of memory. Close other apps and retry.", error)
-                    }
-                    if (isNewConversation) {
-                        val nativeHistoryTokens = runCatching { turn.native.getTokenCount().coerceAtLeast(0) }.getOrElse { error ->
-                            runCatching { turn.native.close() }
-                            throw error
-                        }
-                        if (nativeHistoryTokens + promptTokens + CONTEXT_GENERATION_RESERVE > contextTokenLimit) {
-                            runCatching { turn.native.close() }
-                            if (selectedHistory.isNotEmpty() && !recoverWithoutHistory) {
-                                recoverWithoutHistory = true
-                                continue
+                    var historyToRestore = selectedHistory
+                    var turn = state
+                    if (turn == null) {
+                        while (true) {
+                            turn = try {
+                                ConversationState(createConversation(activeEngine, historyToRestore))
+                            } catch (error: OutOfMemoryError) {
+                                AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAuxiliaryCaches()
+                                throw IllegalStateException(
+                                    "Local inference ran out of memory. Close other apps and retry.",
+                                    error,
+                                )
                             }
-                            error("Saved conversation history exceeds the selected model context.")
+                            val nativeHistoryTokens = try {
+                                turn.native.getTokenCount().coerceAtLeast(0)
+                            } catch (error: Exception) {
+                                runCatching { activeTurn.native.close() }
+                                throw error
+                            }
+                            if (nativeHistoryTokens + promptTokens + CONTEXT_GENERATION_RESERVE <= contextTokenLimit) {
+                                break
+                            }
+                            runCatching { activeTurn.native.close() }
+                            if (historyToRestore.isEmpty()) {
+                                error("This turn is too long for the selected model context. Shorten it and try again.")
+                            }
+                            // The estimate only chooses a starting point. LiteRT's token count is
+                            // authoritative; remove oldest complete turns until it fits.
+                            historyToRestore = LiteRtContextBudget.dropOldestTurn(historyToRestore)
                         }
                     }
+                    val activeTurn = checkNotNull(turn)
                     if (conversationKey != null && isNewConversation) {
-                        conversations[conversationKey] = turn
+                        conversations[conversationKey] = activeTurn
                         while (conversations.size > MAX_ACTIVE_CONVERSATIONS) {
                             val eldest = conversations.keys.firstOrNull() ?: break
                             if (eldest == conversationKey && conversations.size == 1) break
@@ -326,7 +340,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     }
                     try {
                         val generated = StringBuilder()
-                        turn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
+                        activeTurn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
                             val text = message.toString()
                             if (text.isNotEmpty()) {
                                 generated.append(text)
