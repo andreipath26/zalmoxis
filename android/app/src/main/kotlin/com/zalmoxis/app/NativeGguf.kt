@@ -51,7 +51,7 @@ internal class GgufUtf8Stream {
     }
 }
 
-class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
+internal class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     override val runtimeName = "llama.cpp GGUF"
     override val backendName = "CPU"
     override var promptByteBudget: Int = 512
