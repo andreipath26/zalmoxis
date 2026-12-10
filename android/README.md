@@ -8,12 +8,12 @@ interface; LiteRT-LM is the first runtime adapter.
 
 - A Jetpack Compose Android shell with a KILN-inspired charcoal-and-lime dark theme and separate Chat, Downloads, and Settings tabs. Chat, model management, and diagnostics stay in separate spaces while sharing the active runtime and in-progress state.
 - Local model import through Android's document picker into private app storage.
-- An OnDeviceInferenceRuntime contract and LiteRT-LM CPU adapter with streaming text and optional image input for compatible multimodal models.
+- An OnDeviceInferenceRuntime contract and LiteRT-LM adapter that follows the model accelerator order, tries GPU where configured (including Pixel 10), and falls back on initialization failure; chat supports streaming text and Gallery-compatible TGA image input.
 - A private local model shelf with size and SHA-256 display, selection, deletion, last-model restoration, local digest verification before loading, and explicit unknown-license labeling for local imports. Invalid receipts keep the model visible for replacement but disable loading. The digest identifies the local file but does not authenticate its publisher.
 - Gallery 1.0.24's five LiteRT-LM chat models are catalogued with the source revisions, file sizes, minimum-RAM metadata, sampler defaults, and accelerator order. Gemma 4 E2B is the default required model; other catalog choices remain optional. Downloads keep the existing Android 14+ User-Initiated Data Transfer and WorkManager adapters. Published catalog hashes are checked; models without an upstream hash receive a local SHA-256 receipt after their pinned-size check. The existing Compose controls and screen layout are unchanged.
 - Image selection through Android's document picker, copied to private cache and deleted after the request; no broad photo permission.
 - On-device speech dictation through Android's on-device recognizer where available; microphone permission is requested only when dictation starts, with no network recognizer fallback.
-- User-triggered speech output using an installed Android TTS voice that reports no network requirement; network-required voices are never selected.
+- User-triggered speech output through ML Kit GenAI TTS audio playback, Android offline TTS fallback, and installed local voice packs; network-required Android voices are never selected. Gallery's TtsTextNormalizer is used for speech segmentation and text cleanup.
 - Basic per-turn first-text latency and elapsed-time measurements.
 - A fixed-prompt benchmark with one warm-up and three measured runs; raw results are saved as JSON with device and model metadata and can be exported through Android's document picker on explicit request.
 - Network access downloads only the pinned public model artifacts from Hugging Face; prompts, inference, and benchmark reports stay on device. No account sign-in, analytics SDK, MCP client, or model-provided tool execution is enabled.
