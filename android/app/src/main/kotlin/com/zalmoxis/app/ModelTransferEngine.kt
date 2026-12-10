@@ -40,8 +40,16 @@ object ModelTransferEngine {
         onProgress: suspend (Progress) -> Unit,
     ): File {
         val installed = File(File(context.filesDir, "models"), entry.fileName)
-        if (LocalModelCatalog.matchesPinnedDigest(installed, entry.sizeBytes, entry.sha256) &&
-            LocalModelCatalog.list(context).any { ModelProvisioningManager.isVerifiedInstall(entry, it) }) {
+        val installedIsVerified = installed.isFile &&
+            LocalModelCatalog.matchesPinnedDigest(installed, entry.sizeBytes, entry.sha256) &&
+            runCatching {
+                val actualDigest = LocalModelCatalog.verifyFile(installed)
+                LocalModelCatalog.list(context).any {
+                    ModelProvisioningManager.isVerifiedInstall(entry, it) &&
+                        it.sha256.equals(actualDigest, ignoreCase = true)
+                }
+            }.getOrDefault(false)
+        if (installedIsVerified) {
             onProgress(Progress(entry, entry.sizeBytes))
             return installed
         }
