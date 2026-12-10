@@ -9,7 +9,7 @@ class VoicePhraseBufferTest {
         val b = VoicePhraseBuffer()
         assertTrue(b.append("Hello").isEmpty())
         assertEquals(listOf("Hello there."), b.append(" there. How"))
-        assertEquals("How are you?", b.append(" are you?").let { b.finish() })
+        assertEquals(listOf("How are you?"), b.append(" are you?"))
         assertEquals(null, b.finish())
     }
     @Test fun longTextPreservesWords() {
