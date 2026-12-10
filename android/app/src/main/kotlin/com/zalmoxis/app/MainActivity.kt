@@ -1431,7 +1431,6 @@ private fun ZalmoxisHome(
                                                      return@submitPrompt
                                                  }
 
-                                                 val cloudSettingsUnusedCheck = inferenceBudget
                                                  // 4. Tier 2 AIR pre-SLM check + Prompt Injection Scanning (Pipelock) + Local SLM
                                                  val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
                                                  busy = true
@@ -1474,7 +1473,7 @@ private fun ZalmoxisHome(
                                                              }
                                                          }
 
-                                                         if (!cloudSettingsUnusedCheck.allowHeavyInference) {
+                                                         if (session?.runtimeName != "LiteRT-LM" && !inferenceBudget.allowHeavyInference) {
                                                              status = cloudSettingsUnusedCheck.warningReason
                                                                  ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
                                                              return@launch
