@@ -298,7 +298,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     var turn = state
                     if (turn == null) {
                         while (true) {
-                            turn = try {
+                            val createdTurn = try {
                                 ConversationState(createConversation(activeEngine, historyToRestore))
                             } catch (error: OutOfMemoryError) {
                                 AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAuxiliaryCaches()
@@ -307,16 +307,17 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                                     error,
                                 )
                             }
+                            turn = createdTurn
                             val nativeHistoryTokens = try {
-                                turn.native.getTokenCount().coerceAtLeast(0)
+                                createdTurn.native.getTokenCount().coerceAtLeast(0)
                             } catch (error: Exception) {
-                                runCatching { activeTurn.native.close() }
+                                runCatching { createdTurn.native.close() }
                                 throw error
                             }
                             if (nativeHistoryTokens + promptTokens + CONTEXT_GENERATION_RESERVE <= contextTokenLimit) {
                                 break
                             }
-                            runCatching { activeTurn.native.close() }
+                            runCatching { createdTurn.native.close() }
                             if (historyToRestore.isEmpty()) {
                                 error("This turn is too long for the selected model context. Shorten it and try again.")
                             }
