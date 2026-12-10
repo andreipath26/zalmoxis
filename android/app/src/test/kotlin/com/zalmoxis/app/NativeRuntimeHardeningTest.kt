@@ -51,8 +51,8 @@ class NativeRuntimeHardeningTest {
     }
 
     @Test
-    fun liteRtBackendPolicyUsesGalleryAcceleratorCompatibilityOrder() {
-        assertEquals(listOf("GPU", "CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = false))
+    fun liteRtBackendPolicyUsesGalleryCompatibleAccelerator() {
+        assertEquals(listOf("GPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = false))
         assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = true))
     }
 
