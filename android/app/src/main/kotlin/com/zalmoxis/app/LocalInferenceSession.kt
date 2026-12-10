@@ -244,9 +244,13 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 "Choose a .litertlm model file."
             }
             closeResources()
-            // MainActivity verifies the catalog hash before invoking this runtime.
-            val model = ModelCatalog.entries.firstOrNull {
-                it.fileName == modelFile.name && it.sizeBytes == modelFile.length()
+            // Apply Gallery catalog settings only to the exact pinned model install. A local
+            // import that happens to share a filename and size must remain an unclassified import.
+            val receipt = LocalModelCatalog.list(context).firstOrNull {
+                it.file.absolutePath == modelFile.absolutePath
+            }
+            val model = ModelCatalog.entries.firstOrNull { entry ->
+                receipt != null && ModelProvisioningManager.isVerifiedInstall(entry, receipt)
             }
             // Gallery's allowlist minimum RAM is model compatibility metadata. Do not add a
             // separate free-memory, battery, thermal, or power-save admission heuristic here.
