@@ -26,6 +26,8 @@ data class ModelCatalogEntry(
     val topP: Float = 0.95f,
     val temperature: Float = 1.0f,
     val accelerators: List<String> = listOf("gpu"),
+    /** True only for catalog models verified to support LiteRT-LM native function calling. */
+    val supportsToolCalling: Boolean = false,
 ) {
     val downloadUrl: String
         get() = "https://huggingface.co/$repoId/resolve/$revision/$fileName?download=true"
@@ -54,6 +56,7 @@ object ModelCatalog {
             topP = 0.95f,
             temperature = 1.0f,
             accelerators = listOf("gpu", "cpu"),
+            supportsToolCalling = true,
         ),
         ModelCatalogEntry(
             id = "gemma-4-e4b-it",
@@ -73,6 +76,7 @@ object ModelCatalog {
             topP = 0.95f,
             temperature = 1.0f,
             accelerators = listOf("gpu", "cpu"),
+            supportsToolCalling = true,
         ),
         ModelCatalogEntry(
             id = "gemma-3n-e2b-it",

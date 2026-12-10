@@ -324,9 +324,16 @@ private fun ZalmoxisHome(
     var latestBenchmarkFile by remember { mutableStateOf<File?>(null) }
     var lastInferenceRecord by remember { mutableStateOf<InferenceBenchmarkRecord?>(null) }
     var pendingToolApproval by remember { mutableStateOf<com.zalmoxis.app.security.ActionPreviewRequest?>(null) }
+    var pendingModelToolApproval by remember { mutableStateOf<PendingModelToolApproval?>(null) }
     var pendingToolProposal by remember { mutableStateOf<com.zalmoxis.app.execution.ProposedToolAction?>(null) }
     var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        ModelToolApprovalBroker.requests.collect { request ->
+            pendingModelToolApproval = request
+            pendingToolApproval = request.request
+        }
+    }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
     var workspaceDestination by rememberSaveable { mutableStateOf("HUB") }
     var workspaceReturnFromKnowledge by rememberSaveable { mutableStateOf(false) }
@@ -995,9 +1002,12 @@ private fun ZalmoxisHome(
                                                 metrics = ""
                                                 return@submitPrompt
                                             }
+                                            val selectedModelSupportsNativeTools = ModelCatalog.entries.any {
+                                                it.fileName == modelName && it.supportsToolCalling
+                                            }
                                             val researchRequest = if (selectedImage == null)
                                                 ReachPolicy.topic(context,submitted) else null
-                                            if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
+                                            if (researchRequest != null && !selectedModelSupportsNativeTools && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
                                                 if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                                                 activePrompt = submitted
                                                 prompt = ""
@@ -2938,6 +2948,26 @@ private fun ZalmoxisHome(
         com.zalmoxis.app.ui.ActionPreviewDialog(
             request = req,
             onApproveAndExecute = { approval ->
+                val modelRequest = pendingModelToolApproval
+                if (modelRequest != null && modelRequest.request == req) {
+                    pendingToolApproval = null
+                    pendingModelToolApproval = null
+                    if (emergencyStopActive) {
+                        ModelToolApprovalBroker.resolve(modelRequest, null)
+                        status = "Emergency Stop is active. Model tool execution is blocked."
+                        return@ActionPreviewDialog
+                    }
+                    val (modelApprovalValid, modelApprovalReason) =
+                        com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(req, approval)
+                    if (!modelApprovalValid) {
+                        ModelToolApprovalBroker.resolve(modelRequest, null)
+                        status = "Approval verification rejected: $modelApprovalReason"
+                        return@ActionPreviewDialog
+                    }
+                    ModelToolApprovalBroker.resolve(modelRequest, approval)
+                    status = "Approval verified. The model is continuing its tool call."
+                    return@ActionPreviewDialog
+                }
                 val proposal = pendingToolProposal
                 pendingToolApproval = null
                 pendingToolProposal = null
@@ -2975,6 +3005,11 @@ private fun ZalmoxisHome(
                 }
             },
             onDismiss = {
+                val modelRequest = pendingModelToolApproval
+                if (modelRequest != null && modelRequest.request == req) {
+                    ModelToolApprovalBroker.resolve(modelRequest, null)
+                    pendingModelToolApproval = null
+                }
                 pendingToolApproval = null
                 pendingToolProposal = null
                 status = "Model tool proposal rejected by user."

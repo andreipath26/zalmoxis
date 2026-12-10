@@ -14,6 +14,10 @@ enum class ConsequentialActionType(val label: String, val isExternalOrConsequent
     CREATE_EMAIL_DRAFT("Create local email draft (no send)", false),
     SEND_EMAIL_DRAFT("Send email draft", true),
     EXPORT_PORTABLE_DATA("Export local memory & commitments", true),
+    PUBLIC_WEB_RESEARCH("Search public web sources", false),
+    WRITE_LOCAL_FILE("Write a private workspace file", false),
+    SEND_AGENT_MESSAGE("Send message to paired agent", true),
+    EXTERNAL_MODEL_CALL("Send prompt to external AI provider", true),
 }
 
 data class ActionPreviewRequest(
