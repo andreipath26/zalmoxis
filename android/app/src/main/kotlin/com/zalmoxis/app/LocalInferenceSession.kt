@@ -1,7 +1,6 @@
 package com.zalmoxis.app
 
 import android.content.Context
-import android.os.Build
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
@@ -20,33 +19,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
-
-// Adapted from Google AI Edge Gallery Utils.kt at f897c22 (Apache-2.0).
-private val pixelExperienceFeatures = listOf(
-    "com.google.android.feature.PIXEL_EXPERIENCE",
-    "com.google.android.feature.PIXEL_2024_EXPERIENCE",
-    "com.google.android.feature.PIXEL_2025_MIDYEAR_EXPERIENCE",
-    "com.google.android.feature.PIXEL_2025_EXPERIENCE",
-    "com.google.android.feature.PIXEL_2026_MIDYEAR_EXPERIENCE",
-    "com.google.android.feature.PIXEL_2026_EXPERIENCE",
-    "com.google.android.feature.PIXEL_2027_MIDYEAR_EXPERIENCE",
-    "com.google.android.feature.PIXEL_2027_EXPERIENCE",
-)
-
-private fun matchesPixelGeneration(
-    context: Context?,
-    requiredFeature: String,
-    excludedFeatures: List<String>,
-    modelPredicate: (String) -> Boolean,
-): Boolean {
-    if (context != null && pixelExperienceFeatures.any(context.packageManager::hasSystemFeature)) {
-        val packageManager = context.packageManager
-        return packageManager.hasSystemFeature(requiredFeature) &&
-            excludedFeatures.none(packageManager::hasSystemFeature)
-    }
-    val model = Build.MODEL?.lowercase(Locale.ROOT) ?: return false
-    return modelPredicate(model)
-}
 
 data class InferenceSample(
     val run: Int,
@@ -92,24 +64,14 @@ internal object LiteRtTaskRecoveryPolicy {
 }
 
 internal object LiteRtBackendPolicy {
-    fun candidateBackendLabels(
-        configuredAccelerators: List<String>,
-        isPixel10Flagship: Boolean,
-    ): List<String> {
+    fun candidateBackendLabels(configuredAccelerators: List<String>): List<String> {
         val configured = configuredAccelerators.map { it.trim().uppercase(Locale.ROOT) }
             .filter { it == "GPU" || it == "CPU" }
-        // Gallery removes GPU from Pixel 10 LLM model accelerator metadata, then uses
-        // the first configured accelerator. If the list becomes empty, Gallery keeps its
-        // default accelerator (GPU).
-        val compatible = if (isPixel10Flagship) configured.filterNot { it == "GPU" } else configured
-        return (compatible.ifEmpty { listOf("GPU") }).take(1)
+        return configured.ifEmpty { listOf("GPU") }
     }
 
-    fun candidateBackends(
-        configuredAccelerators: List<String>,
-        isPixel10Flagship: Boolean,
-    ): List<Pair<Backend, String>> =
-        candidateBackendLabels(configuredAccelerators, isPixel10Flagship).map { label ->
+    fun candidateBackends(configuredAccelerators: List<String>): List<Pair<Backend, String>> =
+        candidateBackendLabels(configuredAccelerators).map { label ->
             (if (label == "GPU") Backend.GPU() else Backend.CPU()) to label
         }
 }
@@ -211,46 +173,47 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             contextTokenLimit = maxTokens
             activeModel = model
 
-            // Gallery derives the accelerator list from the model allowlist, removes GPU
-            // for Pixel 10 LLMs, then selects the first remaining accelerator.
+            // Keep the model allowlist's accelerator order, but do not inherit Gallery's
+            // device-specific GPU exclusion. Try the listed backends in order and fall back only
+            // when initialization fails.
             val backends = LiteRtBackendPolicy.candidateBackends(
                 configuredAccelerators = model?.accelerators ?: listOf("gpu"),
-                isPixel10Flagship = isPixel10Flagship(context),
             )
-            val (backend, label) = backends.firstOrNull()
-                ?: error("No compatible LiteRT accelerator is configured for this model.")
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            var candidate: Engine? = null
-            try {
-                val config = EngineConfig(
-                    modelPath = modelFile.absolutePath,
-                    backend = backend,
-                    visionBackend = if ("image" in model?.modalities.orEmpty()) Backend.GPU() else null,
-                    audioBackend = if ("audio" in model?.modalities.orEmpty()) Backend.CPU() else null,
-                    maxNumTokens = maxTokens,
-                    cacheDir = null,
-                )
-                candidate = Engine(config)
-                candidate.initialize()
-                engine = candidate
-                backendName = label
-                return@withContext
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                runCatching { candidate?.close() }
-                throw cancelled
-            } catch (error: OutOfMemoryError) {
-                runCatching { candidate?.close() }
-                throw IllegalStateException(
-                    "Local $label initialization ran out of memory. Close other apps and retry.",
-                    error,
-                )
-            } catch (error: Exception) {
-                runCatching { candidate?.close() }
-                throw IllegalStateException(
-                    "LiteRT-LM initialization failed on $label: ${error.message ?: error.javaClass.simpleName}",
-                    error,
-                )
+            val failures = mutableListOf<String>()
+            for ((backend, label) in backends) {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                var candidate: Engine? = null
+                try {
+                    val config = EngineConfig(
+                        modelPath = modelFile.absolutePath,
+                        backend = backend,
+                        visionBackend = if ("image" in model?.modalities.orEmpty()) Backend.GPU() else null,
+                        audioBackend = if ("audio" in model?.modalities.orEmpty()) Backend.CPU() else null,
+                        maxNumTokens = maxTokens,
+                        cacheDir = null,
+                    )
+                    candidate = Engine(config)
+                    candidate.initialize()
+                    engine = candidate
+                    backendName = label
+                    return@withContext
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    runCatching { candidate?.close() }
+                    throw cancelled
+                } catch (error: OutOfMemoryError) {
+                    runCatching { candidate?.close() }
+                    throw IllegalStateException(
+                        "Local $label initialization ran out of memory. Close other apps and retry.",
+                        error,
+                    )
+                } catch (error: Exception) {
+                    runCatching { candidate?.close() }
+                    failures += "$label: ${error.message ?: error.javaClass.simpleName}"
+                }
             }
+            throw IllegalStateException(
+                "LiteRT-LM initialization failed (${failures.joinToString("; ")})."
+            )
         }
     }
 
