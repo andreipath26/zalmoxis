@@ -122,6 +122,47 @@ internal class ZalmoxisModelTools(context: Context) : ToolSet {
         )
     }
 
+    @Tool(description = "Run bounded public research at QUICK, STANDARD, DEEP, or EXHAUSTIVE depth. Results include source metadata for the model to synthesize.")
+    fun investigatePublicWeb(
+        @ToolParam(description = "Focused public research question, 3–160 characters") query: String,
+        @ToolParam(description = "Research depth: QUICK, STANDARD, DEEP, or EXHAUSTIVE") depth: String,
+    ): Map<String, String> = runBlocking(Dispatchers.IO) {
+        require(query.trim().length in 3..160 && query.none { it.isISOControl() }) {
+            "Research query must contain 3–160 characters and no control characters."
+        }
+        val selectedDepth = when (depth.trim().uppercase(java.util.Locale.ROOT)) {
+            "QUICK" -> ReachDepth.QUICK
+            "STANDARD" -> ReachDepth.STANDARD
+            "DEEP" -> ReachDepth.DEEP
+            "EXHAUSTIVE" -> ReachDepth.EXHAUSTIVE
+            else -> return@runBlocking mapOf("status" to "invalid_depth", "results" to "Choose QUICK, STANDARD, DEEP, or EXHAUSTIVE.")
+        }
+        if (!ReachPolicy.publicEnabled(appContext)) {
+            return@runBlocking mapOf("status" to "disabled", "results" to "Public web research is disabled in Research settings.")
+        }
+        if (!hasExplicitResearchIntent(currentUserRequest)) {
+            val request = ActionPreviewRequest(
+                actionType = ConsequentialActionType.PUBLIC_WEB_RESEARCH,
+                title = "Run public research",
+                destination = "Public web sources",
+                payloadSummary = bindPayload(depth.trim() + ": " + query.trim()),
+                scopeDescription = "Bounded public research initiated by the local model",
+                expectedEffect = "Runs up to %d queries within a %d ms budget and returns source titles, excerpts, and links.".format(selectedDepth.queries, selectedDepth.budgetMs),
+                undoOrCompensatingAction = "No local data is changed.",
+            )
+            if (approvalFor(request) == null) {
+                return@runBlocking mapOf("status" to "denied", "results" to "The user did not approve public research.")
+            }
+        }
+        val hits = ReachPlanner.investigate(appContext, query.trim(), selectedDepth)
+        mapOf(
+            "status" to "ok",
+            "results" to hits.take(12).joinToString("\n\n") { hit ->
+                hit.title + "\n" + hit.url + "\n" + hit.description.take(700)
+            }.take(12_000),
+        )
+    }
+
     @Tool(description = "Run a supported deterministic calculation, unit conversion, or date calculation without using a language model.")
     fun runInstantSkill(
         @ToolParam(description = "The complete calculation or conversion expression") expression: String,
@@ -381,6 +422,34 @@ internal class ZalmoxisModelTools(context: Context) : ToolSet {
             ?: return@runBlocking mapOf("status" to "unpaired", "result" to "No agent bridge is paired.")
         val messages = AgentBridgeClient.outbox(connection).take(10)
         mapOf("status" to "ok", "results" to if (messages.isEmpty()) "No replies." else messages.joinToString("\n") { "${it.id}: ${it.reply ?: it.status}" })
+    }
+
+    @Tool(description = "Reply to or reject a message in the user's paired agent inbox. Sending the response requires approval.")
+    fun answerPairedAgentMessage(
+        @ToolParam(description = "Message ID from the paired agent inbox") messageId: String,
+        @ToolParam(description = "Reply text; leave empty when rejecting") message: String,
+        @ToolParam(description = "Set true to reject the message") reject: Boolean,
+    ): Map<String, String> = runBlocking(Dispatchers.IO) {
+        require(messageId.isNotBlank() && messageId.length <= 160)
+        require(message.length <= 8_000 && (reject || message.isNotBlank()))
+        val connection = AgentBridgeClient.load(appContext)
+            ?: return@runBlocking mapOf("status" to "unpaired", "result" to "No agent bridge is paired.")
+        val payload = "message_id=" + messageId.trim() + "\nreject=" + reject + "\n" + message.trim()
+        val request = ActionPreviewRequest(
+            actionType = ConsequentialActionType.SEND_AGENT_MESSAGE,
+            title = if (reject) "Reject paired agent message" else "Reply to paired agent message",
+            destination = "Bridge " + connection.bridgeId + " · message " + messageId.trim(),
+            payloadSummary = bindPayload(payload),
+            scopeDescription = "External response through the configured agent bridge; exact content is payload-bound.",
+            expectedEffect = if (reject) "Marks the incoming message rejected." else "Sends this reply to the paired agent.",
+            undoOrCompensatingAction = "The response cannot be recalled after delivery.",
+        )
+        if (approvalFor(request) == null) {
+            return@runBlocking mapOf("status" to "denied", "result" to "The user did not approve this agent response.")
+        }
+        requireEmergencyStopOff()
+        AgentBridgeClient.answer(connection, messageId.trim(), message.trim().takeIf { it.isNotBlank() }, reject)
+        mapOf("status" to if (reject) "rejected" else "answered", "result" to "Agent bridge message " + messageId.trim() + " processed.")
     }
 
     @Tool(description = "Send a message to the user's paired external agent bridge. Requires user approval because the message leaves the phone.")
