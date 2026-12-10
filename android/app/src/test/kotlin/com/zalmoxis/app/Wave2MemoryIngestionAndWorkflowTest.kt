@@ -87,7 +87,7 @@ class Wave2MemoryIngestionAndWorkflowTest {
 
         val midRange = highEnd.copy(totalRamGb = 6.0, availableRamMb = 3000L)
         val recMid = ModelProvisioningManager.recommendedEntryFor(midRange)
-        assertEquals("qwen2.5-1.5b-instruct", recMid?.id)
+        assertEquals("gemma3-1b-it", recMid?.id)
 
         val underMinimum = highEnd.copy(totalRamGb = 4.0, availableRamMb = 1800L)
         assertNull(ModelProvisioningManager.recommendedEntryFor(underMinimum))
