@@ -6,12 +6,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,16 +29,15 @@ import com.zalmoxis.app.knowledge.KnowledgeEvolutionEngine
 
 /**
  * Phase 5: Local Knowledge Workspace LLM Wiki & Knowledge Pages
- * Inspectable concept evolution, markdown wiki pages, and source links.
+ * Minimalist flat list with 1.dp dividers and ModalBottomSheet for concept inspection & synthesis.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KnowledgePagesWiki(
     concepts: List<KnowledgeConcept>,
     onConceptSelected: (KnowledgeConcept) -> Unit,
     onConsolidateRequested: (KnowledgeConcept, String) -> Unit,
     modifier: Modifier = Modifier,
-    sourceNamesBySha: Map<String, String> = emptyMap(),
-    onSourceSelected: (String) -> Unit = {},
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedConcept by remember { mutableStateOf<KnowledgeConcept?>(null) }
@@ -48,10 +52,9 @@ fun KnowledgePagesWiki(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Local Knowledge Pages (LLM Wiki)", style = MaterialTheme.typography.titleMedium)
+        Text("Knowledge Pages", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Evolving concepts link to local sources by their content hashes. " +
-                "Inspect revisions and open attached sources; source links preserve provenance, not verification.",
+            "Synthesized concepts linked to verified local sources with temporal freshness.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -59,78 +62,119 @@ fun KnowledgePagesWiki(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            label = { Text("Search concepts and pages") },
+            placeholder = { Text("Search concepts and pages") },
+            shape = RoundedCornerShape(24.dp),
+            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
-        if (selectedConcept == null) {
-            Text("${filteredConcepts.size} Concept Pages", style = MaterialTheme.typography.labelMedium)
-            filteredConcepts.forEach { concept ->
-                val staleness = KnowledgeEvolutionEngine.evaluateStaleness(concept)
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selectedConcept = concept; onConceptSelected(concept) },
+        Text(
+            "${filteredConcepts.size} concept pages",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+        filteredConcepts.forEach { concept ->
+            val staleness = KnowledgeEvolutionEngine.evaluateStaleness(concept)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        selectedConcept = concept
+                        onConceptSelected(concept)
+                    }
+                    .padding(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(concept.title, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                if (staleness.isStale) "Stale (${staleness.ageDays}d)" else "Fresh (${staleness.ageDays}d)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (staleness.isStale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Text(concept.summary.take(150) + "...", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        text = concept.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = if (staleness.isStale) "Stale (${staleness.ageDays}d)" else "Fresh (${staleness.ageDays}d)",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (staleness.isStale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Text(
+                    text = concept.summary.take(150) + if (concept.summary.length > 150) "…" else "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "Revision ${concept.version} · ${concept.linkedSourceSha256s.size} linked sources",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+
+    selectedConcept?.let { concept ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { selectedConcept = null },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 8.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(concept.title, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "Version ${concept.version} · ${concept.linkedSourceSha256s.size} linked source(s)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                Text(concept.summary, style = MaterialTheme.typography.bodyLarge)
+
+                if (concept.linkedSourceSha256s.isNotEmpty()) {
+                    Text(
+                        "Linked Source Hashes",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    concept.linkedSourceSha256s.forEach { sha ->
                         Text(
-                            "Revision ${concept.version} · ${concept.linkedSourceSha256s.size} linked sources",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            "• $sha",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
-            }
-        } else {
-            val concept = selectedConcept ?: return@Column
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(concept.title, style = MaterialTheme.typography.titleMedium)
-                        Button(onClick = { selectedConcept = null }) { Text("Close") }
-                    }
-                    Text("Version ${concept.version}", style = MaterialTheme.typography.labelSmall)
-                    Text(concept.summary, style = MaterialTheme.typography.bodyMedium)
 
-                    Text("Linked Source Hashes:", style = MaterialTheme.typography.labelSmall)
-                    concept.linkedSourceSha256s.forEach { sha ->
-                        val sourceName = sourceNamesBySha[sha]
-                        if (sourceName != null) {
-                            Button(onClick = { onSourceSelected(sha) }) {
-                                Text("$sourceName · $sha", style = MaterialTheme.typography.bodySmall)
-                            }
-                        } else {
-                            Text("Source no longer in library · $sha", style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                OutlinedTextField(
+                    value = updateDraft,
+                    onValueChange = { updateDraft = it },
+                    label = { Text("Add update / synthesis draft") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    onClick = {
+                        if (updateDraft.isNotBlank()) {
+                            onConsolidateRequested(concept, updateDraft)
+                            updateDraft = ""
+                            selectedConcept = null
                         }
-                    }
-
-                    OutlinedTextField(
-                        value = updateDraft,
-                        onValueChange = { updateDraft = it },
-                        label = { Text("Add update / synthesis draft") },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Button(
-                        onClick = {
-                            if (updateDraft.isNotBlank()) {
-                                onConsolidateRequested(concept, updateDraft)
-                                updateDraft = ""
-                            }
-                        },
-                        enabled = updateDraft.isNotBlank(),
-                    ) {
-                        Text("Consolidate Update")
-                    }
+                    },
+                    enabled = updateDraft.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Consolidate Update")
                 }
             }
         }

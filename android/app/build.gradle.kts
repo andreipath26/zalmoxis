@@ -1,6 +1,3 @@
-import java.security.MessageDigest
-import groovy.json.JsonOutput
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -69,8 +66,9 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
     implementation("com.google.mlkit:genai-speech-recognition:1.0.0-alpha2")
     implementation("com.google.mlkit:genai-text-to-speech:1.0.0-alpha1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
@@ -81,40 +79,3 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
 }
-
-tasks.register("exportRuntimeLicenseInventory") {
-    val output = layout.buildDirectory.file("reports/licensing/runtime-artifacts.json")
-    outputs.file(output)
-    outputs.upToDateWhen { false }
-    doLast {
-        val records = listOf("debugRuntimeClasspath", "releaseRuntimeClasspath").flatMap { name ->
-            configurations.getByName(name).resolvedConfiguration.resolvedArtifacts.map { artifact ->
-                val digest = MessageDigest.getInstance("SHA-256")
-                artifact.file.inputStream().use { stream ->
-                    val buffer = ByteArray(65536)
-                    while (true) {
-                        val count = stream.read(buffer)
-                        if (count < 0) break
-                        digest.update(buffer, 0, count)
-                    }
-                }
-                mapOf("configuration" to name, "component" to artifact.moduleVersion.id.toString(),
-                    "filename" to artifact.file.name,
-                    "sha256" to digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) })
-            }
-        }.sortedBy { it["configuration"] + ":" + it["component"] + ":" + it["filename"] }
-        val destination = output.get().asFile
-        destination.parentFile.mkdirs()
-        destination.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(records)))
-    }
-}
-
-val bundleLegalNotices by tasks.registering(Sync::class) {
-    from(rootProject.projectDir.parentFile) {
-        include("LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/Apache-2.0.txt",
-            "LICENSES/ZALMOXIS-PROPRIETARY.txt", "LICENSES/third-party/**", "android/VOICE_MODEL_ATTRIBUTION.md")
-    }
-    into(layout.buildDirectory.dir("generated/legalAssets/legal"))
-}
-android.sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/legalAssets").get().asFile)
-tasks.named("preBuild").configure { dependsOn(bundleLegalNotices) }

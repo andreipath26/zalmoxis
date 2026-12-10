@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -54,22 +52,6 @@ internal data class KnowledgeSource(
     val draft: Boolean = false, val citedUrls: List<String> = emptyList(),
 )
 internal data class KnowledgeMatch(val source: KnowledgeSource, val excerpt: String)
-
-/** User-facing library category filter shared by the UI and its tests. */
-internal fun matchesKnowledgeCategory(source: KnowledgeSource, selectedFilter: String): Boolean {
-    val ext = source.name.substringAfterLast('.', "").lowercase()
-    return when (selectedFilter) {
-        "Documents" -> ext in setOf("pdf", "doc", "docx", "txt", "csv", "tsv", "json", "eml") ||
-            source.mimeType == "application/pdf"
-        "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
-        "Notes" -> ext in setOf("md", "markdown", "txt")
-        "Research" -> source.originUrl != null || source.draft
-        else -> true
-    }
-}
-
-internal fun selectedKnowledgeSourceHashes(items: List<KnowledgeSource>, selectedIds: Set<String>): List<String> =
-    items.filter { it.id in selectedIds }.map { it.sha256 }.distinct()
 
 internal object LocalKnowledgeVault {
     private const val MAX_INDEX_BYTES = 2L * 1024L * 1024L
@@ -182,14 +164,21 @@ internal object LocalKnowledgeVault {
             receiptTemp.writeText(receipt.toString())
             check(receiptTemp.renameTo(receiptFile)) { "Could not save the source receipt." }
             runCatching {
+                val structured = if (destination.length() <= MAX_INDEX_BYTES) {
+                    com.zalmoxis.app.knowledge.StructuredKnowledgeIngestionCoordinator.ingestBytesIntoMemory(
+                        context = context,
+                        filename = name,
+                        bytes = destination.readBytes(),
+                    )
+                } else null
                 LocalMemoryCore(context).use { core ->
                     core.saveNode(
                         layer = MemoryLayer.EPISODIC_EVENT,
                         userId = MemoryScopePolicy.PERSONAL_USER,
                         clientId = MemoryScopePolicy.PERSONAL_CLIENT,
-                        content = "Imported Knowledge source: $name (sha256=${sha.take(16)}, ${destination.length()} bytes)",
+                        content = "Imported Knowledge source: $name (sha256=${sha.take(16)}, ${destination.length()} bytes, dedup=${structured?.deduplicated ?: false})",
                         sourceType = "knowledge_import",
-                        sourceUri = "knowledge://$id",
+                        sourceUri = structured?.citationRef ?: "knowledge://$id",
                         provenanceSha256 = sha,
                     )
                 }
@@ -382,42 +371,6 @@ internal object LocalKnowledgeVault {
         validated.size
     }
 
-    /** Export the original imported bytes only after rechecking the immutable receipt digest. */
-    suspend fun exportOriginal(context: Context, source: KnowledgeSource, destination: Uri): Long = withContext(Dispatchers.IO) {
-        val receiptFile = File(metadata(context), "${source.id}.json")
-        val receipt = JSONObject(receiptFile.readText())
-        val storedName = receipt.getString("stored_name")
-        require(storedName.startsWith("${source.id}.") && !storedName.contains('/') && !storedName.contains('\\')) {
-            "The saved source receipt has an invalid file name."
-        }
-        val sourceFile = File(sources(context), storedName)
-        require(sourceFile.isFile && sourceFile.parentFile?.canonicalFile == sources(context).canonicalFile) {
-            "The original source file is no longer available."
-        }
-        val digest = MessageDigest.getInstance("SHA-256")
-        sourceFile.inputStream().buffered().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                digest.update(buffer, 0, count)
-            }
-        }
-        val sha = digest.digest().joinToString("") { byte -> "%02x".format(byte) }
-        require(sourceFile.length() == source.sizeBytes && sha.equals(source.sha256, true) &&
-            receipt.optString("sha256").equals(source.sha256, true)) {
-            "The saved source failed its SHA-256 integrity check."
-        }
-        val output = requireNotNull(context.contentResolver.openOutputStream(destination, "wt")) {
-            "Could not open the selected export destination."
-        }
-        val bytes = sourceFile.inputStream().buffered().use { input ->
-            output.buffered().use { out -> input.copyTo(out) }
-        }
-        require(bytes == source.sizeBytes) { "Exported source size did not match its saved receipt." }
-        bytes
-    }
-
     suspend fun related(context: Context): List<ReachKnowledgeIndex.Edge> = withContext(Dispatchers.IO) {
         val docs = list(context).asSequence().filter { it.searchable }.take(64).mapNotNull { source ->
             readIndexedTextSync(context,source)?.let { ReachKnowledgeIndex.Document(source,it.take(12000)) }
@@ -564,18 +517,11 @@ internal fun KnowledgeWorkspace(
     var correctionError by remember { mutableStateOf("") }
     var correctionRevision by remember { mutableStateOf(0) }
     var claimGroups by remember { mutableStateOf(emptyList<ReachClaimIndex.Group>()) }
-    var claimReviewRevision by remember { mutableStateOf(0) }
-    var reviewedOnly by rememberSaveable { mutableStateOf(false) }
     var mentions by remember { mutableStateOf(emptyList<ReachKnowledgeHistory.Mention>()) }
     var sourceEdges by remember { mutableStateOf(emptyList<ReachKnowledgeIndex.Edge>()) }
     var pendingDelete by remember { mutableStateOf<KnowledgeSource?>(null) }
-    var sourceDetails by remember { mutableStateOf<KnowledgeSource?>(null) }
-    var sourcePreview by remember { mutableStateOf("") }
-    var sourceExportTarget by remember { mutableStateOf<KnowledgeSource?>(null) }
-    var selectedConceptSourceIds by remember { mutableStateOf(emptySet<String>()) }
 
     var activeSubTab by rememberSaveable { mutableStateOf("sources") }
-    var retrievalOptionsOpen by rememberSaveable { mutableStateOf(false) }
     var wikiConcepts by remember { mutableStateOf(emptyList<com.zalmoxis.app.knowledge.KnowledgeConcept>()) }
     var newConceptTitle by rememberSaveable { mutableStateOf("") }
     var newConceptSummary by rememberSaveable { mutableStateOf("") }
@@ -594,7 +540,7 @@ internal fun KnowledgeWorkspace(
         matches = LocalKnowledgeVault.search(context, query)
     }
 
-    LaunchedEffect(items, claimReviewRevision) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
+    LaunchedEffect(items) { sourceEdges = LocalKnowledgeVault.related(context); mentions = ReachKnowledgeHistory.rebuild(context); claimGroups=ReachClaimIndex.rebuild(context) }
 
     var embeddingInstalled by remember { mutableStateOf(ReachNeuralEmbedding.available(context)) }
     val embeddingPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -611,31 +557,6 @@ internal fun KnowledgeWorkspace(
             catch(_: Exception) { onStatus("Research collection export failed.") }
         }
     }
-    val originalSourceExport = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/octet-stream"),
-    ) { uri ->
-        val source = sourceExportTarget
-        sourceExportTarget = null
-        if (uri != null && source != null) scope.launch {
-            onBusyChange(true)
-            try {
-                val bytes = LocalKnowledgeVault.exportOriginal(context, source, uri)
-                onStatus("Exported original source ${source.name} (${bytes} bytes) after SHA-256 verification.")
-            } catch (error: Exception) {
-                onStatus(error.message ?: "Could not export the original source.")
-            } finally { onBusyChange(false) }
-        }
-    }
-
-    fun openSourceDetails(source: KnowledgeSource) {
-        sourceDetails = source
-        sourcePreview = "Loading local preview…"
-        scope.launch {
-            sourcePreview = LocalKnowledgeVault.readIndexedText(context, source)?.take(1200)
-                ?: "No text preview is available for this source."
-        }
-    }
-
     val collectionImport = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if(uri!=null) scope.launch {
             try { onStatus("Imported "+LocalKnowledgeVault.importResearchCollection(context,uri)+" unverified research sources."); refresh() }
@@ -699,14 +620,6 @@ internal fun KnowledgeWorkspace(
         }
     }
 
-    val visibleReviewCount = claimGroups.sumOf { group ->
-        group.observations.count { observation ->
-            val decision = ReachClaimReview.decision(context, observation)
-            if (reviewedOnly) decision != ClaimReviewDecision.PENDING
-            else ReachClaimReview.shouldShowInNeedsReview(decision)
-        }
-    }
-
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -716,13 +629,7 @@ internal fun KnowledgeWorkspace(
             Column {
                 Text("Knowledge", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    when (activeSubTab) {
-                        "wiki" -> "${wikiConcepts.size} saved knowledge pages"
-                        "memory" -> "Personal memory"
-                        "review" -> if (reviewedOnly) "$visibleReviewCount reviewed observations" else "$visibleReviewCount observations to review"
-                        "related" -> "${sourceEdges.size} local source connections"
-                        else -> "${items.size} saved sources"
-                    },
+                    if (activeSubTab == "wiki") "${wikiConcepts.size} saved concept pages" else "${items.size} private sources",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -732,149 +639,66 @@ internal fun KnowledgeWorkspace(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = activeSubTab == "sources",
                 onClick = { activeSubTab = "sources" },
-                label = { Text("Library") },
+                label = { Text("Private Sources") },
             )
             FilterChip(
                 selected = activeSubTab == "wiki",
                 onClick = { activeSubTab = "wiki" },
-                label = { Text("Pages") },
+                label = { Text("Knowledge Pages (${wikiConcepts.size})") },
             )
-            FilterChip(
-                selected = activeSubTab == "memory",
-                onClick = { activeSubTab = "memory" },
-                label = { Text("Memory") },
-            )
-            FilterChip(
-                selected = activeSubTab == "review",
-                onClick = { activeSubTab = "review" },
-                label = { Text("Needs review") },
-            )
-            FilterChip(
-                selected = activeSubTab == "related",
-                onClick = { activeSubTab = "related" },
-                label = { Text("Connections") },
-            )
-        }
-
-        if (activeSubTab == "related") {
-            Text("Connections inferred from shared terms in locally indexed sources. Review each source; a connection is not a verified relationship.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (sourceEdges.isEmpty()) {
-                Text("No source connections are available yet. Import searchable sources to build local connections.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            sourceEdges.forEach { edge ->
-                val from = items.firstOrNull { it.id == edge.sourceId }
-                val to = items.firstOrNull { it.id == edge.targetId }
-                if (from != null && to != null) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    ) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("${from.name} ↔ ${to.name}", style = MaterialTheme.typography.titleSmall)
-                            Text("Shared indexed terms: ${edge.sharedTerms.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = { openSourceDetails(from) }) { Text("Source details") }
-                                TextButton(onClick = { openSourceDetails(to) }) { Text("Related source details") }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (activeSubTab == "review") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = !reviewedOnly, onClick = { reviewedOnly = false }, label = { Text("Needs review") })
-                FilterChip(selected = reviewedOnly, onClick = { reviewedOnly = true }, label = { Text("Reviewed") })
-            }
         }
 
         if (activeSubTab == "wiki") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Create a local concept page", style = MaterialTheme.typography.titleSmall)
-                    OutlinedTextField(
-                        value = newConceptTitle,
-                        onValueChange = { newConceptTitle = it.take(120) },
-                        label = { Text("Concept title") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = newConceptSummary,
-                        onValueChange = { newConceptSummary = it.take(2000) },
-                        label = { Text("Summary") },
-                        minLines = 2,
-                        maxLines = 4,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text("Link sources (optional; only selected sources are attached)", style = MaterialTheme.typography.labelMedium)
-                    if (items.isEmpty()) {
-                        Text("Import a source to attach it to this page.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            items.forEach { source ->
-                                FilterChip(
-                                    selected = source.id in selectedConceptSourceIds,
-                                    onClick = {
-                                        selectedConceptSourceIds = if (source.id in selectedConceptSourceIds) {
-                                            selectedConceptSourceIds - source.id
-                                        } else selectedConceptSourceIds + source.id
-                                    },
-                                    label = { Text(source.name.take(32)) },
-                                )
-                            }
+            Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Create a local concept page", style = MaterialTheme.typography.titleSmall)
+                OutlinedTextField(
+                    value = newConceptTitle,
+                    onValueChange = { newConceptTitle = it.take(120) },
+                    label = { Text("Concept title") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = newConceptSummary,
+                    onValueChange = { newConceptSummary = it.take(2000) },
+                    label = { Text("Summary") },
+                    minLines = 2,
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Button(
+                    enabled = !busy && newConceptTitle.isNotBlank() && newConceptSummary.isNotBlank(),
+                    onClick = {
+                        scope.launch {
+                            val linkedShas = items.take(3).map { it.sha256 }
+                            val concept = com.zalmoxis.app.knowledge.KnowledgeConcept(
+                                id = "concept-${UUID.randomUUID()}",
+                                title = newConceptTitle.trim(),
+                                summary = newConceptSummary.trim(),
+                                linkedSourceSha256s = linkedShas,
+                                lastUpdatedMillis = System.currentTimeMillis(),
+                                version = 1,
+                            )
+                            memoryStore.saveWikiConcept(
+                                MemoryScopePolicy.PERSONAL_USER,
+                                MemoryScopePolicy.PERSONAL_CLIENT,
+                                concept,
+                            )
+                            newConceptTitle = ""
+                            newConceptSummary = ""
+                            refresh()
+                            onStatus("Saved concept page '${concept.title}' to local SQLite.")
                         }
-                    }
-                    Button(
-                        enabled = !busy && newConceptTitle.isNotBlank() && newConceptSummary.isNotBlank(),
-                        onClick = {
-                            scope.launch {
-                                val linkedShas = selectedKnowledgeSourceHashes(items, selectedConceptSourceIds)
-                                val concept = com.zalmoxis.app.knowledge.KnowledgeConcept(
-                                    id = "concept-${UUID.randomUUID()}",
-                                    title = newConceptTitle.trim(),
-                                    summary = newConceptSummary.trim(),
-                                    linkedSourceSha256s = linkedShas,
-                                    lastUpdatedMillis = System.currentTimeMillis(),
-                                    version = 1,
-                                )
-                                memoryStore.saveWikiConcept(
-                                    MemoryScopePolicy.PERSONAL_USER,
-                                    MemoryScopePolicy.PERSONAL_CLIENT,
-                                    concept,
-                                )
-                                newConceptTitle = ""
-                                newConceptSummary = ""
-                                selectedConceptSourceIds = emptySet()
-                                refresh()
-                                onStatus("Saved concept page '${concept.title}' to local SQLite.")
-                            }
-                        },
-                    ) { Text("Save concept page") }
-                }
+                    },
+                ) { Text("Save concept page") }
             }
+            androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
             com.zalmoxis.app.ui.KnowledgePagesWiki(
                 concepts = wikiConcepts,
-                sourceNamesBySha = items.associate { it.sha256 to it.name },
-                onSourceSelected = { sha -> items.firstOrNull { it.sha256 == sha }?.let { openSourceDetails(it) } },
                 onConceptSelected = { onStatus("Selected concept: ${it.title}") },
                 onConsolidateRequested = { concept, updateText ->
                     scope.launch {
@@ -897,216 +721,56 @@ internal fun KnowledgeWorkspace(
             // Phase 5: Knowledge Evolution & Maintenance
             var evolutionReport by remember { mutableStateOf("") }
             val tree = remember(wikiConcepts) { com.zalmoxis.app.knowledge.MemoryTreeBuilder.buildTree(wikiConcepts) }
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Knowledge Evolution & Maintenance", style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        tree.label + if (tree.children.isNotEmpty()) " · ${tree.children.size} topic branches" else "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = {
-                                val issues = com.zalmoxis.app.knowledge.StalenessAndContradictionDetector.scan(wikiConcepts)
-                                evolutionReport = if (issues.isEmpty()) {
-                                    "Knowledge Lint: 0 issues detected across ${wikiConcepts.size} page(s)."
-                                } else {
-                                    "Knowledge Lint (${issues.size} issue(s)):\n" +
-                                        issues.take(5).joinToString("\n") { "• [${it.severity}] ${it.description}" }
-                                }
-                                onStatus("Knowledge lint scan complete (${issues.size} issues).")
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) { Text("Lint Wiki") }
-                        Button(
-                            onClick = {
-                                scope.launch {
-                                    val active = memoryStore.listNodes(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
-                                    val hist = memoryStore.listHistoricalNodes(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
-                                    val dream = com.zalmoxis.app.knowledge.DreamCycleWorker.runDreamCycle(active.size, hist.size)
-                                    val md = com.zalmoxis.app.knowledge.AiMemoryMarkdownExporter.exportMarkdownArchive(wikiConcepts)
-                                    val issues = com.zalmoxis.app.knowledge.StalenessAndContradictionDetector.scan(wikiConcepts)
-                                    val html = com.zalmoxis.app.knowledge.GenerativeUiArtifactBuilder.buildKnowledgeHtml(wikiConcepts, issues)
-                                    withContext(Dispatchers.IO) {
-                                        val outDir = File(context.filesDir, "artifacts").apply { mkdirs() }
-                                        File(outDir, "knowledge_wiki.md").writeText(md)
-                                        File(outDir, "knowledge_report.html").writeText(html)
-                                    }
-                                    evolutionReport = "Dream Cycle: ${dream.consolidatedNodesCount} consolidated, " +
-                                        "${dream.purgedHistoricalCount} historical pruned (~${dream.memorySavingsBytes} B).\n" +
-                                        "Exported knowledge_wiki.md & knowledge_report.html locally."
-                                    onStatus("Dream Cycle & Markdown/HTML Knowledge export complete.")
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) { Text("Dream & Export") }
-                    }
-                    if (evolutionReport.isNotBlank()) {
-                        Text(evolutionReport, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        } else if (activeSubTab == "memory") {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Personal memory", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Review information Zalmoxis has stored about you. You can inspect and manage it here.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    MemoryFactsPanel()
-                }
-            }
-        } else if (activeSubTab == "review") {
-            Text(
-                "These are extracted observations and possible conflicts. They are unverified until you review them.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (visibleReviewCount == 0) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Knowledge Evolution & Maintenance", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (reviewedOnly) "No reviewed observations yet. Confirmed and dismissed items will appear here and can be reopened."
-                    else "Nothing needs review yet. Imported and researched material will appear here when the system detects observations or possible conflicts.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    tree.label + if (tree.children.isNotEmpty()) " · ${tree.children.size} topic branches" else "",
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            claimGroups.forEach { group ->
-                val visibleObservations = group.observations.filter { observation ->
-                    val decision = ReachClaimReview.decision(context, observation)
-                    if (reviewedOnly) decision != ClaimReviewDecision.PENDING
-                    else ReachClaimReview.shouldShowInNeedsReview(decision)
-                }
-                if (visibleObservations.isNotEmpty()) Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(group.statement, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "${group.observations.size} source observation(s) · unverified",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        group.possibleConflicts.forEach { conflict ->
-                            Text("Possible conflict: $conflict", color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall)
-                        }
-                        visibleObservations.take(3).forEach { obs ->
-                            Text(
-                                "Source: " + (items.firstOrNull { it.id == obs.sourceId }?.name ?: "Saved source"),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            val decision = ReachClaimReview.decision(context, obs)
-                            Text(
-                                when (decision) {
-                                    ClaimReviewDecision.PENDING -> "Awaiting your review"
-                                    ClaimReviewDecision.CONFIRMED -> "User review decision: confirmed · source remains unverified"
-                                    ClaimReviewDecision.DISMISSED -> "User dismissed this observation · source remains unchanged"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (decision == ClaimReviewDecision.PENDING) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    TextButton(enabled = !busy, onClick = {
-                                        try {
-                                            ReachClaimReview.setDecision(context, obs.sourceId, obs.sha, obs.statement, ClaimReviewDecision.CONFIRMED)
-                                            claimReviewRevision++
-                                            onStatus("Saved your confirmation of this observation; its source remains unverified.")
-                                        } catch (error: Exception) { onStatus(error.message ?: "Could not save your review decision.") }
-                                    }) { Text("Confirm observation") }
-                                    TextButton(enabled = !busy, onClick = {
-                                        try {
-                                            ReachClaimReview.setDecision(context, obs.sourceId, obs.sha, obs.statement, ClaimReviewDecision.DISMISSED)
-                                            claimReviewRevision++
-                                            onStatus("Dismissed this observation from review; source provenance is unchanged.")
-                                        } catch (error: Exception) { onStatus(error.message ?: "Could not save your review decision.") }
-                                    }) { Text("Dismiss") }
-                                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            val issues = com.zalmoxis.app.knowledge.StalenessAndContradictionDetector.scan(wikiConcepts)
+                            evolutionReport = if (issues.isEmpty()) {
+                                "Knowledge Lint: 0 issues detected across ${wikiConcepts.size} page(s)."
                             } else {
-                                TextButton(enabled = !busy, onClick = {
-                                    if (ReachClaimReview.reopen(context, obs.sourceId, obs.sha, obs.statement)) {
-                                        claimReviewRevision++
-                                        onStatus("Reopened this source observation for review.")
-                                    } else onStatus("Could not reopen this review item.")
-                                }) { Text("Reopen") }
+                                "Knowledge Lint (${issues.size} issue(s)):\n" +
+                                    issues.take(5).joinToString("\n") { "• [${it.severity}] ${it.description}" }
                             }
-                            TextButton(
-                                enabled = !busy,
-                                onClick = {
-                                    correctionTarget = obs
-                                    correctionFrom = ""
-                                    correctionUntil = ""
-                                    correctionNote = ""
-                                    correctionError = ""
-                                },
-                            ) { Text("Annotate") }
-                        }
-                    }
+                            onStatus("Knowledge lint scan complete (${issues.size} issues).")
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Lint Wiki") }
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                val active = memoryStore.listNodes(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
+                                val hist = memoryStore.listHistoricalNodes(MemoryScopePolicy.PERSONAL_USER, MemoryScopePolicy.PERSONAL_CLIENT)
+                                val dream = com.zalmoxis.app.knowledge.DreamCycleWorker.runDreamCycle(active.size, hist.size)
+                                val md = com.zalmoxis.app.knowledge.AiMemoryMarkdownExporter.exportMarkdownArchive(wikiConcepts)
+                                val issues = com.zalmoxis.app.knowledge.StalenessAndContradictionDetector.scan(wikiConcepts)
+                                val html = com.zalmoxis.app.knowledge.GenerativeUiArtifactBuilder.buildKnowledgeHtml(wikiConcepts, issues)
+                                withContext(Dispatchers.IO) {
+                                    val outDir = File(context.filesDir, "artifacts").apply { mkdirs() }
+                                    File(outDir, "knowledge_wiki.md").writeText(md)
+                                    File(outDir, "knowledge_report.html").writeText(html)
+                                }
+                                evolutionReport = "Dream Cycle: ${dream.consolidatedNodesCount} consolidated, " +
+                                    "${dream.purgedHistoricalCount} historical pruned (~${dream.memorySavingsBytes} B).\n" +
+                                    "Exported knowledge_wiki.md & knowledge_report.html locally."
+                                onStatus("Dream Cycle & Markdown/HTML Knowledge export complete.")
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) { Text("Dream & Export") }
+                }
+                if (evolutionReport.isNotBlank()) {
+                    Text(evolutionReport, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (mentions.isNotEmpty() || sourceEdges.isNotEmpty()) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Related information", style = MaterialTheme.typography.titleSmall)
-                
-                        sourceEdges.take(5).forEach { edge ->
-                            val from = items.firstOrNull { it.id == edge.sourceId }?.name.orEmpty()
-                            val to = items.firstOrNull { it.id == edge.targetId }?.name.orEmpty()
-                            if (from.isNotBlank() && to.isNotBlank()) Text("$from ↔ $to")
-                        }
-                    }
-                }
-            }
-            correctionTarget?.let { target ->
-                AlertDialog(
-                    onDismissRequest = { correctionTarget = null },
-                    title = { Text("Review observed statement") },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(target.statement)
-                            Text("Dates and notes are your annotations; they do not independently verify this statement.")
-                            OutlinedTextField(value = correctionFrom, onValueChange = { correctionFrom = it.take(10) }, label = { Text("Valid from YYYY-MM-DD (optional)") })
-                            OutlinedTextField(value = correctionUntil, onValueChange = { correctionUntil = it.take(10) }, label = { Text("Valid through YYYY-MM-DD (optional)") })
-                            OutlinedTextField(value = correctionNote, onValueChange = { correctionNote = it.take(500) }, label = { Text("Review note") })
-                            if (correctionError.isNotBlank()) Text(correctionError, color = MaterialTheme.colorScheme.error)
-                        }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            try {
-                                val from = ReachValidity.parseDate(correctionFrom)
-                                val until = ReachValidity.parseDate(correctionUntil)?.plus(86399999L)
-                                ReachValidity.append(context, target.sourceId, target.statement, from, until, correctionNote.trim())
-                                correctionRevision++
-                                correctionTarget = null
-                            } catch (_: Exception) { correctionError = "Check dates, note and source availability." }
-                        }) { Text("Save review") }
-                    },
-                    dismissButton = { TextButton(onClick = { correctionTarget = null }) { Text("Cancel") } },
-                )
-            }
-        } else if (activeSubTab != "related") {
+            androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        } else {
         Text(
             "Your private library, searchable on this device. Text and Markdown sources up to 2 MB are indexed.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1119,7 +783,7 @@ internal fun KnowledgeWorkspace(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf("All", "Documents", "Books", "Notes", "Research").forEach { filter ->
+            listOf("All", "Documents", "Books", "Notes").forEach { filter ->
                 FilterChip(
                     selected = selectedFilter == filter,
                     onClick = { selectedFilter = filter },
@@ -1127,30 +791,42 @@ internal fun KnowledgeWorkspace(
                 )
             }
         }
+        fun matchesCategory(name: String, mime: String): Boolean {
+            val ext = name.substringAfterLast('.', "").lowercase()
+            return when (selectedFilter) {
+                "Documents" -> ext in setOf("pdf", "doc", "docx", "txt", "csv") ||
+                    mime == "application/pdf"
+                "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
+                "Notes" -> ext in setOf("md", "markdown", "txt")
+                else -> true
+            }
+        }
         Row {
             TextButton(enabled = !busy,onClick = { collectionExport.launch("zalmoxis-research.json") }) { Text("Export research") }
             TextButton(enabled = !busy,onClick = { collectionImport.launch(arrayOf("application/json")) }) { Text("Import research") }
         }
-        TextButton(onClick = { retrievalOptionsOpen = !retrievalOptionsOpen }) {
-            Text(if (retrievalOptionsOpen) "Hide retrieval options" else "Retrieval options")
+        Text(if(embeddingInstalled) "Optional neural retrieval model installed" else "Lexical retrieval active; optional local neural model not installed.")
+        Row {
+            TextButton(onClick={ embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
+            TextButton(enabled=embeddingInstalled,onClick={ ReachNeuralEmbedding.clear(context); embeddingInstalled=false; scope.launch { refresh() } }) { Text("Remove model") }
         }
-        if (retrievalOptionsOpen) {
-            Text(
-                if (embeddingInstalled) "Optional local neural retrieval model installed."
-                else "Lexical retrieval is active. A local neural model is optional.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row {
-                TextButton(onClick = { embeddingPicker.launch(arrayOf("*/*")) }) { Text("Import embedding model") }
-                TextButton(
-                    enabled = embeddingInstalled,
-                    onClick = { ReachNeuralEmbedding.clear(context); embeddingInstalled = false; scope.launch { refresh() } },
-                ) { Text("Remove model") }
+        Text("Research records remain unverified; older source versions are retained.")
+        if (claimGroups.isNotEmpty()) {
+            Text("Consolidated observed statements (unverified): "+claimGroups.size)
+            claimGroups.sortedByDescending { it.observations.size+it.possibleConflicts.size }.take(12).forEach { group ->
+                Text(group.statement+" · "+group.observations.size+" source records")
+                group.possibleConflicts.take(2).forEach { Text("Possible conflict: "+it) }
+                Text("Observed "+java.util.Date(group.observations.first().observed)+"; observation time is not fact validity.")
+                group.observations.take(3).forEach { obs ->
+                    val history=remember(obs,correctionRevision) { ReachValidity.history(context,obs.sourceId,obs.statement) }
+                    Text("Source: "+(items.firstOrNull { it.id==obs.sourceId }?.name ?: obs.sourceId))
+                    history.forEach { rev ->
+                        Text("Review: "+rev.note+" · "+(rev.from?.let { java.util.Date(it).toString() } ?: "unspecified")+" to "+(rev.until?.let { java.util.Date(it).toString() } ?: "unspecified"),style=MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick={ correctionTarget=obs; correctionFrom=""; correctionUntil=""; correctionNote=""; correctionError="" }) { Text("Annotate or correct") }
+                }
             }
         }
-        Text("Research imports remain unverified and retain their source history.")
-
         correctionTarget?.let { target ->
             AlertDialog(onDismissRequest={ correctionTarget=null },
                 title={ Text("Review observed statement") },
@@ -1176,96 +852,87 @@ internal fun KnowledgeWorkspace(
                 },
                 dismissButton={ TextButton(onClick={ correctionTarget=null }) { Text("Cancel") } })
         }
-
-
-        val filteredItems = items.filter { matchesKnowledgeCategory(it, selectedFilter) }
-        val filteredMatches = matches.filter { matchesKnowledgeCategory(it.source, selectedFilter) }
-        if (query.isNotBlank()) {
-            Text("${filteredMatches.size} matching source(s)", style = MaterialTheme.typography.labelMedium)
-            filteredMatches.forEach { match ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(match.source.name, style = MaterialTheme.typography.titleSmall)
-                        Text(match.excerpt, style = MaterialTheme.typography.bodySmall)
-                        Text(
-                            "Source ID ${match.source.id.take(8)} · SHA-256 ${match.source.sha256.take(16)}…",
-                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+        if (mentions.isNotEmpty()) {
+            Text("Entity mentions (unverified): "+mentions.map { it.label }.distinct().size)
+            mentions.groupBy { it.label }.entries.sortedByDescending { it.value.map { m -> m.sourceId }.distinct().size }.take(6).forEach { (label,refs) ->
+                Text(label+" · "+refs.map { it.sourceId }.distinct().size+" source records")
             }
         }
-        Text("SAVED SOURCES · ${filteredItems.size}", style = MaterialTheme.typography.labelMedium)
-        filteredItems.forEach { source ->
-            Surface(
-                modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(
-                            when (source.name.substringAfterLast('.', "").lowercase()) {
-                                "pdf" -> "▣"
-                                "epub" -> "▤"
-                                "md", "markdown" -> "✎"
-                                else -> "▧"
-                            },
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                        Text(source.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                        TextButton(onClick = { openSourceDetails(source) }, enabled = !busy) { Text("Details") }
-                    }
-                    val imported = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT)
-                        .format(java.util.Date(source.importedAtMillis))
-                    val extractionState = if (source.searchable) "Text indexed locally" else "Stored locally · text extraction unavailable"
+        if (sourceEdges.isNotEmpty()) {
+            Text("Related sources (shared vocabulary): "+sourceEdges.size)
+            sourceEdges.take(5).forEach { edge ->
+                val from = items.firstOrNull { it.id==edge.sourceId }?.name.orEmpty()
+                val to = items.firstOrNull { it.id==edge.targetId }?.name.orEmpty()
+                Text(from+" ↔ "+to+" · "+edge.sharedTerms.joinToString(", "))
+            }
+        }
+        val filteredItems = items.filter { matchesCategory(it.name, it.mimeType) }
+        val filteredMatches = matches.filter { matchesCategory(it.source.name, it.source.mimeType) }
+        if (query.isNotBlank()) {
+            Text("${filteredMatches.size} matching source(s)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            filteredMatches.forEach { match ->
+                Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(match.source.name, style = MaterialTheme.typography.titleSmall)
+                    Text(match.excerpt, style = MaterialTheme.typography.bodySmall)
                     Text(
-                        "$extractionState · ${source.sizeBytes} bytes · ${source.mimeType}",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        "Imported $imported · SHA-256 ${source.sha256.take(16)}…",
+                        "Source ID ${match.source.id.take(8)} · SHA-256 ${match.source.sha256.take(16)}…",
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (source.draft) {
-                        Text(
-                            "UNVERIFIED AI DRAFT · inspect before using as a fact",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        source.citedUrls.forEach { link ->
-                            Text(link, color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                    if (source.originUrl != null) {
-                        val versions = ReachKnowledgeIndex.versions(items,source.originUrl)
-                        if (versions.size > 1) {
-                            Text("Source history: "+versions.size+" versions; captured dates are not fact-validity dates.")
-                            TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.select(context,source); scope.launch { refresh(); onStatus("Selected this source version for retrieval.") } }) { Text("Use this version") }
-                            TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.reset(context,source.originUrl); scope.launch { refresh(); onStatus("Restored latest captured version.") } }) { Text("Use latest version") }
-                        }
-                        if (ReachKnowledgeIndex.stale(source,System.currentTimeMillis())) Text("Source may be stale; review before relying on it.")
-                        Text(
-                            "Online source: ${source.originUrl}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            "Untrusted external content · ${source.originAdapter ?: "unknown adapter"} · " +
-                                "Fetched ${source.fetchedAtMillis?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(it)) } ?: "unknown"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    TextButton(onClick = { pendingDelete = source }, enabled = !busy) { Text("Delete source") }
                 }
+                androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
             }
+        }
+        Text("SAVED SOURCES · ${filteredItems.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+        filteredItems.forEach { source ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(source.name, style = MaterialTheme.typography.titleMedium)
+                val imported = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT)
+                    .format(java.util.Date(source.importedAtMillis))
+                val extractionState = if (source.searchable) "Text indexed locally" else "Stored locally · text extraction unavailable"
+                Text(
+                    "$extractionState · ${source.sizeBytes} bytes · ${source.mimeType}",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "Imported $imported · SHA-256 ${source.sha256.take(16)}…",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (source.draft) {
+                    Text(
+                        "UNVERIFIED AI DRAFT · inspect before using as a fact",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                    source.citedUrls.forEach { link ->
+                        Text(link, color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (source.originUrl != null) {
+                    val versions = ReachKnowledgeIndex.versions(items,source.originUrl)
+                    if (versions.size > 1) {
+                        Text("Source history: "+versions.size+" versions; captured dates are not fact-validity dates.")
+                        TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.select(context,source); scope.launch { refresh(); onStatus("Selected this source version for retrieval.") } }) { Text("Use this version") }
+                        TextButton(enabled = !busy,onClick = { ReachKnowledgeHistory.reset(context,source.originUrl); scope.launch { refresh(); onStatus("Restored latest captured version.") } }) { Text("Use latest version") }
+                    }
+                    if (ReachKnowledgeIndex.stale(source,System.currentTimeMillis())) Text("Source may be stale; review before relying on it.")
+                    Text(
+                        "Online source: ${source.originUrl}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        "Untrusted external content · ${source.originAdapter ?: "unknown adapter"} · " +
+                            "Fetched ${source.fetchedAtMillis?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(it)) } ?: "unknown"}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = { pendingDelete = source }, enabled = !busy) { Text("Delete source") }
+            }
+            androidx.compose.material3.HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
         if (filteredItems.isEmpty()) Text(
             if (items.isEmpty()) "No sources yet. Use Add to create your private knowledge library."
@@ -1274,41 +941,8 @@ internal fun KnowledgeWorkspace(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(4.dp))
+        MemoryFactsPanel()
         }
-    }
-
-    sourceDetails?.let { source ->
-        AlertDialog(
-            onDismissRequest = { sourceDetails = null },
-            title = { Text("Source details") },
-            text = {
-                Column(
-                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(source.name, style = MaterialTheme.typography.titleSmall)
-                    Text("Type: ${source.mimeType} · ${source.sizeBytes} bytes")
-                    Text("Imported: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(source.importedAtMillis)))
-                    Text("Source ID: ${source.id}")
-                    Text("SHA-256: ${source.sha256}", style = MaterialTheme.typography.bodySmall)
-                    source.originUrl?.let { Text("Origin: $it", style = MaterialTheme.typography.bodySmall) }
-                    source.originAdapter?.let { Text("Adapter: $it", style = MaterialTheme.typography.bodySmall) }
-                    source.fetchedAtMillis?.let { Text("Captured: " + java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.ROOT).format(java.util.Date(it))) }
-                    if (source.tainted) Text("External or generated content remains untrusted.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
-                    if (source.draft) Text("AI-generated draft · unverified.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
-                    Text("Local text preview", style = MaterialTheme.typography.labelMedium)
-                    Text(sourcePreview, style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = !busy, onClick = {
-                    sourceDetails = null
-                    sourceExportTarget = source
-                    originalSourceExport.launch(source.name)
-                }) { Text("Export original file") }
-            },
-            dismissButton = { TextButton(onClick = { sourceDetails = null }) { Text("Close") } },
-        )
     }
 
     pendingDelete?.let { source ->
