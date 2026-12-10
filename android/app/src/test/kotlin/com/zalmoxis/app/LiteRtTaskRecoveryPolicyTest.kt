@@ -73,6 +73,21 @@ class LiteRtTaskRecoveryPolicyTest {
     }
 
     @Test
+    fun contextBudgetNeverRestoresAnOrphanAssistantMessage() {
+        val messages = listOf(
+            StoredConversationMessage("u1", "c", "user", "question that needs many tokens", 1),
+            StoredConversationMessage("a1", "c", "assistant", "short answer", 2),
+        )
+
+        val selected = LiteRtContextBudget.fitHistory(
+            messages,
+            LiteRtContextBudget.estimateTokens("short answer") + 4,
+        )
+
+        assertTrue(selected.isEmpty())
+    }
+
+    @Test
     fun restoredHistoryDropsCancelledUserTurnWithoutAReply() {
         val messages = listOf(
             StoredConversationMessage("u1", "c", "user", "completed request", 1),
