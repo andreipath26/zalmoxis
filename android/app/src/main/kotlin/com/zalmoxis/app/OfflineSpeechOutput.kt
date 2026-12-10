@@ -92,7 +92,7 @@ internal class OfflineSpeechOutput(
             val ready = if ((preferKokoro || preferredPack != null || mode == VoiceMode.QUALITY || mode == VoiceMode.FAST) && prepareKokoro()) true else try {
                 val client = SpeechSynthesis.getClient(speechSynthesizerOptions(locale))
                 neural = client
-                val voices = client.getSupportedVoices()
+                val voices = client.getSupportedVoices(locale)
                 val voice = voices.firstOrNull { client.checkStatus(it) == FeatureStatus.AVAILABLE }
                     ?: if (mode == VoiceMode.QUALITY) voices.firstOrNull { client.checkStatus(it) == FeatureStatus.DOWNLOADABLE } else null
                 if (voice != null && client.checkStatus(voice) == FeatureStatus.DOWNLOADABLE) {
