@@ -18,6 +18,7 @@ internal object NeuralTtsAudioPlayback {
     const val SAMPLE_RATE_HZ = 24_000
     private const val CHANNEL_MASK = AudioFormat.CHANNEL_OUT_MONO
     private const val ENCODING = AudioFormat.ENCODING_PCM_16BIT
+    private const val PCM_WRITE_CHUNK_BYTES = 4_800
 
     fun createTrack(): AudioTrack {
         val minimumBuffer = AudioTrack.getMinBufferSize(SAMPLE_RATE_HZ, CHANNEL_MASK, ENCODING)
@@ -34,7 +35,7 @@ internal object NeuralTtsAudioPlayback {
         val track = AudioTrack.Builder()
             .setAudioAttributes(attributes)
             .setAudioFormat(format)
-            .setBufferSizeInBytes(maxOf(minimumBuffer, SAMPLE_RATE_HZ))
+            .setBufferSizeInBytes(maxOf(minimumBuffer, PCM_WRITE_CHUNK_BYTES))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         if (track.state != AudioTrack.STATE_INITIALIZED) {
@@ -300,7 +301,7 @@ internal class OfflineSpeechOutput(
                                                 val written = track.write(
                                                     bytes,
                                                     offset,
-                                                    bytes.size - offset,
+                                                    minOf(PCM_WRITE_CHUNK_BYTES, bytes.size - offset),
                                                     AudioTrack.WRITE_BLOCKING,
                                                 )
                                                 check(written > 0) { "Neural voice audio playback stopped." }
@@ -375,10 +376,15 @@ internal class OfflineSpeechOutput(
     }
 
     private suspend fun awaitNeuralAudioDrain(track: AudioTrack, expectedFrames: Long) {
-        withTimeout(60_000) {
-            while (track.playbackHeadPosition.toLong().coerceAtLeast(0L) < expectedFrames) {
-                ensureActive()
-                delay(10)
+        withContext(Dispatchers.IO) {
+            val deadline = android.os.SystemClock.elapsedRealtime() +
+                ((expectedFrames * 1000L) / NeuralTtsAudioPlayback.SAMPLE_RATE_HZ) + 250L
+            while (
+                currentCoroutineContext().isActive &&
+                    track.playbackHeadPosition in 0 until expectedFrames &&
+                    android.os.SystemClock.elapsedRealtime() < deadline
+            ) {
+                delay(15L)
             }
         }
     }
