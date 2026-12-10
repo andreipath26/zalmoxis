@@ -44,6 +44,30 @@ import java.nio.ByteOrder
  * at f897c22cb4a09a5b1f6746407ce5bf6573872436.
  */
 private object GalleryImageUtils {
+    private const val CHAT_IMAGE_TARGET_DIMENSION = 1024
+
+    /**
+     * Gallery's PhotoLibraryService uses bounds decoding and inSampleSize for large images.
+     * Apply the same target dimension before TGA encoding so camera-resolution images do not
+     * allocate a full-resolution bitmap, pixel array, and TGA buffer at once.
+     */
+    fun decodeForInference(file: File): Bitmap {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Could not decode the attached image." }
+
+        val maxDimension = maxOf(bounds.outWidth, bounds.outHeight)
+        val sampleSize = if (maxDimension > CHAT_IMAGE_TARGET_DIMENSION) {
+            maxOf(1, maxDimension / CHAT_IMAGE_TARGET_DIMENSION)
+        } else {
+            1
+        }
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        return requireNotNull(BitmapFactory.decodeFile(file.absolutePath, options)) {
+            "Could not decode the attached image."
+        }
+    }
+
     fun encodeTga(bitmap: Bitmap): ByteArray {
         val width = bitmap.width
         val height = bitmap.height
@@ -361,9 +385,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     try {
                         val contents = buildList {
                             imageFile?.let { file ->
-                                val bitmap = requireNotNull(BitmapFactory.decodeFile(file.absolutePath)) {
-                                    "Could not decode the attached image."
-                                }
+                                val bitmap = GalleryImageUtils.decodeForInference(file)
                                 try {
                                     add(Content.ImageBytes(GalleryImageUtils.encodeTga(bitmap)))
                                 } finally {
