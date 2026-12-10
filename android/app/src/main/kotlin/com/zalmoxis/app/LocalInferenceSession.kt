@@ -93,18 +93,28 @@ internal object LiteRtContextBudget {
     }
 
     fun fitHistory(messages: List<StoredConversationMessage>, availableTokens: Int): List<StoredConversationMessage> {
-        val lastCompletedAssistant = messages.indexOfLast { it.role.equals("assistant", ignoreCase = true) }
-        if (lastCompletedAssistant < 0) return emptyList()
-        val completed = messages.take(lastCompletedAssistant + 1)
+        val completed = mutableListOf<List<StoredConversationMessage>>()
+        var pendingUser: StoredConversationMessage? = null
+        for (message in messages) {
+            when (message.role.lowercase()) {
+                "user" -> pendingUser = message
+                "assistant" -> {
+                    val user = pendingUser
+                    if (user != null) completed += listOf(user, message)
+                    pendingUser = null
+                }
+            }
+        }
+
         var remaining = availableTokens.coerceAtLeast(0)
-        val selected = ArrayDeque<StoredConversationMessage>()
-        for (message in completed.asReversed().take(MAX_HISTORY_MESSAGES)) {
-            val cost = estimateTokens(message.content) + 4
+        val selected = ArrayDeque<List<StoredConversationMessage>>()
+        for (turn in completed.asReversed().take(MAX_HISTORY_MESSAGES / 2)) {
+            val cost = turn.sumOf { estimateTokens(it.content) + 4 }
             if (cost > remaining) break
-            selected.addFirst(message)
+            selected.addFirst(turn)
             remaining -= cost
         }
-        return selected.toList()
+        return selected.flatMap { it }
     }
 }
 
