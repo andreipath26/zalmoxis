@@ -342,20 +342,20 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                             removeConversation(eldest)
                         }
                     }
-                    val contents = buildList {
-                        imageFile?.let { file ->
-                            val bitmap = requireNotNull(BitmapFactory.decodeFile(file.absolutePath)) {
-                                "Could not decode the attached image."
-                            }
-                            try {
-                                add(Content.ImageBytes(GalleryImageUtils.encodeTga(bitmap)))
-                            } finally {
-                                bitmap.recycle()
-                            }
-                        }
-                        add(Content.Text(prompt))
-                    }
                     try {
+                        val contents = buildList {
+                            imageFile?.let { file ->
+                                val bitmap = requireNotNull(BitmapFactory.decodeFile(file.absolutePath)) {
+                                    "Could not decode the attached image."
+                                }
+                                try {
+                                    add(Content.ImageBytes(GalleryImageUtils.encodeTga(bitmap)))
+                                } finally {
+                                    bitmap.recycle()
+                                }
+                            }
+                            add(Content.Text(prompt))
+                        }
                         activeTurn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
                             val text = message.toString()
                             if (text.isNotEmpty()) {
