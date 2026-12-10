@@ -211,49 +211,46 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             contextTokenLimit = maxTokens
             activeModel = model
 
-            // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
-            // compatible accelerator set on Pixel 10 flagship devices. Other devices follow the
-            // model's normal GPU-first order, with CPU retained as a fallback.
-            val isPixel10Flagship = isPixel10Flagship(context)
+            // Gallery derives the accelerator list from the model allowlist, removes GPU
+            // for Pixel 10 LLMs, then selects the first remaining accelerator.
             val backends = LiteRtBackendPolicy.candidateBackends(
                 configuredAccelerators = model?.accelerators ?: listOf("gpu"),
-                isPixel10Flagship = isPixel10Flagship,
+                isPixel10Flagship = isPixel10Flagship(context),
             )
-            val failures = mutableListOf<String>()
-            for ((backend, label) in backends) {
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                var candidate: Engine? = null
-                try {
-                    val config = EngineConfig(
-                        modelPath = modelFile.absolutePath,
-                        backend = backend,
-                        visionBackend = if ("image" in model?.modalities.orEmpty()) Backend.GPU() else null,
-                        audioBackend = if ("audio" in model?.modalities.orEmpty()) Backend.CPU() else null,
-                        maxNumTokens = maxTokens,
-                        cacheDir = null,
-                    )
-                    candidate = Engine(config)
-                    candidate.initialize()
-                    engine = candidate
-                    backendName = label
-                    return@withContext
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    runCatching { candidate?.close() }
-                    throw cancelled
-                } catch (error: OutOfMemoryError) {
-                    runCatching { candidate?.close() }
-                    throw IllegalStateException(
-                        "Local $label initialization ran out of memory. Close other apps and retry.",
-                        error,
-                    )
-                } catch (error: Exception) {
-                    runCatching { candidate?.close() }
-                    failures += "$label: ${error.message ?: error.javaClass.simpleName}"
-                }
+            val (backend, label) = backends.firstOrNull()
+                ?: error("No compatible LiteRT accelerator is configured for this model.")
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            var candidate: Engine? = null
+            try {
+                val config = EngineConfig(
+                    modelPath = modelFile.absolutePath,
+                    backend = backend,
+                    visionBackend = if ("image" in model?.modalities.orEmpty()) Backend.GPU() else null,
+                    audioBackend = if ("audio" in model?.modalities.orEmpty()) Backend.CPU() else null,
+                    maxNumTokens = maxTokens,
+                    cacheDir = null,
+                )
+                candidate = Engine(config)
+                candidate.initialize()
+                engine = candidate
+                backendName = label
+                return@withContext
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                runCatching { candidate?.close() }
+                throw cancelled
+            } catch (error: OutOfMemoryError) {
+                runCatching { candidate?.close() }
+                throw IllegalStateException(
+                    "Local $label initialization ran out of memory. Close other apps and retry.",
+                    error,
+                )
+            } catch (error: Exception) {
+                runCatching { candidate?.close() }
+                throw IllegalStateException(
+                    "LiteRT-LM initialization failed on $label: ${error.message ?: error.javaClass.simpleName}",
+                    error,
+                )
             }
-            throw IllegalStateException(
-                "LiteRT-LM initialization failed (${failures.joinToString("; ")})."
-            )
         }
     }
 
