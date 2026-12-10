@@ -145,7 +145,7 @@ class ComprehensiveIntegrationTest {
     @Test
     fun scenario03_recommendedModelSelectionAndIntegrityCache() {
         val mid = ModelProvisioningManager.recommendedEntryFor(nominalSnapshot(ramGb = 6.0, availMb = 2500L))
-        assertEquals("qwen2.5-1.5b-instruct", mid?.id)
+        assertEquals("gemma3-1b-it", mid?.id)
         val high = ModelProvisioningManager.recommendedEntryFor(nominalSnapshot(ramGb = 8.0, availMb = 4096L))
         assertEquals("gemma-4-e2b-it", high?.id)
 
