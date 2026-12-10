@@ -18,12 +18,13 @@ internal object NeuralTtsAudioPlayback {
     const val SAMPLE_RATE_HZ = 24_000
     private const val CHANNEL_MASK = AudioFormat.CHANNEL_OUT_MONO
     private const val ENCODING = AudioFormat.ENCODING_PCM_16BIT
+    const val PCM_WRITE_CHUNK_BYTES = 4_800
 
     fun createTrack(): AudioTrack {
         val minimumBuffer = AudioTrack.getMinBufferSize(SAMPLE_RATE_HZ, CHANNEL_MASK, ENCODING)
         check(minimumBuffer > 0) { "Android cannot initialize neural voice audio output." }
         val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+            .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
         val format = AudioFormat.Builder()
@@ -34,7 +35,7 @@ internal object NeuralTtsAudioPlayback {
         val track = AudioTrack.Builder()
             .setAudioAttributes(attributes)
             .setAudioFormat(format)
-            .setBufferSizeInBytes(maxOf(minimumBuffer, SAMPLE_RATE_HZ))
+            .setBufferSizeInBytes(maxOf(minimumBuffer, PCM_WRITE_CHUNK_BYTES))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         if (track.state != AudioTrack.STATE_INITIALIZED) {
@@ -92,14 +93,14 @@ internal class OfflineSpeechOutput(
             val ready = if ((preferKokoro || preferredPack != null || mode == VoiceMode.QUALITY || mode == VoiceMode.FAST) && prepareKokoro()) true else try {
                 val client = SpeechSynthesis.getClient(speechSynthesizerOptions(locale))
                 neural = client
-                val voices = client.getSupportedVoices()
-                val voice = voices.firstOrNull { client.checkStatus(it).status == FeatureStatus.AVAILABLE }
-                    ?: if (mode == VoiceMode.QUALITY) voices.firstOrNull { client.checkStatus(it).status == FeatureStatus.DOWNLOADABLE } else null
-                if (voice != null && client.checkStatus(voice).status == FeatureStatus.DOWNLOADABLE) {
+                val voices = client.getSupportedVoices(locale)
+                val voice = voices.firstOrNull { client.checkStatus(it) == FeatureStatus.AVAILABLE }
+                    ?: if (mode == VoiceMode.QUALITY) voices.firstOrNull { client.checkStatus(it) == FeatureStatus.DOWNLOADABLE } else null
+                if (voice != null && client.checkStatus(voice) == FeatureStatus.DOWNLOADABLE) {
                     onState(false, "Preparing Google on-device neural voice…")
                     client.download(voice).collect { }
                 }
-                if (voice != null && client.checkStatus(voice).status == FeatureStatus.AVAILABLE) {
+                if (voice != null && client.checkStatus(voice) == FeatureStatus.AVAILABLE) {
                     neuralVoice = voice
                     true
                 } else false
@@ -142,7 +143,6 @@ internal class OfflineSpeechOutput(
     }
 
     private suspend fun prepareKokoro(): Boolean {
-        if (VoiceDevicePolicy.lowMemory(context)) return false
         val extra = ExtraVoicePacks.ordered(mode,preferredPack,ExtraVoicePacks.available(locale).filter { ExtraVoicePacks.installed(context,it) })
         val candidates = mutableListOf<VoicePack?>()
         val hasKokoro = KokoroPack.installed(context) && KokoroVoices.forLocale(locale).isNotEmpty()
@@ -225,7 +225,7 @@ internal class OfflineSpeechOutput(
     }
 
     private fun attachListener(tts: TextToSpeech) {
-        tts.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+        tts.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
@@ -282,7 +282,7 @@ internal class OfflineSpeechOutput(
                         client.synthesize(SpeechSynthesizerRequest(
                             input = SpeechSynthesizerRequest.Input.Text(text, voice),
                             audioAttributes = AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                         )).collect { event ->
                             when (event) {
@@ -301,7 +301,7 @@ internal class OfflineSpeechOutput(
                                                 val written = track.write(
                                                     bytes,
                                                     offset,
-                                                    bytes.size - offset,
+                                                    minOf(NeuralTtsAudioPlayback.PCM_WRITE_CHUNK_BYTES, bytes.size - offset),
                                                     AudioTrack.WRITE_BLOCKING,
                                                 )
                                                 check(written > 0) { "Neural voice audio playback stopped." }
@@ -376,10 +376,19 @@ internal class OfflineSpeechOutput(
     }
 
     private suspend fun awaitNeuralAudioDrain(track: AudioTrack, expectedFrames: Long) {
-        withTimeout(60_000) {
-            while (track.playbackHeadPosition.toLong().coerceAtLeast(0L) < expectedFrames) {
-                ensureActive()
-                delay(10)
+        withContext(Dispatchers.IO) {
+            val deadline = android.os.SystemClock.elapsedRealtime() +
+                ((expectedFrames * 1000L) / NeuralTtsAudioPlayback.SAMPLE_RATE_HZ) + 250L
+            while (
+                currentCoroutineContext().isActive &&
+                    track.playbackHeadPosition.toLong() in 0L until expectedFrames &&
+                    android.os.SystemClock.elapsedRealtime() < deadline
+            ) {
+                delay(15L)
+            }
+            ensureActive()
+            check(track.playbackHeadPosition.toLong() >= expectedFrames) {
+                "Neural voice playback did not drain before its deadline."
             }
         }
     }

@@ -51,7 +51,7 @@ internal class GgufUtf8Stream {
     }
 }
 
-class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
+internal class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     override val runtimeName = "llama.cpp GGUF"
     override val backendName = "CPU"
     override var promptByteBudget: Int = 512
@@ -129,7 +129,7 @@ class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
         prompt: String,
         imageFile: File?,
         conversationId: String?,
-        initialContext: String?,
+        initialHistory: List<StoredConversationMessage>,
     ): Flow<String> = flow {
         require(prompt.isNotBlank())
         require(imageFile == null) { "This GGUF backend supports text only." }

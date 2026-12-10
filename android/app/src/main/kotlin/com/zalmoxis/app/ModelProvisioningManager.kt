@@ -27,7 +27,7 @@ data class ProvisioningLaunchResult(
 object ModelProvisioningManager {
 
     private val capabilityModelMap: Map<ModelCapability, String> = mapOf(
-        ModelCapability.TEXT_AND_COMMITMENTS to "qwen2.5-1.5b-instruct",
+        ModelCapability.TEXT_AND_COMMITMENTS to "gemma-4-e2b-it",
         ModelCapability.MULTIMODAL_AUDIO_VISION to "gemma-4-e2b-it",
     )
 
@@ -35,19 +35,23 @@ object ModelProvisioningManager {
         capabilityModelMap[capability]?.let { ModelCatalog.find(it) }
 
     /**
-     * A catalog entry counts as installed only when a local file with the pinned name has a valid
-     * provenance receipt whose size and full SHA-256 match the pinned catalog values. A renamed,
-     * truncated or substituted file never appears ready. The full digest is re-verified against the
-     * bytes on disk by [LocalModelCatalog.verify] immediately before the model is loaded.
+     * A catalog entry counts as installed only when the pinned filename and size match and the
+     * local provenance receipt verifies its SHA-256. Gallery does not publish a SHA-256 for every
+     * allowlisted file, so a catalog SHA is checked only when one is present. The local receipt is
+     * re-verified against the bytes immediately before the model is loaded.
      */
     fun isVerifiedInstall(entry: ModelCatalogEntry, model: LocalModel): Boolean =
         model.provenanceValid &&
             model.name == entry.fileName &&
             model.sizeBytes == entry.sizeBytes &&
-            model.sha256.equals(entry.sha256, ignoreCase = true)
+            if (entry.sha256.isNotBlank()) {
+                model.sha256.equals(entry.sha256, ignoreCase = true)
+            } else {
+                model.sourceDescription == "Hugging Face: ${entry.repoId} @ ${entry.revision}"
+            }
 
     fun inspectStatus(installedModels: List<LocalModel>): ProvisioningStatus {
-        val required = ModelCatalog.entries
+        val required = capabilityModelMap.values.distinct().mapNotNull(ModelCatalog::find)
         val installedIds = required.filter { entry ->
             installedModels.any { isVerifiedInstall(entry, it) }
         }.map { it.id }.toSet()
@@ -98,6 +102,6 @@ object ModelProvisioningManager {
         budget.recommendedCatalogEntryId?.let { recId ->
             compatible.firstOrNull { it.id == recId }?.let { return it }
         }
-        return compatible.maxByOrNull { it.minimumMemoryGb }
+        return compatible.firstOrNull()
     }
 }

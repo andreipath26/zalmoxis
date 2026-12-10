@@ -61,14 +61,14 @@ class AdaptiveModelLoadPolicyTest {
     fun recommendsSmallerCompatibleModelWhenLargerModelFailsUnderPixelMemoryPressure() {
         val fallback = AdaptiveModelLoadPolicy.recommendSmallerModel(pixel, gemma)
         assertNotNull(fallback)
-        assertEquals("qwen2.5-1.5b-instruct", fallback!!.id)
+        assertEquals("gemma3-1b-it", fallback!!.id)
 
         val message = AdaptiveModelLoadPolicy.formatLoadFailureMessage(
             "Local CPU initialization ran out of memory.",
             pixel,
             gemma,
         )
-        assertTrue(message.contains("Qwen 2.5 1.5B Instruct"))
+        assertTrue(message.contains("Gemma 3 1B IT"))
     }
 
     @Test
@@ -84,7 +84,7 @@ class AdaptiveModelLoadPolicyTest {
             AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.checkAllowed(modelKey, pixel, gemma, nowMs = 5_000L)
         }
         assertTrue(blockedEx.message.orEmpty().contains("Paused repeated load attempts"))
-        assertTrue(blockedEx.message.orEmpty().contains("Qwen 2.5 1.5B Instruct"))
+        assertTrue(blockedEx.message.orEmpty().contains("Gemma 3 1B IT"))
 
         val diag = AdaptiveModelLoadPolicy.diagnose(
             snapshot = pixel,
@@ -97,7 +97,7 @@ class AdaptiveModelLoadPolicyTest {
         )
         assertTrue(diag.blockedByCircuitBreaker)
         assertEquals(2, diag.failureCount)
-        assertEquals("qwen2.5-1.5b-instruct", diag.recommendedFallbackId)
+        assertEquals("gemma3-1b-it", diag.recommendedFallbackId)
 
         // Substantial headroom recovery unblocks retry (or process recreation cleanly resets state)
         val recoveredSnapshot = pixel.copy(availableRamMb = pixel.availableRamMb + 700L)

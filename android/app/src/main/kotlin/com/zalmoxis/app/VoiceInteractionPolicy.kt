@@ -14,8 +14,10 @@ internal object VoiceInteractionPolicy {
     }
     fun pauseMillis(language: String): Long = if (language.startsWith("ja") || language.startsWith("zh")) 1000L else 850L
     fun speechRate(text: String): Float = if (text.contains(Regex("\\d{3,}"))) 0.92f else 1f
-    fun cleanForSpeech(text: String): String = text.replace(Regex("https?://\\S+"), " link ")
-        .replace(Regex("[*#_\u0060]"), "").trim()
+    fun cleanForSpeech(text: String): String =
+        TtsTextNormalizer.cleanMarkdownForSpeech(text, stripEmojis = true)
+            .replace(Regex("https?://\\S+"), " link ")
+            .trim()
     fun prompt(text: String, language: String): String =
         "Voice conversation. Answer naturally, briefly, in the language spoken by the user. Avoid markdown and long lists. Respect pauses and interruptions. User message:\n" + text
 }

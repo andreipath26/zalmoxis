@@ -59,9 +59,10 @@ object DeviceQualificationPolicy {
         catalogEntries: List<ModelCatalogEntry> = ModelCatalog.entries,
     ): InferenceBudget {
         val ramTier = classifyRam(snapshot.totalRamGb)
+        // Gallery presents allowlisted models in catalog order. Keep that order for
+        // the default recommendation so a larger model is not selected just because it fits.
         val recommended = catalogEntries
-            .filter { snapshot.totalRamGb + 0.5 >= it.minimumMemoryGb }
-            .maxByOrNull { it.minimumMemoryGb }
+            .firstOrNull { snapshot.totalRamGb >= it.minimumMemoryGb }
 
         if (snapshot.thermalTier == ThermalTier.CRITICAL) {
             return InferenceBudget(
@@ -120,7 +121,7 @@ object DeviceQualificationPolicy {
     }
 
     fun isModelCompatible(entry: ModelCatalogEntry, snapshot: DeviceSnapshot): Boolean =
-        snapshot.totalRamGb + 0.5 >= entry.minimumMemoryGb
+        snapshot.totalRamGb >= entry.minimumMemoryGb
 }
 
 object DeviceQualificationInspector {

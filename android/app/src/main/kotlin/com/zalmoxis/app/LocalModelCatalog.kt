@@ -187,8 +187,9 @@ object LocalModelCatalog {
 
 
     /**
-     * Installs an allowlisted catalog download only after rechecking its pinned size and digest.
-     * The partial file is created under filesDir, so the final rename stays on one filesystem.
+     * Installs an allowlisted download after rechecking its pinned size and any published digest.
+     * If Gallery supplies no digest, records a local SHA-256 receipt after the size check. The
+     * partial file is created under filesDir, so the final rename stays on one filesystem.
      */
     fun installDownloaded(context: Context, entry: ModelCatalogEntry, partial: File): File =
         synchronized(this) {
@@ -197,6 +198,10 @@ object LocalModelCatalog {
             require(partial.isFile && matchesPinnedDigest(partial, entry.sizeBytes, entry.sha256)) {
                 "The downloaded model failed its pinned size or SHA-256 check."
             }
+            // Gallery pins model revision and size. When the allowlist has no SHA-256, record
+            // the computed digest locally so later changes to the installed file are still caught.
+            val installedDigest = entry.sha256.takeIf { it.matches(Regex("[a-fA-F0-9]{64}")) }
+                ?: sha256(partial)
 
             val directory = File(context.filesDir, "models").apply { mkdirs() }
             val destination = File(directory, entry.fileName)
@@ -209,7 +214,7 @@ object LocalModelCatalog {
                 put("schema_version", 1)
                 put("file_name", entry.fileName)
                 put("file_size_bytes", entry.sizeBytes)
-                put("sha256", entry.sha256.lowercase())
+                put("sha256", installedDigest.lowercase())
                 put("source_description", "Hugging Face: ${entry.repoId} @ ${entry.revision}")
                 put("license_status", "${entry.licenseName} (${entry.licenseUrl})")
                 put("license_name", entry.licenseName)
@@ -257,9 +262,9 @@ object LocalModelCatalog {
         }
 
     fun matchesPinnedDigest(file: File, expectedBytes: Long, expectedSha256: String): Boolean {
-        if (!file.isFile || file.length() != expectedBytes ||
-            !expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))
-        ) return false
+        if (!file.isFile || file.length() != expectedBytes) return false
+        if (expectedSha256.isBlank()) return true
+        if (!expectedSha256.matches(Regex("[a-fA-F0-9]{64}"))) return false
         return runCatching { sha256(file).equals(expectedSha256, ignoreCase = true) }.getOrDefault(false)
     }
 

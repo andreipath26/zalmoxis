@@ -26,7 +26,7 @@ internal class EmbeddedKokoro(private val context: Context, locale: Locale, sele
         defaultVoiceId = voice,
         cacheDirectory = cache.absolutePath,
     ))
-    private var tts = if (pack != null || VoiceDevicePolicy.preferCpu(context)) create(Delegate.CPU) else try { create(Delegate.GPU) } catch (_: Exception) { create(Delegate.CPU) }
+    private var tts = try { create(Delegate.GPU) } catch (_: Exception) { create(Delegate.CPU) }
     private val epoch = AtomicLong()
     private val lock = Mutex()
     private val cleanup = CoroutineScope(SupervisorJob() + Dispatchers.IO)

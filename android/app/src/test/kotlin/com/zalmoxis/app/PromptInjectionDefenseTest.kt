@@ -20,6 +20,16 @@ class PromptInjectionDefenseTest {
     }
 
     @Test
+    fun explicitUserChatRemainsAPlainInstructionForTheModel() {
+        val request = "Can you search the internet for current Android releases?"
+        val result = PromptInjectionDefense.scanAndEncapsulate(request, "user_chat")
+
+        assertTrue(result.isSafe)
+        assertEquals(request, result.sanitizedText)
+        assertFalse(result.sanitizedText.contains("<untrusted_content"))
+    }
+
+    @Test
     fun testSafeDocumentContent() {
         val safe = "Meeting notes from Monday: Discussed Q4 product launch and budget allocation."
         val result = PromptInjectionDefense.scanAndEncapsulate(safe, "document_import")

@@ -145,7 +145,7 @@ class ComprehensiveIntegrationTest {
     @Test
     fun scenario03_recommendedModelSelectionAndIntegrityCache() {
         val mid = ModelProvisioningManager.recommendedEntryFor(nominalSnapshot(ramGb = 6.0, availMb = 2500L))
-        assertEquals("qwen2.5-1.5b-instruct", mid?.id)
+        assertEquals("gemma3-1b-it", mid?.id)
         val high = ModelProvisioningManager.recommendedEntryFor(nominalSnapshot(ramGb = 8.0, availMb = 4096L))
         assertEquals("gemma-4-e2b-it", high?.id)
 
@@ -157,13 +157,15 @@ class ComprehensiveIntegrationTest {
     }
 
     @Test
-    fun scenario04_localInferenceBudgetBackendLabelsAndNativeFallback() {
-        val nominalLabels = LiteRtBackendPolicy.candidateBackendLabels(nominalSnapshot())
-        assertTrue(nominalLabels.contains("GPU"))
-        assertTrue(nominalLabels.contains("CPU"))
-
-        val criticalLabels = LiteRtBackendPolicy.candidateBackendLabels(nominalSnapshot(thermal = ThermalTier.CRITICAL))
-        assertEquals(listOf("CPU"), criticalLabels)
+    fun scenario04_galleryCompatibleBackendSelection() {
+        assertEquals(
+            listOf("GPU", "CPU"),
+            LiteRtBackendPolicy.candidateBackendLabels(configuredAccelerators = listOf("gpu", "cpu")),
+        )
+        assertEquals(
+            listOf("CPU", "GPU"),
+            LiteRtBackendPolicy.candidateBackendLabels(configuredAccelerators = listOf("cpu", "gpu")),
+        )
 
         val diagUnverified = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libzalmoxis_gguf.so"))
         assertFalse(diagUnverified.readyForInference)

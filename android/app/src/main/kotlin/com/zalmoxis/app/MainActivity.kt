@@ -171,7 +171,24 @@ private val RESEARCH_SAVE_DIRECTIVE = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+private val CHAT_WEB_LINK = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
+private val CHAT_LINK_INSPECTION_INTENT = Regex(
+    "\\b(?:look\\s+(?:at|over)|take\\s+a\\s+look(?:\\s+at)?|check(?:\\s+out)?|review|inspect|open|read|analy[sz]e|summari[sz]e|explain|describe|investigate|research|fetch|visit|go\\s+through|walk\\s+me\\s+through|tell\\s+me\\s+about|use\\s+this\\s+(?:link|url)|what(?:'s|\\s+is)\\s+(?:this|the\\s+(?:page|link|repository|repo)))\\b",
+    RegexOption.IGNORE_CASE,
+)
+
+private fun explicitWebLinkFromChat(message: String): String? {
+    val match = CHAT_WEB_LINK.find(message) ?: return null
+    val url = match.value.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '}').substringBefore('#')
+    val surroundingText = message.removeRange(match.range).trim()
+    if (surroundingText.isNotEmpty() && !CHAT_LINK_INSPECTION_INTENT.containsMatchIn(surroundingText)) {
+        return null
+    }
+    return url.takeIf { it.length <= 2048 }
+}
+
 internal fun researchTopicFromChat(message: String): String? {
+    explicitWebLinkFromChat(message)?.let { return it }
     val normalized = message.trim().trimEnd('.', '?', '!').trim()
     val patterns = listOf(
         Regex(
@@ -243,6 +260,7 @@ private fun ZalmoxisHome(
     var editingConversationMessageId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingAssistantMessageId by remember { mutableStateOf<String?>(null) }
     var pendingAssistantConversationId by remember { mutableStateOf<String?>(null) }
+    var failedAssistantMessageId by remember { mutableStateOf<String?>(null) }
     var assistantResponseBaseline by remember { mutableStateOf("") }
     var returnToChatFromModels by rememberSaveable { mutableStateOf(false) }
     var settingsInitialCategory by rememberSaveable { mutableStateOf<String?>(null) }
@@ -306,9 +324,16 @@ private fun ZalmoxisHome(
     var latestBenchmarkFile by remember { mutableStateOf<File?>(null) }
     var lastInferenceRecord by remember { mutableStateOf<InferenceBenchmarkRecord?>(null) }
     var pendingToolApproval by remember { mutableStateOf<com.zalmoxis.app.security.ActionPreviewRequest?>(null) }
+    var pendingModelToolApproval by remember { mutableStateOf<PendingModelToolApproval?>(null) }
     var pendingToolProposal by remember { mutableStateOf<com.zalmoxis.app.execution.ProposedToolAction?>(null) }
     var pendingSkillProposal by remember { mutableStateOf<com.zalmoxis.app.skills.SkillActionProposal?>(null) }
     var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        ModelToolApprovalBroker.requests.collect { request ->
+            pendingModelToolApproval = request
+            pendingToolApproval = request.request
+        }
+    }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.TODAY) }
     var workspaceDestination by rememberSaveable { mutableStateOf("HUB") }
     var workspaceReturnFromKnowledge by rememberSaveable { mutableStateOf(false) }
@@ -544,7 +569,9 @@ private fun ZalmoxisHome(
                         activeConversationTitle = created.title
                         created.id
                     }
-                    conversationStore.appendMessage(voiceConversationId, "user", heard)
+                    val voiceUserMessage = conversationStore.appendMessage(voiceConversationId, "user", heard)
+                    val initialHistory = conversationStore.getMessages(voiceConversationId)
+                        .filterNot { it.id == voiceUserMessage.id }
                     if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                     activePrompt = heard
                     response = ""
@@ -600,23 +627,15 @@ private fun ZalmoxisHome(
                                 }
                             }
                             val generation = launch {
-                                val baseSpokenPrompt = VoiceInteractionPolicy.prompt(heard, dictationLanguage)
-                                val recentContext = priorTurns.takeLast(3).joinToString("\n") { (u, a) ->
-                                    "User: ${u.take(180)}\nAssistant: ${a.take(220)}"
-                                }
                                 val activeSession = checkNotNull(session) { "Load a local model first." }
                                 val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
-                                val spokenPrompt = ConversationPromptBudget.compose(
-                                    currentRequest = baseSpokenPrompt,
-                                    historyContext = recentContext.takeUnless { usesStatefulLiteRt }.orEmpty(),
-                                    maxUtf8Bytes = activeSession.promptByteBudget,
-                                )
+                                val spokenPrompt = if (usesStatefulLiteRt) heard else VoiceInteractionPolicy.prompt(heard, dictationLanguage)
                                 val toolAnswer = if (liveToolsAllowed) VoiceTools.execute(context, heard) else null
                                 if (toolAnswer != null) commitmentsVersion += 1
                                 val stream = if (toolAnswer != null) kotlinx.coroutines.flow.flowOf(toolAnswer) else activeSession.stream(
                                     prompt = spokenPrompt,
                                     conversationId = voiceConversationId.takeIf { usesStatefulLiteRt },
-                                    initialContext = recentContext.takeIf { usesStatefulLiteRt },
+                                    initialHistory = initialHistory,
                                 ).flowOn(Dispatchers.Default)
                                 stream.collect { piece ->
                                     if (firstText == null && piece.isNotBlank()) {
@@ -771,7 +790,7 @@ private fun ZalmoxisHome(
                 val verifiedSha256 = withContext(Dispatchers.IO) {
                     LocalModelCatalog.verify(context, file)
                 }
-                // Release prior session and competing voice/verification caches BEFORE assessing memory & loading.
+                // Release prior session and competing voice/verification caches BEFORE loading.
                 val previousRuntime = session
                 session = null
                 modelName = null
@@ -816,10 +835,10 @@ private fun ZalmoxisHome(
         val savedName = context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
             .getString("last_model_name", null)
         val savedFile = savedName?.let { name -> models.firstOrNull { it.name == name }?.file }
-            ?: if (savedName == null && inferenceBudget.allowHeavyInference) {
-                ModelCatalog.entries.filter { DeviceQualificationPolicy.isModelCompatible(it, deviceSnapshot) }
-                    .sortedBy { it.minimumMemoryGb }
-                    .firstNotNullOfOrNull { entry -> models.firstOrNull { ModelProvisioningManager.isVerifiedInstall(entry, it) }?.file }
+            ?: if (savedName == null) {
+                ModelCatalog.entries
+                    .firstOrNull { DeviceQualificationPolicy.isModelCompatible(it, deviceSnapshot) }
+                    ?.let { entry -> models.firstOrNull { ModelProvisioningManager.isVerifiedInstall(entry, it) }?.file }
             } else null
         if (savedFile != null) {
             busy = true
@@ -983,9 +1002,12 @@ private fun ZalmoxisHome(
                                                 metrics = ""
                                                 return@submitPrompt
                                             }
+                                            val selectedModelSupportsNativeTools = ModelCatalog.entries.any {
+                                                it.fileName == modelName && it.supportsToolCalling
+                                            }
                                             val researchRequest = if (selectedImage == null)
                                                 ReachPolicy.topic(context,submitted) else null
-                                            if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
+                                            if (researchRequest != null && !selectedModelSupportsNativeTools && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
                                                 if (activePrompt.isNotBlank()) priorTurns = (priorTurns + (activePrompt to response)).takeLast(20)
                                                 activePrompt = submitted
                                                 prompt = ""
@@ -1436,7 +1458,6 @@ private fun ZalmoxisHome(
                                                      return@submitPrompt
                                                  }
 
-                                                 val cloudSettingsUnusedCheck = inferenceBudget
                                                  // 4. Tier 2 AIR pre-SLM check + Prompt Injection Scanning (Pipelock) + Local SLM
                                                  val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
                                                  busy = true
@@ -1479,8 +1500,8 @@ private fun ZalmoxisHome(
                                                              }
                                                          }
 
-                                                         if (!cloudSettingsUnusedCheck.allowHeavyInference) {
-                                                             status = cloudSettingsUnusedCheck.warningReason
+                                                         if (session?.runtimeName != "LiteRT-LM" && !inferenceBudget.allowHeavyInference) {
+                                                             status = inferenceBudget.warningReason
                                                                  ?: "Device resource budget paused heavy inference. Instant Skills and Today remain active."
                                                              return@launch
                                                          }
@@ -1497,30 +1518,40 @@ private fun ZalmoxisHome(
                                                          val startedAt = System.nanoTime()
                                                          var firstOutputMs: Long? = null
                                                          var outputChunks = 0
-                                                         val memoryContext = memoryCore.buildInterferenceSafePromptContext(
+                                                         val activeSession = checkNotNull(session) { "Load a local model first." }
+                                                         val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
+                                                         val memoryContext = if (usesStatefulLiteRt) "" else memoryCore.buildInterferenceSafePromptContext(
                                                              MemoryScopePolicy.PERSONAL_USER,
                                                              MemoryScopePolicy.PERSONAL_CLIENT,
                                                              submitted,
                                                          )
-                                                         val historyMessages = conversationStore.getMessages(conversationIdForPrompt)
-                                                         val historyContext = ConversationContextProjection.render(
-                                                             messages = historyMessages,
+                                                         val storedMessages = conversationStore.getMessages(conversationIdForPrompt)
+                                                         val initialHistory = if (usesStatefulLiteRt) {
+                                                             storedMessages.filterNot { message ->
+                                                                 message.role.equals("user", ignoreCase = true) &&
+                                                                     message.id == currentUserMessageId
+                                                             }
+                                                         } else emptyList()
+                                                         val historyContext = if (usesStatefulLiteRt) "" else ConversationContextProjection.render(
+                                                             messages = storedMessages,
                                                              currentUserMessageId = currentUserMessageId,
                                                          )
-                                                         val activeSession = checkNotNull(session) { "Load a local model first." }
-                                                         val usesStatefulLiteRt = activeSession.runtimeName == "LiteRT-LM"
-                                                         val contextualPrompt = ConversationPromptBudget.compose(
-                                                             currentRequest = scan.sanitizedText,
-                                                             additionalContext = memoryContext,
-                                                             historyContext = if (usesStatefulLiteRt) "" else historyContext,
-                                                             maxUtf8Bytes = activeSession.promptByteBudget,
-                                                         )
+                                                         val contextualPrompt = if (usesStatefulLiteRt) {
+                                                             scan.sanitizedText
+                                                         } else {
+                                                             ConversationPromptBudget.compose(
+                                                                 currentRequest = scan.sanitizedText,
+                                                                 additionalContext = memoryContext,
+                                                                 historyContext = historyContext,
+                                                                 maxUtf8Bytes = activeSession.promptByteBudget,
+                                                             )
+                                                         }
                                                          activeSession
                                                              .stream(
                                                                  prompt = contextualPrompt,
                                                                  imageFile = selectedImage,
                                                                  conversationId = conversationIdForPrompt.takeIf { usesStatefulLiteRt },
-                                                                 initialContext = historyContext.takeIf { usesStatefulLiteRt },
+                                                                 initialHistory = initialHistory,
                                                              )
                                                              .flowOn(Dispatchers.Default)
                                                              .collect { piece ->
@@ -1627,9 +1658,11 @@ private fun ZalmoxisHome(
                                                              status = "Response complete."
                                                          }
                                                      } catch (error: kotlinx.coroutines.CancellationException) {
+                                                         failedAssistantMessageId = currentUserMessageId
                                                          status = "Inference cancelled."
                                                          throw error
                                                      } catch (error: Exception) {
+                                                         failedAssistantMessageId = currentUserMessageId
                                                          status = error.message ?: "Inference failed."
                                                      } finally {
                                                         if (startedInference) {
@@ -1724,7 +1757,7 @@ private fun ZalmoxisHome(
             if (busy) return@LaunchedEffect
             val conversationId = pendingAssistantConversationId
             val answer = response
-            if (conversationId != null && answer.isNotBlank() && answer != assistantResponseBaseline) {
+            if (conversationId != null && messageId != failedAssistantMessageId && answer.isNotBlank() && answer != assistantResponseBaseline) {
                 runCatching { conversationStore.appendMessage(conversationId, "assistant", answer) }
                     .onSuccess { refreshConversation(conversationId) }
                     .onFailure { error ->
@@ -1732,6 +1765,7 @@ private fun ZalmoxisHome(
                     }
             }
             if (pendingAssistantMessageId == messageId) {
+                if (failedAssistantMessageId == messageId) failedAssistantMessageId = null
                 pendingAssistantMessageId = null
                 pendingAssistantConversationId = null
             }
@@ -1767,6 +1801,7 @@ private fun ZalmoxisHome(
                     }
                     refreshConversation(conversationId)
                     pendingAssistantConversationId = conversationId
+                    failedAssistantMessageId = null
                     pendingAssistantMessageId = userMessage?.id
                     assistantResponseBaseline = response
                     submitPrompt(submittedText, attachment, conversationId, userMessage?.id)
@@ -1812,7 +1847,7 @@ private fun ZalmoxisHome(
                                 ModelProvisioningManager.isVerifiedInstall(recommendedEntry, it)
                             }
                             Button(
-                                enabled = !busy && inferenceBudget.allowHeavyInference,
+                                enabled = !busy,
                                 onClick = {
                                     if (installedModel != null) loadModel(installedModel.file)
                                     else {
@@ -2913,6 +2948,26 @@ private fun ZalmoxisHome(
         com.zalmoxis.app.ui.ActionPreviewDialog(
             request = req,
             onApproveAndExecute = { approval ->
+                val modelRequest = pendingModelToolApproval
+                if (modelRequest != null && modelRequest.request == req) {
+                    pendingToolApproval = null
+                    pendingModelToolApproval = null
+                    if (emergencyStopActive) {
+                        ModelToolApprovalBroker.resolve(modelRequest, null)
+                        status = "Emergency Stop is active. Model tool execution is blocked."
+                        return@ActionPreviewDialog
+                    }
+                    val (modelApprovalValid, modelApprovalReason) =
+                        com.zalmoxis.app.security.ActionApprovalPolicy.verifyApproval(req, approval)
+                    if (!modelApprovalValid) {
+                        ModelToolApprovalBroker.resolve(modelRequest, null)
+                        status = "Approval verification rejected: $modelApprovalReason"
+                        return@ActionPreviewDialog
+                    }
+                    ModelToolApprovalBroker.resolve(modelRequest, approval)
+                    status = "Approval verified. The model is continuing its tool call."
+                    return@ActionPreviewDialog
+                }
                 val proposal = pendingToolProposal
                 pendingToolApproval = null
                 pendingToolProposal = null
@@ -2950,6 +3005,11 @@ private fun ZalmoxisHome(
                 }
             },
             onDismiss = {
+                val modelRequest = pendingModelToolApproval
+                if (modelRequest != null && modelRequest.request == req) {
+                    ModelToolApprovalBroker.resolve(modelRequest, null)
+                    pendingModelToolApproval = null
+                }
                 pendingToolApproval = null
                 pendingToolProposal = null
                 status = "Model tool proposal rejected by user."

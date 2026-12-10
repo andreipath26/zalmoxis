@@ -7,8 +7,8 @@ artifacts and an accessible in-app legal screen.
 
 | Component | Source / observed evidence | Status |
 |---|---|---|
-| Google AI Edge Gallery | https://github.com/google-ai-edge/gallery/blob/main/LICENSE | Apache-2.0 upstream; map copied code and notices |
-| LiteRT-LM 0.18.1 | https://github.com/google-ai-edge/LiteRT-LM/blob/main/LICENSE | Apache-2.0 upstream; verify resolved artifact |
+| Google AI Edge Gallery | https://github.com/google-ai-edge/gallery/tree/f897c22cb4a09a5b1f6746407ce5bf6573872436 | Apache-2.0; ImageUtils.encodeTga and TtsTextNormalizer copied/adapted in Android sources; preserve upstream notice |
+| LiteRT-LM 0.20.1 | https://github.com/google-ai-edge/LiteRT-LM/blob/main/LICENSE | Apache-2.0 upstream; verify resolved artifact |
 | llama.cpp | https://github.com/ggml-org/llama.cpp/blob/a7a98e0fffed794396b3fbad4dcdbbc184963645/LICENSE | MIT at exact CMake pin; full text included |
 | KILN | https://github.com/andreipath26/KILN/blob/main/LICENSE | MIT upstream; map incorporated files |
 | Aletheia Framework | https://github.com/andreipath26/aletheia-framework/blob/main/LICENSE | MIT upstream; map incorporated files |
@@ -31,8 +31,12 @@ main-branch reference copies are not substitutes for version-specific licenses.
 
 | Artifact | Source | Current review |
 |---|---|---|
-| Qwen2.5 1.5B Instruct | https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/tree/5e6e7a58d03777898b31330a15d2e0a5a9107de3 | Catalog labels Apache-2.0; verify exact conversion, original weights, notices |
-| Gemma 4 E2B IT | https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/6e5c4f1e395deb959c494953478fa5cec4b8008f | Catalog labels Apache-2.0; verify pinned artifact and upstream terms, not earlier Gemma-family terms by assumption |
+| Gemma 4 E2B IT | https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/6e5c4f1e395deb959c494953478fa5cec4b8008f | Gallery 1.0.24 catalog; Apache-2.0 model card; pinned revision and size |
+| Gemma 4 E4B IT | https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/tree/28299f30ee4d43294517a4ac93abd6163412f07f | Gallery 1.0.24 catalog; Apache-2.0 model card; pinned revision and size |
+| Gemma 3n E2B IT | https://huggingface.co/google/gemma-3n-E2B-it-litert-lm/tree/ba9ca88da013b537b6ed38108be609b8db1c3a16 | Gallery 1.0.24 catalog; Gemma terms; pinned revision and size |
+| Gemma 3n E4B IT | https://huggingface.co/google/gemma-3n-E4B-it-litert-lm/tree/297ed75955702dec3503e00c2c2ecbbf475300bc | Gallery 1.0.24 catalog; Gemma terms; pinned revision and size |
+| Gemma 3 1B IT | https://huggingface.co/litert-community/Gemma3-1B-IT/tree/42d538a932e8d5b12e6b3b455f5572560bd60b2c | Gallery 1.0.24 catalog; Gemma terms; pinned revision and size |
+| Legacy Qwen2.5 1.5B Instruct | https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/tree/19edb84c69a0212f29a6ef17ba0d6f278b6a1614 | Removed from the built-in Gallery-aligned catalog; existing imported copies remain user-managed |
 | Kokoro-82M | https://huggingface.co/litert-community/Kokoro-82M | Upstream weights Apache-2.0; verify exact digest/revision, voice assets and attribution |
 | Phonon 31M | https://huggingface.co/litert-community/phonon-31m-en | Internal attribution labels Apache-2.0; verify codec, voice assets and exact conversion |
 | PocketTTS | https://huggingface.co/litert-community/pocket-tts | CC-BY-4.0 model card; credit Kyutai, conversion and modifications, link https://creativecommons.org/licenses/by/4.0/; verify exact artifact |

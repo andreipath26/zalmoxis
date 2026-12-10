@@ -1,26 +1,35 @@
 package com.zalmoxis.app
 
-/** Groups incremental model text into pronounceable phrases without waiting for a full turn. */
+/** Incremental adapter around Gallery's sentence segmentation for live speech playback. */
 internal class VoicePhraseBuffer(private val maxChars: Int = 180) {
     private val pending = StringBuilder()
+
     init { require(maxChars >= 32) }
+
     fun append(delta: String): List<String> {
         pending.append(delta)
-        val phrases = mutableListOf<String>()
-        while (pending.isNotEmpty()) {
-            val sentence = pending.indices.firstOrNull { i ->
-                pending[i] in ".!?" && i + 1 < pending.length && pending[i + 1].isWhitespace() &&
-                    !(pending[i] == '.' && i > 0 && pending[i - 1].isDigit())
-            }
-            val limit = if (pending.length >= maxChars) {
-                (maxChars downTo maxChars / 2).firstOrNull { pending[it - 1].isWhitespace() } ?: maxChars
-            } else null
-            val cut = listOfNotNull(sentence?.plus(1), limit).minOrNull() ?: break
+        val output = mutableListOf<String>()
+        val chunks = TtsTextNormalizer.segmentTextIntoChunks(
+            pending.toString(),
+            includeIncompleteTail = false,
+        )
+        if (chunks.isNotEmpty()) {
+            output += chunks.map { it.text }
+            pending.delete(0, chunks.last().endIndex)
+        }
+
+        // Streaming is a Zalmoxis addition: release a long unfinished sentence in a
+        // word-preserving phrase while retaining Gallery's normalizer for final speech cleanup.
+        while (pending.length >= maxChars) {
+            val cut = (maxChars downTo maxChars / 2)
+                .firstOrNull { pending[it - 1].isWhitespace() } ?: maxChars
             val phrase = pending.substring(0, cut).trim()
             pending.delete(0, cut)
-            if (phrase.isNotEmpty()) phrases += phrase
+            if (phrase.isNotEmpty()) output += phrase
         }
-        return phrases
+        return output
     }
-    fun finish(): String? = pending.toString().trim().takeIf { it.isNotEmpty() }.also { pending.clear() }
+
+    fun finish(): String? = pending.toString().trim().takeIf { it.isNotEmpty() }
+        .also { pending.clear() }
 }
