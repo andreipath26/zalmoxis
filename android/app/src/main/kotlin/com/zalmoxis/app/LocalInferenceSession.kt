@@ -74,8 +74,6 @@ internal object LiteRtBackendPolicy {
 }
 
 internal object LiteRtContextBudget {
-    private const val MAX_HISTORY_MESSAGES = 16
-
     // LiteRT-LM exposes native conversation token counts but not a tokenizer for arbitrary
     // text. Use this estimate to prune stored history; native counts and maxNumTokens enforce
     // the active conversation's actual context budget.
@@ -119,7 +117,7 @@ internal object LiteRtContextBudget {
 
         var remaining = availableTokens.coerceAtLeast(0)
         val selected = ArrayDeque<List<StoredConversationMessage>>()
-        for (turn in completed.asReversed().take(MAX_HISTORY_MESSAGES / 2)) {
+        for (turn in completed.asReversed()) {
             val cost = turn.sumOf { estimateTokens(it.content) + 4 }
             if (cost > remaining) break
             selected.addFirst(turn)
@@ -234,7 +232,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 while (true) {
                     var state = conversationKey?.let { conversations[it] }
                     val promptTokens = LiteRtContextBudget.estimateTokens(prompt)
-                    val visualReserve = if (imageFile == null) 0 else 1024
                     var occupiedTokens = if (state == null) 0 else runCatching {
                         state!!.native.getTokenCount().coerceAtLeast(0)
                     }.getOrElse {
@@ -242,18 +239,18 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         state = null
                         0
                     }
-                    if (state != null && occupiedTokens + promptTokens + CONTEXT_GENERATION_RESERVE + visualReserve > contextTokenLimit) {
+                    if (state != null && occupiedTokens + promptTokens + CONTEXT_GENERATION_RESERVE > contextTokenLimit) {
                         removeConversation(requireNotNull(conversationKey))
                         state = null
                         occupiedTokens = 0
                     }
-                    val availableHistoryTokens = (contextTokenLimit - CONTEXT_GENERATION_RESERVE - promptTokens - visualReserve).coerceAtLeast(0)
+                    val availableHistoryTokens = (contextTokenLimit - CONTEXT_GENERATION_RESERVE - promptTokens).coerceAtLeast(0)
                     val isNewConversation = state == null
                     val selectedHistory = if (isNewConversation && imageFile == null && !recoverWithoutHistory) {
                         LiteRtContextBudget.fitHistory(initialHistory, availableHistoryTokens)
                     } else emptyList()
                     val historyTokens = selectedHistory.sumOf { LiteRtContextBudget.estimateTokens(it.content) + 4 }
-                    check(promptTokens + historyTokens + CONTEXT_GENERATION_RESERVE + visualReserve <= contextTokenLimit) {
+                    check(promptTokens + historyTokens + CONTEXT_GENERATION_RESERVE <= contextTokenLimit) {
                         "This turn is too long for the selected model context. Shorten it and try again."
                     }
                     val boundedPrompt = prompt
@@ -268,7 +265,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                             runCatching { turn.native.close() }
                             throw error
                         }
-                        if (nativeHistoryTokens + promptTokens + CONTEXT_GENERATION_RESERVE + visualReserve > contextTokenLimit) {
+                        if (nativeHistoryTokens + promptTokens + CONTEXT_GENERATION_RESERVE > contextTokenLimit) {
                             runCatching { turn.native.close() }
                             if (selectedHistory.isNotEmpty() && !recoverWithoutHistory) {
                                 recoverWithoutHistory = true
