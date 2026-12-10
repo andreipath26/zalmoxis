@@ -36,7 +36,9 @@ class GalleryRuntimeDeviceAcceptanceTest {
             runtime.load(context, modelFile)
             val answer = runtime.stream(
                 prompt = "Reply with exactly the word OK.",
+                imageFile = null,
                 conversationId = "device-acceptance-${UUID.randomUUID()}",
+                initialHistory = emptyList(),
             ).toList().joinToString(separator = "")
 
             assertTrue("LiteRT inference returned no text.", answer.isNotBlank())
