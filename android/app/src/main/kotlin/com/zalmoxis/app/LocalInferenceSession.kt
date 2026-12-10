@@ -132,8 +132,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     override val runtimeName: String = "LiteRT-LM"
     override var backendName: String = "CPU"
         private set
-    override var promptByteBudget: Int = 512
-        private set
     private data class ConversationState(val native: Conversation)
     private val conversations = LinkedHashMap<String, ConversationState>()
     private var activeModel: ModelCatalogEntry? = null
@@ -169,7 +167,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             }
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
             contextTokenLimit = maxTokens
-            promptByteBudget = ((contextTokenLimit - CONTEXT_GENERATION_RESERVE).coerceAtLeast(1) * 4)
             activeModel = model
 
             // Port Gallery's Pixel 10 LLM accelerator rule: it removes GPU from the
@@ -246,14 +243,13 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     }
                     val availableHistoryTokens = (contextTokenLimit - CONTEXT_GENERATION_RESERVE - promptTokens).coerceAtLeast(0)
                     val isNewConversation = state == null
-                    val selectedHistory = if (isNewConversation && imageFile == null && !recoverWithoutHistory) {
+                    val selectedHistory = if (isNewConversation && !recoverWithoutHistory) {
                         LiteRtContextBudget.fitHistory(initialHistory, availableHistoryTokens)
                     } else emptyList()
                     val historyTokens = selectedHistory.sumOf { LiteRtContextBudget.estimateTokens(it.content) + 4 }
                     check(promptTokens + historyTokens + CONTEXT_GENERATION_RESERVE <= contextTokenLimit) {
                         "This turn is too long for the selected model context. Shorten it and try again."
                     }
-                    val boundedPrompt = prompt
                     val turn = state ?: try {
                         ConversationState(createConversation(activeEngine, selectedHistory))
                     } catch (error: OutOfMemoryError) {
@@ -284,7 +280,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     }
                     val contents = buildList {
                         imageFile?.let { add(Content.ImageFile(it.absolutePath)) }
-                        add(Content.Text(boundedPrompt))
+                        add(Content.Text(prompt))
                     }
                     try {
                         val generated = StringBuilder()
@@ -298,8 +294,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                                 emit(text)
                             }
                         }
-                        occupiedTokens = runCatching { turn.native.getTokenCount().coerceAtLeast(0) }
-                            .getOrDefault(occupiedTokens + promptTokens + LiteRtContextBudget.estimateTokens(generated.toString()))
                         if (conversationKey == null) {
                             runCatching { turn.native.close() }
                         } else {
@@ -422,7 +416,6 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         engine = null
         conversations.values.forEach { state -> runCatching { state.native.close() } }
         conversations.clear()
-        promptByteBudget = DEFAULT_MAX_TOKENS
         contextTokenLimit = DEFAULT_MAX_TOKENS
         activeModel = null
         oldEngine?.close()
