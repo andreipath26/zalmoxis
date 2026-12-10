@@ -24,7 +24,7 @@ internal object NeuralTtsAudioPlayback {
         val minimumBuffer = AudioTrack.getMinBufferSize(SAMPLE_RATE_HZ, CHANNEL_MASK, ENCODING)
         check(minimumBuffer > 0) { "Android cannot initialize neural voice audio output." }
         val attributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+            .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
         val format = AudioFormat.Builder()
@@ -225,7 +225,7 @@ internal class OfflineSpeechOutput(
     }
 
     private fun attachListener(tts: TextToSpeech) {
-        tts.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+        tts.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {}
@@ -282,7 +282,7 @@ internal class OfflineSpeechOutput(
                         client.synthesize(SpeechSynthesizerRequest(
                             input = SpeechSynthesizerRequest.Input.Text(text, voice),
                             audioAttributes = AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                         )).collect { event ->
                             when (event) {
