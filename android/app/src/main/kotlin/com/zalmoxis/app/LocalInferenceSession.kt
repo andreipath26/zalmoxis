@@ -135,8 +135,11 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             }
             closeResources()
 
+            val verifiedDigest = LocalModelCatalog.verify(context, modelFile)
             val model = ModelCatalog.entries.firstOrNull {
-                it.fileName == modelFile.name && it.sizeBytes == modelFile.length()
+                it.fileName == modelFile.name &&
+                    it.sizeBytes == modelFile.length() &&
+                    it.sha256.equals(verifiedDigest, ignoreCase = true)
             }
             val snapshot = DeviceQualificationInspector.capture(context)
             check(snapshot.totalRamGb > 0 && snapshot.availableRamMb > 0) {
