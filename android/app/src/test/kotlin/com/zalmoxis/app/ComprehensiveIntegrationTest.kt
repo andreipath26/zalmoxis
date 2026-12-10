@@ -157,8 +157,8 @@ class ComprehensiveIntegrationTest {
     }
 
     @Test
-    fun scenario04_galleryCompatibleBackendOrderAndNativeFallback() {
-        assertEquals(listOf("GPU", "CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = false))
+    fun scenario04_galleryCompatibleBackendSelection() {
+        assertEquals(listOf("GPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = false))
         assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = true))
 
         val diagUnverified = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libzalmoxis_gguf.so"))
