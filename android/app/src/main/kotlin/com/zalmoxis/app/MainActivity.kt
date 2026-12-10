@@ -171,7 +171,24 @@ private val RESEARCH_SAVE_DIRECTIVE = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+private val CHAT_WEB_LINK = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
+private val CHAT_LINK_INSPECTION_INTENT = Regex(
+    "\\b(?:look\\s+(?:at|over)|take\\s+a\\s+look(?:\\s+at)?|check(?:\\s+out)?|review|inspect|open|read|analy[sz]e|summari[sz]e|explain|describe|investigate|research|fetch|visit|go\\s+through|walk\\s+me\\s+through|tell\\s+me\\s+about|use\\s+this\\s+(?:link|url)|what(?:'s|\\s+is)\\s+(?:this|the\\s+(?:page|link|repository|repo)))\\b",
+    RegexOption.IGNORE_CASE,
+)
+
+private fun explicitWebLinkFromChat(message: String): String? {
+    val match = CHAT_WEB_LINK.find(message) ?: return null
+    val url = match.value.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '}').substringBefore('#')
+    val surroundingText = message.removeRange(match.range).trim()
+    if (surroundingText.isNotEmpty() && !CHAT_LINK_INSPECTION_INTENT.containsMatchIn(surroundingText)) {
+        return null
+    }
+    return url.takeIf { it.length <= 2048 }
+}
+
 internal fun researchTopicFromChat(message: String): String? {
+    explicitWebLinkFromChat(message)?.let { return it }
     val normalized = message.trim().trimEnd('.', '?', '!').trim()
     val patterns = listOf(
         Regex(
