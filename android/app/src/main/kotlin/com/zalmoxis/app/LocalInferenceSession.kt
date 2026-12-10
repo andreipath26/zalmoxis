@@ -176,10 +176,9 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     "This model requires a device with at least ${model.minimumMemoryGb} GB RAM."
                 }
             }
-            val modelSizeMb = (modelFile.length() - 1) / (1024L * 1024L) + 1
-            check(snapshot.availableRamMb > modelSizeMb + maxOf(768L, snapshot.lowMemoryThresholdMb)) {
-                "Not enough available memory to load this model safely. Close other apps and retry."
-            }
+            // Do not infer free-RAM requirements from the model file size: LiteRT may map
+            // model weights instead of keeping the entire file in the Java heap. Android's
+            // low-memory signal and the device qualification budget above are the admission gate.
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
             contextTokenLimit = maxTokens
             outputTokenLimit = inferenceBudget.recommendedMaxTokens
