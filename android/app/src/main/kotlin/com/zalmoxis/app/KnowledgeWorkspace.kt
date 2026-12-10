@@ -53,6 +53,21 @@ internal data class KnowledgeSource(
 )
 internal data class KnowledgeMatch(val source: KnowledgeSource, val excerpt: String)
 
+internal fun matchesKnowledgeCategory(source: KnowledgeSource, selectedFilter: String): Boolean {
+    val ext = source.name.substringAfterLast('.', "").lowercase()
+    return when (selectedFilter) {
+        "Documents" -> ext in setOf("pdf", "doc", "docx", "txt", "csv", "tsv", "json", "eml") ||
+            source.mimeType == "application/pdf"
+        "Books" -> ext in setOf("epub", "mobi", "azw", "azw3")
+        "Notes" -> ext in setOf("md", "markdown", "txt")
+        "Research" -> source.originUrl != null || source.draft
+        else -> true
+    }
+}
+
+internal fun selectedKnowledgeSourceHashes(items: List<KnowledgeSource>, selectedIds: Set<String>): List<String> =
+    items.filter { it.id in selectedIds }.map { it.sha256 }.distinct()
+
 internal object LocalKnowledgeVault {
     private const val MAX_INDEX_BYTES = 2L * 1024L * 1024L
     private fun root(context: Context) = File(context.filesDir, "knowledge-vault")

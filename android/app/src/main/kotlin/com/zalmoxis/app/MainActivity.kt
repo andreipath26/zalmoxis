@@ -149,13 +149,46 @@ private val RESEARCH_SAVE_DIRECTIVE = Regex(
     RegexOption.IGNORE_CASE,
 )
 
+private val CHAT_WEB_LINK = Regex("https?://\\S+", RegexOption.IGNORE_CASE)
+private val CHAT_LINK_INSPECTION_INTENT = Regex(
+    "\\b(?:look\\s+(?:at|over)|take\\s+a\\s+look(?:\\s+at)?|check(?:\\s+out)?|review|inspect|open|read|analy[sz]e|summari[sz]e|explain|describe|investigate|research|fetch|visit|go\\s+through|walk\\s+me\\s+through|tell\\s+me\\s+about|use\\s+this\\s+(?:link|url)|what(?:'s|\\s+is)\\s+(?:this|the\\s+(?:page|link|repository|repo)))\\b",
+    RegexOption.IGNORE_CASE,
+)
+
+private fun explicitWebLinkFromChat(message: String): String? {
+    val match = CHAT_WEB_LINK.find(message) ?: return null
+    val url = match.value.trimEnd('.', ',', ';', ':', '!', '?', ')', ']', '}').substringBefore('#')
+    val surroundingText = message.removeRange(match.range).trim()
+    if (surroundingText.isNotEmpty() && !CHAT_LINK_INSPECTION_INTENT.containsMatchIn(surroundingText)) {
+        return null
+    }
+    return url.takeIf { it.length <= 2048 }
+}
+
 internal fun researchTopicFromChat(message: String): String? {
-    val match = Regex(
-        "^(?:research|search(?: the web)? for|find (?:github )?repositories (?:for|about)|look up)\\s+(.{3,160})$",
-        RegexOption.IGNORE_CASE,
-    ).matchEntire(message.trim()) ?: return null
-    return match.groupValues[1].replace(RESEARCH_SAVE_DIRECTIVE, "").trim()
+    explicitWebLinkFromChat(message)?.let { return it }
+    val normalized = message.trim().trimEnd('.', '?', '!').trim()
+    val patterns = listOf(
+        Regex(
+            "^(?:please\\s+)?(?:research|search(?:(?:\\s+the)?\\s+(?:web|internet)|\\s+online)?\\s+for|find (?:github )?repositories (?:for|about)|look up)\\s+(.{3,160})$",
+            RegexOption.IGNORE_CASE,
+        ),
+        Regex(
+            "^(?:can|could|would) you (?:please\\s+)?(?:search|research|look up)\\s+(?:the\\s+)?(?:web|internet|online)\\s+for\\s+(.{3,160})$",
+            RegexOption.IGNORE_CASE,
+        ),
+    )
+    val topic = patterns.firstNotNullOfOrNull { it.matchEntire(normalized)?.groupValues?.get(1) } ?: return null
+    return topic.replace(RESEARCH_SAVE_DIRECTIVE, "").trim()
         .takeIf { it.length in 3..160 }
+}
+
+internal fun isWebSearchCapabilityQuestion(message: String): Boolean {
+    val normalized = message.trim().trimEnd('.', '?', '!').trim()
+    return Regex(
+        "^(?:(?:can|could|would) you|are you able to) (?:please )?(?:search|research|look up) (?:the )?(?:internet|web|online)$",
+        RegexOption.IGNORE_CASE,
+    ).matches(normalized)
 }
 
 internal fun hasResearchSaveDirective(message: String): Boolean =
