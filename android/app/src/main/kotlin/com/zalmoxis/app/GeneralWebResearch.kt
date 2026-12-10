@@ -179,7 +179,13 @@ internal object GeneralWebResearch {
         if (context != null) ReachPolicy.requirePublic(context)
         val localMatches = if (context == null) emptyList() else LocalKnowledgeVault.search(context,query).take(3)
         val localEvidence = localMatches.joinToString("\n") { "[LOCAL] "+it.source.name+": "+it.excerpt }
-        val hits = if (validUrl(query.trim())) { val item = fetch(query.trim(),context); listOf(ResearchSearchHit(item.title,item.canonicalUrl,item.text.take(500),0,"","direct")) } else if (context != null) ReachPlanner.investigate(context,query,ReachDepth.STANDARD) else search(query)
+        val requestedUrl = query.trim()
+        val isDirectUrl = Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(requestedUrl)
+        val hits = if (isDirectUrl) {
+            require(validUrl(requestedUrl)) { "Only public HTTPS sources are supported." }
+            val item = fetch(requestedUrl, context)
+            listOf(ResearchSearchHit(item.title, item.canonicalUrl, item.text.take(500), 0, "", "direct"))
+        } else if (context != null) ReachPlanner.investigate(context,query,ReachDepth.STANDARD) else search(query)
         val sources = hits.take(4).map { h -> async {
             val excerpt = try { if (h.description.startsWith("[Cached;")) h.description else fetch(h.url,context).text.take(650) } catch (e: CancellationException) { throw e }
             catch (_: Exception) { "[Search snippet only] "+h.description.take(500) }
