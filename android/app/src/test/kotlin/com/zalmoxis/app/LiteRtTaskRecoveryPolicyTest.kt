@@ -1,5 +1,6 @@
 package com.zalmoxis.app
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -63,5 +64,18 @@ class LiteRtTaskRecoveryPolicyTest {
     fun contextBudgetEstimatesUnicodeWithoutSplittingCodePoints() {
         assertTrue(LiteRtContextBudget.estimateTokens("Bonjour café") > 0)
         assertTrue(LiteRtContextBudget.estimateTokens("你好 🙂") >= 3)
+    }
+
+    @Test
+    fun restoredHistoryDropsCancelledUserTurnWithoutAReply() {
+        val messages = listOf(
+            StoredConversationMessage("u1", "c", "user", "completed request", 1),
+            StoredConversationMessage("a1", "c", "assistant", "completed reply", 2),
+            StoredConversationMessage("u2", "c", "user", "cancelled request", 3),
+        )
+
+        val selected = LiteRtContextBudget.fitHistory(messages, 1000)
+
+        assertEquals(listOf("completed request", "completed reply"), selected.map { it.content })
     }
 }
