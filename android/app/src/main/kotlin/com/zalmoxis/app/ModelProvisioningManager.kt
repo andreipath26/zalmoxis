@@ -35,10 +35,10 @@ object ModelProvisioningManager {
         capabilityModelMap[capability]?.let { ModelCatalog.find(it) }
 
     /**
-     * A catalog entry counts as installed only when a local file with the pinned name has a valid
-     * provenance receipt whose size and full SHA-256 match the pinned catalog values. A renamed,
-     * truncated or substituted file never appears ready. The full digest is re-verified against the
-     * bytes on disk by [LocalModelCatalog.verify] immediately before the model is loaded.
+     * A catalog entry counts as installed only when the pinned filename and size match and the
+     * local provenance receipt verifies its SHA-256. Gallery does not publish a SHA-256 for every
+     * allowlisted file, so a catalog SHA is checked only when one is present. The local receipt is
+     * re-verified against the bytes immediately before the model is loaded.
      */
     fun isVerifiedInstall(entry: ModelCatalogEntry, model: LocalModel): Boolean =
         model.provenanceValid &&
