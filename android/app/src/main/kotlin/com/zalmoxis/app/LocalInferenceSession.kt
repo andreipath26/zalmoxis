@@ -66,8 +66,9 @@ internal object LiteRtTaskRecoveryPolicy {
 internal object LiteRtContextBudget {
     private const val MAX_HISTORY_MESSAGES = 16
 
-    // The LiteRT-LM 0.20.1 Android API does not expose its tokenizer. This estimate guides
-    // history pruning; EngineConfig.maxNumTokens remains the native, tokenizer-exact hard limit.
+    // LiteRT-LM exposes native conversation token counts but not a tokenizer for arbitrary
+    // text. Use this estimate to prune stored history; native counts and maxNumTokens enforce
+    // the active conversation's actual context budget.
     fun estimateTokens(text: String): Int {
         var tokens = 0
         var asciiRun = 0
