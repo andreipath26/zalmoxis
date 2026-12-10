@@ -89,7 +89,7 @@ internal class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
                 )
                 val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
                 maxTokens = budget.recommendedMaxTokens.coerceIn(1, if (plan.reducedMemory) 256 else 512)
-                promptByteBudget = (plan.contextTokens - maxTokens - 128).coerceAtLeast(256) * 4
+                promptByteBudget = (plan.contextTokens - maxTokens - 128).coerceAtLeast(256)
                 try {
                     handle = NativeGguf.open(
                         modelFile.absolutePath.toByteArray(Charsets.UTF_8),
