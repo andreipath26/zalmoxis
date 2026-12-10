@@ -138,8 +138,24 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             val model = ModelCatalog.entries.firstOrNull {
                 it.fileName == modelFile.name && it.sizeBytes == modelFile.length()
             }
+            val snapshot = DeviceQualificationInspector.capture(context)
+            check(snapshot.totalRamGb > 0 && snapshot.availableRamMb > 0) {
+                "Could not read device memory. Retry model loading."
+            }
+            val inferenceBudget = DeviceQualificationPolicy.evaluateBudget(snapshot)
+            check(inferenceBudget.allowHeavyInference) {
+                inferenceBudget.warningReason ?: "Device conditions currently block local inference."
+            }
+            if (model != null) {
+                check(DeviceQualificationPolicy.isModelCompatible(model, snapshot)) {
+                    "This model requires a device with at least ${model.minimumMemoryGb} GB RAM."
+                }
+            }
+            val modelSizeMb = (modelFile.length() - 1) / (1024L * 1024L) + 1
+            check(snapshot.availableRamMb > modelSizeMb + maxOf(768L, snapshot.lowMemoryThresholdMb)) {
+                "Not enough available memory to load this model safely. Close other apps and retry."
+            }
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
-            val inferenceBudget = DeviceQualificationPolicy.evaluateBudget(DeviceQualificationInspector.capture(context))
             contextTokenLimit = maxTokens
             outputTokenLimit = inferenceBudget.recommendedMaxTokens
                 .coerceIn(1, (maxTokens - 192).coerceAtLeast(1))
