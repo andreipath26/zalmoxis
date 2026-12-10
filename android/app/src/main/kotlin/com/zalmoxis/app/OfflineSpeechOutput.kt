@@ -386,6 +386,10 @@ internal class OfflineSpeechOutput(
             ) {
                 delay(15L)
             }
+            ensureActive()
+            check(track.playbackHeadPosition.toLong() >= expectedFrames) {
+                "Neural voice playback did not drain before its deadline."
+            }
         }
     }
 
