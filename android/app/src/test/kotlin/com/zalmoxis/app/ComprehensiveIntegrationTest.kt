@@ -157,13 +157,9 @@ class ComprehensiveIntegrationTest {
     }
 
     @Test
-    fun scenario04_localInferenceBudgetBackendLabelsAndNativeFallback() {
-        val nominalLabels = LiteRtBackendPolicy.candidateBackendLabels(nominalSnapshot())
-        assertTrue(nominalLabels.contains("GPU"))
-        assertTrue(nominalLabels.contains("CPU"))
-
-        val criticalLabels = LiteRtBackendPolicy.candidateBackendLabels(nominalSnapshot(thermal = ThermalTier.CRITICAL))
-        assertEquals(listOf("CPU"), criticalLabels)
+    fun scenario04_galleryCompatibleBackendOrderAndNativeFallback() {
+        assertEquals(listOf("GPU", "CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = false))
+        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = true))
 
         val diagUnverified = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libzalmoxis_gguf.so"))
         assertFalse(diagUnverified.readyForInference)
