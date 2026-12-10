@@ -12,6 +12,7 @@ import android.speech.SpeechRecognizer
 import java.util.Locale
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.firstOrNull
+import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.FeatureStatus
 import com.google.mlkit.genai.common.audio.AudioSource
 import com.google.mlkit.genai.speechrecognition.SpeechRecognition
@@ -32,6 +33,7 @@ class OnDeviceSpeechInput(
     private val onActivity: (Boolean) -> Unit = {},
 ) : RecognitionListener, AutoCloseable {
     private var recognizer: SpeechRecognizer? = null
+    private var parakeet: ParakeetAsrEngine? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var finished = false
     private var retriedFallback = false
@@ -45,9 +47,47 @@ class OnDeviceSpeechInput(
         googleJob?.cancel()
         recognizer?.destroy()
         recognizer = null
+        parakeet?.close()
+        parakeet = null
         finished = false
         retriedFallback = false
         requestedLanguage = SpeechLocaleNormalizer.normalize(languageTag ?: Locale.getDefault().toLanguageTag())
+        if (!duplex) {
+            val model = ParakeetAsrEngine.installedModel(context, requestedLanguage)
+            if (model != null) {
+                val engine = ParakeetAsrEngine(
+                    context = context,
+                    modelFile = model,
+                    onPartial = { if (!finished) onPartial(it) },
+                    onResult = { text ->
+                        if (!finished) {
+                            finished = true
+                            parakeet = null
+                            onResult(text.trim())
+                        }
+                    },
+                    onError = { message ->
+                        if (!finished) {
+                            finished = true
+                            parakeet = null
+                            onError(message)
+                        }
+                    },
+                    onActivity = { active -> if (!finished) onActivity(active) },
+                )
+                parakeet = engine
+                try {
+                    engine.start()
+                    return
+                } catch (error: Exception) {
+                    parakeet = null
+                    engine.close()
+                    onError(error.message ?: "Could not start Parakeet offline dictation.")
+                    finished = true
+                    return
+                }
+            }
+        }
         googleJob = scope.launch {
             for (mode in listOf(SpeechRecognizerOptions.Mode.MODE_ADVANCED, SpeechRecognizerOptions.Mode.MODE_BASIC)) {
                 val result = try {
@@ -56,7 +96,17 @@ class OnDeviceSpeechInput(
                         preferredMode = mode
                     })
                     client.use {
-                        if (client.checkStatus() != FeatureStatus.AVAILABLE) null
+                        val available = when (client.checkStatus()) {
+                            FeatureStatus.AVAILABLE -> true
+                            FeatureStatus.DOWNLOADABLE, FeatureStatus.DOWNLOADING -> {
+                                val completion = client.download().firstOrNull { event ->
+                                    event is DownloadStatus.DownloadCompleted || event is DownloadStatus.DownloadFailed
+                                }
+                                completion is DownloadStatus.DownloadCompleted
+                            }
+                            else -> false
+                        }
+                        if (!available) null
                         else {
                             val capture = if (duplex) DuplexMicrophone.open(context) { active -> mainHandler.post { if(!finished) onActivity(active) } } else null
                             val source = try {
@@ -137,6 +187,8 @@ class OnDeviceSpeechInput(
         finished = true
         googleJob?.cancel()
         googleJob = null
+        parakeet?.close()
+        parakeet = null
         recognizer?.destroy()
         recognizer = null
     }

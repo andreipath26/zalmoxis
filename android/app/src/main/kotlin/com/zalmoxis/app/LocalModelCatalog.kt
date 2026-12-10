@@ -30,7 +30,8 @@ data class LocalModel(
 object LocalModelCatalog {
     private const val MODEL_EXTENSION = ".litertlm"
     private val prettyJson = Json { prettyPrint = true }
-    internal fun supportedImportName(name: String): Boolean = name.endsWith(".gguf", true) || name.endsWith(MODEL_EXTENSION, true)
+    internal fun supportedImportName(name: String): Boolean =
+        name.endsWith(".gguf", true) || name.endsWith(MODEL_EXTENSION, true) || name.endsWith(".task", true)
 
     fun list(context: Context): List<LocalModel> {
         val directory = File(context.filesDir, "models")
@@ -193,7 +194,8 @@ object LocalModelCatalog {
      */
     fun installDownloaded(context: Context, entry: ModelCatalogEntry, partial: File): File =
         synchronized(this) {
-            require(entry.fileName.endsWith(MODEL_EXTENSION, ignoreCase = true))
+            require(entry.fileName.endsWith(MODEL_EXTENSION, ignoreCase = true) ||
+                (entry.purpose == ModelPurpose.IMAGE_SEGMENTATION && entry.fileName.endsWith(".task", ignoreCase = true)))
             require('/' !in entry.fileName && '\\' !in entry.fileName)
             require(partial.isFile && matchesPinnedDigest(partial, entry.sizeBytes, entry.sha256)) {
                 "The downloaded model failed its pinned size or SHA-256 check."
@@ -215,12 +217,14 @@ object LocalModelCatalog {
                 put("file_name", entry.fileName)
                 put("file_size_bytes", entry.sizeBytes)
                 put("sha256", installedDigest.lowercase())
-                put("source_description", "Hugging Face: ${entry.repoId} @ ${entry.revision}")
+                put("source_description", entry.sourceUrlOverride?.let { "Gallery 1.0.24: $it" }
+                    ?: "Hugging Face: ${entry.repoId} @ ${entry.revision}")
                 put("license_status", "${entry.licenseName} (${entry.licenseUrl})")
                 put("license_name", entry.licenseName)
                 put("license_url", entry.licenseUrl)
                 put("source_repository", entry.repoId)
                 put("source_revision", entry.revision)
+                entry.sourceUrlOverride?.let { put("source_url", it) }
                 put("imported_at_epoch_ms", System.currentTimeMillis())
                 put("publisher_authenticity_verified", false)
             }

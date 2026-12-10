@@ -12,16 +12,27 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
 import java.util.Locale
+import java.io.File
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal class EmbeddedKokoro(private val context: Context, locale: Locale, selectedVoice: String?, private val pack: VoicePack? = null) : AutoCloseable {
-    private val voice = if(pack==null) KokoroVoices.resolve(locale,selectedVoice) else selectedVoice?.takeIf { it in pack.voices } ?: pack.voices.first()
-    private val cache = KokoroPack.cache(context).apply { mkdirs() }
+internal class EmbeddedKokoro(
+    private val context: Context,
+    locale: Locale,
+    selectedVoice: String?,
+    private val pack: VoicePack? = null,
+    private val modelFileOverride: File? = null,
+    voiceOverride: String? = null,
+) : AutoCloseable {
+    private val voice = voiceOverride
+        ?: if (modelFileOverride != null) selectedVoice ?: "af_heart"
+        else if (pack == null) KokoroVoices.resolve(locale, selectedVoice)
+        else selectedVoice?.takeIf { it in pack.voices } ?: pack.voices.first()
+    private val cache = File(context.cacheDir, "gallery-tts-${modelFileOverride?.nameWithoutExtension ?: pack?.id ?: "kokoro"}").apply { mkdirs() }
     private fun create(delegate: Delegate) = TextToSpeech.create(TextToSpeechOptions(
-        baseOptions = BaseOptions.builder().setModelAssetPath((pack?.let { ExtraVoicePacks.model(context,it) } ?: KokoroPack.model(context)).absolutePath)
+        baseOptions = BaseOptions.builder().setModelAssetPath((modelFileOverride ?: (pack?.let { ExtraVoicePacks.model(context,it) } ?: KokoroPack.model(context))).absolutePath)
             .setDelegate(delegate).build(),
         defaultVoiceId = voice,
         cacheDirectory = cache.absolutePath,

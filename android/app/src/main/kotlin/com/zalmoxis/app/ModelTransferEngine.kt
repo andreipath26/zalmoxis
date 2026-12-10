@@ -181,7 +181,8 @@ object ModelTransferEngine {
     private fun requireApprovedHost(url: URL) {
         val host = url.host.lowercase()
         val approved = host == "huggingface.co" || host.endsWith(".huggingface.co") ||
-            host == "hf.co" || host.endsWith(".hf.co")
+            host == "hf.co" || host.endsWith(".hf.co") ||
+            host == "storage.googleapis.com" || host == "dl.google.com"
         if (url.protocol != "https" || url.userInfo != null || (url.port != -1 && url.port != 443) || !approved) {
             throw InvalidTransferException("The model source redirected to an unapproved HTTPS host.")
         }
@@ -216,14 +217,20 @@ object ModelTransferEngine {
     }
 
     private fun requireSafeEntry(entry: ModelCatalogEntry) {
+        val expectedHubUrl = "https://huggingface.co/${entry.repoId}/resolve/${entry.revision}/${entry.fileName}?download=true"
+        val expectedGalleryUrl = com.zalmoxis.app.gallery.GalleryParityCatalog.find(entry.id)?.downloadUrl
+        val validFile = entry.fileName.endsWith(".litertlm", ignoreCase = true) ||
+            (entry.purpose == ModelPurpose.IMAGE_SEGMENTATION && entry.fileName.endsWith(".task", ignoreCase = true))
+        val validSource = entry.downloadUrl == expectedHubUrl || entry.downloadUrl == expectedGalleryUrl
         val safe = entry.id.matches(Regex("[a-z0-9][a-z0-9.-]{0,79}")) &&
-            entry.fileName.endsWith(".litertlm", ignoreCase = true) &&
-            '/' !in entry.fileName && '\\' !in entry.fileName &&
-            entry.repoId.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) &&
-            entry.revision.matches(Regex("[a-fA-F0-9]{40}")) &&
+            validFile && '/' !in entry.fileName && '\\' !in entry.fileName &&
+            (entry.repoId.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) ||
+                (entry.purpose == ModelPurpose.IMAGE_SEGMENTATION && entry.repoId == "google-storage")) &&
+            (entry.revision.matches(Regex("[a-fA-F0-9]{40}")) ||
+                (entry.purpose == ModelPurpose.IMAGE_SEGMENTATION && entry.revision.matches(Regex("[0-9]{8}")))) &&
             entry.sizeBytes > 0L &&
-            entry.sha256.matches(Regex("[a-fA-F0-9]{64}")) &&
-            entry.downloadUrl == "https://huggingface.co/${entry.repoId}/resolve/${entry.revision}/${entry.fileName}?download=true"
+            (entry.sha256.isBlank() || entry.sha256.matches(Regex("[a-fA-F0-9]{64}"))) &&
+            validSource
         if (!safe) throw InvalidTransferException("Catalog metadata is invalid.")
     }
 

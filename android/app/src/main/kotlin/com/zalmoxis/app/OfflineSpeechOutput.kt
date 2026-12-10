@@ -143,6 +143,32 @@ internal class OfflineSpeechOutput(
     }
 
     private suspend fun prepareKokoro(): Boolean {
+        if (preferredPack == null) {
+            for (model in GalleryTtsModelRuntime.installedFor(context, locale)) {
+                val failureKey = "gallery:${model.catalogId}"
+                if (failureKey in failedPacks) continue
+                try {
+                    val local = withContext(Dispatchers.IO) {
+                        check(LocalModelCatalog.verify(context, model.file).isNotBlank()) {
+                            "Gallery speech model failed its local integrity receipt."
+                        }
+                        EmbeddedKokoro(
+                            context = context,
+                            locale = locale,
+                            selectedVoice = model.voiceId,
+                            modelFileOverride = model.file,
+                            voiceOverride = model.voiceId,
+                        )
+                    }
+                    if (closed) { local.close(); return false }
+                    kokoro = local
+                    localLabel = model.displayName
+                    failedPacks.add(failureKey)
+                    return true
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { failedPacks.add(failureKey) }
+            }
+        }
         val extra = ExtraVoicePacks.ordered(mode,preferredPack,ExtraVoicePacks.available(locale).filter { ExtraVoicePacks.installed(context,it) })
         val candidates = mutableListOf<VoicePack?>()
         val hasKokoro = KokoroPack.installed(context) && KokoroVoices.forLocale(locale).isNotEmpty()

@@ -13,7 +13,8 @@ import kotlinx.coroutines.withContext
  * Neural retrieval never substitutes fabricated vectors when the model cannot load. */
 internal object ReachNeuralEmbedding {
     private fun model(c: Context) = File(c.filesDir,"reach-embedding.tflite")
-    fun available(c: Context) = model(c).isFile
+    private fun galleryModel(c: Context) = File(File(c.filesDir, "models"), "embeddinggemma-2-740m.litertlm")
+    fun available(c: Context) = model(c).isFile || galleryModel(c).isFile
     suspend fun install(c: Context,uri: Uri) = withContext(Dispatchers.IO) {
         val target=model(c)
         val temp=File(c.filesDir,"reach-embedding.partial")
@@ -49,9 +50,53 @@ internal object ReachNeuralEmbedding {
         require(v.isNotEmpty() && v.size<=4096 && v.all { it.isFinite() })
         return v
     }
+    suspend fun galleryTextEmbedding(c: Context, text: String): FloatArray? = withContext(Dispatchers.IO) {
+        val file = galleryModel(c)
+        if (!file.isFile) return@withContext null
+        runCatching {
+            LocalModelCatalog.verify(c, file)
+            GalleryUniversalEmbedder.open(c, file).use { it.embedText(text) }
+        }.getOrNull()
+    }
+
+    suspend fun galleryImageEmbedding(c: Context, uri: Uri): FloatArray? = withContext(Dispatchers.IO) {
+        val file = galleryModel(c)
+        if (!file.isFile) return@withContext null
+        runCatching {
+            LocalModelCatalog.verify(c, file)
+            val image = c.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
+            GalleryUniversalEmbedder.open(c, file).use { it.embedImage(image) }
+        }.getOrNull()
+    }
+
+    suspend fun galleryAudioEmbedding(c: Context, monoPcm: FloatArray, sampleRateHz: Int): FloatArray? =
+        withContext(Dispatchers.IO) {
+            val file = galleryModel(c)
+            if (!file.isFile) return@withContext null
+            runCatching {
+                LocalModelCatalog.verify(c, file)
+                GalleryUniversalEmbedder.open(c, file).use { it.embedAudio(monoPcm, sampleRateHz) }
+            }.getOrNull()
+        }
+
     suspend fun scores(c: Context,query: String,docs: List<ReachKnowledgeIndex.Document>): Map<String,Double> = withContext(Dispatchers.IO) {
         if(!available(c)) return@withContext emptyMap()
-        open(c,model(c)).use { engine ->
+        val gallery = galleryModel(c)
+        if (gallery.isFile) {
+            runCatching {
+                LocalModelCatalog.verify(c, gallery)
+                GalleryUniversalEmbedder.open(c, gallery).use { engine ->
+                    val q = engine.embedText(query) ?: return@use emptyMap()
+                    docs.take(32).mapNotNull { d ->
+                        val vector = engine.embedText(d.source.name+"\n"+d.text.take(1800)) ?: return@mapNotNull null
+                        d.source.id to LocalMemoryVectorCodec.cosineSimilarity(q, vector)
+                    }.toMap()
+                }
+            }.getOrNull()?.let { return@withContext it }
+        }
+        val fallback = model(c)
+        if (!fallback.isFile) return@withContext emptyMap()
+        open(c,fallback).use { engine ->
             val q=embed(engine,query)
             docs.take(32).associate { d ->
                 d.source.id to LocalMemoryVectorCodec.cosineSimilarity(q,embed(engine,d.source.name+"\n"+d.text.take(1800)))

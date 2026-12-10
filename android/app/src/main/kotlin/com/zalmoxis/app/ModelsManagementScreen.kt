@@ -153,10 +153,18 @@ internal fun ModelsManagementScreen(
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = { onLoadModel(model) },
-                                enabled = model.provenanceValid && model.name != activeModelName,
-                            ) { Text("Load") }
+                            if (ModelCatalog.isChatModelFile(model.name)) {
+                                Button(
+                                    onClick = { onLoadModel(model) },
+                                    enabled = model.provenanceValid && model.name != activeModelName,
+                                ) { Text(if (ModelCatalog.entries.firstOrNull { it.fileName.equals(model.name, ignoreCase = true) }?.purpose == ModelPurpose.CHAT) "Load for chat" else "Load task") }
+                            } else {
+                                Text(
+                                    "Task-specific model · choose its matching Zalmoxis task to run it",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             OutlinedButton(onClick = { onDeleteModel(model) }) { Text("Delete") }
                         }
                     }
@@ -195,6 +203,13 @@ internal fun ModelsManagementScreen(
                         )
                     }
                     Text(entry.summary, style = MaterialTheme.typography.bodySmall)
+                    if (entry.purpose != ModelPurpose.CHAT) {
+                        Text(
+                            "Task runtime · ${entry.purpose.name.lowercase().replace('_', ' ')}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     Text(
                         "${formatModelBytes(entry.sizeBytes)} · ${entry.modalities.joinToString()} · ${entry.licenseName} · minimum ${entry.minimumMemoryGb} GB RAM",
                         style = MaterialTheme.typography.labelSmall,
@@ -222,7 +237,9 @@ internal fun ModelsManagementScreen(
                         ) { Text(if (compatible) "Download model" else "Not recommended") }
                     } else {
                         Text(
-                            if (installed.name == activeModelName) "Loaded in this session" else "Installed; load when you need it",
+                            if (entry.purpose == ModelPurpose.CHAT) {
+                                if (installed.name == activeModelName) "Loaded in this session" else "Installed; load when you need it"
+                            } else "Installed; ready for its task-specific runtime",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

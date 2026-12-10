@@ -503,6 +503,47 @@ internal class ZalmoxisModelTools(context: Context) : ToolSet {
         mapOf("status" to "ok", "provider" to result.provider.displayName, "result" to result.text.take(12_000))
     }
 
+
+    /**
+     * App-side dispatch for local models whose runtime does not expose LiteRT's native
+     * function-calling API. The allowlist deliberately routes through the same methods as
+     * native LiteRT tools, preserving their validation, approval, and emergency-stop checks.
+     */
+    fun executeFallbackTool(name: String, args: Map<String, Any?>): Any {
+        fun textArg(key: String): String = (args[key] as? String)
+            ?: throw IllegalArgumentException("Tool argument '$key' must be a string.")
+        fun intArg(key: String): Int = (args[key] as? Number)?.toInt()
+            ?: throw IllegalArgumentException("Tool argument '$key' must be an integer.")
+        fun boolArg(key: String): Boolean = args[key] as? Boolean
+            ?: throw IllegalArgumentException("Tool argument '$key' must be a boolean.")
+        return when (name) {
+            "searchPersonalMemory" -> searchPersonalMemory(textArg("query"))
+            "searchKnowledgeVault" -> searchKnowledgeVault(textArg("query"))
+            "searchPublicWeb" -> searchPublicWeb(textArg("query"))
+            "searchGithubRepositories" -> searchGithubRepositories(textArg("topic"))
+            "investigatePublicWeb" -> investigatePublicWeb(textArg("query"), textArg("depth"))
+            "runInstantSkill" -> runInstantSkill(textArg("expression"))
+            "searchTodayCommitments" -> searchTodayCommitments(textArg("query"))
+            "saveCommitment" -> saveCommitment(textArg("title"), textArg("dueLabel"), textArg("notes"))
+            "createCalendarEvent" -> createCalendarEvent(textArg("title"), textArg("startTime"), textArg("endTime"), textArg("description"))
+            "draftEmail" -> draftEmail(textArg("recipient"), textArg("subject"), textArg("body"))
+            "setAlarm" -> setAlarm(intArg("hour"), intArg("minute"), textArg("label"))
+            "listWorkspaceFiles" -> listWorkspaceFiles(textArg("scope"))
+            "readWorkspaceFile" -> readWorkspaceFile(textArg("fileName"))
+            "writeWorkspaceFile" -> writeWorkspaceFile(textArg("fileName"), textArg("contents"))
+            "getLocalMcpStatus" -> getLocalMcpStatus(textArg("query"))
+            "submitLocalMcpTask" -> submitLocalMcpTask(textArg("message"))
+            "readLocalMcpReply" -> readLocalMcpReply(textArg("taskId"))
+            "checkPairedAgentBridge" -> checkPairedAgentBridge(textArg("query"))
+            "readPairedAgentInbox" -> readPairedAgentInbox(textArg("query"))
+            "readPairedAgentReplies" -> readPairedAgentReplies(textArg("query"))
+            "answerPairedAgentMessage" -> answerPairedAgentMessage(textArg("messageId"), textArg("message"), boolArg("reject"))
+            "sendToPairedAgent" -> sendToPairedAgent(textArg("message"))
+            "askConfiguredCloudProvider" -> askConfiguredCloudProvider(textArg("prompt"))
+            else -> throw IllegalArgumentException("Tool '$name' is not available.")
+        }
+    }
+
     private fun bindPayload(payload: String): String {
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(payload.toByteArray(Charsets.UTF_8))

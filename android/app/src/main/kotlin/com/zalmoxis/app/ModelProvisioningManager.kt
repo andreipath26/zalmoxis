@@ -47,7 +47,8 @@ object ModelProvisioningManager {
             if (entry.sha256.isNotBlank()) {
                 model.sha256.equals(entry.sha256, ignoreCase = true)
             } else {
-                model.sourceDescription == "Hugging Face: ${entry.repoId} @ ${entry.revision}"
+                model.sourceDescription == (entry.sourceUrlOverride?.let { "Gallery 1.0.24: $it" }
+                    ?: "Hugging Face: ${entry.repoId} @ ${entry.revision}")
             }
 
     fun inspectStatus(installedModels: List<LocalModel>): ProvisioningStatus {
@@ -94,7 +95,7 @@ object ModelProvisioningManager {
 
     fun recommendedEntryFor(
         snapshot: DeviceSnapshot,
-        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.entries,
+        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.chatModels,
     ): ModelCatalogEntry? {
         val compatible = catalogEntries.filter { DeviceQualificationPolicy.isModelCompatible(it, snapshot) }
         if (compatible.isEmpty()) return null

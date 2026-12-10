@@ -44,6 +44,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -225,7 +226,25 @@ private fun ZalmoxisHome(
     var modelSha256 by remember { mutableStateOf<String?>(null) }
     var status by remember { mutableStateOf("Choose a compatible .litertlm or .gguf file stored on this device.") }
     var prompt by rememberSaveable { mutableStateOf("") }
+    val pendingGalleryMobileAction by GalleryTaskEventStore.mobileAction.collectAsState()
+    val cameraPermissionRequest = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val action = GalleryTaskEventStore.mobileAction.value
+        if (action != null) {
+            if (granted) {
+                runCatching { GalleryMobileActionExecutor.execute(context, action) }
+                    .onSuccess { status = "Android action opened for your review." }
+                    .onFailure { error -> status = error.message ?: "Could not perform the Android action." }
+            } else {
+                status = "Camera permission was denied; the flashlight action was not run."
+            }
+            GalleryTaskEventStore.clearAction()
+        }
+    }
     var imageFile by remember { mutableStateOf<File?>(null) }
+    var audioFile by remember { mutableStateOf<File?>(null) }
+    var galleryWorkbenchOpen by rememberSaveable { mutableStateOf(false) }
     var speechInput by remember { mutableStateOf<OnDeviceSpeechInput?>(null) }
     var speechActive by remember { mutableStateOf(false) }
     var liveVoice by remember { mutableStateOf(false) }
@@ -727,6 +746,10 @@ private fun ZalmoxisHome(
 
     fun loadModel(file: File) {
         if (busy) return
+        if (!ModelCatalog.isChatModelFile(file.name)) {
+            status = "This is a task-specific Gallery model. Open its matching task to use it."
+            return
+        }
         busy = true
         scope.launch {
             val newRuntime = try {
@@ -785,9 +808,9 @@ private fun ZalmoxisHome(
         models = withContext(Dispatchers.IO) { runCatching { LocalModelCatalog.list(context) }.getOrDefault(emptyList()) }
         val savedName = context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
             .getString("last_model_name", null)
-        val savedFile = savedName?.let { name -> models.firstOrNull { it.name == name }?.file }
+        val savedFile = savedName?.let { name -> models.firstOrNull { it.name == name && ModelCatalog.isChatModelFile(name) }?.file }
             ?: if (savedName == null && inferenceBudget.allowHeavyInference) {
-                ModelCatalog.entries.filter { DeviceQualificationPolicy.isModelCompatible(it, deviceSnapshot) }
+                ModelCatalog.chatModels.filter { DeviceQualificationPolicy.isModelCompatible(it, deviceSnapshot) }
                     .sortedBy { it.minimumMemoryGb }
                     .firstNotNullOfOrNull { entry -> models.firstOrNull { ModelProvisioningManager.isVerifiedInstall(entry, it) }?.file }
             } else null
@@ -897,6 +920,27 @@ private fun ZalmoxisHome(
         }
     }
 
+    val audioPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                busy = true
+                status = "Preparing a local WAV audio clip…"
+                try {
+                    val pcmFile = withContext(Dispatchers.IO) { GalleryAudioUtils.copyWavToPcm(context, uri) }
+                    audioFile?.let { old -> withContext(Dispatchers.IO) { old.delete() } }
+                    audioFile = pcmFile
+                    status = "Audio attached. It will be sent only to a compatible local audio model."
+                } catch (error: Exception) {
+                    status = error.message ?: "Could not prepare this WAV audio clip."
+                } finally {
+                    busy = false
+                }
+            }
+        }
+    }
+
 
     fun archiveCurrentTurn() {
         if (activePrompt.isNotBlank()) {
@@ -941,8 +985,10 @@ private fun ZalmoxisHome(
 
     fun submitChatPrompt() {
         val selectedImage = imageFile
+        val selectedAudio = audioFile
+        val selectedHasAttachment = selectedImage != null || selectedAudio != null
         val submitted = prompt.trim().ifEmpty {
-            if (selectedImage != null) "Describe this image." else ""
+            if (selectedHasAttachment) "Describe the attached media." else ""
         }
         if (submitted.isEmpty()) return
 
@@ -951,7 +997,7 @@ private fun ZalmoxisHome(
             return
         }
 
-        val researchRequest = if (selectedImage == null) ReachPolicy.topic(context, submitted) else null
+        val researchRequest = if (!selectedHasAttachment) ReachPolicy.topic(context, submitted) else null
         if (researchRequest != null && !ReachChannels.explicitRepositoryRequest(submitted) && !hasResearchSaveDirective(submitted)) {
             archiveCurrentTurn()
             activePrompt = submitted
@@ -989,7 +1035,7 @@ private fun ZalmoxisHome(
         }
 
         // 1. Tier 1 Instant Skills Check (D.U.M.-E)
-        val instant = if (selectedImage == null) com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted) else null
+        val instant = if (!selectedHasAttachment) com.zalmoxis.app.execution.InstantSkills.tryExecute(submitted) else null
         if (instant != null) {
             com.zalmoxis.app.air.AirTelemetryStore.recordDeterministicHit(instant.skillName, instant.executionTimeMs)
             archiveCurrentTurn()
@@ -1004,7 +1050,7 @@ private fun ZalmoxisHome(
         }
 
         // 2. Tier 2 Deterministic Workflows (zero LLM, audited)
-        val workflowIntent = if (selectedImage == null) {
+        val workflowIntent = if (!selectedHasAttachment) {
             com.zalmoxis.app.execution.DeterministicWorkflowCatalog.matchIntent(submitted)
         } else null
         if (workflowIntent != null) {
@@ -1221,7 +1267,7 @@ private fun ZalmoxisHome(
             com.zalmoxis.app.skills.SkillPersona.DUME.name -> com.zalmoxis.app.skills.SkillPersona.DUME
             else -> com.zalmoxis.app.skills.SkillPersona.FRIDAY
         }
-        val skillProposal = if (selectedImage == null) {
+        val skillProposal = if (!selectedHasAttachment) {
             com.zalmoxis.app.skills.NativeDeviceSkillsBridge.parseSkillIntent(submitted, activePersona)
         } else null
         if (skillProposal != null) {
@@ -1253,7 +1299,7 @@ private fun ZalmoxisHome(
         }
 
         // 3. Offline Commitment Capture (works without any model loaded)
-        val capturedCommitment = if (selectedImage == null) CommitmentEngine.parseFromChat(submitted) else null
+        val capturedCommitment = if (!selectedHasAttachment) CommitmentEngine.parseFromChat(submitted) else null
         if (capturedCommitment != null) {
             archiveCurrentTurn()
             activePrompt = submitted
@@ -1306,7 +1352,7 @@ private fun ZalmoxisHome(
             busy = true
             scope.launch {
                 try {
-                    val confirmedFacts = if (selectedImage == null) {
+                    val confirmedFacts = if (!selectedHasAttachment) {
                         withContext(Dispatchers.IO) {
                             memoryCore.listFacts(
                                 MemoryScopePolicy.PERSONAL_USER,
@@ -1318,13 +1364,14 @@ private fun ZalmoxisHome(
                         query = submitted,
                         confirmedFacts = confirmedFacts,
                         memoryCore = memoryCore,
-                        hasImage = selectedImage != null,
+                        hasImage = selectedHasAttachment,
                     )
                     if (preModel != null) {
                         archiveCurrentTurn()
                         activePrompt = submitted
                         prompt = ""
                         imageFile = null
+                    audioFile = null
                         response = preModel.responseText
                         metrics = preModel.metricsLabel
                         if (confirmedFacts.isNotEmpty() && preModel.metricsLabel.contains("Memory", ignoreCase = true)) {
@@ -1341,6 +1388,7 @@ private fun ZalmoxisHome(
                     activePrompt = submitted
                     prompt = ""
                     imageFile = null
+                    audioFile = null
                     response = ""
                     metrics = ""
                     val result = com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator.executeCloudViaRouter(
@@ -1368,7 +1416,7 @@ private fun ZalmoxisHome(
         activeInferenceJob = scope.launch {
             var startedInference = false
             try {
-                val confirmedFacts = if (selectedImage == null) {
+                val confirmedFacts = if (!selectedHasAttachment) {
                     withContext(Dispatchers.IO) {
                         memoryCore.listFacts(
                             MemoryScopePolicy.PERSONAL_USER,
@@ -1380,13 +1428,14 @@ private fun ZalmoxisHome(
                     query = submitted,
                     confirmedFacts = confirmedFacts,
                     memoryCore = memoryCore,
-                    hasImage = selectedImage != null,
+                    hasImage = selectedHasAttachment,
                 )
                 if (preModel != null) {
                     archiveCurrentTurn()
                     activePrompt = submitted
                     prompt = ""
                     imageFile = null
+                    audioFile = null
                     response = preModel.responseText
                     metrics = preModel.metricsLabel
                     if (confirmedFacts.isNotEmpty() && preModel.metricsLabel.contains("Memory", ignoreCase = true)) {
@@ -1427,8 +1476,29 @@ private fun ZalmoxisHome(
                     scan.sanitizedText
                 }
                 val activeSession = checkNotNull(session) { "Load a local model first." }
-                com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator
-                    .streamLocalModel(activeSession, contextualPrompt, selectedImage)
+                val selectedModelSupportsNativeTools = ModelCatalog.chatModels.any {
+                    it.fileName == modelName && "tools" in it.modalities
+                }
+                val inferenceStream = if (!selectedModelSupportsNativeTools && (!selectedHasAttachment || selectedAudio != null)) {
+                    ModelAgnosticToolRouter.stream(
+                        runtime = activeSession,
+                        tools = ZalmoxisModelTools(context),
+                        prompt = contextualPrompt,
+                        userRequest = submitted,
+                        imageFile = selectedImage,
+                        audioFile = selectedAudio,
+                    )
+                } else if (selectedAudio != null) {
+                    activeSession.stream(
+                        prompt = contextualPrompt,
+                        imageFile = selectedImage,
+                        audioFile = selectedAudio,
+                    )
+                } else {
+                    com.zalmoxis.app.runtime.UnifiedInferenceOrchestrator
+                        .streamLocalModel(activeSession, contextualPrompt, selectedImage)
+                }
+                inferenceStream
                     .collect { piece ->
                         if (firstOutputMs == null) {
                             firstOutputMs = (System.nanoTime() - startedAt) / 1_000_000L
@@ -1541,7 +1611,10 @@ private fun ZalmoxisHome(
                 status = error.message ?: "Inference failed."
             } finally {
                 if (startedInference) {
-                    withContext(Dispatchers.IO) { selectedImage?.delete() }
+                    withContext(Dispatchers.IO) {
+                        selectedImage?.delete()
+                        selectedAudio?.delete()
+                    }
                 }
                 activeInferenceJob = null
                 busy = false
@@ -1629,6 +1702,7 @@ private fun ZalmoxisHome(
                         onRemoveImage = {
                             val pending = imageFile
                             imageFile = null
+                    audioFile = null
                             scope.launch { withContext(Dispatchers.IO) { pending?.delete() } }
                         },
                         busy = busy,
@@ -1880,12 +1954,32 @@ private fun ZalmoxisHome(
                         }
 
                         HomeTab.KNOWLEDGE -> {
-                            KnowledgeWorkspace(
-                                busy = busy,
-                                onBusyChange = { busy = it },
-                                onStatus = { status = it },
-                                onCommitmentsUpdated = { commitmentsVersion += 1 },
-                            )
+                            if (galleryWorkbenchOpen) {
+                                TextButton(onClick = { galleryWorkbenchOpen = false }) {
+                                    Text("← Back to Knowledge")
+                                }
+                                GalleryTaskWorkbench(
+                                    models = models,
+                                    activeModelName = modelName,
+                                    localRuntime = session,
+                                    onOpenModels = {
+                                        galleryWorkbenchOpen = false
+                                        selectedTab = HomeTab.DOWNLOADS
+                                    },
+                                    onStatus = { status = it },
+                                )
+                            } else {
+                                androidx.compose.material3.OutlinedButton(
+                                    onClick = { galleryWorkbenchOpen = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { Text("On-device Gallery tasks") }
+                                KnowledgeWorkspace(
+                                    busy = busy,
+                                    onBusyChange = { busy = it },
+                                    onStatus = { status = it },
+                                    onCommitmentsUpdated = { commitmentsVersion += 1 },
+                                )
+                            }
                         }
 
                         HomeTab.DOWNLOADS -> {
@@ -2302,6 +2396,31 @@ private fun ZalmoxisHome(
         }
     }
 
+
+    pendingGalleryMobileAction?.let { action ->
+        AlertDialog(
+            onDismissRequest = { GalleryTaskEventStore.clearAction() },
+            title = { Text("Review device action") },
+            text = { Text(GalleryMobileActionExecutor.preview(action)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (GalleryMobileActionExecutor.needsCameraPermission(action) &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        cameraPermissionRequest.launch(Manifest.permission.CAMERA)
+                    } else {
+                        runCatching { GalleryMobileActionExecutor.execute(context, action) }
+                            .onSuccess { status = "Android action opened for your review." }
+                            .onFailure { error -> status = error.message ?: "Could not perform the Android action." }
+                        GalleryTaskEventStore.clearAction()
+                    }
+                }) { Text("Continue") }
+            },
+            dismissButton = {
+                TextButton(onClick = { GalleryTaskEventStore.clearAction() }) { Text("Cancel") }
+            },
+        )
+    }
 
     if (confirmExit) {
         AlertDialog(

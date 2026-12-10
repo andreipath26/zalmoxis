@@ -346,7 +346,7 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0d04918580dc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest de7c010d0ce4 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -354,7 +354,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0d04918580dc6d0b43b0439120246dd7b4582df38c928c2cba6567bdf256c8df"
+      "evidenceDigest": "de7c010d0ce4e31d4dc3620c402c4bc10a383b059835c5f897c7ee0e54556150"
     },
     {
       "id": "foundation.010",
@@ -393,7 +393,7 @@
       "remainingAction": "Persistent Android release signing secrets (ZALMOXIS_SIGNING_*) and GitHub Release publication require repository-owner key custody.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "0d04918580dc6d0b43b0439120246dd7b4582df38c928c2cba6567bdf256c8df"
+      "evidenceDigest": "de7c010d0ce4e31d4dc3620c402c4bc10a383b059835c5f897c7ee0e54556150"
     },
     {
       "id": "foundation.011",
@@ -424,7 +424,7 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0d04918580dc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest de7c010d0ce4 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -432,7 +432,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0d04918580dc6d0b43b0439120246dd7b4582df38c928c2cba6567bdf256c8df"
+      "evidenceDigest": "de7c010d0ce4e31d4dc3620c402c4bc10a383b059835c5f897c7ee0e54556150"
     },
     {
       "id": "foundation.012",
@@ -463,7 +463,7 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 0d04918580dc via android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/FinalLedgerCompletionTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest de7c010d0ce4 via android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/FinalLedgerCompletionTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "TUF verifier code & tests pass; production root key rotation & offline key-custody runbook live verification outstanding."
@@ -471,7 +471,7 @@
       "remainingAction": "TUF verifier code & tests pass; production root key rotation & offline key-custody runbook live verification outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "0d04918580dc6d0b43b0439120246dd7b4582df38c928c2cba6567bdf256c8df"
+      "evidenceDigest": "de7c010d0ce4e31d4dc3620c402c4bc10a383b059835c5f897c7ee0e54556150"
     },
     {
       "id": "foundation.013",
@@ -502,7 +502,7 @@
         "ota/tests/test_ota_pipeline.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 0d04918580dc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest de7c010d0ce4 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -510,7 +510,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "0d04918580dc6d0b43b0439120246dd7b4582df38c928c2cba6567bdf256c8df"
+      "evidenceDigest": "de7c010d0ce4e31d4dc3620c402c4bc10a383b059835c5f897c7ee0e54556150"
     },
     {
       "id": "foundation.014",
@@ -1523,7 +1523,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c07caae73705 across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 9c7925f20c78 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1531,7 +1531,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.002",
@@ -1564,7 +1564,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c07caae73705 across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 9c7925f20c78 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1572,7 +1572,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.003",
@@ -1605,7 +1605,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c07caae73705 across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 9c7925f20c78 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1613,7 +1613,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.004",
@@ -1646,7 +1646,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c07caae73705 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 9c7925f20c78 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "KILN compatibility runtime bridge implemented & fail-closed; external KILN weights & handset execution outstanding."
@@ -1654,7 +1654,7 @@
       "remainingAction": "KILN compatibility runtime bridge implemented & fail-closed; external KILN weights & handset execution outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.005",
@@ -1687,7 +1687,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c07caae73705 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 9c7925f20c78 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Real NDK JNI CMake target (libzalmoxis_gguf.so) built and unit-tested; full runtime generation with external GGUF weights on ARM64 device outstanding."
@@ -1697,7 +1697,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.006",
@@ -1730,7 +1730,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c07caae73705 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 9c7925f20c78 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Maple Preview catalog policy implemented; live execution with bundled model weights on physical device outstanding."
@@ -1740,7 +1740,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.007",
@@ -1773,7 +1773,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c07caae73705 across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 9c7925f20c78 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1781,7 +1781,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.008",
@@ -1819,7 +1819,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ThreeTierExecutionEngineTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 3e47a4ba5c51 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest f2776ebcd513 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "FunctionGemma/tool policy contracts implemented & tested; live handset execution benchmarks outstanding."
@@ -1829,7 +1829,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3e47a4ba5c5109613fb68b44373073e609766a1e7a207ce2f4052f7ba4195f81"
+      "evidenceDigest": "f2776ebcd513e8c3feeb071fad4198903f1745a2cdede5d9ac516e588dd2ccd9"
     },
     {
       "id": "phase-1-brain.009",
@@ -1867,7 +1867,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ThreeTierExecutionEngineTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 3e47a4ba5c51 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest f2776ebcd513 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Needle 2 tool routing policy integrated; physical device latency benchmarks with real weights outstanding."
@@ -1877,7 +1877,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3e47a4ba5c5109613fb68b44373073e609766a1e7a207ce2f4052f7ba4195f81"
+      "evidenceDigest": "f2776ebcd513e8c3feeb071fad4198903f1745a2cdede5d9ac516e588dd2ccd9"
     },
     {
       "id": "phase-1-brain.010",
@@ -1915,7 +1915,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ThreeTierExecutionEngineTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3e47a4ba5c51 across 9 source files and 6 test suites)."
+        "Source-bound software & automated test verification passed (digest f2776ebcd513 across 9 source files and 6 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1923,7 +1923,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3e47a4ba5c5109613fb68b44373073e609766a1e7a207ce2f4052f7ba4195f81"
+      "evidenceDigest": "f2776ebcd513e8c3feeb071fad4198903f1745a2cdede5d9ac516e588dd2ccd9"
     },
     {
       "id": "phase-1-brain.011",
@@ -1961,7 +1961,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ThreeTierExecutionEngineTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3e47a4ba5c51 across 9 source files and 6 test suites)."
+        "Source-bound software & automated test verification passed (digest f2776ebcd513 across 9 source files and 6 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -1969,7 +1969,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3e47a4ba5c5109613fb68b44373073e609766a1e7a207ce2f4052f7ba4195f81"
+      "evidenceDigest": "f2776ebcd513e8c3feeb071fad4198903f1745a2cdede5d9ac516e588dd2ccd9"
     },
     {
       "id": "phase-1-brain.012",
@@ -2007,7 +2007,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ThreeTierExecutionEngineTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3e47a4ba5c51 across 9 source files and 6 test suites)."
+        "Source-bound software & automated test verification passed (digest f2776ebcd513 across 9 source files and 6 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2015,7 +2015,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3e47a4ba5c5109613fb68b44373073e609766a1e7a207ce2f4052f7ba4195f81"
+      "evidenceDigest": "f2776ebcd513e8c3feeb071fad4198903f1745a2cdede5d9ac516e588dd2ccd9"
     },
     {
       "id": "phase-1-brain.013",
@@ -2055,7 +2055,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 7d62a7e99dee across 10 source files and 7 test suites)."
+        "Source-bound software & automated test verification passed (digest 5301a39c71c5 across 10 source files and 7 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2063,7 +2063,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "7d62a7e99deed1970bf41329a32aba7087dca672824bcc0da4d16f5024b7a462"
+      "evidenceDigest": "5301a39c71c5a4ac83bf440f0a230356bb31f948d0887f27d6d4e88068591fb8"
     },
     {
       "id": "phase-1-brain.014",
@@ -2103,7 +2103,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 7d62a7e99dee across 10 source files and 7 test suites)."
+        "Source-bound software & automated test verification passed (digest 5301a39c71c5 across 10 source files and 7 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2111,7 +2111,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "7d62a7e99deed1970bf41329a32aba7087dca672824bcc0da4d16f5024b7a462"
+      "evidenceDigest": "5301a39c71c5a4ac83bf440f0a230356bb31f948d0887f27d6d4e88068591fb8"
     },
     {
       "id": "phase-1-brain.015",
@@ -2151,7 +2151,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 7d62a7e99dee via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 5301a39c71c5 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "WakeWordAndTilePolicy & WakeWordProfile unit-tested; external OpenWakeWord ONNX runtime & handset mic profiling outstanding."
@@ -2161,7 +2161,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "7d62a7e99deed1970bf41329a32aba7087dca672824bcc0da4d16f5024b7a462"
+      "evidenceDigest": "5301a39c71c5a4ac83bf440f0a230356bb31f948d0887f27d6d4e88068591fb8"
     },
     {
       "id": "phase-1-brain.016",
@@ -2201,7 +2201,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 7d62a7e99dee via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 5301a39c71c5 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "OnDeviceSpeechInput & Android STT contract implemented; Whisper native runtime & noisy handset WER benchmarks outstanding."
@@ -2211,7 +2211,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "7d62a7e99deed1970bf41329a32aba7087dca672824bcc0da4d16f5024b7a462"
+      "evidenceDigest": "5301a39c71c5a4ac83bf440f0a230356bb31f948d0887f27d6d4e88068591fb8"
     },
     {
       "id": "phase-1-brain.017",
@@ -2251,7 +2251,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 7d62a7e99dee via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 5301a39c71c5 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "OfflineSpeechOutput, Kokoro/Piper policy & asset checks implemented; external neural voice model download & device MOS audit outstanding."
@@ -2261,7 +2261,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "7d62a7e99deed1970bf41329a32aba7087dca672824bcc0da4d16f5024b7a462"
+      "evidenceDigest": "5301a39c71c5a4ac83bf440f0a230356bb31f948d0887f27d6d4e88068591fb8"
     },
     {
       "id": "phase-1-brain.018",
@@ -2301,7 +2301,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 7d62a7e99dee via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 5301a39c71c5 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "MultimodalContextFusionEngine VAD gating & ProsodyUrgencyDetector tested; external Silero/HuBERT runtime integration outstanding."
@@ -2311,7 +2311,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "7d62a7e99deed1970bf41329a32aba7087dca672824bcc0da4d16f5024b7a462"
+      "evidenceDigest": "5301a39c71c5a4ac83bf440f0a230356bb31f948d0887f27d6d4e88068591fb8"
     },
     {
       "id": "phase-1-brain.019",
@@ -2351,7 +2351,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/MultimodalFusionAndFederatedTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 7d62a7e99dee across 10 source files and 7 test suites)."
+        "Source-bound software & automated test verification passed (digest 5301a39c71c5 across 10 source files and 7 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2359,7 +2359,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "7d62a7e99deed1970bf41329a32aba7087dca672824bcc0da4d16f5024b7a462"
+      "evidenceDigest": "5301a39c71c5a4ac83bf440f0a230356bb31f948d0887f27d6d4e88068591fb8"
     },
     {
       "id": "phase-1-brain.020",
@@ -2392,7 +2392,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c07caae73705 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 9c7925f20c78 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "DeviceQualificationPolicy & evaluation metrics implemented; real Snapdragon/Wear OS benchmark telemetry recording outstanding."
@@ -2400,7 +2400,7 @@
       "remainingAction": "DeviceQualificationPolicy & evaluation metrics implemented; real Snapdragon/Wear OS benchmark telemetry recording outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.021",
@@ -2433,7 +2433,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c07caae73705 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 9c7925f20c78 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Software acceptance tests pass; full multi-device hardware acceptance gate measurements outstanding."
@@ -2443,7 +2443,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-1-brain.022",
@@ -2476,7 +2476,7 @@
         "core/brain/tests/test_brain_evaluations.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c07caae73705 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 9c7925f20c78 via android/app/src/test/kotlin/com/zalmoxis/app/NativeGgufTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/NativeRuntimeHardeningTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "ThermalBatteryGovernor & BatteryBudgetCapturePolicy verified in tests; live Android Profiler battery/thermal traces outstanding."
@@ -2486,7 +2486,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c07caae73705afb06a3e1dae352d21580ff00ad48959ac9d5425de1581693215"
+      "evidenceDigest": "9c7925f20c7845cc741bfe7b77181789624cc45af91f2f8fcbe0da6ac19ef830"
     },
     {
       "id": "phase-2-android.001",
@@ -2515,7 +2515,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest e6f9135d0f44 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2523,7 +2523,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "e6f9135d0f443b5e03a8f4cb300866f8ec6ce7502d5d9c71a01a78e2474f7de1"
+      "evidenceDigest": "5944196fa42000ef635d20e0b7faffc8a5c736b43ebc82c4ac24d31eeae4b38a"
     },
     {
       "id": "phase-2-android.002",
@@ -2552,7 +2552,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest e6f9135d0f44 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2560,7 +2560,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "e6f9135d0f443b5e03a8f4cb300866f8ec6ce7502d5d9c71a01a78e2474f7de1"
+      "evidenceDigest": "5944196fa42000ef635d20e0b7faffc8a5c736b43ebc82c4ac24d31eeae4b38a"
     },
     {
       "id": "phase-2-android.003",
@@ -2593,7 +2593,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/VoiceExperiencePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6ba7cf0d7f8c across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest cc695151c9bf across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2601,7 +2601,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6ba7cf0d7f8c1d5e03335374226e5e8448f98182d44df8a067c6a63368fa09dd"
+      "evidenceDigest": "cc695151c9bf0e3ebae4cc4077c64708d22954b155d19b7357504964dc798d62"
     },
     {
       "id": "phase-2-android.004",
@@ -2634,7 +2634,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/VoiceExperiencePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 6ba7cf0d7f8c across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest cc695151c9bf across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2642,7 +2642,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "6ba7cf0d7f8c1d5e03335374226e5e8448f98182d44df8a067c6a63368fa09dd"
+      "evidenceDigest": "cc695151c9bf0e3ebae4cc4077c64708d22954b155d19b7357504964dc798d62"
     },
     {
       "id": "phase-2-android.005",
@@ -2706,7 +2706,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest e6f9135d0f44 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2714,7 +2714,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "e6f9135d0f443b5e03a8f4cb300866f8ec6ce7502d5d9c71a01a78e2474f7de1"
+      "evidenceDigest": "5944196fa42000ef635d20e0b7faffc8a5c736b43ebc82c4ac24d31eeae4b38a"
     },
     {
       "id": "phase-2-android.007",
@@ -2743,7 +2743,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest e6f9135d0f44 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2751,7 +2751,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "e6f9135d0f443b5e03a8f4cb300866f8ec6ce7502d5d9c71a01a78e2474f7de1"
+      "evidenceDigest": "5944196fa42000ef635d20e0b7faffc8a5c736b43ebc82c4ac24d31eeae4b38a"
     },
     {
       "id": "phase-2-android.008",
@@ -2786,7 +2786,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 3a7048230aad via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 91aa0ae0f33f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Accessibility content descriptions & UI hierarchy tested; TalkBack/Switch Access verification on physical handset outstanding."
@@ -2796,7 +2796,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.009",
@@ -2831,7 +2831,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2839,7 +2839,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.010",
@@ -2874,7 +2874,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2882,7 +2882,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.011",
@@ -2917,7 +2917,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2925,7 +2925,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.012",
@@ -2960,7 +2960,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2968,7 +2968,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.013",
@@ -3003,7 +3003,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3011,7 +3011,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.014",
@@ -3046,7 +3046,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3054,7 +3054,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.015",
@@ -3089,7 +3089,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3097,7 +3097,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.016",
@@ -3132,7 +3132,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2547878b75d3 across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3140,7 +3140,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2547878b75d3cde5dbee97ffabed1e739498237b800d3b4ae2fa1d5747b5815e"
+      "evidenceDigest": "41f9f240ef3e3a7eb4c54aaba46a08d44dca31e9c47108853e6239fe8f755a50"
     },
     {
       "id": "phase-2-android.017",
@@ -3169,7 +3169,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest e6f9135d0f44 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3177,7 +3177,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "e6f9135d0f443b5e03a8f4cb300866f8ec6ce7502d5d9c71a01a78e2474f7de1"
+      "evidenceDigest": "5944196fa42000ef635d20e0b7faffc8a5c736b43ebc82c4ac24d31eeae4b38a"
     },
     {
       "id": "phase-2-android.018",
@@ -3212,7 +3212,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3a7048230aad across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3220,7 +3220,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.019",
@@ -3255,7 +3255,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3a7048230aad across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3263,7 +3263,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.020",
@@ -3298,7 +3298,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3a7048230aad across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3306,7 +3306,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.021",
@@ -3347,7 +3347,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest cdffef70c880 across 10 source files and 8 test suites)."
+        "Source-bound software & automated test verification passed (digest 508808c5b396 across 10 source files and 8 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3355,7 +3355,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "cdffef70c88069b8eec03ae349bba523adb65463a46bd3bfbe6e52fcb1ce9212"
+      "evidenceDigest": "508808c5b396cec6c36a79f6c564af698b60c70011c24fd5ad049e64945cfbbc"
     },
     {
       "id": "phase-2-android.022",
@@ -3390,7 +3390,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 3a7048230aad via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 91aa0ae0f33f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "ZalmoxisAccessibilityService & AccessibilityMacroGuard remain disabled-by-default; live UI macro execution across third-party apps on handset outstanding."
@@ -3398,7 +3398,7 @@
       "remainingAction": "ZalmoxisAccessibilityService & AccessibilityMacroGuard remain disabled-by-default; live UI macro execution across third-party apps on handset outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.023",
@@ -3433,7 +3433,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3a7048230aad across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3441,7 +3441,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.024",
@@ -3476,7 +3476,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3a7048230aad across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3484,7 +3484,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.025",
@@ -3519,7 +3519,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 3a7048230aad across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3527,7 +3527,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "3a7048230aad1b9cd5ada3723fd9a7f361d9f28d5a2e1a6752e9698b16ded387"
+      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
     },
     {
       "id": "phase-2-android.026",
@@ -3556,7 +3556,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest e6f9135d0f44 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3564,7 +3564,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "e6f9135d0f443b5e03a8f4cb300866f8ec6ce7502d5d9c71a01a78e2474f7de1"
+      "evidenceDigest": "5944196fa42000ef635d20e0b7faffc8a5c736b43ebc82c4ac24d31eeae4b38a"
     },
     {
       "id": "phase-2-android.027",
@@ -3596,7 +3596,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2fecd51c4680 across 6 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest 23bcf68fa33d across 6 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3604,7 +3604,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2fecd51c468049b952b0763e7d84d9d0b85d161450372df8c1caaf51e82cbae6"
+      "evidenceDigest": "23bcf68fa33d6e2ff872b94d60e31b8b14d00f3de2f56f12bc770c7d0381b6e4"
     },
     {
       "id": "phase-2-android.028",
@@ -3636,7 +3636,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 9ba333088b20 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest e2813663816a via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "In-app GitHub updater, TUF/SHA-256 checks & ephemeral apksigner verified; end-to-end Play/APK update install across two persistently signed builds outstanding."
@@ -3646,7 +3646,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "9ba333088b209df6c1f07ed537a3a5fde956ec9583a3aee6aa30a0d574a76db6"
+      "evidenceDigest": "e2813663816a7b4738c30289bbd98587e3fd226338cf6b1092d762fdc0602d3d"
     },
     {
       "id": "phase-2.5-device.001",
@@ -9808,7 +9808,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -9816,7 +9816,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.002",
@@ -9846,7 +9846,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -9854,7 +9854,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.003",
@@ -9884,7 +9884,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c451a4575ac5 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest bf906c32d3c4 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "LiteRT-LM & Air telemetry software checks pass; physical-device latency/memory Gallery-style benchmarks outstanding."
@@ -9892,7 +9892,7 @@
       "remainingAction": "LiteRT-LM & Air telemetry software checks pass; physical-device latency/memory Gallery-style benchmarks outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.004",
@@ -9922,7 +9922,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -9930,7 +9930,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.005",
@@ -9960,7 +9960,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c451a4575ac5 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest bf906c32d3c4 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "MultimodalContextFusionEngine & Camera/Audio contracts unit-tested; live camera/audio model inference on physical device outstanding."
@@ -9968,7 +9968,7 @@
       "remainingAction": "MultimodalContextFusionEngine & Camera/Audio contracts unit-tested; live camera/audio model inference on physical device outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.006",
@@ -9998,7 +9998,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10006,7 +10006,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.007",
@@ -10036,7 +10036,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10044,7 +10044,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.008",
@@ -10074,7 +10074,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10082,7 +10082,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.009",
@@ -10112,7 +10112,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c451a4575ac5 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest bf906c32d3c4 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Native device action contracts & FunctionGemma policies tested; live device execution with bundled model outstanding."
@@ -10122,7 +10122,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.010",
@@ -10152,7 +10152,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10160,7 +10160,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.011",
@@ -10190,7 +10190,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10198,7 +10198,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.012",
@@ -10228,7 +10228,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest c451a4575ac5 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest bf906c32d3c4 across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -10236,7 +10236,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-gallery.013",
@@ -10266,7 +10266,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest c451a4575ac5 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest bf906c32d3c4 via android/app/src/test/kotlin/com/zalmoxis/app/ModelProvisioningTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/ModelTransferReliabilityTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Wear/XR & media UI contracts defined; physical XR/wearable hardware validation outstanding."
@@ -10276,7 +10276,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "c451a4575ac51181633d631a5edbb6aad522a5efb6e847f6599035b1b8a67c61"
+      "evidenceDigest": "bf906c32d3c40895387cf56b602816aafa1596ac9cd69368db7fe377f269ea1c"
     },
     {
       "id": "addendum-knowledge-wiki.001",
@@ -12200,7 +12200,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12208,7 +12208,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "proof-gates.002",
@@ -12238,7 +12238,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12246,7 +12246,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "proof-gates.003",
@@ -12284,7 +12284,7 @@
       "remainingAction": "Gate 3 customer validation requires external customer interviews and pilot feedback.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "proof-gates.004",
@@ -12324,7 +12324,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.001",
@@ -12354,7 +12354,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12362,7 +12362,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.002",
@@ -12392,7 +12392,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12400,7 +12400,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.003",
@@ -12430,7 +12430,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12438,7 +12438,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.004",
@@ -12468,7 +12468,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12476,7 +12476,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.005",
@@ -12506,7 +12506,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12514,7 +12514,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.006",
@@ -12544,7 +12544,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12552,7 +12552,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.007",
@@ -12582,7 +12582,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12590,7 +12590,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.008",
@@ -12620,7 +12620,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12628,7 +12628,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.009",
@@ -12658,7 +12658,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12666,7 +12666,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.010",
@@ -12696,7 +12696,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12704,7 +12704,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.011",
@@ -12734,7 +12734,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 2f035db2dd47 across 5 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 658afe3ab9ae across 5 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -12742,7 +12742,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "mvp-checklist.012",
@@ -12772,7 +12772,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 2f035db2dd47 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 658afe3ab9ae via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "DeviceQualificationPolicy software qualification verified; physical handset RAM/thermal run measurements outstanding."
@@ -12782,7 +12782,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "2f035db2dd47d61c6a5aaee31f30f90ccbf3347afa65e094fba51878951e0fed"
+      "evidenceDigest": "658afe3ab9ae965e0bfae8f941bd1d15863c29241fad16e41c71c2b358be5ac9"
     },
     {
       "id": "strategic.001",
@@ -15475,7 +15475,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15483,7 +15483,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.002",
@@ -15514,7 +15514,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15522,7 +15522,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.003",
@@ -15553,7 +15553,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15561,7 +15561,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.004",
@@ -15592,7 +15592,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15600,7 +15600,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.005",
@@ -15631,7 +15631,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15639,7 +15639,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.006",
@@ -15678,7 +15678,7 @@
       "remainingAction": "Live Cloudflare Workers Agents deployment requires external Cloudflare account credentials.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.007",
@@ -15717,7 +15717,7 @@
       "remainingAction": "Live Cloudflare OAuth Provider flow requires deployed Cloudflare Workers & external OAuth client secrets.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.008",
@@ -15756,7 +15756,7 @@
       "remainingAction": "Live Cloudflare D1 database instance requires remote Cloudflare deployment (CI uses mock D1).",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.009",
@@ -15787,7 +15787,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "LocalSecretsVault & instrumentation test implemented; physical device Android Keystore hardware-backed execution outstanding."
@@ -15795,7 +15795,7 @@
       "remainingAction": "LocalSecretsVault & instrumentation test implemented; physical device Android Keystore hardware-backed execution outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.010",
@@ -15826,7 +15826,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15834,7 +15834,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.011",
@@ -15865,7 +15865,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -15873,7 +15873,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.012",
@@ -15904,7 +15904,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "KILN compatibility policy fail-closed and unit-tested; full bundled runtime execution on handset outstanding."
@@ -15912,7 +15912,7 @@
       "remainingAction": "KILN compatibility policy fail-closed and unit-tested; full bundled runtime execution on handset outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.013",
@@ -15943,7 +15943,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "gguf_jni.cpp native library compiles with NDK and fail-closed probe passes; full GGUF model execution on device outstanding."
@@ -15953,7 +15953,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.014",
@@ -15984,7 +15984,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Maple Preview model catalog policy defined; external model download & handset execution outstanding."
@@ -15994,7 +15994,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.015",
@@ -16025,7 +16025,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "FunctionGemma tool policy tested; on-device model weight execution outstanding."
@@ -16035,7 +16035,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.016",
@@ -16066,7 +16066,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Needle 2 tool policy tested; on-device weight verification outstanding."
@@ -16076,7 +16076,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.017",
@@ -16107,7 +16107,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16115,7 +16115,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.018",
@@ -16146,7 +16146,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16154,7 +16154,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.019",
@@ -16185,7 +16185,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16193,7 +16193,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.020",
@@ -16224,7 +16224,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16232,7 +16232,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.021",
@@ -16263,7 +16263,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Embedding & vector codec tested; external EmbeddingGemma 2 native weight download & benchmark outstanding."
@@ -16273,7 +16273,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.022",
@@ -16304,7 +16304,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16312,7 +16312,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.023",
@@ -16343,7 +16343,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16351,7 +16351,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.024",
@@ -16382,7 +16382,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16390,7 +16390,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.025",
@@ -16421,7 +16421,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16429,7 +16429,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.026",
@@ -16460,7 +16460,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16468,7 +16468,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.027",
@@ -16499,7 +16499,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16507,7 +16507,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.028",
@@ -16538,7 +16538,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16546,7 +16546,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.029",
@@ -16577,7 +16577,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16585,7 +16585,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.030",
@@ -16616,7 +16616,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16624,7 +16624,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.031",
@@ -16655,7 +16655,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16663,7 +16663,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.032",
@@ -16694,7 +16694,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16702,7 +16702,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.033",
@@ -16733,7 +16733,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16741,7 +16741,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.034",
@@ -16772,7 +16772,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -16780,7 +16780,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.035",
@@ -16811,7 +16811,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "WakeWordPolicy tested; external OpenWakeWord ONNX runtime integration outstanding."
@@ -16821,7 +16821,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.036",
@@ -16852,7 +16852,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Speech input contracts tested; external Whisper native model asset & device WER measurement outstanding."
@@ -16862,7 +16862,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.037",
@@ -16893,7 +16893,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Kokoro/Piper voice asset integrity & policy tested; external Piper neural voice runtime execution outstanding."
@@ -16903,7 +16903,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.038",
@@ -16934,7 +16934,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "VAD amplitude gate & fusion gating tested; external Silero VAD native model integration outstanding."
@@ -16944,7 +16944,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.039",
@@ -16975,7 +16975,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "ProsodyUrgencyDetector tested; external HuBERT model asset integration outstanding."
@@ -16985,7 +16985,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.040",
@@ -17016,7 +17016,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17024,7 +17024,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.041",
@@ -17055,7 +17055,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17063,7 +17063,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.042",
@@ -17094,7 +17094,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17102,7 +17102,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.043",
@@ -17133,7 +17133,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17141,7 +17141,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.044",
@@ -17172,7 +17172,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17180,7 +17180,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.045",
@@ -17211,7 +17211,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17219,7 +17219,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.046",
@@ -17250,7 +17250,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17258,7 +17258,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.047",
@@ -17289,7 +17289,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17297,7 +17297,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.048",
@@ -17328,7 +17328,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Software & automated tests verified (digest d4ff35abfccc via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest dad8a0ffa954 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/AirCognitivePortTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "TufUpdateMetadataVerifier & ota/verify_ota.py verified; live production TUF root rotation ceremony outstanding."
@@ -17336,7 +17336,7 @@
       "remainingAction": "TufUpdateMetadataVerifier & ota/verify_ota.py verified; live production TUF root rotation ceremony outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.049",
@@ -17367,7 +17367,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17375,7 +17375,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.050",
@@ -17414,7 +17414,7 @@
       "remainingAction": "Live DeepSeek Harness verification requires external DeepSeek account/OAuth deployment.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.051",
@@ -17453,7 +17453,7 @@
       "remainingAction": "Live Cloudflare Tunnel / Tailscale Funnel endpoints require external account provisioning.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     },
     {
       "id": "technology-catalog.052",
@@ -17484,7 +17484,7 @@
         "server/tests/test_wyoming_bridge.py"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest d4ff35abfccc across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest dad8a0ffa954 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -17492,7 +17492,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "d4ff35abfccc756d9620d05560ca18ca53e77c46ef72840468cdc06cbb0b6503"
+      "evidenceDigest": "dad8a0ffa9544649e9677920819eb71d5724788cba903a0fd79c021467540a9d"
     }
   ]
 }

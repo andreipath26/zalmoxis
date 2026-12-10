@@ -12,6 +12,7 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.ToolSet
 import com.google.ai.edge.litertlm.tool
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -119,6 +120,7 @@ internal interface OnDeviceInferenceRuntime : AutoCloseable {
     val runtimeName: String
     val backendName: String
     val promptByteBudget: Int get() = 512
+    val contextWindowTokens: Int get() = 4096
 
     suspend fun load(context: Context, modelFile: File)
     fun stream(
@@ -126,6 +128,7 @@ internal interface OnDeviceInferenceRuntime : AutoCloseable {
         imageFile: File? = null,
         conversationId: String? = null,
         initialHistory: List<StoredConversationMessage> = emptyList(),
+        audioFile: File? = null,
     ): Flow<String>
     suspend fun runWarmBenchmark(
         prompt: String,
@@ -229,8 +232,9 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     private data class ConversationState(val native: Conversation)
     private val conversations = LinkedHashMap<String, ConversationState>()
     private var activeModel: ModelCatalogEntry? = null
-    private var modelTools: ZalmoxisModelTools? = null
+    private var modelTools: List<ToolSet> = emptyList()
     private var contextTokenLimit = DEFAULT_MAX_TOKENS
+    override val contextWindowTokens: Int get() = contextTokenLimit
     companion object {
         private const val MAX_ACTIVE_CONVERSATIONS = 2
         private const val DEFAULT_MAX_TOKENS = 1024
@@ -239,6 +243,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
 
     }
     private var engine: Engine? = null
+    private var applicationContext: Context? = null
     private val inferenceMutex = Mutex()
 
     override suspend fun load(context: Context, modelFile: File) = inferenceMutex.withLock {
@@ -247,6 +252,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 "Choose a .litertlm model file."
             }
             closeResources()
+            applicationContext = context.applicationContext
             // Apply Gallery catalog settings only to the exact pinned model install. A local
             // import that happens to share a filename and size must remain an unclassified import.
             val receipt = LocalModelCatalog.list(context).firstOrNull {
@@ -266,7 +272,15 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
             contextTokenLimit = maxTokens
             activeModel = model
-            modelTools = if (model?.supportsToolCalling == true) ZalmoxisModelTools(context) else null
+            modelTools = buildList {
+                if (model?.purpose == ModelPurpose.CHAT && model.supportsToolCalling) {
+                    add(ZalmoxisModelTools(context))
+                }
+                when (model?.purpose) {
+                    ModelPurpose.MOBILE_ACTIONS -> add(GalleryMobileActionsToolSet())
+                    else -> Unit
+                }
+            }
 
             // Keep the model allowlist's accelerator order, but do not inherit Gallery's
             // device-specific GPU exclusion. Try the listed backends in order and fall back only
@@ -317,8 +331,12 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         imageFile: File?,
         conversationId: String?,
         initialHistory: List<StoredConversationMessage>,
+        audioFile: File?,
     ): Flow<String> {
         require(prompt.isNotBlank()) { "Enter a message first." }
+        require(audioFile == null || activeModel?.modalities?.contains("audio") == true) {
+            "The active model does not support direct audio input."
+        }
         return flow {
             inferenceMutex.withLock {
                 val activeEngine = checkNotNull(engine) { "Load a local model first." }
@@ -400,9 +418,15 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                                     bitmap.recycle()
                                 }
                             }
+                            audioFile?.let { file ->
+                                require(file.isFile && file.length() in 1..2_000_000L) {
+                                    "The normalized audio clip is missing or exceeds the size limit."
+                                }
+                                add(Content.AudioBytes(file.readBytes()))
+                            }
                             add(Content.Text(prompt))
                         }
-                        modelTools?.beginTurn(prompt)
+                        modelTools.filterIsInstance<ZalmoxisModelTools>().forEach { it.beginTurn(prompt) }
                         activeTurn.native.sendMessageAsync(Contents.of(contents)).collect { message ->
                             val text = message.toString()
                             if (text.isNotEmpty()) {
@@ -490,8 +514,14 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     ): Conversation =
         activeEngine.createConversation(
             ConversationConfig(
-                systemInstruction = if (modelTools != null) Contents.of(TOOL_SYSTEM_INSTRUCTION) else null,
-                tools = modelTools?.let { listOf(tool(it)) } ?: emptyList(),
+                systemInstruction = when (activeModel?.purpose) {
+                    ModelPurpose.MOBILE_ACTIONS -> Contents.of(
+                        "You are a private on-device assistant. Use device functions only when explicitly requested. " +
+                            "The app also supplies local memory, web search, GitHub, workspace, MCP and approval-gated actions."
+                    )
+                    else -> if (modelTools.isNotEmpty()) Contents.of(TOOL_SYSTEM_INSTRUCTION) else null
+                },
+                tools = modelTools.map { tool(it) },
                 automaticToolCalling = true,
                 initialMessages = initialHistory.mapNotNull { message ->
                     when (message.role.lowercase()) {
@@ -505,6 +535,10 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     topP = (activeModel?.topP ?: 0.95f).toDouble(),
                     temperature = (activeModel?.temperature ?: 1.0f).toDouble(),
                 ),
+                enableSpeculativeDecoding = if (activeModel?.id?.startsWith("gemma-4-") == true) {
+                    applicationContext?.getSharedPreferences("gallery_gemma4_settings", Context.MODE_PRIVATE)
+                        ?.getBoolean("mtp_enabled", true) ?: true
+                } else false,
             )
         )
 
@@ -520,7 +554,7 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         conversations.clear()
         contextTokenLimit = DEFAULT_MAX_TOKENS
         activeModel = null
-        modelTools = null
+        modelTools = emptyList()
         oldEngine?.close()
     }
 }
