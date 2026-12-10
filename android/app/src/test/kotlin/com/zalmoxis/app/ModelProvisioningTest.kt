@@ -27,16 +27,17 @@ class ModelProvisioningTest {
     fun noModelsMeansNothingReady() {
         val none = ModelProvisioningManager.inspectStatus(emptyList())
         assertFalse(none.allRequiredInstalled)
-        assertEquals(2, none.missingEntries.size)
+        assertEquals(1, none.missingEntries.size)
         assertFalse(none.capabilityReadiness[ModelCapability.TEXT_AND_COMMITMENTS] == true)
     }
 
     @Test
-    fun verifiedReceiptsMarkCapabilitiesReady() {
+    fun verifiedGalleryReceiptMarksBothSharedCapabilitiesReady() {
         val textOnly = ModelProvisioningManager.inspectStatus(listOf(receiptFor(text)))
         assertTrue(textOnly.capabilityReadiness[ModelCapability.TEXT_AND_COMMITMENTS] == true)
-        assertFalse(textOnly.capabilityReadiness[ModelCapability.MULTIMODAL_AUDIO_VISION] == true)
-        assertEquals(1, textOnly.missingEntries.size)
+        assertTrue(textOnly.capabilityReadiness[ModelCapability.MULTIMODAL_AUDIO_VISION] == true)
+        assertTrue(textOnly.allRequiredInstalled)
+        assertEquals(0, textOnly.missingEntries.size)
 
         val all = ModelProvisioningManager.inspectStatus(listOf(receiptFor(text), receiptFor(multimodal)))
         assertTrue(all.allRequiredInstalled)
