@@ -1,5 +1,8 @@
 package com.zalmoxis.app
 
+import com.zalmoxis.app.gallery.GalleryParityCatalog
+import com.zalmoxis.app.gallery.GalleryTaskKind
+
 /**
  * Android LLM model entries mirrored from Google AI Edge Gallery 1.0.24
  * (f897c22cb4a09a5b1f6746407ce5bf6573872436), model_allowlists/1_0_24.json.
@@ -8,6 +11,10 @@ package com.zalmoxis.app
  * has a verified digest; the local install receipt computes and checks a digest for the other
  * Gallery entries.
  */
+enum class ModelPurpose {
+    CHAT, EMBEDDING, MOBILE_ACTIONS, IMAGE_SEGMENTATION, SPEECH_RECOGNITION, SPEECH_SYNTHESIS
+}
+
 data class ModelCatalogEntry(
     val id: String,
     val displayName: String,
@@ -28,29 +35,33 @@ data class ModelCatalogEntry(
     val accelerators: List<String> = listOf("gpu"),
     /** True only for catalog models verified to support LiteRT-LM native function calling. */
     val supportsToolCalling: Boolean = false,
+    val purpose: ModelPurpose = ModelPurpose.CHAT,
+    val galleryTaskIds: Set<String> = emptySet(),
+    val supportedLanguages: Set<String> = emptySet(),
+    val sourceUrlOverride: String? = null,
 ) {
     val downloadUrl: String
-        get() = "https://huggingface.co/$repoId/resolve/$revision/$fileName?download=true"
+        get() = sourceUrlOverride ?: "https://huggingface.co/${repoId}/resolve/${revision}/${fileName}?download=true"
 }
 
 object ModelCatalog {
     private const val APACHE_2 = "https://www.apache.org/licenses/LICENSE-2.0"
     private const val GEMMA_TERMS = "https://ai.google.dev/gemma/terms"
 
-    val entries: List<ModelCatalogEntry> = listOf(
+    private val chatEntries: List<ModelCatalogEntry> = listOf(
         ModelCatalogEntry(
             id = "gemma-4-e2b-it",
             displayName = "Gemma 4 E2B IT",
             repoId = "litert-community/gemma-4-E2B-it-litert-lm",
-            revision = "6e5c4f1e395deb959c494953478fa5cec4b8008f",
+            revision = "7fa1d78473894f7e736a21d920c3aa80f950c0db",
             fileName = "gemma-4-E2B-it.litertlm",
-            sizeBytes = 2_588_147_712L,
-            sha256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
+            sizeBytes = 2_583_085_056L,
+            sha256 = "ab7838cdfc8f77e54d8ca45eadceb20452d9f01e4bfade03e5dce27911b27e42",
             licenseName = "Apache-2.0",
             licenseUrl = APACHE_2,
             minimumMemoryGb = 8,
             modalities = setOf("text", "image", "audio"),
-            summary = "Gallery allowlist: Gemma 4 E2B; multimodal, 32K context.",
+            summary = "Gallery allowlist: Gemma 4 E2B MTP update; multimodal, 32K context.",
             maxTokens = 4000,
             topK = 64,
             topP = 0.95f,
@@ -62,15 +73,15 @@ object ModelCatalog {
             id = "gemma-4-e4b-it",
             displayName = "Gemma 4 E4B IT",
             repoId = "litert-community/gemma-4-E4B-it-litert-lm",
-            revision = "28299f30ee4d43294517a4ac93abd6163412f07f",
+            revision = "9695417f248178c63a9f318c6e0c56cb917cb837",
             fileName = "gemma-4-E4B-it.litertlm",
-            sizeBytes = 3_659_530_240L,
-            sha256 = "",
+            sizeBytes = 3_654_467_584L,
+            sha256 = "f335f2bfd1b758dc6476db16c0f41854bd6237e2658d604cbe566bcefd00a7bc",
             licenseName = "Apache-2.0",
             licenseUrl = APACHE_2,
             minimumMemoryGb = 12,
             modalities = setOf("text", "image", "audio"),
-            summary = "Gallery allowlist: Gemma 4 E4B; multimodal, 32K context.",
+            summary = "Gallery allowlist: Gemma 4 E4B MTP update; multimodal, 32K context.",
             maxTokens = 4000,
             topK = 64,
             topP = 0.95f,
@@ -136,6 +147,53 @@ object ModelCatalog {
             accelerators = listOf("gpu", "cpu"),
         ),
     )
+
+    private fun GalleryTaskKind.toModelPurpose(): ModelPurpose = when (this) {
+        GalleryTaskKind.CHAT -> ModelPurpose.CHAT
+        GalleryTaskKind.EMBEDDING -> ModelPurpose.EMBEDDING
+        GalleryTaskKind.MOBILE_ACTIONS -> ModelPurpose.MOBILE_ACTIONS
+        GalleryTaskKind.IMAGE_SEGMENTATION -> ModelPurpose.IMAGE_SEGMENTATION
+        GalleryTaskKind.SPEECH_RECOGNITION -> ModelPurpose.SPEECH_RECOGNITION
+        GalleryTaskKind.SPEECH_SYNTHESIS -> ModelPurpose.SPEECH_SYNTHESIS
+    }
+
+    private val galleryTaskEntries: List<ModelCatalogEntry> =
+        GalleryParityCatalog.downloadableModels()
+            .filter { it.kind != GalleryTaskKind.CHAT }
+            .map { task ->
+                val repository = requireNotNull(task.repoId) { "Downloadable task model must have a repository." }
+                val revision = requireNotNull(task.revision) { "Downloadable task model must have a pinned revision." }
+                ModelCatalogEntry(
+                    id = task.id,
+                    displayName = task.name,
+                    repoId = repository,
+                    revision = revision,
+                    fileName = task.fileName,
+                    sizeBytes = task.sizeBytes,
+                    sha256 = "",
+                    licenseName = task.license ?: "Review upstream model license",
+                    licenseUrl = if (task.license == "Gemma license") GEMMA_TERMS else APACHE_2,
+                    minimumMemoryGb = task.minimumMemoryGb ?: 4,
+                    modalities = task.inputModalities,
+                    summary = "Gallery 1.0.24 task: ${task.taskIds.joinToString().ifBlank { task.kind.name.lowercase() }}. " +
+                        if (task.languages.isEmpty()) "Use its dedicated task runtime." else "Languages: ${task.languages.joinToString()}.",
+                    maxTokens = if (task.kind == GalleryTaskKind.MOBILE_ACTIONS) 1024 else 0,
+                    accelerators = listOf("cpu", "gpu"),
+                    purpose = task.kind.toModelPurpose(),
+                    supportsToolCalling = false,
+                    galleryTaskIds = task.taskIds,
+                    supportedLanguages = task.languages,
+                    sourceUrlOverride = task.downloadUrl,
+                )
+            }
+
+    val entries: List<ModelCatalogEntry> = chatEntries + galleryTaskEntries
+    val chatModels: List<ModelCatalogEntry> get() = entries.filter { it.purpose == ModelPurpose.CHAT }
+    fun isChatModelFile(fileName: String): Boolean {
+        val purpose = entries.firstOrNull { it.fileName.equals(fileName, ignoreCase = true) }?.purpose
+        return purpose == null || purpose == ModelPurpose.CHAT ||
+            purpose == ModelPurpose.MOBILE_ACTIONS
+    }
 
     fun find(id: String): ModelCatalogEntry? = entries.firstOrNull { it.id == id }
 }

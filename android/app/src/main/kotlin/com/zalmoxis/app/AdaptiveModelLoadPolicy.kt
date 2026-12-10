@@ -65,7 +65,7 @@ internal object AdaptiveModelLoadPolicy {
     fun recommendSmallerModel(
         snapshot: DeviceSnapshot,
         failedModelBytes: Long,
-        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.entries,
+        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.chatModels,
     ): ModelCatalogEntry? {
         return catalogEntries
             .filter { it.sizeBytes < failedModelBytes && DeviceQualificationPolicy.isModelCompatible(it, snapshot) }
@@ -76,7 +76,7 @@ internal object AdaptiveModelLoadPolicy {
         baseReason: String,
         snapshot: DeviceSnapshot,
         failedModelBytes: Long,
-        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.entries,
+        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.chatModels,
     ): String {
         val smaller = recommendSmallerModel(snapshot, failedModelBytes, catalogEntries)
         return if (smaller != null) {
@@ -158,7 +158,7 @@ internal object AdaptiveModelLoadPolicy {
         modelKey: String,
         modelFormat: String = "litertlm",
         priorResourcesReleased: Boolean = false,
-        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.entries,
+        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.chatModels,
         nowMs: Long = System.currentTimeMillis(),
     ): ModelLoadDiagnostics {
         val failureCount = ModelLoadCircuitBreaker.failureCount(modelKey)

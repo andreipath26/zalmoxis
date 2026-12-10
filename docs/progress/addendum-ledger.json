@@ -34,7 +34,7 @@
       "requirement": "Translate requirements into executable contracts, invariants and acceptance criteria; use bounded model checking where appropriate and report its limits.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -51,7 +51,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -162,7 +162,7 @@
       "requirement": "Use isolated parallel workstreams, incremental verification/caching, resource-aware local reviewers where suitable, and reproducible release reports. Evaluate SMT/TLA+ only where justified.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -174,7 +174,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -462,7 +462,7 @@
       "requirement": "Preserve the distinction between an explicit statement, a model inference, and a user-confirmed correction. Never silently convert an inferred date, owner, or obligation into a fact.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -479,7 +479,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -528,7 +528,7 @@
       "requirement": "Support correction, rejection, merge, duplicate handling, conflict quarantine, historical marking, export, and verified deletion through the existing Phase 0 memory contract.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -540,7 +540,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -614,7 +614,7 @@
       "requirement": "Verify the workflow across sessions, after app restart, offline, after correction, after source deletion, and after permission revocation.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -631,7 +631,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -736,7 +736,7 @@
       "requirement": "Add quiet hours, notification budgets, timezone handling, relevance thresholds, and explicit controls for proactive notifications. Respect Phase 3 battery and relevance budgets.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -748,7 +748,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -797,7 +797,7 @@
       "requirement": "Support user-configured recurring reminders only after the user sees the schedule, recipient, message, expiration, and cancellation path.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -809,7 +809,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1008,7 +1008,7 @@
       "requirement": "Make Android share-in the first external capture path: accept user-selected text, links, messages, PDFs, images, and supported document types without asking for broad device access.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1025,7 +1025,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1043,7 +1043,7 @@
       "requirement": "Support deliberate voice-note capture with clear microphone state, foreground/consent boundary, stop control, transcription status, and a review step for uncertain extraction.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1060,7 +1060,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1078,7 +1078,7 @@
       "requirement": "Preserve source, timestamp, and media/document reference through transcription, OCR, extraction, and memory creation.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1090,7 +1090,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1133,7 +1133,7 @@
       "requirement": "Keep accessibility automation, notification reading, background microphone use, and other broad capture sources disabled until each has a documented threat model, capability-state check, least-privilege consent, revocation, and separate acceptance tests.",
       "status": "partial",
       "evidence": [
-        "Software implemented & tested (digest 2eb3d110d6db); handset measurement or runtime benchmark outstanding."
+        "Software implemented & tested (digest 0b463bb6152c); handset measurement or runtime benchmark outstanding."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1150,7 +1150,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Accessibility & notification listener services are opt-in and disabled-by-default; live handset UX audit with OS toggles outstanding."
@@ -1218,7 +1218,7 @@
       "requirement": "Do not join or record calls as a bot by default. Prefer user-provided notes/transcripts and explicit, visible opt-in recording only if separately approved and lawful.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1230,7 +1230,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1248,7 +1248,7 @@
       "requirement": "Mark ambiguity in speakers, owners, deadlines, and decisions for user review instead of asserting them.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1260,7 +1260,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1353,7 +1353,7 @@
       "requirement": "Let users define and inspect tone preferences, business profile, customers, suppliers, services, and prioritization preferences. Keep these records editable, provenance-backed, scoped, and deletable.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1370,7 +1370,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1413,7 +1413,7 @@
       "requirement": "Treat family and personal templates (shared calendar, school dates, holidays, renewals, birthdays) as a later opt-in pack only if discovery validates them and identity boundaries can be enforced.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1430,7 +1430,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1448,7 +1448,7 @@
       "requirement": "Design a connector contract for scoped read access, optional write actions, source identity, incremental sync, stale data, rate limits, retries, audit, disconnect, token deletion, and data deletion.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1460,7 +1460,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1503,7 +1503,7 @@
       "requirement": "Scope access to selected accounts, calendars, mailboxes or labels, spaces, folders, and channels wherever the provider permits it. Display permissions in human language and explain the purpose before authorization.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1515,7 +1515,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1558,7 +1558,7 @@
       "requirement": "Keep the core workflow useful offline and without cloud credentials. Cloud providers or remote services must be optional, disclosed, and subject to existing provider routing, privacy, and egress policy.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1575,7 +1575,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1618,7 +1618,7 @@
       "requirement": "Create a compact, user-controlled profile for people/organizations, roles, active projects, services/products, preferences, writing style, recurring processes, and decision history when these are supported by authorized sources.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1635,7 +1635,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1653,7 +1653,7 @@
       "requirement": "Track temporal validity, source, confidence, last confirmed time, and the identity/client/project scope for every profile fact.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1670,7 +1670,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1688,7 +1688,7 @@
       "requirement": "Provide \u201cwhy does Zamolxis believe this?\u201d and \u201cwhere did this come from?\u201d inspection, plus correction and forget controls.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1700,7 +1700,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1718,7 +1718,7 @@
       "requirement": "Prevent memory from one client, user, workspace, or posture from leaking into another. Do not use shared memories or customer data to train or improve a model without separate, informed authorization.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1735,7 +1735,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1753,7 +1753,7 @@
       "requirement": "Reuse existing Phase 0/5 memory architecture; do not create a second business-memory store or weaken canonical identity, provenance, validity, deletion, or rollback requirements.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1765,7 +1765,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1795,7 +1795,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Evaluating secondary delivery surfaces beyond Android MVP depends on live user adoption validation."
@@ -1863,7 +1863,7 @@
       "requirement": "If adding background operation, document battery/network behavior, consent, data retention, and user-visible pause controls. No covert recording, employee monitoring, emotion inference, or productivity scoring.",
       "status": "partial",
       "evidence": [
-        "Software implemented & tested (digest 425a02a1f1c1); handset measurement or runtime benchmark outstanding."
+        "Software implemented & tested (digest ae2afc2f6521); handset measurement or runtime benchmark outstanding."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -1875,7 +1875,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "ThermalBatteryGovernor & background WorkManager constraints implemented; physical handset battery telemetry logging outstanding."
@@ -1904,7 +1904,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Validating team shared-workspace demand requires external customer discovery interviews."
@@ -1984,7 +1984,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Validating proposed workflows with target users requires live user discovery sessions."
@@ -2102,7 +2102,7 @@
       "requirement": "Define a no-account, no-API-key first-run path with a working local-first default and no required visit to Settings.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2119,7 +2119,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2137,7 +2137,7 @@
       "requirement": "Resolve the current model-selection barrier. Provide a usable initial path through either a suitably small, licensed default model or a device-aware, one-action recommended model setup. Do not ask a new user to choose runtime, model family, quantization, threads, context length, or provider. If model acquisition is still in progress, provide useful deterministic/local functions and clear progress, cancellation, retry, and storage requirements.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2154,7 +2154,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2172,7 +2172,7 @@
       "requirement": "Detect device capability and storage, select the safest compatible defaults automatically, and keep model/backend controls under an optional Advanced area.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2189,7 +2189,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2232,7 +2232,7 @@
       "requirement": "Provide a short first-use path that lets the user ask a question, share a document/message, or capture a deliberate voice note and see one useful result without connecting a provider or tuning preferences.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2249,7 +2249,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2267,7 +2267,7 @@
       "requirement": "Offer optional sample content or a guided example only when clearly labeled as synthetic/demo content; never mix example data with the user's real memory.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2279,7 +2279,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2428,7 +2428,7 @@
       "requirement": "Keep local/offline/model status visible but secondary. Do not make runtime diagnostics the primary experience for ordinary users.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2445,7 +2445,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2463,7 +2463,7 @@
       "requirement": "Use sensible defaults for language, voice, response length, local model, privacy, notifications, and autonomy. Explain or offer customization when the user's task requires it or after the first useful result.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2480,7 +2480,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2498,7 +2498,7 @@
       "requirement": "Separate everyday controls from advanced configuration. Users who want to tune models, providers, prompts, personas, connectors, proactive behavior, and workflows can do so without making these choices mandatory.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2515,7 +2515,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2533,7 +2533,7 @@
       "requirement": "Do not run a long onboarding questionnaire. Learn optional preferences from user corrections and ask concise, contextual questions only when needed.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2550,7 +2550,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2593,7 +2593,7 @@
       "requirement": "Make offline, missing-model, denied-permission, unsupported-device, low-storage, and provider-unavailable states explain what still works and offer a next step rather than a dead end.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2610,7 +2610,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2684,7 +2684,7 @@
       "requirement": "Support screen readers, large text, keyboard/switch access where applicable, contrast, touch targets, localization, and graceful narrow-screen layouts.",
       "status": "partial",
       "evidence": [
-        "Software implemented & tested (digest 425a02a1f1c1); handset measurement or runtime benchmark outstanding."
+        "Software implemented & tested (digest ae2afc2f6521); handset measurement or runtime benchmark outstanding."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2696,7 +2696,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Semantics/labels implemented in Compose UI; physical TalkBack / Switch Access verification on handset outstanding."
@@ -2708,7 +2708,7 @@
       "requirement": "Make voice a natural continuation of Chat: one clear microphone action, visible listening state, transcription/caption controls, interrupt/stop, and no hidden background listening.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2725,7 +2725,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2743,7 +2743,7 @@
       "requirement": "Ensure quick actions create real outcomes. A card or button must not imply a feature is operational when its backend is a stub or simulated behavior.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2755,7 +2755,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2790,7 +2790,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Observing unguided first-time human users requires external usability testing sessions."
@@ -2819,7 +2819,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Measuring human setup abandonment and time-to-first-result requires live user sessions."
@@ -2858,7 +2858,7 @@
       "requirement": "Include low-storage, unsupported-model, offline, denied-permission, interrupted-download, and device-restart scenarios in usability and reliability testing.",
       "status": "partial",
       "evidence": [
-        "Software implemented & tested (digest 2eb3d110d6db); handset measurement or runtime benchmark outstanding."
+        "Software implemented & tested (digest 0b463bb6152c); handset measurement or runtime benchmark outstanding."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -2875,7 +2875,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Low-storage/offline/denied-permission failure tests pass on JVM; live handset QA under constrained OS conditions outstanding."
@@ -2899,7 +2899,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Setting numerical UX KPI targets from baseline human testing requires external user studies."
@@ -3179,7 +3179,7 @@
       "requirement": "Provide cancel/stop controls, an activity history, and undo or a clearly explained compensating action wherever technically possible.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3191,7 +3191,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3234,7 +3234,7 @@
       "requirement": "Allow users to start a task by typing, speaking, or sharing text/files into Zamolxis, then continue it in another supported input mode without losing context or provenance.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3256,7 +3256,7 @@
         "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
         "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
       },
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f"
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8"
     },
     {
       "id": "ADD-114",
@@ -3264,7 +3264,7 @@
       "requirement": "Make listening, transcription, interruption, stop, and resume states obvious. Never use hidden background listening.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3276,7 +3276,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3319,7 +3319,7 @@
       "requirement": "Let users inspect, edit, correct, and delete remembered facts and preferences, and see which source supports them.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3336,7 +3336,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3354,7 +3354,7 @@
       "requirement": "Offer to remember a stable preference after a repeated correction; do not silently turn uncertain inferences into durable instructions.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3371,7 +3371,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3389,7 +3389,7 @@
       "requirement": "Make personalization optional and reversible, with no persona or setup questionnaire required before the first useful task.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 425a02a1f1c1 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
+        "Verified against source & test suite digest ae2afc2f6521 (android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3401,7 +3401,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3419,7 +3419,7 @@
       "requirement": "Automatically select a compatible local model and resource settings based on device capability, storage, and thermal/resource constraints; explain any required download or limitation in user language.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3436,7 +3436,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3454,7 +3454,7 @@
       "requirement": "Degrade gracefully when a model, network, permission, or connector is unavailable. State what remains available and let the user retry, cancel, or continue with supported local functions.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3471,7 +3471,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3489,7 +3489,7 @@
       "requirement": "Prioritize Android share-in and local documents before broad connector expansion. Add connectors only when research shows a high-value user workflow; make connection optional and explain data scope before authorization.",
       "status": "verified",
       "evidence": [
-        "Verified against source & test suite digest 2eb3d110d6db (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
+        "Verified against source & test suite digest 0b463bb6152c (android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt, android/app/src/test/kotlin/com/zalmoxis/app/OfflineContractTest.kt)."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3506,7 +3506,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3561,7 +3561,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Comparative human usability sessions require external study participants."
@@ -3598,7 +3598,7 @@
       "requirement": "Keep the core differentiator focused on immediate usefulness, local-first continuity, explainable recommendations, and reviewable actions. Do not add connector breadth or autonomous behavior solely to match a competitor.",
       "status": "partial",
       "evidence": [
-        "Software implemented & tested (digest 425a02a1f1c1); handset measurement or runtime benchmark outstanding."
+        "Software implemented & tested (digest ae2afc2f6521); handset measurement or runtime benchmark outstanding."
       ],
       "sourceFiles": [
         "android/app/src/main/kotlin/com/zalmoxis/app/MainActivity.kt",
@@ -3610,7 +3610,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "425a02a1f1c1500994155cc17d7bfe037839ee4a2693f283b911d7a04eb2803f",
+      "evidenceDigest": "ae2afc2f652120bc4b529810e22e26ab51b5f740d1a06fae11119782b35009a8",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Zero-setup local-first architecture & tests pass; live competitive validation with target users remains partial."
@@ -3639,7 +3639,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "2eb3d110d6db4adb710a964bca38733c801ef36f96a70213c25f29fb1a58e175",
+      "evidenceDigest": "0b463bb6152c15d3e499b202919907872e4dce30109c68a6ab744a9396934aa9",
       "lastReviewed": "2026-12-09",
       "blockers": [
         "Empirical UX success thresholds require post-discovery human usability testing."

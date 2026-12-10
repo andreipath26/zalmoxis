@@ -1,4 +1,62 @@
-# Google AI Edge Gallery adoption for Zalmoxis
+# Google AI Edge Gallery 1.0.24 capability parity
+
+**Reference release:** Android 1.0.24, commit `f897c22cb4a09a5b1f6746407ce5bf6573872436`, live catalog `model_allowlists/1_0_24.json`. This section is the current parity target and supersedes older “two pinned models” and “no tools” statements lower in this historical adoption record.
+
+## Catalog coverage target
+
+The official 1.0.24 catalog contains 16 source entries; the table below covers the 15 entries adopted by Zalmoxis. They are task engines, not 15 general chat models. A downloaded model must be routed only to the compatible runtime and task UI.
+
+| Official entry | Gallery task | Catalog size | Zalmoxis status on this branch |
+|---|---|---:|---|
+| Gemma-4-E2B-it | Chat, Prompt Lab, images/audio, Agent Skills, MCP | 2.59 GB | Updated MTP model is pinned; multimodal chat and shared app-tool routing are wired, with an MTP on/off setting; build/device validation pending |
+| Gemma-4-E4B-it | Same tasks as E2B | 3.66 GB | Updated MTP model is pinned; multimodal chat and shared app-tool routing are wired, with an MTP on/off setting; build/device validation pending |
+| Gemma-3n-E2B-it | Chat, Prompt Lab, Ask Image, Audio Scribe | 3.66 GB | Chat catalog, image/audio input, Prompt Lab, and shared app-tool fallback are wired; build/device validation pending |
+| Gemma-3n-E4B-it | Same task coverage as E2B | 4.92 GB | Chat catalog, image/audio input, Prompt Lab, and shared app-tool fallback are wired; build/device validation pending |
+| Gemma3-1B-IT | Text chat, Prompt Lab | 584 MB | Text chat catalog and Prompt Lab are wired; build/device validation pending |
+| EmbeddingGemma-2 740M | Text/image/audio embeddings; semantic photo/video search; Decision Lab | 485 MB | Downloadable task model, text/image/audio embedding runtime, local photo/video search, and local Decision Lab UI are present; audio search lacks a user flow; build/device validation pending |
+| MobileActions-270M | Seven predefined Android actions | 289 MB | FunctionGemma runtime proposes all seven actions; app previews and consent-gates execution; build/device validation pending |
+| Magic touch | Interactive image segmentation | 31 MB | Downloadable task model and interactive image pick/tap/cutout/save flow are present; build/device validation pending |
+| ML Kit ASR (Basic) | Device-managed dictation | System-managed | Basic profile is requested when Advanced is unavailable; runtime downloads models when offered; device availability/voice UI validation pending |
+| ML Kit ASR (Advanced) | Device-managed dictation on supported devices | System-managed | Advanced profile is attempted first and downloaded when available; Basic is the fallback; device availability/voice UI validation pending |
+| Parakeet TDT 0.6B ASR v3 | Local ASR, including Romanian | 615 MB | Downloadable model and offline dictation path are wired for its declared languages; build/device validation pending |
+| ML Kit TTS | Device-managed speech synthesis | System-managed | ML Kit on-device synthesis and system offline TTS paths are available; installed voice profile varies by device |
+| Kokoro 82M | Local multilingual speech synthesis | 295 MB | Downloadable model is routed into the MediaPipe Kokoro runtime for matching locales; build/device validation pending |
+| PocketTTS 100M | Local speech synthesis | 760 MB | Downloadable model is routed into the MediaPipe TTS runtime for matching locales; build/device validation pending |
+| Phonon 31M | US-English speech synthesis | 87 MB | Downloadable model is routed into the MediaPipe TTS runtime for English (US); build/device validation pending |
+
+The displayed row sizes are the base catalog sizes; Gemma 4 downloads pin Gallery's updated MTP file revisions (2.583 GB E2B and 3.654 GB E4B) and expose the on/off setting for new conversations. Sizes are rounded decimal catalog sizes, not RAM requirements. Gemma 4 E2B’s catalog minimum is 8 GB RAM and E4B’s is 12 GB. Gallery also publishes faster decoding model variants for selected workloads; variant availability must follow its current catalog/settings data rather than being inferred from these base entries.
+
+## Separate Android and special-demo capabilities
+
+Gallery also uses Android’s default speech recognizer and system TTS, whose languages depend on installed device services and voices. On eligible hardware/builds it uses Gemini Nano through AICore for on-device chat, XR Language Teacher, and Decision Lab. A separate fixed-question document demo uses MedGemma 2 E4B with EmbeddingGemma 2; that is document retrieval, not general web search. Compatible sideloads are an import path, not additional official catalog entries.
+
+Web search/research is a tool capability, not a model weight: keyword search requires a search-capable app/MCP tool, and known-URL retrieval requires a fetch tool. Gemma 4 Agent Skills can invoke configured Wikipedia/MCP tools; loading the same weights into plain chat does not provide web access. In Zalmoxis, model selection and tool availability must remain separate, with app-owned tools exposed to every compatible local chat model through either its native API or the bounded app-side fallback.
+
+## Official speech language profiles
+
+- **ML Kit ASR Basic:** English (US), French, Italian, German, Spanish (Spain), Hindi, Japanese, Portuguese (Brazil), Turkish, Polish, Mandarin (Simplified and Traditional), Korean, Russian, Vietnamese.
+- **ML Kit ASR Advanced:** English (US), Korean, Spanish (Spain), French, German, Italian, Portuguese (Portugal), Mandarin (Simplified and Traditional), Japanese, Thai, Russian, Dutch, Danish, Swedish, Polish, Hindi, Vietnamese, Indonesian, Arabic (Saudi Arabia), Turkish.
+- **Parakeet TDT v3:** Bulgarian, Croatian, Czech, Danish, Dutch, English (US), Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese (Portugal), Romanian, Russian, Slovak, Slovenian, Spanish (Spain), Swedish, Ukrainian.
+- **ML Kit TTS:** Danish, German, English (UK/US), Spanish (Spain/US), French (Canada/France), Hindi, Indonesian, Italian, Japanese, Korean, Norwegian Bokmål, Dutch, Polish, Portuguese (Brazil), Russian, Swedish, Turkish.
+- **Kokoro 82M:** English (UK/US), Spanish (Spain), French, Hindi, Italian, Portuguese (Brazil), Japanese, Chinese (China).
+- **PocketTTS 100M:** English (US), French, German, Spanish (Spain), Italian, Portuguese (Brazil), Dutch.
+- **Phonon 31M:** English (US) only.
+
+For Romanian dictation, Parakeet is the explicit Gallery match. None of the listed neural TTS engines advertises Romanian; the Android system TTS voice inventory must be checked on-device. Gemma 4’s multilingual model-card languages do not imply matching mic-recognition or speech-synthesis coverage. XR Language Teacher lists English, Chinese, French, Spanish, Korean, Hindi, Japanese, German, Italian, Portuguese, Thai, Vietnamese, Arabic, and Russian, filtered by available ASR/TTS engines.
+
+## Completion gates
+
+- Every in-scope official catalog entry has a typed task/runtime registration, model provenance and licensing review, compatible download/install route (where it is a downloadable model), and an explicit device qualification rule.
+- Every task has an accessible user flow: chat/Prompt Lab, image/audio tasks, embeddings and media search, Android actions, segmentation, ASR, or TTS as appropriate.
+- ASR/TTS language availability comes from the actual selected engine and device support, not from the chat model’s language claims.
+- The model selector exposes task-compatible models and never offers ASR, TTS, embedding, action, or segmentation weights as chat models.
+- App tools (web/MCP/search/memory/workspace/actions) are available across local chat models without weakening existing approvals, egress checks, or Emergency Stop.
+- AICore prompt generation, system-managed AICore Decision Lab, and a phone-based language-practice flow are present. XR glasses projection/relay remains hardware-specific. The fixed-question document demo uses user-imported MedGemma with EmbeddingGemma retrieval over a selected local text document; no BMBL source file is bundled, and this is not general search.
+- Dictation UI lists the catalog language profiles; actual availability is determined at run time by the installed engine/model.
+- CI builds all included runtimes; device acceptance covers download, load, task invocation, interruption/cancellation, storage/RAM, and offline behavior.
+
+---
+# Historical implementation record
 
 **Status:** implementation baseline started, 2026-11-23.
 
@@ -19,9 +77,9 @@ The app includes a fixed-prompt warm benchmark that saves raw local JSON samples
 
 ## Security boundary
 
-The initial conversation registers no tools, downloads no skills, and cannot call MCP, JavaScript, Android intents, or Accessibility APIs. A model response is text only. This preserves the invariant that model output cannot authorize or execute consequential actions.
+Gemma 4 currently receives LiteRT-LM native tools. PR #78 adds a bounded app-side tool protocol for other local chat models and routes calls through the same typed handlers, approval broker, egress policy, and Emergency Stop checks. A model proposal never authorizes or executes a consequential action by itself. MCP submissions are queued for user review; Gallery's automatic execution and “always allow” behavior are not adopted.
 
-The app omits Gallery's Firebase analytics/messaging, Hugging Face OAuth setup, and unrelated media/vision integrations. Android INTERNET permission is currently limited to downloading the two allowlisted public model artifacts from Hugging Face; prompts, inference, and benchmark reports remain on-device. The pinned catalog entries have source revisions, SHA-256 values, sizes, and license labels. Assess each future catalog addition, model revision, gated-model authentication path, or bundled weight for source integrity, model compatibility, licensing, and redistribution rights before enabling it.
+Zalmoxis includes public research and other explicitly enabled network flows in addition to model downloads; prompts remain on-device unless the user selects an enabled cloud provider and accepts its existing disclosure and policy checks. Gallery's Firebase analytics/messaging and Hugging Face OAuth setup are not adopted. Each new model revision and bundled weight still requires source-integrity, model compatibility, licensing, and redistribution review.
 
 ## Gallery capability adoption map
 

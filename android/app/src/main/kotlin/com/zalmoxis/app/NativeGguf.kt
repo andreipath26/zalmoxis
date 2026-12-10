@@ -56,6 +56,8 @@ internal class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
     override val backendName = "CPU"
     override var promptByteBudget: Int = 512
         private set
+    override var contextWindowTokens: Int = 4096
+        private set
     private val turns = Mutex()
     private val nativeLock = Any()
     private var handle = 0L
@@ -87,6 +89,7 @@ internal class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
                     modelFormat = "gguf",
                     availableProcessors = Runtime.getRuntime().availableProcessors(),
                 )
+                contextWindowTokens = plan.contextTokens
                 val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
                 maxTokens = budget.recommendedMaxTokens.coerceIn(1, if (plan.reducedMemory) 256 else 512)
                 promptByteBudget = (plan.contextTokens - maxTokens - 128).coerceAtLeast(256)
@@ -130,9 +133,10 @@ internal class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
         imageFile: File?,
         conversationId: String?,
         initialHistory: List<StoredConversationMessage>,
+        audioFile: File?,
     ): Flow<String> = flow {
         require(prompt.isNotBlank())
-        require(imageFile == null) { "This GGUF backend supports text only." }
+        require(imageFile == null && audioFile == null) { "This GGUF backend supports text only." }
         turns.withLock {
             val current = synchronized(nativeLock) {
                 check(!closed && handle != 0L) { "Load a GGUF model first." }

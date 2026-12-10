@@ -56,7 +56,7 @@ object DeviceQualificationPolicy {
 
     fun evaluateBudget(
         snapshot: DeviceSnapshot,
-        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.entries,
+        catalogEntries: List<ModelCatalogEntry> = ModelCatalog.chatModels,
     ): InferenceBudget {
         val ramTier = classifyRam(snapshot.totalRamGb)
         // Gallery presents allowlisted models in catalog order. Keep that order for

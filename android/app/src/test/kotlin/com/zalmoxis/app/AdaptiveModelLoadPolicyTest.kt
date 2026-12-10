@@ -11,7 +11,7 @@ import org.junit.Test
 
 class AdaptiveModelLoadPolicyTest {
     private val pixel = DeviceSnapshot(11.3, 1646, false, 74, false, false, ThermalTier.NOMINAL)
-    private val gemma = 2_588_147_712L
+    private val gemma = 2_583_085_056L
     private val qwen = 1_597_922_856L
 
     @Before
