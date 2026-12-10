@@ -18,7 +18,7 @@ internal object NeuralTtsAudioPlayback {
     const val SAMPLE_RATE_HZ = 24_000
     private const val CHANNEL_MASK = AudioFormat.CHANNEL_OUT_MONO
     private const val ENCODING = AudioFormat.ENCODING_PCM_16BIT
-    private const val PCM_WRITE_CHUNK_BYTES = 4_800
+    const val PCM_WRITE_CHUNK_BYTES = 4_800
 
     fun createTrack(): AudioTrack {
         val minimumBuffer = AudioTrack.getMinBufferSize(SAMPLE_RATE_HZ, CHANNEL_MASK, ENCODING)
@@ -301,7 +301,7 @@ internal class OfflineSpeechOutput(
                                                 val written = track.write(
                                                     bytes,
                                                     offset,
-                                                    minOf(PCM_WRITE_CHUNK_BYTES, bytes.size - offset),
+                                                    minOf(NeuralTtsAudioPlayback.PCM_WRITE_CHUNK_BYTES, bytes.size - offset),
                                                     AudioTrack.WRITE_BLOCKING,
                                                 )
                                                 check(written > 0) { "Neural voice audio playback stopped." }
