@@ -7,7 +7,7 @@ artifacts and an accessible in-app legal screen.
 
 | Component | Source / observed evidence | Status |
 |---|---|---|
-| Google AI Edge Gallery | https://github.com/google-ai-edge/gallery/tree/f897c22cb4a09a5b1f6746407ce5bf6573872436 | Apache-2.0; ImageUtils.encodeTga copied into LocalInferenceSession.kt; preserve upstream notice |
+| Google AI Edge Gallery | https://github.com/google-ai-edge/gallery/tree/f897c22cb4a09a5b1f6746407ce5bf6573872436 | Apache-2.0; ImageUtils.encodeTga and TtsTextNormalizer copied/adapted in Android sources; preserve upstream notice |
 | LiteRT-LM 0.20.1 | https://github.com/google-ai-edge/LiteRT-LM/blob/main/LICENSE | Apache-2.0 upstream; verify resolved artifact |
 | llama.cpp | https://github.com/ggml-org/llama.cpp/blob/a7a98e0fffed794396b3fbad4dcdbbc184963645/LICENSE | MIT at exact CMake pin; full text included |
 | KILN | https://github.com/andreipath26/KILN/blob/main/LICENSE | MIT upstream; map incorporated files |
