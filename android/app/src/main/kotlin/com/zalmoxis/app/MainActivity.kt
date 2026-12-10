@@ -766,7 +766,7 @@ private fun ZalmoxisHome(
                 val verifiedSha256 = withContext(Dispatchers.IO) {
                     LocalModelCatalog.verify(context, file)
                 }
-                // Release prior session and competing voice/verification caches BEFORE assessing memory & loading.
+                // Release prior session and competing voice/verification caches BEFORE loading.
                 val previousRuntime = session
                 session = null
                 modelName = null
@@ -811,10 +811,10 @@ private fun ZalmoxisHome(
         val savedName = context.getSharedPreferences("model_state", Context.MODE_PRIVATE)
             .getString("last_model_name", null)
         val savedFile = savedName?.let { name -> models.firstOrNull { it.name == name }?.file }
-            ?: if (savedName == null && inferenceBudget.allowHeavyInference) {
-                ModelCatalog.entries.filter { DeviceQualificationPolicy.isModelCompatible(it, deviceSnapshot) }
-                    .sortedBy { it.minimumMemoryGb }
-                    .firstNotNullOfOrNull { entry -> models.firstOrNull { ModelProvisioningManager.isVerifiedInstall(entry, it) }?.file }
+            ?: if (savedName == null) {
+                ModelCatalog.entries
+                    .firstOrNull { DeviceQualificationPolicy.isModelCompatible(it, deviceSnapshot) }
+                    ?.let { entry -> models.firstOrNull { ModelProvisioningManager.isVerifiedInstall(entry, it) }?.file }
             } else null
         if (savedFile != null) {
             busy = true
@@ -1820,7 +1820,7 @@ private fun ZalmoxisHome(
                                 ModelProvisioningManager.isVerifiedInstall(recommendedEntry, it)
                             }
                             Button(
-                                enabled = !busy && inferenceBudget.allowHeavyInference,
+                                enabled = !busy,
                                 onClick = {
                                     if (installedModel != null) loadModel(installedModel.file)
                                     else {
