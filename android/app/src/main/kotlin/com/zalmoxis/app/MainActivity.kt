@@ -243,6 +243,7 @@ private fun ZalmoxisHome(
     var editingConversationMessageId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingAssistantMessageId by remember { mutableStateOf<String?>(null) }
     var pendingAssistantConversationId by remember { mutableStateOf<String?>(null) }
+    var failedAssistantMessageId by remember { mutableStateOf<String?>(null) }
     var assistantResponseBaseline by remember { mutableStateOf("") }
     var returnToChatFromModels by rememberSaveable { mutableStateOf(false) }
     var settingsInitialCategory by rememberSaveable { mutableStateOf<String?>(null) }
@@ -1631,9 +1632,11 @@ private fun ZalmoxisHome(
                                                              status = "Response complete."
                                                          }
                                                      } catch (error: kotlinx.coroutines.CancellationException) {
+                                                         failedAssistantMessageId = currentUserMessageId
                                                          status = "Inference cancelled."
                                                          throw error
                                                      } catch (error: Exception) {
+                                                         failedAssistantMessageId = currentUserMessageId
                                                          status = error.message ?: "Inference failed."
                                                      } finally {
                                                         if (startedInference) {
@@ -1728,7 +1731,7 @@ private fun ZalmoxisHome(
             if (busy) return@LaunchedEffect
             val conversationId = pendingAssistantConversationId
             val answer = response
-            if (conversationId != null && answer.isNotBlank() && answer != assistantResponseBaseline) {
+            if (conversationId != null && messageId != failedAssistantMessageId && answer.isNotBlank() && answer != assistantResponseBaseline) {
                 runCatching { conversationStore.appendMessage(conversationId, "assistant", answer) }
                     .onSuccess { refreshConversation(conversationId) }
                     .onFailure { error ->
@@ -1736,6 +1739,7 @@ private fun ZalmoxisHome(
                     }
             }
             if (pendingAssistantMessageId == messageId) {
+                if (failedAssistantMessageId == messageId) failedAssistantMessageId = null
                 pendingAssistantMessageId = null
                 pendingAssistantConversationId = null
             }
@@ -1771,6 +1775,7 @@ private fun ZalmoxisHome(
                     }
                     refreshConversation(conversationId)
                     pendingAssistantConversationId = conversationId
+                    failedAssistantMessageId = null
                     pendingAssistantMessageId = userMessage?.id
                     assistantResponseBaseline = response
                     submitPrompt(submittedText, attachment, conversationId, userMessage?.id)
