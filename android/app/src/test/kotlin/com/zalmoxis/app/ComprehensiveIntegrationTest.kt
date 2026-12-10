@@ -158,8 +158,14 @@ class ComprehensiveIntegrationTest {
 
     @Test
     fun scenario04_galleryCompatibleBackendSelection() {
-        assertEquals(listOf("GPU"), LiteRtBackendPolicy.candidateBackendLabels(configuredAccelerators = listOf("gpu", "cpu"), isPixel10Flagship = false))
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(configuredAccelerators = listOf("gpu", "cpu"), isPixel10Flagship = true))
+        assertEquals(
+            listOf("GPU", "CPU"),
+            LiteRtBackendPolicy.candidateBackendLabels(configuredAccelerators = listOf("gpu", "cpu")),
+        )
+        assertEquals(
+            listOf("CPU", "GPU"),
+            LiteRtBackendPolicy.candidateBackendLabels(configuredAccelerators = listOf("cpu", "gpu")),
+        )
 
         val diagUnverified = NativeRuntimeBridge.inspect(listOf("arm64-v8a"), setOf("libzalmoxis_gguf.so"))
         assertFalse(diagUnverified.readyForInference)
