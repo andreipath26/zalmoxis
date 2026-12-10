@@ -51,30 +51,9 @@ class NativeRuntimeHardeningTest {
     }
 
     @Test
-    fun liteRtBackendPolicySelectsGpuThenCpuWhenNominalAndCpuOnlyUnderConstraints() {
-        val nominal = DeviceSnapshot(
-            totalRamGb = 8.0,
-            availableRamMb = 3500L,
-            lowMemory = false,
-            batteryPercent = 80,
-            isCharging = false,
-            powerSaveMode = false,
-            thermalTier = ThermalTier.NOMINAL,
-        )
-        val nominalCandidates = LiteRtBackendPolicy.candidateBackendLabels(nominal)
-        assertEquals(listOf("GPU", "CPU"), nominalCandidates)
-
-        val warmThrottled = nominal.copy(thermalTier = ThermalTier.THROTTLED)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(warmThrottled))
-
-        val lowBattery = nominal.copy(batteryPercent = 18)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(lowBattery))
-
-        val powerSave = nominal.copy(powerSaveMode = true)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(powerSave))
-
-        val lowMemory = nominal.copy(lowMemory = true)
-        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(lowMemory))
+    fun liteRtBackendPolicyUsesGalleryAcceleratorCompatibilityOrder() {
+        assertEquals(listOf("GPU", "CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = false))
+        assertEquals(listOf("CPU"), LiteRtBackendPolicy.candidateBackendLabels(isPixel10Flagship = true))
     }
 
     @Test
