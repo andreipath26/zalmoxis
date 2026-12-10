@@ -44,7 +44,11 @@ object ModelProvisioningManager {
         model.provenanceValid &&
             model.name == entry.fileName &&
             model.sizeBytes == entry.sizeBytes &&
-            (entry.sha256.isBlank() || model.sha256.equals(entry.sha256, ignoreCase = true))
+            if (entry.sha256.isNotBlank()) {
+                model.sha256.equals(entry.sha256, ignoreCase = true)
+            } else {
+                model.sourceDescription == "Hugging Face: ${entry.repoId} @ ${entry.revision}"
+            }
 
     fun inspectStatus(installedModels: List<LocalModel>): ProvisioningStatus {
         val required = capabilityModelMap.values.distinct().mapNotNull(ModelCatalog::find)
