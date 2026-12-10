@@ -219,6 +219,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                 val conversationKey = conversationId?.trim()?.takeIf { it.isNotEmpty() }
                 var retryAttempt = 0L
                 var emittedOutput = false
+                var recoverWithoutHistory = false
                 while (true) {
                     var state = conversationKey?.let { conversations[it] }
                     val promptTokens = LiteRtContextBudget.estimateTokens(prompt)
@@ -229,7 +230,7 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     }
                     val availableHistoryTokens = (contextTokenLimit - outputTokenLimit - 192 - promptTokens - visualReserve).coerceAtLeast(0)
                     val isNewConversation = state == null
-                    val selectedHistory = if (isNewConversation && imageFile == null) {
+                    val selectedHistory = if (isNewConversation && imageFile == null && !recoverWithoutHistory) {
                         LiteRtContextBudget.fitHistory(initialHistory, availableHistoryTokens)
                     } else emptyList()
                     val historyTokens = selectedHistory.sumOf { LiteRtContextBudget.estimateTokens(it.content) + 4 }
@@ -279,6 +280,9 @@ class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         else runCatching { turn.native.close() }
                         if (!emittedOutput && LiteRtTaskRecoveryPolicy.shouldRetryWithFreshConversation(error, retryAttempt)) {
                             retryAttempt += 1
+                            // A fresh native session also gets a smaller prompt state. If stale
+                            // restored turns caused the failure, retry the current request alone.
+                            recoverWithoutHistory = true
                             continue
                         }
                         throw error
