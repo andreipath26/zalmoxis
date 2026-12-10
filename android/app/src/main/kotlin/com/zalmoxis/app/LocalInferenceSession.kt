@@ -92,11 +92,21 @@ internal object LiteRtTaskRecoveryPolicy {
 }
 
 internal object LiteRtBackendPolicy {
-    fun candidateBackendLabels(isPixel10Flagship: Boolean): List<String> =
-        if (isPixel10Flagship) listOf("CPU") else listOf("GPU")
+    fun candidateBackendLabels(
+        configuredAccelerators: List<String>,
+        isPixel10Flagship: Boolean,
+    ): List<String> {
+        val configured = configuredAccelerators.map { it.trim().uppercase(Locale.ROOT) }
+            .filter { it == "GPU" || it == "CPU" }
+        // Gallery removes GPU from Pixel 10 LLM model accelerator metadata.
+        return if (isPixel10Flagship) configured.filterNot { it == "GPU" } else configured
+    }
 
-    fun candidateBackends(isPixel10Flagship: Boolean): List<Pair<Backend, String>> =
-        candidateBackendLabels(isPixel10Flagship).map { label ->
+    fun candidateBackends(
+        configuredAccelerators: List<String>,
+        isPixel10Flagship: Boolean,
+    ): List<Pair<Backend, String>> =
+        candidateBackendLabels(configuredAccelerators, isPixel10Flagship).map { label ->
             (if (label == "GPU") Backend.GPU() else Backend.CPU()) to label
         }
 }
@@ -199,7 +209,10 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             // compatible accelerator set on Pixel 10 flagship devices. Other devices follow the
             // model's normal GPU-first order, with CPU retained as a fallback.
             val isPixel10Flagship = isPixel10Flagship(context)
-            val backends = LiteRtBackendPolicy.candidateBackends(isPixel10Flagship)
+            val backends = LiteRtBackendPolicy.candidateBackends(
+                configuredAccelerators = model?.accelerators ?: listOf("gpu"),
+                isPixel10Flagship = isPixel10Flagship,
+            )
             val failures = mutableListOf<String>()
             for ((backend, label) in backends) {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
