@@ -355,16 +355,16 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                         break
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         if (conversationKey != null) removeConversation(conversationKey)
-                        else runCatching { turn.native.close() }
+                        else runCatching { activeTurn.native.close() }
                         throw cancelled
                     } catch (error: OutOfMemoryError) {
                         if (conversationKey != null) removeConversation(conversationKey)
-                        else runCatching { turn.native.close() }
+                        else runCatching { activeTurn.native.close() }
                         AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.releaseAuxiliaryCaches()
                         throw IllegalStateException("Local inference ran out of memory. Close other apps and retry.", error)
                     } catch (error: Exception) {
                         if (conversationKey != null) removeConversation(conversationKey)
-                        else runCatching { turn.native.close() }
+                        else runCatching { activeTurn.native.close() }
                         if (!emittedOutput && LiteRtTaskRecoveryPolicy.shouldRetryWithFreshConversation(error, retryAttempt)) {
                             retryAttempt += 1
                             // A fresh native session also gets a smaller prompt state. If stale
