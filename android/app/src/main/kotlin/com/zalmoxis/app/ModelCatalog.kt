@@ -24,6 +24,8 @@ data class ModelCatalogEntry(
     val topK: Int = 64,
     val topP: Float = 0.95f,
     val temperature: Float = 1.0f,
+    /** Default accelerator order from Gallery's model allowlist. */
+    val accelerators: List<String> = listOf("gpu"),
 ) {
     val downloadUrl: String
         get() = "https://huggingface.co/$repoId/resolve/$revision/$fileName?download=true"
@@ -63,6 +65,7 @@ object ModelCatalog {
             modalities = setOf("text", "image", "audio"),
             summary = "Multimodal Gemma 4 model; verify device/runtime compatibility before loading.",
             maxTokens = 4000,
+            accelerators = listOf("gpu", "cpu"),
         ),
     )
 
