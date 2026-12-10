@@ -16,7 +16,7 @@ internal object VoiceInteractionPolicy {
     fun speechRate(text: String): Float = if (text.contains(Regex("\\d{3,}"))) 0.92f else 1f
     fun cleanForSpeech(text: String): String =
         TtsTextNormalizer.cleanMarkdownForSpeech(text, stripEmojis = true)
-            .replace(Regex("https?://\\\\S+"), " link ")
+            .replace(Regex("https?://\\S+"), " link ")
             .trim()
     fun prompt(text: String, language: String): String =
         "Voice conversation. Answer naturally, briefly, in the language spoken by the user. Avoid markdown and long lists. Respect pauses and interruptions. User message:\n" + text
