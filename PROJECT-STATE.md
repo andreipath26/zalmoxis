@@ -9,9 +9,6 @@
 - Every referenced source and test path used for those digests exists on the branch. Current ledger counts are 249 verified, 122 partial, 44 externally blocked (415 execution rows); and 37 verified, 76 partial, 13 externally blocked (126 addendum rows).
 - The GitHub Actions evidence gate and its complete downstream Python/Node suites must pass on this commit before treating the refresh as CI-validated. Physical-device acceptance, persistent release signing keys, and live hosted/provider validation remain outstanding.
 
-**Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
-**Read this first** if context is lost. It is the authoritative "where we are" document.  
-
 ## 2026-12-09 — Master Completion Reconciliation (Waves 1–4)
 
 - Completed execution Waves 1–3 (PRs #42, #43, #44 merged into `main`) and prepared Wave 4 integration/instrumentation/CI/ledger reconciliation:
