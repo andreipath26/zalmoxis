@@ -42,7 +42,7 @@ class TaskContinuityTest {
 
     @Test fun unrelatedThreadsCannotBeMergedAndArchivedThreadsCannotReceiveInput() {
         val first = TaskContinuityBackend(idFactory = { "thread-1" }).start(TaskInput("one", text = "First", provenance = provenance), "first")
-        val second = TaskContinuityBackend(idFactory = { "thread-2" }).start(TaskInput("two", text = "Second", provenance), "second")
+        val second = TaskContinuityBackend(idFactory = { "thread-2" }).start(TaskInput("two", text = "Second", provenance = provenance), "second")
         assertThrows(IllegalArgumentException::class.java) { TaskThreadMerger.merge(first, second) }
         assertThrows(IllegalArgumentException::class.java) { TaskThreadMerger.merge(first.copy(status = TaskThreadStatus.ARCHIVED), first) }
     }
