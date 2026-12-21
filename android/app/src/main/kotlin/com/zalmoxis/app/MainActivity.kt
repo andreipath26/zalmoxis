@@ -905,7 +905,26 @@ private fun ZalmoxisHome(
                 busy = true
                 status = "Copying selected image into temporary private storage…"
                 try {
-                    val newFile: File = withContext<File>(Dispatchers.IO) { copyImage(context, uri) }
+                    val newFile: File = withContext(Dispatchers.IO) {
+                        val mimeType = context.contentResolver.getType(uri)
+                        require(mimeType?.startsWith("image/", ignoreCase = true) == true) {
+                            "Choose an image file."
+                        }
+                        val directory = File(context.cacheDir, "zalmoxis-attachments").apply { mkdirs() }
+                        val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "img"
+                        val destination = File(directory, "image-${java.util.UUID.randomUUID()}.$extension")
+                        try {
+                            context.contentResolver.openInputStream(uri).use { input ->
+                                requireNotNull(input) { "Could not open the selected image." }
+                                destination.outputStream().use { output -> input.copyTo(output) }
+                            }
+                            require(destination.length() > 0L) { "The selected image is empty." }
+                            destination
+                        } catch (error: Throwable) {
+                            destination.delete()
+                            throw error
+                        }
+                    }
                     imageFile?.let { old ->
                         withContext(Dispatchers.IO) { old.delete() }
                     }
