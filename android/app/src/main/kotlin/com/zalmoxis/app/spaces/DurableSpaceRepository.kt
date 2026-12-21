@@ -16,6 +16,8 @@ class DurableSpaceRepository(private val storeFile: File) : SpaceRepository {
     private val lock = Any()
 
     companion object {
+        private const val SCHEMA_VERSION = "1"
+
         /** Uses a stable app-private filename suitable for Context.filesDir. */
         fun inAppFilesDirectory(filesDirectory: File): DurableSpaceRepository =
             DurableSpaceRepository(filesDirectory.resolve("spaces.store"))
@@ -183,5 +185,4 @@ class DurableSpaceRepository(private val storeFile: File) : SpaceRepository {
     private fun decodeList(value: String) = if (value.isEmpty()) emptyList() else value.split(',').map(::decode)
     private fun Properties.getRequired(key: String) = getProperty(key) ?: throw IOException("Missing Spaces property: $key")
 
-    private companion object { const val SCHEMA_VERSION = "1" }
 }
