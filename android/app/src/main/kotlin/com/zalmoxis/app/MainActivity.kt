@@ -1622,6 +1622,70 @@ private fun ZalmoxisHome(
         }
     }
 
+    // The old shell remains below as a compatibility fallback while the new agent workspace
+    // becomes the only rendered application surface. Keeping the state owner here preserves
+    // inference, voice, attachment cleanup, approval, and share-intent behaviour.
+    if (selectedTab == HomeTab.CHAT) {
+    MuseInspiredShell(
+        priorTurns = priorTurns,
+        priorTurnMeta = priorTurnMeta,
+        activePrompt = activePrompt,
+        response = response,
+        activeCitationsLabel = activeCitationsLabel,
+        activeActionPreview = activeActionPreview,
+        busy = busy,
+        openCommitmentsCount = openCommitmentsCount,
+        speechOutputReady = speechOutputReady,
+        speechOutputInitializing = speechOutputInitializing,
+        prompt = prompt,
+        onPromptChange = { prompt = it },
+        onSend = { submitChatPrompt() },
+        onStop = {
+            activeInferenceJob?.cancel()
+            activeInferenceJob = null
+            busy = false
+            status = "Inference cancelled."
+        },
+        onVoice = {
+            if (emergencyStopActive) {
+                status = "Emergency Stop is active. Reset Safety & Audit Controls first."
+            } else {
+                selectedTab = HomeTab.VOICE
+            }
+        },
+        onAttach = { showAttachSheet = true },
+        onNewSession = { startFreshSession() },
+        onSpeakResponse = {
+            if (speechOutputReady) {
+                speechOutput?.speak(response)
+                status = "Speaking with an installed offline voice."
+            } else {
+                status = "Open Voice to prepare an offline speech voice."
+            }
+        },
+        onStopSpeech = {
+            speechOutput?.stop()
+            status = "Speech stopped."
+        },
+        onOpenActionPreview = { request ->
+            pendingToolApproval = request
+            activeActionPreview = request
+        },
+        onOpenKnowledge = { selectedTab = HomeTab.KNOWLEDGE },
+        onOpenModels = { selectedTab = HomeTab.DOWNLOADS },
+        onOpenResearch = { selectedTab = HomeTab.RESEARCH },
+        onOpenConnections = { selectedTab = HomeTab.AGENT_BRIDGE },
+        onOpenSettings = { selectedTab = HomeTab.SETTINGS },
+        onOpenWorkspace = { selectedTab = HomeTab.WORKSPACE },
+        status = status,
+    )
+    }
+
+    // Kept temporarily for rollback during staged validation; the Muse-inspired shell above
+    // is the active surface. All stateful dialogs below remain active for attachments,
+    // approvals, share-in, device actions, and exit handling.
+    val renderLegacyShell = selectedTab != HomeTab.CHAT
+    if (renderLegacyShell) {
     val drawerNavItems = listOf(
         HomeTab.CHAT to "Chat",
         HomeTab.TODAY to if (openCommitmentsCount > 0) "Today ($openCommitmentsCount)" else "Today",
