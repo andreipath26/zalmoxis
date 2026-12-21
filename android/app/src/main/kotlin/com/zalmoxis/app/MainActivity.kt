@@ -2828,7 +2828,7 @@ private fun CatalogDownloadCard(
 private fun formatTimestamp(epochMs: Long): String =
     SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(epochMs))
 
-private fun formatBytes(size: Long): String = when {
+internal fun formatBytes(size: Long): String = when {
     size >= (1L shl 30) -> String.format("%.1f GiB", size / (1L shl 30).toDouble())
     size >= (1L shl 20) -> String.format("%.0f MiB", size / (1L shl 20).toDouble())
     else -> String.format("%.0f KiB", size / 1024.0)
