@@ -2515,7 +2515,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2523,7 +2523,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1c851dee2ef96ddf619b71154a2c6423ef6464a1c631401c82a51668fc73216b"
+      "evidenceDigest": "20c05d2288f06ea5808cbd8149b62c95296fd03732403b0b4780171a725f5166"
     },
     {
       "id": "phase-2-android.002",
@@ -2552,7 +2552,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2560,7 +2560,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1c851dee2ef96ddf619b71154a2c6423ef6464a1c631401c82a51668fc73216b"
+      "evidenceDigest": "20c05d2288f06ea5808cbd8149b62c95296fd03732403b0b4780171a725f5166"
     },
     {
       "id": "phase-2-android.003",
@@ -2593,7 +2593,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/VoiceExperiencePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest cc695151c9bf across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 41c19c705176 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2601,7 +2601,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "f13d9832147ec4b921ebdff52909cd888b4e64edd7913450a62ff5dc1f11210f"
+      "evidenceDigest": "41c19c7051761ea7aa46b895ed2a6b5fab69fefafc8a20bcda3824349ae1e3b9"
     },
     {
       "id": "phase-2-android.004",
@@ -2634,7 +2634,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/VoiceExperiencePolicyTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest cc695151c9bf across 6 source files and 4 test suites)."
+        "Source-bound software & automated test verification passed (digest 41c19c705176 across 6 source files and 4 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2642,7 +2642,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "f13d9832147ec4b921ebdff52909cd888b4e64edd7913450a62ff5dc1f11210f"
+      "evidenceDigest": "41c19c7051761ea7aa46b895ed2a6b5fab69fefafc8a20bcda3824349ae1e3b9"
     },
     {
       "id": "phase-2-android.005",
@@ -2706,7 +2706,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2714,7 +2714,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1c851dee2ef96ddf619b71154a2c6423ef6464a1c631401c82a51668fc73216b"
+      "evidenceDigest": "20c05d2288f06ea5808cbd8149b62c95296fd03732403b0b4780171a725f5166"
     },
     {
       "id": "phase-2-android.007",
@@ -2743,7 +2743,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2751,7 +2751,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1c851dee2ef96ddf619b71154a2c6423ef6464a1c631401c82a51668fc73216b"
+      "evidenceDigest": "20c05d2288f06ea5808cbd8149b62c95296fd03732403b0b4780171a725f5166"
     },
     {
       "id": "phase-2-android.008",
@@ -2786,7 +2786,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 91aa0ae0f33f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest aa87fbf4045f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "Accessibility content descriptions & UI hierarchy tested; TalkBack/Switch Access verification on physical handset outstanding."
@@ -2796,7 +2796,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.009",
@@ -2831,7 +2831,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2839,7 +2839,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.010",
@@ -2874,7 +2874,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2882,7 +2882,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.011",
@@ -2917,7 +2917,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2925,7 +2925,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.012",
@@ -2960,7 +2960,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -2968,7 +2968,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.013",
@@ -3003,7 +3003,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3011,7 +3011,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.014",
@@ -3046,7 +3046,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3054,7 +3054,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.015",
@@ -3089,7 +3089,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3097,7 +3097,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.016",
@@ -3132,7 +3132,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/Wave2MemoryIngestionAndWorkflowTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3140,7 +3140,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "49b926522b733b8cfa958dc3909ccf36bd152dfcdd109c0746933a4ea9ee4236"
+      "evidenceDigest": "1c7caa7182f0e2814376001c0554dec7b17cc183dbce36121e25796d74f2b116"
     },
     {
       "id": "phase-2-android.017",
@@ -3169,7 +3169,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3177,7 +3177,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1c851dee2ef96ddf619b71154a2c6423ef6464a1c631401c82a51668fc73216b"
+      "evidenceDigest": "20c05d2288f06ea5808cbd8149b62c95296fd03732403b0b4780171a725f5166"
     },
     {
       "id": "phase-2-android.018",
@@ -3212,7 +3212,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3220,7 +3220,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1bf9fa673f15a37c095ac1be18830df36db81c5a4111c053f9336bdb27bb82ed"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.019",
@@ -3255,7 +3255,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3263,7 +3263,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1bf9fa673f15a37c095ac1be18830df36db81c5a4111c053f9336bdb27bb82ed"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.020",
@@ -3298,7 +3298,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3306,7 +3306,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1bf9fa673f15a37c095ac1be18830df36db81c5a4111c053f9336bdb27bb82ed"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.021",
@@ -3347,7 +3347,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 508808c5b396 across 10 source files and 8 test suites)."
+        "Source-bound software & automated test verification passed (digest 53ebb35433b5 across 10 source files and 8 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3355,7 +3355,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "5b45d1904809986406b53ae858039c8b12baa5bcaaf8000fb656270d9701edec"
+      "evidenceDigest": "53ebb35433b57325abd7c8168ecc8dc8f3bb5e84685ee785f74ce0750590dbe2"
     },
     {
       "id": "phase-2-android.022",
@@ -3390,7 +3390,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest 91aa0ae0f33f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest aa87fbf4045f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "ZalmoxisAccessibilityService & AccessibilityMacroGuard remain disabled-by-default; live UI macro execution across third-party apps on handset outstanding."
@@ -3398,7 +3398,7 @@
       "remainingAction": "ZalmoxisAccessibilityService & AccessibilityMacroGuard remain disabled-by-default; live UI macro execution across third-party apps on handset outstanding.",
       "owner": "Lead Implementation Agent",
       "lastReviewed": "2026-12-09",
-      "evidenceDigest": "91aa0ae0f33ff0817a4089c4a482190e215175fc48eec7044d0f45f36361d6ea"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.023",
@@ -3433,7 +3433,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3441,7 +3441,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1bf9fa673f15a37c095ac1be18830df36db81c5a4111c053f9336bdb27bb82ed"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.024",
@@ -3476,7 +3476,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3484,7 +3484,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1bf9fa673f15a37c095ac1be18830df36db81c5a4111c053f9336bdb27bb82ed"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.025",
@@ -3519,7 +3519,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+        "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3527,7 +3527,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1bf9fa673f15a37c095ac1be18830df36db81c5a4111c053f9336bdb27bb82ed"
+      "evidenceDigest": "aa87fbf4045f55f293babadaba2345cfe92550b064fd7eb124f2e2972143ebb9"
     },
     {
       "id": "phase-2-android.026",
@@ -3556,7 +3556,7 @@
         "android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+        "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3564,7 +3564,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "1c851dee2ef96ddf619b71154a2c6423ef6464a1c631401c82a51668fc73216b"
+      "evidenceDigest": "20c05d2288f06ea5808cbd8149b62c95296fd03732403b0b4780171a725f5166"
     },
     {
       "id": "phase-2-android.027",
@@ -3596,7 +3596,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt"
       ],
       "evidence": [
-        "Source-bound software & automated test verification passed (digest 23bcf68fa33d across 6 source files and 3 test suites)."
+        "Source-bound software & automated test verification passed (digest cdfcb0ddad62 across 6 source files and 3 test suites)."
       ],
       "blockers": [],
       "remainingAction": "None (software implementation and automated test suite verified; physical handset validation tracked separately).",
@@ -3604,7 +3604,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "b53117ac7ebbe34f260f2fe08ae2d8c0cd958eddb49d996a81d3ca62997458b3"
+      "evidenceDigest": "cdfcb0ddad62604d0aa038aa83745b9554c085ea3e6197bcf92c079628982abc"
     },
     {
       "id": "phase-2-android.028",
@@ -3636,7 +3636,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/LocalMcpInteropTest.kt"
       ],
       "evidence": [
-        "Software & automated tests verified (digest e2813663816a via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+        "Software & automated tests verified (digest 5c1c76facba8 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
       ],
       "blockers": [
         "In-app GitHub updater, TUF/SHA-256 checks & ephemeral apksigner verified; end-to-end Play/APK update install across two persistently signed builds outstanding."
@@ -3646,7 +3646,7 @@
       "lastReviewed": "2026-12-09",
       "previousRecordedStatus": "verified",
       "previousRecordedPercent": 100,
-      "evidenceDigest": "e2813663816a7b4738c30289bbd98587e3fd226338cf6b1092d762fdc0602d3d"
+      "evidenceDigest": "5c1c76facba8325bf7fb3d4e544749eeb3cbac30abc20772f2db509722f0cff9"
     },
     {
       "id": "phase-2.5-device.001",

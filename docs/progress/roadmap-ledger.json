@@ -856,7 +856,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -869,7 +869,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -882,7 +882,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest cc695151c9bf across 6 source files and 4 test suites)."
+            "Source-bound software & automated test verification passed (digest 41c19c705176 across 6 source files and 4 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -895,7 +895,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest cc695151c9bf across 6 source files and 4 test suites)."
+            "Source-bound software & automated test verification passed (digest 41c19c705176 across 6 source files and 4 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -921,7 +921,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -934,7 +934,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -947,7 +947,7 @@
           "status": "partial",
           "verification": "partial-software-verified",
           "evidence": [
-            "Software & automated tests verified (digest 91aa0ae0f33f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+            "Software & automated tests verified (digest aa87fbf4045f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
           ],
           "blockers": [
             "Accessibility content descriptions & UI hierarchy tested; TalkBack/Switch Access verification on physical handset outstanding."
@@ -962,7 +962,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -975,7 +975,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -988,7 +988,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1001,7 +1001,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1014,7 +1014,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1027,7 +1027,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1040,7 +1040,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1053,7 +1053,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 41f9f240ef3e across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest 1c7caa7182f0 across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1066,7 +1066,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1079,7 +1079,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1092,7 +1092,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1105,7 +1105,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1118,7 +1118,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 508808c5b396 across 10 source files and 8 test suites)."
+            "Source-bound software & automated test verification passed (digest 53ebb35433b5 across 10 source files and 8 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1131,7 +1131,7 @@
           "status": "partial",
           "verification": "partial-software-verified",
           "evidence": [
-            "Software & automated tests verified (digest 91aa0ae0f33f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+            "Software & automated tests verified (digest aa87fbf4045f via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
           ],
           "blockers": [
             "ZalmoxisAccessibilityService & AccessibilityMacroGuard remain disabled-by-default; live UI macro execution across third-party apps on handset outstanding."
@@ -1146,7 +1146,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1159,7 +1159,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1172,7 +1172,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 91aa0ae0f33f across 7 source files and 5 test suites)."
+            "Source-bound software & automated test verification passed (digest aa87fbf4045f across 7 source files and 5 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1185,7 +1185,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 5944196fa420 across 4 source files and 2 test suites)."
+            "Source-bound software & automated test verification passed (digest 20c05d2288f0 across 4 source files and 2 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1198,7 +1198,7 @@
           "status": "verified",
           "verification": "software-verified-pending-device",
           "evidence": [
-            "Source-bound software & automated test verification passed (digest 23bcf68fa33d across 6 source files and 3 test suites)."
+            "Source-bound software & automated test verification passed (digest cdfcb0ddad62 across 6 source files and 3 test suites)."
           ],
           "blockers": [],
           "lastReviewed": "2026-12-09",
@@ -1211,7 +1211,7 @@
           "status": "partial",
           "verification": "partial-software-verified",
           "evidence": [
-            "Software & automated tests verified (digest e2813663816a via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
+            "Software & automated tests verified (digest 5c1c76facba8 via android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt, android/app/src/androidTest/kotlin/com/zalmoxis/app/ZalmoxisInstrumentationTest.kt); hardware/external runtime step remains."
           ],
           "blockers": [
             "In-app GitHub updater, TUF/SHA-256 checks & ephemeral apksigner verified; end-to-end Play/APK update install across two persistently signed builds outstanding."
