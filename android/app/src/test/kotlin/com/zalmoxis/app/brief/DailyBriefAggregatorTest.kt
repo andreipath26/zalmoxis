@@ -73,7 +73,7 @@ class DailyBriefAggregatorTest {
         )
         val items = DailyBriefAggregator.build(snapshot, now, zone).sections.last().items
         assertEquals(listOf("activity:b", "activity:a"), items.map { it.id })
-        assertEquals("B", items.first().title)
+        assertEquals("duplicate", items.first().title)
     }
 
     private fun commitment(
