@@ -25,8 +25,19 @@ class JobRepository(
         validateScopes(toolScopes, "toolScopes")
         require(id.isNotBlank()) { "id must not be blank" }
         check(store.getJob(id) == null) { "Job already exists: $id" }
-        val job = JobRecord(id, title.trim(), instruction.trim(), schedule, dataScopes.toSortedSet(), toolScopes.toSortedSet(), approvalPolicy, nowMillis,
-            nextRunAtMillis = JobScheduleCalculator.initialNextRun(schedule, nowMillis, zone))
+        val job = JobRecord(
+            id = id,
+            title = title.trim(),
+            instruction = instruction.trim(),
+            schedule = schedule,
+            status = JobStatus.ACTIVE,
+            dataScopes = dataScopes.toSortedSet(),
+            toolScopes = toolScopes.toSortedSet(),
+            approvalPolicy = approvalPolicy,
+            createdAtMillis = nowMillis,
+            updatedAtMillis = nowMillis,
+            nextRunAtMillis = JobScheduleCalculator.initialNextRun(schedule, nowMillis, zone),
+        )
         store.putJob(job)
         return job
     }
