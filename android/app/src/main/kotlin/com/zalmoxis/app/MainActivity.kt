@@ -905,7 +905,7 @@ private fun ZalmoxisHome(
                 busy = true
                 status = "Copying selected image into temporary private storage…"
                 try {
-                    val newFile = withContext(Dispatchers.IO) { copyImage(context, uri) }
+                    val newFile: File = withContext<File>(Dispatchers.IO) { copyImage(context, uri) }
                     imageFile?.let { old ->
                         withContext(Dispatchers.IO) { old.delete() }
                     }
