@@ -51,7 +51,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -174,7 +174,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -479,7 +479,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -540,7 +540,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -631,7 +631,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -748,7 +748,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -809,7 +809,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1025,7 +1025,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1060,7 +1060,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1090,7 +1090,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1230,7 +1230,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1260,7 +1260,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1370,7 +1370,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1430,7 +1430,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1460,7 +1460,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1515,7 +1515,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1575,7 +1575,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1635,7 +1635,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1670,7 +1670,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1700,7 +1700,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1735,7 +1735,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -1765,7 +1765,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2119,7 +2119,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2154,7 +2154,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2189,7 +2189,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2249,7 +2249,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2279,7 +2279,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2445,7 +2445,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2480,7 +2480,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2515,7 +2515,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2550,7 +2550,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2610,7 +2610,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2725,7 +2725,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -2755,7 +2755,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3191,7 +3191,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3256,7 +3256,7 @@
         "evidenceDigest": "2bddda0757926a9950f1d6414c12cb773914a3a1bbfae757c8cca152b9cec2d7",
         "baseline": "62141915a5e1b241ec6eaecac198f966d9fbc079"
       },
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0"
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509"
     },
     {
       "id": "ADD-114",
@@ -3276,7 +3276,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3336,7 +3336,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3371,7 +3371,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3401,7 +3401,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/SecurityAuditRegressionTest.kt"
       ],
-      "evidenceDigest": "9e128f233e244bb759efd19e1b6ce430b70158706ed61fcbf47dd641a98f27a0",
+      "evidenceDigest": "c383819126ba1c4a667d5fb320ebf1e757a21599687afcf7d0813f7621bbb509",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3436,7 +3436,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3471,7 +3471,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
@@ -3506,7 +3506,7 @@
         "android/app/src/test/kotlin/com/zalmoxis/app/DeviceQualificationTest.kt",
         "android/app/src/test/kotlin/com/zalmoxis/app/ComprehensiveIntegrationTest.kt"
       ],
-      "evidenceDigest": "214cfb4a3711d1a0775d3788e9064bf9c0d83d4620126ae0c55235a3d3838ca0",
+      "evidenceDigest": "f39e488e7302b14c4ef910f9daedb4d82a1d9f786b35a7a058d63892909742b7",
       "lastReviewed": "2026-12-09",
       "blockers": [],
       "licenseEnforcementReviewHistory": {
