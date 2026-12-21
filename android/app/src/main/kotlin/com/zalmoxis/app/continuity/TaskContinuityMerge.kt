@@ -7,7 +7,7 @@ internal object TaskThreadMerger {
         // Callers may provide a thread snapshot with new inputs but a stale derived context.
         // Inputs are the source of truth; normalize before validating and merging.
         val normalizedRight = right.copy(context = TaskContextNormalizer.from(right.inputs))
-        TaskContinuityValidator.validate(normalizedRight)
+        TaskContinuityValidator.validateMergeCandidate(normalizedRight)
         require(left.id == right.id) { "Only inputs belonging to the same thread may be merged." }
         require(left.continuityKey == normalizedRight.continuityKey) { "Thread continuity keys do not match." }
         require(left.status != TaskThreadStatus.ARCHIVED && normalizedRight.status != TaskThreadStatus.ARCHIVED) {
@@ -44,6 +44,19 @@ internal object TaskThreadMerger {
 }
 
 internal object TaskContinuityValidator {
+    /** Validates an incoming merge snapshot while allowing duplicate identical input IDs;
+     * the merger performs the idempotent/conflict check itself. */
+    fun validateMergeCandidate(thread: TaskThread) {
+        require(thread.id.isSafeId()) { "Invalid task thread id." }
+        require(thread.continuityKey.isNotBlank() && thread.continuityKey.length <= 256) { "Invalid continuity key." }
+        require(thread.title.isNotBlank() && thread.title.length <= TaskContinuityLimits.MAX_TITLE_LENGTH) { "Invalid task thread title." }
+        require(thread.createdAtEpochMs > 0 && thread.updatedAtEpochMs >= thread.createdAtEpochMs) { "Invalid thread timestamps." }
+        require(thread.version > 0) { "Invalid thread version." }
+        require(thread.inputs.size <= TaskContinuityLimits.MAX_INPUTS) { "Too many task inputs." }
+        thread.inputs.forEach { validate(it) }
+        validateMap(thread.context.metadata)
+    }
+
     fun validate(thread: TaskThread) {
         require(thread.id.isSafeId()) { "Invalid task thread id." }
         require(thread.continuityKey.isNotBlank() && thread.continuityKey.length <= 256) { "Invalid continuity key." }
