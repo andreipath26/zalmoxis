@@ -1672,14 +1672,36 @@ private fun ZalmoxisHome(
                 selectedTab = HomeTab.VOICE
             }
         },
+        hasAttachment = imageFile != null || audioFile != null,
+        activeModelLabel = modelName?.substringBeforeLast('.') ?: "Local",
+        activePersonaLabel = activePersonaName,
         onAttach = { showAttachSheet = true },
+        onOpenModelPersonaSheet = { showModelPersonaSheet = true },
         onNewSession = { startFreshSession() },
         onSpeakResponse = {
-            if (speechOutputReady) {
-                speechOutput?.speak(response)
-                status = "Speaking with an installed offline voice."
+            val output = speechOutput
+            if (output == null || !speechOutputReady) {
+                output?.close()
+                speechOutputReady = false
+                speechOutputInitializing = true
+                speechOutput = OfflineSpeechOutput(
+                    context,
+                    locale = dictationLanguage.takeUnless { it == "system" }?.let(Locale::forLanguageTag) ?: Locale.getDefault(),
+                    preferKokoro = preferKokoro,
+                    kokoroVoiceId = kokoroVoiceId,
+                    mode = voiceMode,
+                    preferredPack = preferredPack,
+                ) { ready, message ->
+                    val shouldStartPlayback = ready && speechOutputInitializing
+                    speechOutputReady = ready
+                    speechOutputInitializing = false
+                    status = message
+                    if (shouldStartPlayback) speechOutput?.speak(response)
+                }
+                status = "Preparing installed offline speech voices…"
             } else {
-                status = "Open Voice to prepare an offline speech voice."
+                output.speak(response)
+                status = "Speaking with an installed offline voice."
             }
         },
         onStopSpeech = {
@@ -1696,6 +1718,7 @@ private fun ZalmoxisHome(
         onOpenConnections = { selectedTab = HomeTab.AGENT_BRIDGE },
         onOpenSettings = { selectedTab = HomeTab.SETTINGS },
         onOpenWorkspace = { selectedTab = HomeTab.WORKSPACE },
+        onOpenToday = { selectedTab = HomeTab.TODAY },
         status = status,
     )
     }
@@ -2385,6 +2408,7 @@ private fun ZalmoxisHome(
             }
         }
     }
+    }
 
     if (showModelPersonaSheet) {
         val offlineReport = OfflineContractEvaluator.evaluate(
@@ -2828,7 +2852,7 @@ private fun CatalogDownloadCard(
 private fun formatTimestamp(epochMs: Long): String =
     SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(epochMs))
 
-internal fun formatBytes(size: Long): String = when {
+private fun formatBytes(size: Long): String = when {
     size >= (1L shl 30) -> String.format("%.1f GiB", size / (1L shl 30).toDouble())
     size >= (1L shl 20) -> String.format("%.0f MiB", size / (1L shl 20).toDouble())
     else -> String.format("%.0f KiB", size / 1024.0)
