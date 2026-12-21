@@ -4,15 +4,18 @@ package com.zalmoxis.app.continuity
 internal object TaskThreadMerger {
     fun merge(left: TaskThread, right: TaskThread, nowEpochMs: Long = System.currentTimeMillis()): TaskThread {
         TaskContinuityValidator.validate(left)
-        TaskContinuityValidator.validate(right)
+        // Callers may provide a thread snapshot with new inputs but a stale derived context.
+        // Inputs are the source of truth; normalize before validating and merging.
+        val normalizedRight = right.copy(context = TaskContextNormalizer.from(right.inputs))
+        TaskContinuityValidator.validate(normalizedRight)
         require(left.id == right.id) { "Only inputs belonging to the same thread may be merged." }
-        require(left.continuityKey == right.continuityKey) { "Thread continuity keys do not match." }
-        require(left.status != TaskThreadStatus.ARCHIVED && right.status != TaskThreadStatus.ARCHIVED) {
+        require(left.continuityKey == normalizedRight.continuityKey) { "Thread continuity keys do not match." }
+        require(left.status != TaskThreadStatus.ARCHIVED && normalizedRight.status != TaskThreadStatus.ARCHIVED) {
             "Archived threads cannot receive new inputs."
         }
 
         val byId = LinkedHashMap<String, TaskInput>()
-        (left.inputs + right.inputs).forEach { input ->
+        (left.inputs + normalizedRight.inputs).forEach { input ->
             val previous = byId[input.id]
             if (previous == null) byId[input.id] = input
             else require(stableInputFingerprint(previous) == stableInputFingerprint(input)) {
@@ -21,16 +24,16 @@ internal object TaskThreadMerger {
         }
         val inputs = byId.values.sortedWith(compareBy<TaskInput> { it.provenance.receivedAtEpochMs }.thenBy { it.id })
         require(inputs.size <= TaskContinuityLimits.MAX_INPUTS) { "Task thread contains too many inputs." }
-        val updated = maxOf(left.updatedAtEpochMs, right.updatedAtEpochMs, nowEpochMs)
+        val updated = maxOf(left.updatedAtEpochMs, normalizedRight.updatedAtEpochMs, nowEpochMs)
         val status = when {
-            left.status == TaskThreadStatus.COMPLETED || right.status == TaskThreadStatus.COMPLETED -> TaskThreadStatus.COMPLETED
-            left.status == TaskThreadStatus.PAUSED || right.status == TaskThreadStatus.PAUSED -> TaskThreadStatus.PAUSED
+            left.status == TaskThreadStatus.COMPLETED || normalizedRight.status == TaskThreadStatus.COMPLETED -> TaskThreadStatus.COMPLETED
+            left.status == TaskThreadStatus.PAUSED || normalizedRight.status == TaskThreadStatus.PAUSED -> TaskThreadStatus.PAUSED
             else -> TaskThreadStatus.ACTIVE
         }
         return left.copy(
-            title = chooseTitle(left, right, inputs), updatedAtEpochMs = updated, status = status,
+            title = chooseTitle(left, normalizedRight, inputs), updatedAtEpochMs = updated, status = status,
             inputs = inputs, context = TaskContextNormalizer.from(inputs),
-            version = maxOf(left.version, right.version) + 1,
+            version = maxOf(left.version, normalizedRight.version) + 1,
         )
     }
 
