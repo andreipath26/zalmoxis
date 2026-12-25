@@ -8,6 +8,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,6 +93,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zalmoxis.app.security.ActionPreviewRequest
@@ -411,6 +414,8 @@ internal fun MuseInspiredShell(
                         action = activeActionPreview,
                         busy = busy,
                         openCommitments = openCommitmentsCount,
+                        status = status,
+                        activeModelLabel = activeModelLabel,
                         speechReady = speechOutputReady,
                         speechPreparing = speechOutputInitializing,
                         prompt = prompt,
@@ -749,6 +754,8 @@ private fun ChatHome(
     action: ActionPreviewRequest?,
     busy: Boolean,
     openCommitments: Int,
+    status: String,
+    activeModelLabel: String,
     speechReady: Boolean,
     speechPreparing: Boolean,
     prompt: String,
@@ -767,6 +774,40 @@ private fun ChatHome(
     onCreateSpace: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
+        if (status.isNotBlank()) {
+            val modelUnavailable = activeModelLabel == "No model" ||
+                status.contains("local model", ignoreCase = true) ||
+                status.contains("model first", ignoreCase = true)
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = if (modelUnavailable) {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        status,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (modelUnavailable) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                    if (modelUnavailable) {
+                        TextButton(onClick = onOpenModels) { Text("Models") }
+                    }
+                }
+            }
+        }
         if (priorTurns.isEmpty() && activePrompt.isBlank() && response.isBlank()) {
             LazyColumn(
                 Modifier.weight(1f),
@@ -898,8 +939,14 @@ private fun AgentComposer(
                     onValueChange = onPromptChange,
                     modifier = Modifier.weight(1f),
                     placeholder = { Text("Message…", maxLines = 1) },
-                    maxLines = 4,
+                    singleLine = true,
                     enabled = !busy,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(
+                        onSend = {
+                            if (!busy && (prompt.isNotBlank() || hasAttachment)) onSend()
+                        },
+                    ),
                     colors = TextFieldDefaults.colors(
                         unfocusedContainerColor = Color.Transparent,
                         focusedContainerColor = Color.Transparent,
