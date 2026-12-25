@@ -90,6 +90,29 @@ internal object GeneralWebResearch {
         if (!validUrl(url)) return@mapNotNull null
         ResearchSearchHit(link.text().take(160),url,row.selectFirst(".result__snippet")?.text().orEmpty().take(700),0,"","web")
     }.distinctBy { it.url }.take(8)
+    internal fun parseDuckDuckGoInstant(json: String): List<ResearchSearchHit> {
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return emptyList()
+        val results = mutableListOf<ResearchSearchHit>()
+        fun add(topic: JSONObject) {
+            val url = topic.optString("FirstURL")
+            val text = topic.optString("Text")
+            if (validUrl(url) && text.isNotBlank()) {
+                results += ResearchSearchHit(text.substringBefore(" - ").take(160), url, text.take(700), 0, "", "duckduckgo-api")
+            }
+            topic.optJSONArray("Topics")?.let { nested ->
+                for (i in 0 until nested.length()) nested.optJSONObject(i)?.let(::add)
+            }
+        }
+        val abstractUrl = root.optString("AbstractURL")
+        val abstractText = root.optString("AbstractText")
+        if (validUrl(abstractUrl) && abstractText.isNotBlank()) {
+            results += ResearchSearchHit(root.optString("Heading").take(160), abstractUrl, abstractText.take(700), 0, "", "duckduckgo-api")
+        }
+        root.optJSONArray("RelatedTopics")?.let { topics ->
+            for (i in 0 until topics.length()) topics.optJSONObject(i)?.let(::add)
+        }
+        return results.distinctBy { it.url }.take(8)
+    }
     internal fun parseWiki(json: String): List<ResearchSearchHit> {
         val rows = JSONObject(json).optJSONObject("query")?.optJSONArray("search") ?: return emptyList()
         return (0 until minOf(rows.length(),5)).mapNotNull { i ->
@@ -137,13 +160,20 @@ internal object GeneralWebResearch {
                 emptyList()
             }
         }
-        val web = async { attempt("duckduckgo") { parseWeb(download("https://html.duckduckgo.com/html/?q="+encode(q)).toString(Charsets.UTF_8)) } }
+        val web = async {
+            attempt("duckduckgo-api") {
+                parseDuckDuckGoInstant(download("https://api.duckduckgo.com/?q="+encode(q)+"&format=json&no_html=1&skip_disambig=1").toString(Charsets.UTF_8))
+            } + attempt("duckduckgo-html") {
+                parseWeb(download("https://html.duckduckgo.com/html/?q="+encode(q)).toString(Charsets.UTF_8))
+            }
+        }
         val wiki = async { attempt("wikipedia") { parseWiki(download("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&srsearch="+encode(q)).toString(Charsets.UTF_8)) } }
         val papers = async { if (deep) attempt("openalex") { academic(download("https://api.openalex.org/works?per-page=5&search="+encode(q)).toString(Charsets.UTF_8)) } else emptyList() }
         val extra = async { ReachChannels.discover(q) }
         val combined = web.await()+wiki.await()+papers.await()+extra.await()
         val follow = if (deep && combined.size < 4) attempt("duckduckgo") {
-            parseWeb(download("https://html.duckduckgo.com/html/?q="+encode(q+" sources evidence")).toString(Charsets.UTF_8))
+            parseDuckDuckGoInstant(download("https://api.duckduckgo.com/?q="+encode(q+" sources evidence")+"&format=json&no_html=1&skip_disambig=1").toString(Charsets.UTF_8)) +
+                parseWeb(download("https://html.duckduckgo.com/html/?q="+encode(q+" sources evidence")).toString(Charsets.UTF_8))
         } else emptyList()
         val results = rank(q,combined+follow)
         if (results.isEmpty()) {
@@ -163,7 +193,7 @@ internal object GeneralWebResearch {
             try { return ReachRemote.subtitle(context,url) } catch (e: CancellationException) { throw e } catch (_: Exception) { /* fall back to ordinary page; never label it transcript */ }
         }
         require(validUrl(url))
-        val bytes = download(url)
+        val bytes = downloadReadablePage(url)
         val feed = ReachChannels.parseFeed(bytes.toString(Charsets.UTF_8))
         if (feed.isNotEmpty()) return NativeResearch.parsePublicWebContent(url, ("<title>Public feed</title><p>"+org.jsoup.nodes.Entities.escape(feed.joinToString("\n") { it.title+" — "+it.updatedAt+" — "+it.url+" — "+it.description })+"</p>").toByteArray())
         val doc = Jsoup.parse(bytes.toString(Charsets.UTF_8),url)
@@ -220,5 +250,25 @@ internal object GeneralWebResearch {
             return@supervisorScope "Local synthesis unavailable; retrieved excerpts:\n\n"+evidence
         }
         "Unverified local research synthesis:\n"+draft+"\n\n"+comparison+"\n\nSources:\n"+links
+    }
+
+    /**
+     * Many public sites return 401/403 to non-browser clients even when the page is public.
+     * Retry those pages through Jina's public reader, but keep the original URL as provenance.
+     * Search APIs and arbitrary redirects never use this fallback.
+     */
+    private suspend fun downloadReadablePage(url: String): ByteArray {
+        try {
+            return download(url)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val message = e.message.orEmpty()
+            if (!Regex("Source HTTP (401|403|429)\\b").containsMatchIn(message) || url.contains("r.jina.ai", ignoreCase = true)) {
+                throw e
+            }
+            val target = "https://r.jina.ai/http://" + url.removePrefix("https://")
+            return download(target)
+        }
     }
 }
