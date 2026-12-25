@@ -171,19 +171,19 @@ internal fun researchTopicFromChat(message: String): String? {
     val normalized = message.trim().trimEnd('.', '?', '!').trim()
     val patterns = listOf(
         Regex(
-            "^(?:please\\s+)?(?:research|search(?:(?:\\s+the)?\\s+(?:web|internet)|\\s+online)?\\s+for|find (?:github )?repositories (?:for|about)|look up)\\s+(.{3,160})$",
-            RegexOption.IGNORE_CASE,
-        ),
-        Regex(
-            "^(?:can|could|would) you (?:please\\s+)?(?:search|research|look up)\\s+(?:the\\s+)?(?:web|internet|online)\\s+for\\s+(.{3,160})$",
-            RegexOption.IGNORE_CASE,
-        ),
-        Regex(
             "^(?:please\\s+)?(?:search|research|look up|browse|find(?:\\s+information)?|look at|check out)\\s+(.{3,160})\\s+(?:on|over)\\s+(?:the\\s+)?(?:web|internet|online)$",
             RegexOption.IGNORE_CASE,
         ),
         Regex(
             "^(?:can|could|would) you (?:please\\s+)?(?:search|research|look up|browse|find)\\s+(.{3,160})\\s+(?:on|over)\\s+(?:the\\s+)?(?:web|internet|online)$",
+            RegexOption.IGNORE_CASE,
+        ),
+        Regex(
+            "^(?:please\\s+)?(?:research|search(?:(?:\\s+the)?\\s+(?:web|internet)|\\s+online)?\\s+for|find (?:github )?repositories (?:for|about)|look up)\\s+(.{3,160})$",
+            RegexOption.IGNORE_CASE,
+        ),
+        Regex(
+            "^(?:can|could|would) you (?:please\\s+)?(?:search|research|look up)\\s+(?:the\\s+)?(?:web|internet|online)\\s+for\\s+(.{3,160})$",
             RegexOption.IGNORE_CASE,
         ),
     )
