@@ -286,7 +286,10 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             // device-specific GPU exclusion. Try the listed backends in order and fall back only
             // when initialization fails.
             val backends = LiteRtBackendPolicy.candidateBackends(
-                configuredAccelerators = model?.accelerators ?: listOf("gpu"),
+                // Imported/custom LiteRT models have no Gallery allowlist metadata. They
+                // still need the same CPU fallback as catalog models; otherwise a GPU
+                // initialization failure makes an otherwise loadable model unusable.
+                configuredAccelerators = model?.accelerators ?: listOf("gpu", "cpu"),
             )
             val failures = mutableListOf<String>()
             for ((backend, label) in backends) {
