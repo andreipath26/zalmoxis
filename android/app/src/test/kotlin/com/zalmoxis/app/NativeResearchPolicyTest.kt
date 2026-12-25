@@ -30,6 +30,11 @@ class NativeResearchPolicyTest {
             "Android privacy",
             researchTopicFromChat("Search the internet for Android privacy"),
         )
+        assertEquals(
+            "Pixel 10 local models",
+            researchTopicFromChat("Look up Pixel 10 local models on the web"),
+        )
+        assertTrue(isWebSearchCapabilityQuestion("Can you search or look at things on the web?"))
     }
 
     @Test fun onlyApprovedSourcesAreAdvertised() {

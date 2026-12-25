@@ -178,6 +178,14 @@ internal fun researchTopicFromChat(message: String): String? {
             "^(?:can|could|would) you (?:please\\s+)?(?:search|research|look up)\\s+(?:the\\s+)?(?:web|internet|online)\\s+for\\s+(.{3,160})$",
             RegexOption.IGNORE_CASE,
         ),
+        Regex(
+            "^(?:please\\s+)?(?:search|research|look up|browse|find(?:\\s+information)?|look at|check out)\\s+(.{3,160})\\s+(?:on|over)\\s+(?:the\\s+)?(?:web|internet|online)$",
+            RegexOption.IGNORE_CASE,
+        ),
+        Regex(
+            "^(?:can|could|would) you (?:please\\s+)?(?:search|research|look up|browse|find)\\s+(.{3,160})\\s+(?:on|over)\\s+(?:the\\s+)?(?:web|internet|online)$",
+            RegexOption.IGNORE_CASE,
+        ),
     )
     val topic = patterns.firstNotNullOfOrNull { it.matchEntire(normalized)?.groupValues?.get(1) } ?: return null
     return topic.replace(RESEARCH_SAVE_DIRECTIVE, "").trim()
@@ -187,7 +195,7 @@ internal fun researchTopicFromChat(message: String): String? {
 internal fun isWebSearchCapabilityQuestion(message: String): Boolean {
     val normalized = message.trim().trimEnd('.', '?', '!').trim()
     return Regex(
-        "^(?:(?:can|could|would) you|are you able to) (?:please )?(?:search|research|look up) (?:the )?(?:internet|web|online)$",
+        "^(?:(?:can|could|would) you|are you able to) (?:please )?(?:search|research|look up|browse|access|look at things on) (?:the )?(?:internet|web|online)$|^(?:can|could|would) you (?:please )?(?:search or look at things on|search and look at) (?:the )?(?:internet|web|online)$",
         RegexOption.IGNORE_CASE,
     ).matches(normalized)
 }
@@ -1013,6 +1021,17 @@ private fun ZalmoxisHome(
 
         if (emergencyStopActive) {
             status = "Emergency Stop is active. Reset it in Workspace → Safety & Audit Controls before executing requests."
+            return
+        }
+
+        if (isWebSearchCapabilityQuestion(submitted)) {
+            archiveCurrentTurn()
+            activePrompt = submitted
+            prompt = ""
+            response = "Yes. I can search public web sources and inspect public HTTPS pages. Ask me, for example, ‘Search the web for the latest Android on-device models’ or paste a public link and say ‘Look at this page’. Results are treated as unverified evidence and include source links."
+            metrics = "Web research capability · 0 tokens"
+            status = "Public web research is available for explicit requests."
+            busy = false
             return
         }
 
