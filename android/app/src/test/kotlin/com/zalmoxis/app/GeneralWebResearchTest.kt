@@ -31,6 +31,11 @@ class GeneralWebResearchTest {
         assertEquals("Evidence",hits.single().description)
         assertEquals("https://example.org/article",hits.single().url)
     }
+    @Test fun parsesPublicDuckDuckGoJsonWithoutHtmlScraping() {
+        val json = """{"Heading":"Android","AbstractText":"Android overview","AbstractURL":"https://example.org/android","RelatedTopics":[{"Text":"A related result","FirstURL":"https://example.org/related"}]}"""
+        val hits = GeneralWebResearch.parseDuckDuckGoInstant(json)
+        assertEquals(listOf("https://example.org/android", "https://example.org/related"), hits.map { it.url })
+    }
     @Test fun ranksRelevantAndDeduplicates() {
         val a = ResearchSearchHit("Android research","https://example.org/a","Android",0,"","web")
         val b = ResearchSearchHit("Other","https://example.org/b","Other",0,"","web")
