@@ -705,7 +705,6 @@ private fun ZalmoxisHome(
         val unregisterRuntime = AdaptiveModelLoadPolicy.CompetingMemoryCoordinator.registerRuntimeReleaser {
             stopLiveVoice()
             activeInferenceJob?.cancel()
-            activeInferenceJob = null
             val active = session
             session = null
             modelName = null
@@ -1003,6 +1002,7 @@ private fun ZalmoxisHome(
     }
 
     fun submitChatPrompt() {
+        if (busy) return
         val selectedImage = imageFile
         val selectedAudio = audioFile
         val selectedHasAttachment = selectedImage != null || selectedAudio != null
@@ -1078,7 +1078,7 @@ private fun ZalmoxisHome(
             prompt = ""
             imageFile = null
             busy = true
-            scope.launch {
+            activeInferenceJob = scope.launch {
                 val wfStartMs = System.currentTimeMillis()
                 try {
                     val runner = com.zalmoxis.app.execution.DeterministicWorkflowRunner()
@@ -1141,7 +1141,12 @@ private fun ZalmoxisHome(
                             status = "Approval required before exporting portable memory."
                         }
                     }
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    status = error.message ?: "Deterministic workflow failed."
                 } finally {
+                    activeInferenceJob = null
                     busy = false
                 }
             }
@@ -1157,7 +1162,7 @@ private fun ZalmoxisHome(
                 activePrompt = submitted
                 prompt = ""
                 busy = true
-                scope.launch {
+                activeInferenceJob = scope.launch {
                     try {
                         proposals.forEach { prop ->
                             memoryCore.saveCommitment(
@@ -1171,7 +1176,12 @@ private fun ZalmoxisHome(
                             proposals.joinToString("\n") { "• ${it.title}${it.dueLabel?.let { d -> " ($d)" } ?: ""}" }
                         metrics = "Brain Dump Parser · ${proposals.size} tasks · 0 tokens"
                         status = "Saved ${proposals.size} brain-dump tasks to Today."
+                    } catch (error: kotlinx.coroutines.CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        status = error.message ?: "Could not save brain-dump tasks."
                     } finally {
+                        activeInferenceJob = null
                         busy = false
                     }
                 }
@@ -1183,7 +1193,7 @@ private fun ZalmoxisHome(
             activePrompt = submitted
             prompt = ""
             busy = true
-            scope.launch {
+            activeInferenceJob = scope.launch {
                 try {
                     val open = memoryCore.listCommitments(
                         MemoryScopePolicy.PERSONAL_USER,
@@ -1201,7 +1211,12 @@ private fun ZalmoxisHome(
                     }
                     metrics = "FocusTimePlanner · ${blocks.size} blocks · 0 tokens"
                     status = "Generated focus time-block schedule."
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    status = error.message ?: "Could not generate the focus schedule."
                 } finally {
+                    activeInferenceJob = null
                     busy = false
                 }
             }
@@ -1214,7 +1229,7 @@ private fun ZalmoxisHome(
                 activePrompt = submitted
                 prompt = ""
                 busy = true
-                scope.launch {
+                activeInferenceJob = scope.launch {
                     try {
                         val capture = MeetingCaptureEngine.summarizeAndExtract(rawTranscript)
                         var queued = 0
@@ -1230,7 +1245,12 @@ private fun ZalmoxisHome(
                         response = "${capture.markdownTranscript}\n\nExtracted $queued commitment(s) into Today for review."
                         metrics = "Meeting Capture · ${capture.speakerCount} speaker(s) · 0 tokens"
                         status = "Meeting transcript parsed locally."
+                    } catch (error: kotlinx.coroutines.CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        status = error.message ?: "Could not parse the meeting transcript."
                     } finally {
+                        activeInferenceJob = null
                         busy = false
                     }
                 }
@@ -1325,7 +1345,7 @@ private fun ZalmoxisHome(
             prompt = ""
             imageFile = null
             busy = true
-            scope.launch {
+            activeInferenceJob = scope.launch {
                 try {
                     val existing = memoryCore.listCommitments(
                         MemoryScopePolicy.PERSONAL_USER,
@@ -1352,9 +1372,12 @@ private fun ZalmoxisHome(
                     } else {
                         "Commitment saved locally. Open Today to manage it."
                     }
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
                 } catch (error: Exception) {
                     status = error.message ?: "Could not save commitment."
                 } finally {
+                    activeInferenceJob = null
                     busy = false
                 }
             }
@@ -1369,7 +1392,8 @@ private fun ZalmoxisHome(
         if (session == null) {
             val cloudSettings = com.zalmoxis.app.cloud.CloudProviderSettingsStore.load(context)
             busy = true
-            scope.launch {
+            status = "Checking local model availability…"
+            activeInferenceJob = scope.launch {
                 try {
                     val confirmedFacts = if (!selectedHasAttachment) {
                         withContext(Dispatchers.IO) {
@@ -1390,7 +1414,7 @@ private fun ZalmoxisHome(
                         activePrompt = submitted
                         prompt = ""
                         imageFile = null
-                    audioFile = null
+                        audioFile = null
                         response = preModel.responseText
                         metrics = preModel.metricsLabel
                         if (confirmedFacts.isNotEmpty() && preModel.metricsLabel.contains("Memory", ignoreCase = true)) {
@@ -1400,7 +1424,7 @@ private fun ZalmoxisHome(
                         return@launch
                     }
                     if (!cloudSettings.enabled) {
-                        status = "This request needs a local model (or enable an opt-in Cloud Provider in Workspace → Safety & Audit Controls)."
+                        status = "No local model is loaded. Choose or import one in Models, or enable an opt-in Cloud Provider in Workspace → Safety & Audit Controls."
                         return@launch
                     }
                     archiveCurrentTurn()
@@ -1419,9 +1443,16 @@ private fun ZalmoxisHome(
                     response = result.responseText
                     metrics = result.metricsLabel
                     status = result.statusLabel
+                } catch (err: kotlinx.coroutines.CancellationException) {
+                    throw err
                 } catch (err: Exception) {
                     status = err.message ?: "Provider request blocked or failed."
                 } finally {
+                    withContext(Dispatchers.IO) {
+                        selectedImage?.delete()
+                        selectedAudio?.delete()
+                    }
+                    activeInferenceJob = null
                     busy = false
                 }
             }
@@ -1432,6 +1463,7 @@ private fun ZalmoxisHome(
         // 4. Unified Tiers 1–3 pre-SLM check + Prompt Injection Scanning (Pipelock) + Tier 4 Local SLM
         val scan = com.zalmoxis.app.security.PromptInjectionDefense.scanAndEncapsulate(submitted, "user_chat")
         busy = true
+        status = "Thinking locally…"
         activeInferenceJob = scope.launch {
             var startedInference = false
             try {
@@ -1660,10 +1692,17 @@ private fun ZalmoxisHome(
         onPromptChange = { prompt = it },
         onSend = { submitChatPrompt() },
         onStop = {
-            activeInferenceJob?.cancel()
-            activeInferenceJob = null
-            busy = false
-            status = "Inference cancelled."
+            val runningJob = activeInferenceJob
+            if (runningJob != null) {
+                // Keep the job reference and busy state until its finally block runs. Clearing
+                // them here allows a second request to race the cancelled coroutine, whose
+                // cleanup could then clear the new request's state.
+                runningJob.cancel()
+                status = "Inference cancelled."
+            } else {
+                busy = false
+                status = "Inference cancelled."
+            }
         },
         onVoice = {
             if (emergencyStopActive) {
@@ -1673,7 +1712,7 @@ private fun ZalmoxisHome(
             }
         },
         hasAttachment = imageFile != null || audioFile != null,
-        activeModelLabel = modelName?.substringBeforeLast('.') ?: "Local",
+        activeModelLabel = modelName?.substringBeforeLast('.') ?: "No model",
         activePersonaLabel = activePersonaName,
         onAttach = { showAttachSheet = true },
         onOpenModelPersonaSheet = { showModelPersonaSheet = true },
@@ -1828,9 +1867,12 @@ private fun ZalmoxisHome(
                         },
                         onSend = { submitChatPrompt() },
                         onCancelInference = {
-                            activeInferenceJob?.cancel()
-                            activeInferenceJob = null
-                            busy = false
+                            val runningJob = activeInferenceJob
+                            if (runningJob != null) {
+                                runningJob.cancel()
+                            } else {
+                                busy = false
+                            }
                             status = "Inference cancelled."
                         },
                     )
