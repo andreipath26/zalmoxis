@@ -31,6 +31,7 @@ enum class ModelFormat {
 enum class ModelPreflightRejection {
     ARTIFACT_MISSING,
     ARTIFACT_EMPTY,
+    INVALID_GGUF_HEADER,
     UNSUPPORTED_FORMAT,
     MEMORY_UNAVAILABLE,
     INSUFFICIENT_TOTAL_RAM,
@@ -254,6 +255,14 @@ internal object ModelImportPreflight {
         val reasons = mutableListOf<ModelPreflightReason>()
         if (!exists) reasons += ModelPreflightReason(ModelPreflightRejection.ARTIFACT_MISSING, "The model artifact does not exist.")
         if (sizeBytes <= 0L) reasons += ModelPreflightReason(ModelPreflightRejection.ARTIFACT_EMPTY, "The model artifact is empty.")
+        if (exists && format == ModelFormat.GGUF && path != null) {
+            GgufHeaderProbe.inspect(File(path)).exceptionOrNull()?.let { error ->
+                reasons += ModelPreflightReason(
+                    ModelPreflightRejection.INVALID_GGUF_HEADER,
+                    error.message ?: "The GGUF header is invalid.",
+                )
+            }
+        }
         if (format == ModelFormat.UNKNOWN || format == ModelFormat.TASK) {
             reasons += ModelPreflightReason(ModelPreflightRejection.UNSUPPORTED_FORMAT, "No chat runtime is registered for ${format.name.lowercase()} artifacts.")
         }
