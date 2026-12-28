@@ -231,10 +231,15 @@ class MemoryEngine:
         layer: Optional[str] = None,
         status: str = "active",
         limit: int = 100,
+        offset: int = 0,
     ) -> List[MemoryNode]:
         self._validate_scope(scope_user, scope_client)
         if layer:
             self._validate_layer(layer)
+        if not isinstance(limit, int) or not 1 <= limit <= 10_000:
+            raise ValueError("limit must be an integer between 1 and 10000")
+        if not isinstance(offset, int) or offset < 0:
+            raise ValueError("offset must be a non-negative integer")
 
         sql = """SELECT * FROM memory_nodes
                  WHERE scope_user = ? AND scope_client = ? AND status = ?"""
@@ -242,8 +247,8 @@ class MemoryEngine:
         if layer:
             sql += " AND layer = ?"
             params.append(layer)
-        sql += " ORDER BY last_confirmed_at DESC, id ASC LIMIT ?"
-        params.append(limit)
+        sql += " ORDER BY last_confirmed_at DESC, id ASC LIMIT ? OFFSET ?"
+        params.extend((limit, offset))
 
         cur = self.conn.execute(sql, params)
         return [MemoryNode(**dict(row)) for row in cur.fetchall()]
@@ -547,8 +552,13 @@ class MemoryEngine:
         scope_user: str,
         scope_client: str,
         top_k: int = 5,
+        offset: int = 0,
     ) -> List[Tuple[MemoryNode, float]]:
         self._validate_scope(scope_user, scope_client)
+        if not isinstance(top_k, int) or top_k < 1:
+            raise ValueError("top_k must be a positive integer")
+        if not isinstance(offset, int) or offset < 0:
+            raise ValueError("offset must be a non-negative integer")
         query_vec = self.compute_local_embedding(query)
 
         cur = self.conn.execute(
@@ -569,7 +579,7 @@ class MemoryEngine:
             scored.append((node, sim))
 
         scored.sort(key=lambda x: x[1], reverse=True)
-        return scored[:top_k]
+        return scored[offset:offset + top_k]
 
     # --- Graph Edges & Episodic Timeline (Graphiti / GAM) ---
 

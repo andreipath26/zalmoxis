@@ -80,24 +80,20 @@ internal class KilnLlamaCppRuntime : OnDeviceInferenceRuntime {
                 handle = 0L
                 val modelKey = "${modelFile.absolutePath}:${modelFile.length()}"
                 val snapshot = DeviceQualificationInspector.capture(context)
-                AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.checkAllowed(modelKey, snapshot, modelFile.length())
-                val plan = AdaptiveModelLoadPolicy.plan(
-                    snapshot = snapshot,
-                    modelBytes = modelFile.length(),
-                    catalogMinimumGb = null,
-                    gpuEligible = false,
-                    modelFormat = "gguf",
-                    availableProcessors = Runtime.getRuntime().availableProcessors(),
-                )
-                contextWindowTokens = plan.contextTokens
+                val preflight = ModelImportPreflight.inspect(modelFile, snapshot, modelKey = modelKey)
+                check(preflight.admissible) {
+                    preflight.rejectionReasons.joinToString(" ") { it.message }
+                }
+                contextWindowTokens = preflight.contextBudgetTokens
                 val budget = DeviceQualificationPolicy.evaluateBudget(snapshot)
-                maxTokens = budget.recommendedMaxTokens.coerceIn(1, if (plan.reducedMemory) 256 else 512)
-                promptByteBudget = (plan.contextTokens - maxTokens - 128).coerceAtLeast(256)
+                val reducedMemory = preflight.fit.level == ModelFitLevel.TIGHT
+                maxTokens = budget.recommendedMaxTokens.coerceIn(1, if (reducedMemory) 256 else 512)
+                promptByteBudget = (contextWindowTokens - maxTokens - 128).coerceAtLeast(256)
                 try {
                     handle = NativeGguf.open(
                         modelFile.absolutePath.toByteArray(Charsets.UTF_8),
-                        plan.threadCount,
-                        plan.contextTokens,
+                        if (reducedMemory) minOf(2, Runtime.getRuntime().availableProcessors()) else minOf(4, Runtime.getRuntime().availableProcessors()),
+                        contextWindowTokens,
                     )
                     check(handle != 0L) { "Native GGUF backend rejected model allocation." }
                     AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordSuccess(modelKey)

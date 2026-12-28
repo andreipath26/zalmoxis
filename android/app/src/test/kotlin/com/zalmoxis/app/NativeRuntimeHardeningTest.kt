@@ -63,6 +63,60 @@ class NativeRuntimeHardeningTest {
     }
 
     @Test
+    fun liteRtBackendRecoveryFallsBackOnceForRecoverableGpuFailures() {
+        assertTrue(
+            LiteRtBackendRecoveryPolicy.shouldFallbackToCpu(
+                error = IllegalStateException("Vulkan backend execution failed during generation"),
+                activeBackend = "GPU",
+                hasEmittedOutput = false,
+                recoveryUsed = false,
+                hasCpuCandidate = true,
+            )
+        )
+        assertTrue(
+            LiteRtBackendRecoveryPolicy.shouldFallbackToCpu(
+                error = IllegalStateException(
+                    "outer failure",
+                    IllegalStateException("generation decode failed: numerical instability"),
+                ),
+                activeBackend = "GPU",
+                hasEmittedOutput = false,
+                recoveryUsed = false,
+                hasCpuCandidate = true,
+            )
+        )
+    }
+
+    @Test
+    fun liteRtBackendRecoveryDoesNotRetryAfterOutputOrOnCpuOrCancellation() {
+        val failure = IllegalStateException("Vulkan backend execution failed")
+        assertFalse(
+            LiteRtBackendRecoveryPolicy.shouldFallbackToCpu(
+                failure, "GPU", hasEmittedOutput = true, recoveryUsed = false, hasCpuCandidate = true,
+            )
+        )
+        assertFalse(
+            LiteRtBackendRecoveryPolicy.shouldFallbackToCpu(
+                failure, "CPU", hasEmittedOutput = false, recoveryUsed = false, hasCpuCandidate = true,
+            )
+        )
+        assertFalse(
+            LiteRtBackendRecoveryPolicy.shouldFallbackToCpu(
+                failure, "GPU", hasEmittedOutput = false, recoveryUsed = true, hasCpuCandidate = true,
+            )
+        )
+        assertFalse(
+            LiteRtBackendRecoveryPolicy.shouldFallbackToCpu(
+                kotlinx.coroutines.CancellationException("cancelled"),
+                "GPU",
+                hasEmittedOutput = false,
+                recoveryUsed = false,
+                hasCpuCandidate = true,
+            )
+        )
+    }
+
+    @Test
     fun nativeGgufProbeAndCancelFailClosedWithoutThrowingWhenJniLibraryAbsentOnJvm() {
         assertNull(NativeGguf.probeBackend())
         NativeGguf.tryCancel(0L)

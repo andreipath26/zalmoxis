@@ -154,6 +154,43 @@ internal object LiteRtTaskRecoveryPolicy {
         attempt == 0L && error !is kotlinx.coroutines.CancellationException
 }
 
+/**
+ * Decides when a successfully-created GPU engine should be replaced by CPU after a runtime
+ * failure. Initialization fallback alone is insufficient: a Vulkan delegate can initialize and
+ * still fail on the first prompt or generation step. Recovery is deliberately narrow and only
+ * happens before any output escaped to the caller.
+ */
+internal object LiteRtBackendRecoveryPolicy {
+    private val recoverableFailureMarkers = listOf(
+        "vulkan",
+        "backend execution",
+        "numerical instability",
+        "prompt decode failed",
+        "generation decode failed",
+    )
+
+    fun shouldFallbackToCpu(
+        error: Throwable,
+        activeBackend: String,
+        hasEmittedOutput: Boolean,
+        recoveryUsed: Boolean,
+        hasCpuCandidate: Boolean,
+    ): Boolean {
+        if (hasEmittedOutput || recoveryUsed || !hasCpuCandidate ||
+            !activeBackend.equals("GPU", ignoreCase = true) ||
+            error is kotlinx.coroutines.CancellationException
+        ) return false
+
+        var current: Throwable? = error
+        repeat(8) {
+            val message = current?.message?.lowercase(Locale.ROOT).orEmpty()
+            if (recoverableFailureMarkers.any(message::contains)) return true
+            current = current?.cause
+        }
+        return false
+    }
+}
+
 internal object LiteRtBackendPolicy {
     fun candidateBackendLabels(configuredAccelerators: List<String>): List<String> {
         val configured = configuredAccelerators.map { it.trim().uppercase(Locale.ROOT) }
@@ -244,6 +281,10 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
     }
     private var engine: Engine? = null
     private var applicationContext: Context? = null
+    private var loadedModelFile: File? = null
+    private var backendCandidates: List<Pair<Backend, String>> = emptyList()
+    private var activeBackendIndex: Int = -1
+    private var backendRecoveryUsed: Boolean = false
     private val inferenceMutex = Mutex()
 
     override suspend fun load(context: Context, modelFile: File) = inferenceMutex.withLock {
@@ -253,6 +294,8 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             }
             closeResources()
             applicationContext = context.applicationContext
+            loadedModelFile = modelFile
+            val modelKey = "${modelFile.absolutePath}:${modelFile.length()}"
             // Apply Gallery catalog settings only to the exact pinned model install. A local
             // import that happens to share a filename and size must remain an unclassified import.
             val receipt = LocalModelCatalog.list(context).firstOrNull {
@@ -261,16 +304,18 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             val model = ModelCatalog.entries.firstOrNull { entry ->
                 receipt != null && ModelProvisioningManager.isVerifiedInstall(entry, receipt)
             }
-            // Gallery's allowlist minimum RAM is model compatibility metadata. Do not add a
-            // separate free-memory, battery, thermal, or power-save admission heuristic here.
             val snapshot = DeviceQualificationInspector.capture(context)
-            if (model != null) {
-                check(DeviceQualificationPolicy.isModelCompatible(model, snapshot)) {
-                    "This model requires a device with at least ${model.minimumMemoryGb} GB RAM."
-                }
+            val preflight = ModelImportPreflight.inspect(modelFile, snapshot, model, modelKey)
+            check(preflight.admissible) {
+                preflight.rejectionReasons.joinToString(" ") { it.message }
             }
+            // The typed preflight owns the admission plan. Catalog maxTokens remains a model
+            // capability ceiling, while contextTokenLimit is bounded by the current device plan.
             val maxTokens = model?.maxTokens ?: DEFAULT_MAX_TOKENS
-            contextTokenLimit = maxTokens
+            contextTokenLimit = minOf(
+                maxTokens,
+                preflight.contextBudgetTokens.takeIf { it > 0 } ?: DEFAULT_MAX_TOKENS,
+            )
             activeModel = model
             modelTools = buildList {
                 if (model?.purpose == ModelPurpose.CHAT && model.supportsToolCalling) {
@@ -285,44 +330,33 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
             // Keep the model allowlist's accelerator order, but do not inherit Gallery's
             // device-specific GPU exclusion. Try the listed backends in order and fall back only
             // when initialization fails.
-            val backends = LiteRtBackendPolicy.candidateBackends(
+            val configuredAccelerators = if (preflight.selectedBackend.equals("CPU", ignoreCase = true)) {
+                listOf("cpu")
+            } else {
+                model?.accelerators ?: listOf("gpu", "cpu")
+            }
+            backendCandidates = LiteRtBackendPolicy.candidateBackends(
                 // Imported/custom LiteRT models have no Gallery allowlist metadata. They
                 // still need the same CPU fallback as catalog models; otherwise a GPU
                 // initialization failure makes an otherwise loadable model unusable.
-                configuredAccelerators = model?.accelerators ?: listOf("gpu", "cpu"),
+                configuredAccelerators = configuredAccelerators,
             )
             val failures = mutableListOf<String>()
-            for ((backend, label) in backends) {
+            for (index in backendCandidates.indices) {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                var candidate: Engine? = null
                 try {
-                    val config = EngineConfig(
-                        modelPath = modelFile.absolutePath,
-                        backend = backend,
-                        visionBackend = if ("image" in model?.modalities.orEmpty()) Backend.GPU() else null,
-                        audioBackend = if ("audio" in model?.modalities.orEmpty()) Backend.CPU() else null,
-                        maxNumTokens = maxTokens,
-                        cacheDir = null,
-                    )
-                    candidate = Engine(config)
-                    candidate.initialize()
-                    engine = candidate
-                    backendName = label
+                    engine = createInitializedEngine(index)
+                    activeBackendIndex = index
+                    backendName = backendCandidates[index].second
+                    AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordSuccess(modelKey)
                     return@withContext
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    runCatching { candidate?.close() }
                     throw cancelled
-                } catch (error: OutOfMemoryError) {
-                    runCatching { candidate?.close() }
-                    throw IllegalStateException(
-                        "Local $label initialization ran out of memory. Close other apps and retry.",
-                        error,
-                    )
                 } catch (error: Exception) {
-                    runCatching { candidate?.close() }
-                    failures += "$label: ${error.message ?: error.javaClass.simpleName}"
+                    failures += "${backendCandidates[index].second}: ${error.message ?: error.javaClass.simpleName}"
                 }
             }
+            AdaptiveModelLoadPolicy.ModelLoadCircuitBreaker.recordFailure(modelKey, snapshot.availableRamMb)
             throw IllegalStateException(
                 "LiteRT-LM initialization failed (${failures.joinToString("; ")})."
             )
@@ -458,6 +492,22 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
                     } catch (error: Exception) {
                         if (conversationKey != null) removeConversation(conversationKey)
                         else runCatching { activeTurn.native.close() }
+                        val hasCpuCandidate = backendCandidates.any { it.second.equals("CPU", ignoreCase = true) }
+                        if (LiteRtBackendRecoveryPolicy.shouldFallbackToCpu(
+                                error = error,
+                                activeBackend = backendName,
+                                hasEmittedOutput = emittedOutput,
+                                recoveryUsed = backendRecoveryUsed,
+                                hasCpuCandidate = hasCpuCandidate,
+                            ) && recoverOnCpuBackend()
+                        ) {
+                            recoverWithoutHistory = true
+                            // CPU recovery is the one backend transition. Do not then retry the
+                            // same failed request a second time on CPU unless output was already
+                            // delivered (which is never retried by this path).
+                            retryAttempt = 1L
+                            continue
+                        }
                         if (!emittedOutput && LiteRtTaskRecoveryPolicy.shouldRetryWithFreshConversation(error, retryAttempt)) {
                             retryAttempt += 1
                             // A fresh native session also gets a smaller prompt state. If stale
@@ -550,14 +600,77 @@ internal class LiteRtLmRuntime : OnDeviceInferenceRuntime {
         conversations.remove(key)?.let { state -> runCatching { state.native.close() } }
     }
 
-    private fun closeResources() {
-        val oldEngine = engine
-        engine = null
+    private fun createInitializedEngine(index: Int): Engine {
+        checkNotNull(applicationContext) { "Load a local model first." }
+        val modelFile = checkNotNull(loadedModelFile) { "Load a local model first." }
+        val (backend, label) = backendCandidates[index]
+        var candidate: Engine? = null
+        try {
+            val config = EngineConfig(
+                modelPath = modelFile.absolutePath,
+                backend = backend,
+                // CPU recovery must also move the vision delegate to CPU. Keeping a GPU vision
+                // delegate here would leave a nominally recovered runtime dependent on Vulkan.
+                visionBackend = if ("image" in activeModel?.modalities.orEmpty()) {
+                    if (label.equals("GPU", ignoreCase = true)) Backend.GPU() else Backend.CPU()
+                } else null,
+                audioBackend = if ("audio" in activeModel?.modalities.orEmpty()) Backend.CPU() else null,
+                maxNumTokens = contextTokenLimit,
+                cacheDir = null,
+            )
+            candidate = Engine(config)
+            candidate.initialize()
+            return candidate
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            runCatching { candidate?.close() }
+            throw cancelled
+        } catch (error: OutOfMemoryError) {
+            runCatching { candidate?.close() }
+            throw IllegalStateException(
+                "Local $label initialization ran out of memory. Close other apps and retry.",
+                error,
+            )
+        } catch (error: Exception) {
+            runCatching { candidate?.close() }
+            throw error
+        }
+    }
+
+    /** Replaces only the native engine; model metadata and app-owned tools remain intact. */
+    private fun recoverOnCpuBackend(): Boolean {
+        val cpuIndex = backendCandidates.indexOfFirst { it.second.equals("CPU", ignoreCase = true) }
+        if (cpuIndex < 0 || cpuIndex == activeBackendIndex) return false
+        closeEngineAndConversations()
+        return try {
+            engine = createInitializedEngine(cpuIndex)
+            activeBackendIndex = cpuIndex
+            backendName = "CPU"
+            backendRecoveryUsed = true
+            true
+        } catch (error: Exception) {
+            throw IllegalStateException(
+                "GPU inference failed and CPU recovery could not initialize: ${error.message}",
+                error,
+            )
+        }
+    }
+
+    private fun closeEngineAndConversations() {
         conversations.values.forEach { state -> runCatching { state.native.close() } }
         conversations.clear()
+        engine?.let { runCatching { it.close() } }
+        engine = null
+    }
+
+    private fun closeResources() {
+        closeEngineAndConversations()
         contextTokenLimit = DEFAULT_MAX_TOKENS
         activeModel = null
         modelTools = emptyList()
-        oldEngine?.close()
+        applicationContext = null
+        loadedModelFile = null
+        backendCandidates = emptyList()
+        activeBackendIndex = -1
+        backendRecoveryUsed = false
     }
 }

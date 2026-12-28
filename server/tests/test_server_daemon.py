@@ -184,6 +184,48 @@ class TestServerDaemonHardening(unittest.TestCase):
         self.assertEqual(len(clipped), 1)
         self.assertIn("UNTRUSTED", clipped[0]["content"].upper())
 
+    def test_memory_reads_support_bounded_pagination_metadata(self):
+        auth = {"Authorization": f"Bearer {self.token}"}
+        for label in ("first", "second", "third"):
+            status, _, _ = self._req(
+                "POST",
+                "/memory/store",
+                json.dumps({"layer": "semantic_fact", "content": f"pagination {label}"}),
+                headers=auth,
+            )
+            self.assertEqual(status, 201)
+
+        status, body, _ = self._req("GET", "/memory/nodes?limit=2&offset=1", headers=auth)
+        self.assertEqual(status, 200)
+        page = json.loads(body)
+        self.assertEqual(page["limit"], 2)
+        self.assertEqual(page["offset"], 1)
+        self.assertEqual(len(page["nodes"]), 2)
+        self.assertTrue(page["has_more"])
+
+        status, body, _ = self._req("GET", "/memory/search?q=pagination&limit=1", headers=auth)
+        self.assertEqual(status, 200)
+        search = json.loads(body)
+        self.assertEqual(search["limit"], 1)
+        self.assertEqual(len(search["matches"]), 1)
+        self.assertTrue(search["has_more"])
+
+        status, body, _ = self._req("GET", "/memory/search?q=pagination&limit=1&offset=1", headers=auth)
+        self.assertEqual(status, 200)
+        next_search = json.loads(body)
+        self.assertEqual(next_search["offset"], 1)
+        self.assertNotEqual(next_search["matches"][0]["id"], search["matches"][0]["id"])
+
+    def test_memory_read_rejects_invalid_pagination(self):
+        auth = {"Authorization": f"Bearer {self.token}"}
+        status, body, _ = self._req("GET", "/memory/nodes?limit=0", headers=auth)
+        self.assertEqual(status, 400)
+        self.assertIn("limit", json.loads(body)["error"])
+
+        status, body, _ = self._req("GET", "/memory/search?q=anything&offset=-1", headers=auth)
+        self.assertEqual(status, 400)
+        self.assertIn("offset", json.loads(body)["error"])
+
     def test_wyoming_bridge_frame_and_memory_lookup(self):
         import tempfile
         from core.memory.src.memory_engine import MemoryEngine

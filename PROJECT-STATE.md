@@ -3,10 +3,18 @@
 **Purpose:** Resume-from-cold file for ZALMOXIS. Updated at every pause (rule Z175).  
 **Read this first** if context is lost. It is the authoritative "where we are" document.  
 
+## 2026-12-28 — Solus S0 baseline reconciliation
+
+- Reconciled the Solus borrowing workstream against the actual source at Zalmoxis revision `c9ca13fab51c2fabeed8eacc23642be50b48b2e5` and Solus `main` revision `f801a0a73d68e933db8e49a8bef1256174b4de90`.
+- The source-of-truth capability ledger is [`docs/progress/SOLUS-BORROWING-LEDGER.md`](docs/progress/SOLUS-BORROWING-LEDGER.md). It records exact destinations, `partial`/`retained`/`rejected`/`deferred` statuses, dependencies, tests, and remaining acceptance evidence. S1–S5 are still open; no borrowed capability was marked complete.
+- The current working tree also contains an integrated S1 model-admission/artifact-manifest batch (`ModelAdmission.kt`, `ModelArtifactManifest.kt`, catalog/provisioning/runtime integrations, and `ModelAdmissionTest.kt` / `ModelArtifactManifestTest.kt`). It is recorded as `SB-001: partial`: the test sources exist, but Android Gradle tests and physical-device acceptance were not run in this environment.
+- The machine ledgers currently record 317 verified, 54 partial, and 44 externally blocked execution rows; and 101 verified, 12 partial, and 13 externally blocked addendum rows. These are recorded statuses, not release certification. The evidence gate currently fails because addendum coverage/status validation is incomplete and 211 verified rows have stale or missing digests.
+- Structural validators pass; release readiness remains `false`. Physical-device execution, persistent signing-key custody, hosted Cloudflare/OAuth/provider round-trips, and external customer evidence remain outstanding.
+
 ## 2026-12-10 — Evidence refresh in progress
 
-- Refreshed SHA-256 evidence digests for verified rows against the current source and test files on `codex/gallery-runtime-parity-20261210`: 150 execution rows and 37 addendum rows had stale digests.
-- Every referenced source and test path used for those digests exists on the branch. Current ledger counts are 249 verified, 122 partial, 44 externally blocked (415 execution rows); and 37 verified, 76 partial, 13 externally blocked (126 addendum rows).
+- Historical snapshot: refreshed SHA-256 evidence digests for verified rows against the then-current source and test files on `codex/gallery-runtime-parity-20261210`: 150 execution rows and 37 addendum rows had stale digests.
+- Historical ledger counts were 249 verified, 122 partial, 44 externally blocked (415 execution rows); and 37 verified, 76 partial, 13 externally blocked (126 addendum rows). Use the 2026-12-28 reconciliation above for the current checkout.
 - CI validation passed on commit `310b78f1317154d8157bbc6546c84d664a75738b`: Android workflow [run 48536913980](https://github.com/andreipath26/zalmoxis/actions/runs/48536913980) passed APK assembly, unit tests, instrumentation APK assembly, ephemeral signing verification, and Android license inventory; SBOM/security workflow [run 48536913990](https://github.com/andreipath26/zalmoxis/actions/runs/48536913990) passed ledger integrity plus all Python, Node/TypeScript, PWA, and clipper suites; roadmap ledger workflow [run 48536914162](https://github.com/andreipath26/zalmoxis/actions/runs/48536914162) passed. Debug APK artifact ID `16403181205` is available until 2027-03-10. These are build and software-test results; physical-device acceptance, persistent production signing keys, and live hosted/provider validation remain outstanding.
 
 ## 2026-12-09 — Master Completion Reconciliation (Waves 1–4)
@@ -16,7 +24,7 @@
   - **Wave 2 (PR #43)**: Upgraded `LocalModelCatalog` verification cache & `kotlinx.serialization.json` receipts, `V2Navigation` (4 tabs + 1-tap Voice + Settings `Models & Downloads`), `AudioFocus`/`NOISY` handling in `VoiceAudioRoute`, SQLite schema v6 (`counterparty`, `responsible_person`, `recurrence_rule`), structured Knowledge extraction & JSON backup restore (`Wave2MemoryIngestionAndWorkflowTest.kt`).
   - **Wave 3 (PR #44)**: Hardened PWA (`pwa/math_eval.mjs` CSP evaluator), MV3 `clipper/` (loopback + HTTPS-only), `bridge/src/federated_aggregator.mjs` (NaN rejection), `LocalMcpInteropTest.kt` (live Ktor CIO loopback Origin/Bearer/64KiB/EmergencyStop/task lifecycle), `GitHubAppUpdates`/`AppUpdateSettings` (`UpdateCheckOutcome`), headless `server/` daemon (`/clip` provenance fix, 403/413/401, `/memory/search`, `DELETE`), Wyoming bridge lookup, and `ota/verify_ota.py` + `ota/tests/test_ota_pipeline.py` (with `aapt2`/`keytool`/`apksigner`).
   - **Wave 4**: Added `ComprehensiveIntegrationTest.kt` (13 end-to-end scenarios), `ZalmoxisInstrumentationTest.kt` (`androidTest` APK assembled via CI & Gradle), ephemeral keystore release signing verification in `.github/workflows/android-build.yml`, full Python/Node/SBOM checks in `.github/workflows/sbom-security.yml`, SHA-256 `evidenceDigest` freshness gate in `scripts/zalmoxis_evidence_gate.py` + `tests/test_evidence_gate.py` (13 tests), and reproducible `scripts/reconcile-evidence.py`.
-- **Reconciled Ledger State (with `baseline-lock.json` & baseline percents unchanged):**
+- **Historical Ledger State (with `baseline-lock.json` & baseline percents unchanged):**
   - Execution Ledger (`415` rows): `249` verified, `122` partial, `44` externally blocked, `0` not started. The previous `317` verified figure did not match `docs/progress/execution-ledger.json` and has been corrected.
   - Addendum Ledger (`126` rows): `37` verified, `76` partial, `13` externally blocked, `0` unverified. The previous `101` verified figure did not match `docs/progress/addendum-ledger.json` and has been corrected.
 - Release readiness remains **NOT ESTABLISHED** (`release_ready: false`) until physical Android handset testing, persistent owner signing keys, and live hosted deployments are executed externally.
