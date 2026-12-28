@@ -77,7 +77,8 @@ available in this checkout.
 
 S1 implementation has begun and is recorded as `partial` against `SB-001`.
 Typed admission, model fit/advisor logic, manifest-backed raw imports, portable
-bundle staging, transfer verification, and LiteRT/GGUF integration are now in
+bundle staging, transfer verification, catalog-identity-aware verification
+caching, GGUF header probing, and LiteRT/GGUF integration are now in
 the committed source. S1 remains open until Android unit tests, process-death
 and interrupted-import tests, and physical-device admission/recovery evidence
 are available. S2–S5 must not be reported as complete. Any future status change
