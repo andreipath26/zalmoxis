@@ -96,7 +96,7 @@ object LocalModelCatalog {
         }
 
         val destination = File(directory, safeName)
-        verificationCache.remove(destination.absolutePath)
+        invalidateVerificationCache(destination)
         val temporary = File(directory, ".import-${UUID.randomUUID()}.partial")
         val backup = File(directory, ".backup-${UUID.randomUUID()}.partial")
         val receipt = receiptFile(destination)
@@ -172,7 +172,7 @@ object LocalModelCatalog {
             backup.delete()
             receiptBackup.delete()
             manifestBackup.delete()
-            verificationCache.remove(destination.absolutePath)
+            invalidateVerificationCache(destination)
             return destination
         } finally {
             temporary.delete()
@@ -197,6 +197,11 @@ object LocalModelCatalog {
         verificationCache.clear()
     }
 
+    private fun invalidateVerificationCache(file: File) {
+        val prefix = "${file.absolutePath}|"
+        verificationCache.keys.removeIf { it == file.absolutePath || it.startsWith(prefix) }
+    }
+
     internal fun verificationCacheSize(): Int = verificationCache.size
 
     @Suppress("UNUSED_PARAMETER")
@@ -204,7 +209,8 @@ object LocalModelCatalog {
 
     internal fun isVerifiedArtifact(context: Context, entry: ModelCatalogEntry, file: File): Boolean =
         runCatching {
-            val actualDigest = verifyFile(file)
+            val cacheIdentity = listOf(entry.id, entry.revision, entry.sha256.orEmpty()).joinToString("|")
+            val actualDigest = verifyFile(file, cacheIdentity)
             list(context).any {
                 ModelProvisioningManager.isVerifiedInstall(entry, it) &&
                     it.sha256.equals(actualDigest, ignoreCase = true)
@@ -213,15 +219,17 @@ object LocalModelCatalog {
 
     /**
      * Detects local changes since import. A local SHA-256 receipt does not authenticate a publisher.
-     * Caches verified SHA-256 digests keyed by (absolutePath, length, lastModified) so repeated
-     * calls skip multi-gigabyte re-hashing while any mutation invalidates the cache immediately.
+     * Caches verified SHA-256 digests keyed by (absolutePath, catalog identity, length,
+     * lastModified) so repeated calls skip multi-gigabyte re-hashing while any mutation or
+     * pinned revision/digest change invalidates the relevant cache entry.
      */
-    internal fun verifyFile(file: File): String {
+    internal fun verifyFile(file: File, cacheIdentity: String = ""): String {
         require(file.isFile) { "The model file is missing." }
+        val cacheKey = "${file.absolutePath}|$cacheIdentity"
         val metadata = receiptFile(file)
         val receipt = if (metadata.exists()) {
             readReceipt(file) ?: run {
-                verificationCache.remove(file.absolutePath)
+                invalidateVerificationCache(file)
                 throw IllegalArgumentException("The model provenance record is invalid. Reimport the model to review it.")
             }
         } else {
@@ -258,7 +266,7 @@ object LocalModelCatalog {
         }
         val length = file.length()
         val modified = file.lastModified()
-        val cached = verificationCache[file.absolutePath]
+        val cached = verificationCache[cacheKey]
         if (cached != null &&
             cached.length == length &&
             cached.lastModified == modified &&
@@ -268,15 +276,15 @@ object LocalModelCatalog {
         }
         val actual = sha256(file)
         if (!actual.equals(receipt.sha256, ignoreCase = true)) {
-            verificationCache.remove(file.absolutePath)
+            invalidateVerificationCache(file)
             error("Model file changed since its provenance record was created. Reimport the file to review it.")
         }
-        verificationCache[file.absolutePath] = CachedVerification(length, modified, actual)
+        verificationCache[cacheKey] = CachedVerification(length, modified, actual)
         return actual
     }
 
     fun delete(model: LocalModel): Boolean {
-        verificationCache.remove(model.file.absolutePath)
+        invalidateVerificationCache(model.file)
         if (!model.file.delete() && model.file.exists()) return false
         val receipt = receiptFile(model.file)
         if (!receipt.delete() && receipt.exists()) return false
@@ -304,7 +312,7 @@ object LocalModelCatalog {
 
             val directory = File(context.filesDir, "models").apply { mkdirs() }
             val destination = File(directory, entry.fileName)
-            verificationCache.remove(destination.absolutePath)
+            invalidateVerificationCache(destination)
             val receipt = receiptFile(destination)
             val manifest = manifestFile(destination)
             val backup = File(directory, ".download-backup-${UUID.randomUUID()}.partial")
