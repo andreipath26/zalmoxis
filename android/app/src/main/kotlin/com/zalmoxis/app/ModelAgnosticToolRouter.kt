@@ -125,7 +125,7 @@ Use exact arguments. Otherwise answer normally. Never claim success without a su
                 return@flow
             }
             if (parsed == null) {
-                emit(output.replace(CALL_OPEN, "").replace(CALL_CLOSE, "").trim())
+                emit(ToolResponseFinalizer.requireAnswer(output, CALL_OPEN, CALL_CLOSE))
                 return@flow
             }
             if (callIndex == maxToolCalls) {
@@ -138,7 +138,7 @@ Use exact arguments. Otherwise answer normally. Never claim success without a su
                 withContext(Dispatchers.IO) {
                     runtime.stream(finalPrompt, conversationId = toolLoopConversationId).collect { finalText.append(it) }
                 }
-                emit(finalText.toString().trim())
+                emit(ToolResponseFinalizer.requireAnswer(finalText.toString(), CALL_OPEN, CALL_CLOSE))
                 return@flow
             }
             val result = try {
