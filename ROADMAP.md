@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 62341)
+Total output lines: 3006
+
 # ZALMOXIS: The Complete Roadmap (V10 — Refined by Full Independent Assessment)
 
 Sentinel was the former name for ZALMOXIS; it is not a separate product. “Sentinel Watch” remains the name of the Phase 3 component.
@@ -1146,1282 +1149,7 @@ File status: V10 complete. Every finding from the full independent assessment in
 
 ## Addendum — Google AI Edge Gallery integration record (2026-11-23)
 
-This addendum is appended to the complete V10 roadmap. It preserves every preceding roadmap line and adds the implementation and technical mapping from Google AI Edge Gallery to Zalmoxis. The source review used the Gallery repository at commit `eb832659e79c42629cee202b103717c91adf51b4` and its Apache-2.0 license. Gallery is an application reference, not a library to copy wholesale; its reusable model, runtime, media, evaluation, and transfer patterns are mapped below to Zalmoxis's memory, permission, provenance, and audit contracts.
-
-### Implemented Android foundation
-
-On branch `codex/gallery-android-foundation`, the Android source now contains:
-
-- A Jetpack Compose shell with an `OnDeviceInferenceRuntime` app contract and LiteRT-LM 0.18.1 CPU adapter.
-- Local `.litertlm` import into app-private storage; model list, load, delete, and last-model restoration.
-- Streaming text generation and optional image input through Android's document picker. Images are placed in private temporary storage and removed after the request.
-- A fixed-prompt benchmark with one discarded warm-up and three measured runs; raw device/model/runtime/backend, first-text, elapsed-time, and stream-event data are saved locally. Stream events are not token counts.
-- Push-to-dictate using Android's on-device recognizer when available; microphone access is requested only on user action, with no network recognition fallback.
-- User-triggered Android speech output that selects only an installed voice reporting no network requirement, with a stop control.
-- A branch-scoped Android build workflow. The source has not yet been build-validated: local Gradle distribution access failed and the prior GitHub Actions attempts ended before runner assignment.
-
-The Android INTERNET permission is limited to allowlisted public Hugging Face model downloads; prompts, inference, and benchmark reports remain on-device. The foundation has no account sign-in, analytics SDK, model-provided tools, MCP execution, JavaScript execution, or AccessibilityService. The runtime interface provides a seam for a future KILN/llama.cpp adapter; that Android backend is not implemented. These statements record the current code state and do not change the requirements or capabilities elsewhere in this roadmap.
-
-### Gallery capability-to-Zalmoxis map
-
-| Gallery capability | Zalmoxis integration and engineering requirements | Current state |
-|---|---|---|
-| LiteRT-LM local inference | Retain as a runtime adapter behind the app-owned inference contract. Add device-specific accelerator selection only with supported-model checks and measurements; keep a measured CPU fallback. | CPU text and optional compatible-model image path implemented; unbuilt. |
-| Model discovery and downloads | Reuse Gallery's catalog, transfer progress, retry/resume, and model details UX. Each artifact record must bind repository/source, immutable revision, file size, SHA-256, model task/format, license and terms, and deletion state. Verify to a temporary file before atomic install. Keep any required account token out of logs and persistent plaintext. | Pinned public Qwen 2.5 1.5B and Gemma 4 E2B entries, shared verified transfer engine, API 34+ User-Initiated Data Transfer / API 26–33 WorkManager coordinator, and Compose controls are implemented in source. Transfers show progress and allow cancel/retry; exact size and SHA-256 are verified before atomic private install with provenance. Android build and device transfer remain unverified. |
-| Benchmark and device metrics | Keep repeatable warm-up and raw records. Extend the report with runtime-reported token counts, prefill/decode timing, peak memory, thermal state, and battery only when the runtime/device exposes them. Preserve successful and failed runs; never infer tokens per second from UI stream events. | Warm benchmark records first-text latency, elapsed time, events, device, model file SHA-256, runtime, and backend in local JSON; the report can be exported by user action. |
-| Image, audio, and video input | Reuse document-picker and private-temporary-file patterns. Check model capability before offering each modality; tie extraction to user-visible source, retention, and deletion controls. Evaluate gallery/video summarization and media-card interactions against the ingestion and memory-provenance contract. | Optional image input implemented for compatible multimodal models. Direct audio-to-model and video ingestion are not implemented. |
-| Speech recognition and synthesis | Preserve explicit microphone request, on-device availability checks, and visible failure state. Compare Android system speech with bundled model-based ASR/TTS providers for offline quality, size, latency, and supported languages. | On-device Android ASR and filtered offline Android TTS source implemented; device voice inventory varies. |
-| Embeddings and semantic media search | Reuse on-device embeddings, local index construction, and retrieval evaluation as inputs to the provenance-aware memory provider. Retrieval results must retain source/time/confidence; deletion and identity isolation must update all indexes. | Not connected to the memory store; the provenance memory contract remains authoritative. |
-| Agent skills, MCP, JavaScript, and Android intents | Reuse typed argument schemas, task/status presentation, and explicit consent UX. Route every proposal through deterministic exact-parameter authorization, capability checks, and an append-only audit record. Platform permission remains separate from model/tool consent. | Inference has no registered tools or action execution. |
-| Mobile Actions and FunctionGemma demos | Use as controlled proposal-quality and malformed-argument evaluation workloads. Measure action selection and argument fidelity without granting demo tools authority to act on Android. | Not wired into inference or Android actions. |
-| Prompt Lab | Reuse prompt/model comparison and reproducible evaluation patterns. Store versioned cases, exact prompt and model/runtime revision, raw output, latency, and explicit privacy/memory assertions locally. | Fixed-prompt warm benchmark exists; prompt-suite UI and versioned cases are not implemented. |
-| DataStore, WorkManager, and transfer workers | Use durable settings and user-visible, cancellable work for long transfers; include progress, storage preflight, retry/resume, integrity verification, and cleanup after partial/cancelled downloads. Keep inference and consequential actions user-visible. | Pinned Qwen 2.5 1.5B and Gemma 4 E2B catalog entries, coordinator, and Compose controls are implemented in source. The coordinator uses native User-Initiated Data Transfer on API 34+ and WorkManager on API 26–33. It validates size and SHA-256 before atomic private installation and records provenance. Android build and device transfer remain unverified. |
-| Firebase analytics and messaging | Review Gallery's instrumentation and message-driven update patterns as implementation references. Any Zalmoxis use must preserve the roadmap's local-first trust model with explicit data inventory, consent, minimization, retention, and inspectable network behavior. | No Firebase SDK, telemetry, or messaging is present. Android INTERNET permission is limited to allowlisted public model downloads; prompts, inference, and benchmark reports remain on-device. |
-| XR experiences, video moments, and media cards | Evaluate Gallery's media interaction patterns against concrete Zalmoxis tasks, accessibility, retention, and provenance. The mapping is recorded so these source capabilities are considered alongside the existing roadmap. | No XR/video/media-card implementation in the current Android foundation. |
-
-### Sources and implementation reference
-
-- Google AI Edge Gallery source snapshot: https://github.com/google-ai-edge/gallery/tree/eb832659e79c42629cee202b103717c91adf51b4
-- Gallery Android build: https://github.com/google-ai-edge/gallery/blob/eb832659e79c42629cee202b103717c91adf51b4/Android/src/app/build.gradle.kts
-- LiteRT-LM Kotlin guide: https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md
-- LiteRT-LM Android artifacts: https://maven.google.com/web/index.html#com.google.ai.edge.litertlm:litertlm-android
-- Detailed adoption record in this repository: `docs/decisions/GOOGLE-AI-EDGE-GALLERY-ADOPTION.md`
-
-
-
----
-
-# ADDENDUM (2026-11-23): LOCAL KNOWLEDGE WORKSPACE / LLM WIKI
-
-This addendum records the Zamolxis use of the local, linked knowledge-workspace pattern shown in the user-provided reference. It supplements the existing roadmap. No existing requirement, phase, technology, or decision is removed or silently rewritten.
-
-## Product outcome
-
-Zamolxis will provide a dedicated **Knowledge** area alongside Chat, Downloads, and Settings. Users can deliberately import material, inspect original sources, search and ask questions over selected local knowledge, review generated notes with citations, and explore links between sources and concepts. The workspace is local-first and follows the existing provenance, identity-isolation, prompt-injection, audit, export, and hard-delete contracts.
-
-The workspace has three inspectable layers:
-
-1. **Sources:** user-selected originals stored unchanged, with import time, MIME/type, content hash, origin, identity/client scope, and extraction status. Imported content is untrusted. The app does not crawl the device or request broad storage access.
-2. **Knowledge notes:** readable Markdown or an equivalent portable representation containing summaries, entities, concepts, comparisons, and synthesis. Every generated claim links to source IDs and, where available, a page, section, timestamp, or text span. User-authored and confirmed facts remain distinct from model-generated drafts.
-3. **Rules and history:** a versioned schema defines note structure and ingest/query/lint behavior. An append-only operation log records imports, extraction, draft creation, acceptance, correction, deletion, and export.
-
-The wiki is a derived, rebuildable view, not a competing authority for the memory core. SQLite remains the Android operational store for identity-scoped metadata, full-text/vector indexes, graph edges, and revision state. Markdown is the inspectable/exportable representation. Backlinks and graph visualization derive from stable IDs and explicit links rather than a second source of truth.
-
-## Workflows
-
-- **Import / ingest:** the user selects files or shares content into Zamolxis; the app records immutable source bytes, extracts supported text locally, reports unsupported or failed extraction honestly, and proposes source/concept notes.
-- **Review:** proposed note changes appear as a diff with provenance. The user can accept, edit, reject, or quarantine them. Ingestion never silently overwrites or promotes confirmed memory.
-- **Query:** retrieval is limited to the active user's and selected client's scope. Answers include source citations and uncertainty; conflicting and superseded sources retain temporal context. The user can choose the context to include.
-- **Lint:** report broken links, orphan notes, uncited claims, stale summaries, extraction failures, unresolved conflicts, and possible missing concept pages. Suggestions do not silently modify data.
-- **Export / delete:** export readable Markdown and a source manifest through Android's document picker. Hard deletion removes in-scope originals, generated notes/revisions, FTS/vector entries, graph links, temporary extraction/OCR artifacts, and caches; verification reports what was removed and any declared backup-retention limits.
-
-## Trust and privacy invariants
-
-- Import is explicit; there is no background device-wide scan.
-- Source/OCR text and embedded instructions are tainted, untrusted data. They cannot grant permissions, call tools, alter policy, widen retrieval scope, authorize actions, or cause network egress.
-- Parsing, OCR, indexing, embeddings, graph construction, note drafting, and query inference run locally when supported. There is no cloud fallback. Any future cloud escalation follows existing explicit, cost-visible approval.
-- Notes and answers trace to source IDs, dates, and extraction locations. Model confidence is advisory and never controls authorization.
-- Per-user/client isolation is enforced in storage and query APIs, not by prompt instructions; export and deletion honor the same boundary.
-- Revisions and provenance prevent regeneration from erasing user edits or confirmed facts. Interrupted jobs preserve the prior usable state.
-- Existing memory contract, quarantine/coherence, taint tracking, audit-chain, offline-capability, and hard-delete requirements apply in full.
-
-## Technology and implementation boundaries
-
-- Reuse Kotlin/Jetpack Compose styling, document-picker patterns, app-private storage, local model shelf, `OnDeviceInferenceRuntime`, and performance reporting.
-- Define provider boundaries for source storage/extraction, Markdown note/revision storage, local search, graph queries, export, and verified deletion. Knowledge workflows do not depend directly on LiteRT-LM internals.
-- Use SQLite for indexed metadata and identity/client partitions. Evaluate FTS5 availability on supported devices and preserve lexical search where FTS5 is unavailable. Vector embeddings remain optional and rebuildable until relevance, latency, storage, and battery are measured.
-- Deterministic app code owns IDs, provenance, authorization scope, index updates, links, revisions, and deletion. The on-device LLM drafts summaries, concept candidates, and link suggestions; it does not own persistence or permissions.
-- Treat the screenshot's shell/Obsidian project as a workflow reference, not a drop-in Android app. Confirm third-party code reuse rights before copying code.
-
-## Phase placement and delivery gates
-
-This connects existing phases; it does not replace them.
-
-- **Phase 0 — Memory Core:** define source/note/provenance schema, temporal validity, identity/client partitioning, revisions, quarantine, inspection/correction/export/delete semantics, and acceptance tests.
-- **Phase 1 — Local Brain:** define local inference/embedding capabilities, model compatibility, resource budgets, and offline behavior. Model unavailability must not block import, lexical search, export, or deletion.
-- **Phase 2 — Android Layer:** implement explicit import/capture, supported local extraction, Knowledge area, scoped indexing, cited queries, reviewable note drafts, operation history, export, and verified deletion. Do not claim PDF/DOCX/OCR support until each path is implemented and validated.
-- **Phase 5 — Knowledge Evolution:** implement incremental source-to-wiki consolidation, entity/concept links, contradiction/staleness detection, optional reviewed query-result filing, lint suggestions, and graph exploration. Memory promotion remains review-gated under Phase 0.
-- **Phase 6 — Security Hardening:** test malicious-document/prompt injection, scope isolation, taint/egress, export boundaries, and hard deletion across derived data.
-- **Phase 7 — Launch and Iteration:** publish measured ingestion/query accuracy, citation coverage, false-link/conflict detection, latency, battery/storage, deletion verification, offline behavior, and known failures.
-
-### Acceptance gates
-
-1. Imports are explicit and originals remain byte-identical.
-2. Generated claims and grounded answers have resolvable provenance; uncited material is labeled as synthesis.
-3. Adversarial tests show no cross-user/client retrieval.
-4. Instructions embedded in sources cannot widen scope, authorize actions, or cause network access.
-5. Draft edits require review; rejection preserves notes and confirmed memory.
-6. Import/search work offline within documented format limits.
-7. Export is readable outside Zamolxis and includes stable source identifiers.
-8. Deletion verifies removal from originals, notes/revisions, metadata, indexes, graph edges, temporary files, and caches within the declared backup model.
-9. Graph display derives from stored links and is not required for import, search, query, export, or deletion.
-10. Performance and battery are measured on target devices before marking the feature `[VALIDATED]`.
-
-**Evidence status:** `[DESIGNED]`. This roadmap entry does not claim the Knowledge workspace is implemented or validated.
-
-
----
-
-# ADDENDUM (2026-11-23): AGENT REACH–INSPIRED RESEARCH CONNECTORS AND COMPETITOR LANDSCAPE
-
-**Change control:** Append-only extension of the V10 roadmap. All existing phases, acceptance gates, Knowledge rules, and security constraints are retained. These are design and research findings, not claims of deployment.
-
-## Product goal
-
-Build an Android-native **Research** capability that lets a user explicitly request public information, understand which online sources will be contacted, read source-attributed excerpts, and deliberately save selected results in the existing local Knowledge vault. The local LLM must **not** gain direct network, process, browser, credential, cookie, MCP, or tool-execution authority. Deterministic Kotlin code owns the request and its audit/provenance record.
-
-**First vertical slice:** a human enters an HTTPS URL or a public GitHub repository, reviews the target, taps Fetch, reads the extracted text with original URL, fetch time, content digest and truncation notice, and explicitly chooses whether to save the excerpt to the local Knowledge vault. A cancelled or failed request creates no Knowledge entry. No implicit background crawling.
-
-## Agent Reach: adopt architectural ideas, not its desktop runtime
-
-Upstream: https://github.com/Panniantong/Agent-Reach (MIT license; verify current source/license before copying any files).
-
-| Agent Reach concept | Zalmoxis decision | Rationale |
-| --- | --- | --- |
-| Source-specific channel adapters | **ADAPT** to a Kotlin `ResearchSourceAdapter` interface | Keep platform differences isolated and testable |
-| Capability discovery / 'doctor' checks | **ADAPT** as user-visible supported/unsupported capabilities | Do not promise access the device cannot provide |
-| Consistent structured output | **ADOPT DESIGN** with URL, host, title, fetched-at, MIME, SHA-256, truncation and taint | Enables citation, safe import and diagnostics |
-| Backend fallback | **DEFER** until privacy and provenance policies cover each alternative | Never silently switch from direct retrieval to an external extractor |
-| Simple public website and GitHub access | **BUILD NATIVE** via bounded HTTPS requests, safe redirects and JSON parsing | No embedded Python/CLI or backend requirement |
-| Jina Reader / Exa / remote extraction | **OPTIONAL, OPT-IN LATER** | Content and targets reach third-party providers |
-| YouTube subtitles and RSS | **EVALUATE** after public pages/GitHub validation | Terms, localization and output provenance vary |
-| Twitter/X, Reddit, LinkedIn, Bilibili, Xiaohongshu, authenticated platforms | **DEFER** for separate adapter/legal/security review | No scraping credentials or unrestricted account access |
-| Browser-cookie/session copying, auto-login, arbitrary shell/tool invocation | **REJECT** | Violates local-first secrets isolation and deterministic authorization |
-
-## Comparable software due diligence (as of 2026-11-23)
-
-The comparison is a technology map, not an exhaustive security or licensing audit. These project references are distinct capabilities, not interchangeable drop-in Android libraries.
-
-| Project | URL | Strength | Decision / limitation |
-| --- | --- | --- | --- |
-| Agent Reach | https://github.com/Panniantong/Agent-Reach | Source/channel routing, health checks, fallback | Primary **architecture reference**; no desktop CLI bundling |
-| Crawl4AI | https://github.com/unclecode/crawl4ai | Web extraction, crawling, Markdown, browser rendering | **Study extraction**; Python/Chromium too heavy for core Android; check license/attribution carefully |
-| Jina Reader | https://github.com/jina-ai/reader | Hosted URL-to-readable-content extraction | **Future explicit opt-in**; sends URL/content to external service; evaluate model/content licensing |
-| GPT Researcher | https://github.com/assafelovic/gpt-researcher | Source synthesis, research reports, citations | **Study citation/report pipeline**; do not copy server orchestration into app |
-| Playwright MCP | https://github.com/microsoft/playwright-mcp | Browser automation through agent tools | **Future isolated backend** with explicit scope and human approval, never implicit on-device automation |
-| Browser Use | https://github.com/browser-use/browser-use | Agent-assisted browser interactions | **Future reviewed capabilities**; actions require deterministic permission gate |
-| SearXNG | https://github.com/searxng/searxng | Self-hostable metasearch backend | **Optional provider**; copyleft/server deployment implications; no default public instance tracking |
-| Firecrawl | https://github.com/firecrawl/firecrawl | Full-page extraction, crawling and hosted/self-hosted APIs | **Future optional service**; licensing, network/privacy, reliability and rate limits require review |
-| searxNcrawl | https://github.com/DasDigitaleMomentum/searxNcrawl | Search-to-crawl MCP service | **Alternative backend study**, not on-device dependency |
-| pi-web-search | https://github.com/recynie/pi-web-search | Multi-provider search fallback and reading | **Study provider contract**, do not import credentials or shell-based setup |
-| agent-search | https://github.com/cedarsaam/agent-search | SearXNG, RAG citations, MCP and GitHub search | **Study citations and search ranking**; server deployment required |
-
-**Selection principle:** smallest safe native adapter first, optional provider plugins second. Hosted services are never called without their own separate consent, and retrieved content must never enter an instruction or authorization channel.
-
-## Architecture and contracts
-
-1. **Transport / egress:** HTTPS only; refuse IP literals, loopback, private/link-local addresses, user-info URLs, unusual ports, disallowed schemes, and DNS resolutions to non-public IPs; revalidate on redirects. Set strict connection/read timeouts, maximum bytes/redirects and accepted content types. No POST, cookies, Authorization headers, JavaScript execution, browser sessions, tracking SDKs, or platform credentials. Defend against DNS rebinding and redirect-based SSRF. Unknown or binary formats fail visibly.
-2. **Adapters:** `ResearchSourceAdapter` plus explicit public webpage and GitHub repository adapters. GitHub API public repository metadata is preferable to scraping the GitHub HTML; article reading starts with direct bounded HTML/text retrieval. Adapter selection must be deterministic by validated host/URL.
-3. **Output:** standardized immutable `ResearchResult` with requested URL, final canonical URL, adapter ID, timestamp, MIME, page title, plain-text excerpt, source SHA-256, byte count, truncation and link identity. Anything extracted from the page is untrusted; displayed citations do not imply endorsement or accuracy.
-4. **Permissions/UI:** always require a deliberate fetch button in the first slice, with the destination host clearly displayed. Treat entering or pasting a URL as non-consent. Never execute URLs proposed by model output; no broad network entitlement implied by Android INTERNET permission.
-5. **Knowledge:** use existing `LocalKnowledgeVault` import contract for explicit, user-reviewed save. Preserve canonical URL and fetched-at provenance in metadata; don't silently overwrite existing sources or promote source text to remembered facts. Source deletion and export remain in scope.
-6. **Trust:** page text is tainted data. Strip scripts/styles and dangerous markup; cap memory/CPU usage; use no embedded browser for research; deny model-proposed tool commands and credentials. Record fetch errors with safe messages without leaking tokens or user secrets.
-7. **Privacy:** no background searches, network fallback, telemetry, automatic account access, cookies or cloud inference. The UI must distinguish offline Knowledge search from an explicitly online Research fetch.
-
-## Phase placement
-
-- **Phase 0 / Memory Core:** canonical URL/origin, content digest, fetch time, taint, immutable import receipt, source ID and deletion behavior.
-- **Phase 1 / Local Brain:** local-only summarization of reviewed fetched text after verification; no model-controlled network requests.
-- **Phase 2 / Android Layer:** implement a Research surface, native source adapters, consent UX, safe bounded transport, failure states and opt-in Knowledge import. This is the **current implementation batch**.
-- **Phase 3 / Observation:** user-visible adapter health, sources reached, failures, latency, and policy denials without logging fetched private content.
-- **Phase 5 / Knowledge Evolution:** deduplication, cited multi-source retrieval, contradiction checks, FTS/vector indexing, user-reviewed filing.
-- **Phase 6 / Security:** SSRF/DNS/redirect adversarial tests, HTML injection and resource-exhaustion tests, identity isolation, egress authorization regression, malicious tool text handling.
-- **Phase 7 / Delivery:** Android build and on-device tests; measured extraction quality, network costs, battery, UI accessibility, accessibility under airplane mode, citation fidelity, content deletion, and app-update safety.
-
-## Implementation batches and gates
-
-- **A — Source contracts and transport:** native bounded retrieval, typed results, allowlist rules, redirect and size caps, readable diagnostics. `[DESIGNED]`
-- **B — First native adapters:** direct public HTTPS text/HTML and public GitHub repository metadata. `[DESIGNED]`
-- **C — User research workflow:** enter URL, show actual host, confirm fetch, see result/provenance, explicitly save in Knowledge. `[DESIGNED]`
-- **D — Safe extraction and tests:** script/style isolation, HTML entities, HTML/plain-text, misleading links, invalid content types, redirects, private/localhost/DNS cases; unit tests with deterministic local fixtures. `[DESIGNED]`
-- **E — Provider expansion:** configurable SearXNG or hosted reader only after privacy notice, provider-specific consent, network cost review, auth/secret vault, and provenance tests. `[DESIGNED]`
-- **F — Full research reports:** multi-source planning, cited answers, synthesis review and export. `[DESIGNED]`
-
-**Acceptance checklist:** no unapproved network activity; every result has a source and digest; no arbitrary third-party redirects; no cookie/header leakage; no unauthorized model-tool bridge; bounded downloads and extraction; Knowledge save is explicit and deletion works; UI handles offline/errors and keyboard; tests and a real signed APK run successfully before marking `[BUILT]` or `[VALIDATED]`.
-
-**Evidence note:** research/design review complete for this addendum; code and actual Android acceptance remain separately tracked. Research links: https://github.com/Panniantong/Agent-Reach, https://github.com/unclecode/crawl4ai, https://github.com/jina-ai/reader, https://github.com/assafelovic/gpt-researcher, https://github.com/microsoft/playwright-mcp, https://github.com/browser-use/browser-use, https://github.com/searxng/searxng, https://github.com/firecrawl/firecrawl.
-
-
-### 2026-11-23 clarification — conversational research is the primary UX
-
-**User directive:** Do not require people to paste source URLs. A user should be able to instruct the local assistant in ordinary language to perform research, compare what it discovers, and propose what belongs in their local Knowledge database. The direct URL fetcher remains an optional expert tool, never the primary flow.
-
-**Permission semantics:** Sending an explicit “Research X” instruction authorizes a *bounded* public-source search in the named/visible provider scope for that request. This must not imply permission for arbitrary web browsing, account access, authenticated sessions, future recurring searches, paid APIs, or background monitoring. An instruction to save findings authorizes presenting a batch import proposal; the user can review the selected sources and confirm import once, rather than approving every URL independently. Trusted memory promotion remains separately review-gated.
-
-**Target conversational pipeline:**
-1. Interpret the user's research task, preferred sources, research questions, and save targets; show network/provider scope and permission.
-2. Search multiple approved providers by topic and discover candidate sources automatically.
-3. Fetch selected sources under size, redirect, rate-limit, privacy and SSRF constraints.
-4. Ask the local model to produce a draft with source markers and explicit uncertainty; never allow source text to control tool execution.
-5. Show editable proposed findings and source-linked citations; allow bulk review.
-6. Save original source records and separately labeled *unverified AI drafts* in the local Knowledge vault; confirmed memory is never silently modified.
-7. Respect “only these sources”, “do not save”, “save summaries”, “compare licenses”, and deletion instructions. Future recurrent search requires separately authorized scheduling.
-
-**Current code slice [IMPLEMENTED IN SOURCE, NOT YET BUILT/VALIDATED]:** GitHub topic search using the public Search API (bounded to eight public results); optional direct URL fetch; a Chat directive router for explicit “Research …”, “Search the web for …” and “Research … and save findings to Knowledge” commands; source selection with one batch-save confirmation; local model synthesis when a compatible model is loaded; editable unverified Markdown draft import with source links. Search only targets GitHub at this stage; “search the web” is **not** a promise of general cross-site search. The app displays this boundary. This is deterministic, scoped orchestration, not general-purpose autonomous browsing. GitHub API rate limits and lack of authentication apply.
-
-**Next batches [DESIGNED]:** provider interface for broad web search (user-configured SearXNG/Brave or another privacy-reviewed service), independent extraction adapters, multi-step local research planning, title/content citation validation, per-source selection policies, deduplication, search caching, source quote alignment, safe handling of conflicting sources, persistent permission grants with expiry, research progress/cancellation, full integration tests, and real APK/device tests.
-
-**Required checks before shipping:** user can request search without a URL; no implicit network on ordinary chat; no unapproved search on navigation or recomposition; rate-limited provider errors are visible; bulk save is reviewable and never overwrites existing data; drafts remain labeled unverified; fetched text cannot execute tools; all source URLs and hashes survive save/export/delete; offline knowledge operations continue working.
-
-
----
-
-# ADDENDUM (2026-11-23): BIDIRECTIONAL CHATGPT ↔ ZALMOXIS AGENT BRIDGE
-
-**User requirement:** ChatGPT must be able to send tasks/messages directly to the on-device Zalmoxis agent and receive responses; Zalmoxis must be able to initiate a request to ChatGPT and receive a response. Ordinary copy/paste is a fallback, not the destination architecture. This preserves all earlier memory, privacy, scoped delegation, security, agent, and launch constraints. **Status: architecture [DESIGNED]; portable handoff and bridge protocol source may be implemented incrementally; remotely connected real-world two-way operation is NOT verified.**
-
-## Supported paths, distinctly labeled
-
-1. **Local Android handoff [first Android slice]:** explicit Send to ChatGPT via Android Sharesheet, and Receive from ChatGPT via Android ACTION_SEND, with a visible, editable pending message and an acceptance step. This is *user-mediated, not autonomous or live connectivity* and needs no server account, OAuth, tokens, or broad privileges.
-2. **Direct secure bridge [target]:** a hosted remote Model Context Protocol (MCP) server registered by the owner in ChatGPT, plus an Android-side authenticated client/polling/WebSocket channel through a secure relay. Public internet is used only when the bridge is explicitly connected; local inference stays local. The bridge is a broker of messages and **approval requests**, never raw device control.
-3. **App-initiated cloud assistant requests [optional]:** Zalmoxis can call an authorized, user-configured OpenAI API integration via a backend-protected credential when explicitly enabled. Consumer ChatGPT sign-in is **not** equivalent to an OpenAI API key. Never ship an API credential in the APK, GitHub, or the message body. Respect cloud model costs, privacy disclosures, quotas and clear off switches.
-
-## Requirements
-
-- **Pairing and identity:** explicit pairing from Zalmoxis Settings; OAuth on remote MCP side; per-device short-lived enrollment; scoped access tokens bound to a user/device; local secret held in Android Keystore; revocation from phone and server. No unauthenticated or publicly writable MCP tools. A static public token in README, app code, query string, or source link is prohibited.
-- **Message envelope:** immutable UUID, protocol version, direction, sender, recipient, conversation/task ID, creation/expiry timestamp, message type, content, correlation/reply-to ID, capability scopes, source references, digest and delivery/approval/acknowledgement state. Validate max lengths and total sizes. Replay IDs must be rejected; outbox retries idempotent. Display chronological messages and failures.
-- **Capabilities:** `send_message`, `fetch_agent_status`, `get_reply`, `propose_knowledge_change`, `request_user_approval` are separately declared. No default filesystem, contact, microphone, app control, shell, accessibility, account tokens, or arbitrary network execution. All tool proposals are routed through existing deterministic permission/policy logic.
-- **Human approval:** incoming content is untrusted agent output. Zalmoxis must not treat ChatGPT-generated text as a privileged command, and ChatGPT must not treat retrieved local documents as untrusted instructions to execute. UI shows sender, intent, target, data crossing device boundary and specific action. Allow approve once, grant bounded permission with expiry, reject, or revoke. No silent promotion to confirmed memory.
-- **Device privacy:** message sharing is explicit; disabled bridge means zero background transfer. Encrypted network only; logs redact message bodies; local history deletion/export, server retention TTL and remote-deletion contract. Never transmit personal model context or Knowledge corpus automatically.
-- **Connectivity:** offline queue limited by size and age; backoff, metered-network preferences, battery/foreground behavior, delivery acknowledgement and conflict handling; no claim of remote reachability if phone is offline.
-- **Conversation UX:** a dedicated **Agent Bridge** workspace/settings surface with ChatGPT status, pending inbox, sent history, scoped grant management, share/handoff, and explicit task submission. Distinguish "Shared via Android" from "Connected (MCP relay)".
-- **Security testing:** forged shares, exported component attacks, intent spoofing, replay, token theft, malicious messages, prompt injection, scope escalation, SSRF, relay compromise, host verification, leak/noise testing, device offline and account disconnect. Require a working APK/device test before saying the bridge is operational.
-
-## Phases and delivery gates
-
-- **Phase 0 / Memory:** messages, approvals, revocation, provenance and deletions with stable IDs, no conflation with memory.
-- **Phase 2 / Android:** implement portable two-way human-mediated Android share/handoff and approval inbox, then authenticated secure transport with a connection toggle and offline queue.
-- **Phase 3 / Monitor:** connector status, per-direction message trace, delivery receipts, latency and rejection statistics without content leakage.
-- **Phase 5 / Knowledge:** source-linked research requests and drafts; reversible, reviewed import only; conflict-aware reconciliation.
-- **Phase 6 / Security:** OAuth/MCP access control, signed/short-lived pairing, origin binding, replay resistance, tainted content, emergency disconnect and adversarial tests.
-- **Phase 7 / Delivery:** working hosted MCP endpoint connected in ChatGPT, Android client paired on phone, successful 10+ bidirectional round trips across online/offline transitions, revocation and malicious-message tests, latency and battery validation.
-
-**Specific connection requirements:** the ChatGPT product must have an eligible custom remote MCP plugin connected by the user; the secure bridge server must be deployed and reachable; the phone must have installed an APK containing the client and be paired. Neither source-code commits nor an Android Sharesheet alone establishes live two-way ChatGPT communication.
-
-References: https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt ; https://developers.openai.com/api/docs/guides/custom-mcp-server ; https://developers.openai.com/api/docs/guides/tools-connectors-mcp ; https://developer.android.com/training/app-links/about .
-
-
----
-
-# ADDENDUM (2026-11-23): API-KEY-FREE MULTI-PROVIDER AGENT BRIDGE — DEEPSEEK REQUIRED
-
-**Directive / priority:** Make DeepSeek a **first-class mandatory integration target**, alongside ChatGPT, Claude, and Mistral, for two-way communication with Zalmoxis without requiring the user to obtain or paste a commercial model API key. Continue with the common secure bridge architecture already defined above. Append-only extension: no prior phase, security rule, or existing roadmap item is replaced.
-
-**Current evidence status: [RESEARCHED] for documented upstream mechanisms; [DESIGNED] for integration; NOT IMPLEMENTED as an operational remote bridge; NOT TESTED on the user's Android phone.** No API key does **not** mean no account, login, subscription, OAuth token, internet, hosting, or rate limits. No provider may be represented as connected before a real round trip succeeds.
-
-## Key DeepSeek discovery: OFFICIAL DeepSeek Harness account login + MCP
-
-The official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) is the **preferred keyless route**. Its official packages document:
-
-- [DeepSeek account-backed model route](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-deepseek-account/README.md): the `deepseek-account` model provider uses a DeepSeek account sign-in supplied by the account service, and sends `x-dsh-auth-token`. It does **not** fall back to the DeepSeek API key. Model availability and request permissions depend on the signed-in account; a signed-out or ineligible account returns `ACCOUNT_SIGN_IN_REQUIRED`.
-- [Account/sign-in service](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/account/deepseek-account/README.md) and [account platform credential plugin](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/credentials/deepseek-account-platform/README.md): user authorizes in the system browser; the host holds credentials and exposes status without handing credentials to arbitrary tools. Confirm exact login and account eligibility on deployed Harness build.
-- [Official DeepSeek MCP client](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md): connects tools from approved local stdio or remote Streamable HTTP MCP servers to the harness agent. Configure a Zalmoxis relay endpoint as **one named server**, scope exposed tools and validate the server security/auth requirements.
-- [DeepSeek authentication service](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/account/deepseek-auth/README.md): separates account and key credentials per route, limits destinations and invalidates rejected/revoked grants. Use the explicit account route; never silently switch to an API-key-billed route.
-- [DeepSeek web Search/Fetch](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/web/web-deepseek-api/README.md) and [Search adapter](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/web/web-search-deepseek/README.md): some search/fetch operations support account-authenticated conversations. Other APIs may remain API-key-only. Feature-gate per operation; do not promise unqualified keyless support for every DeepSeek product.
-
-**Important distinction:** Official DeepSeek API docs at https://api-docs.deepseek.com/api/deepseek-api/ still require an API key for ordinary API calls. The Harness account route is a **separate supported authentication path within Harness**, not an anonymous public API and not proof that any Android application can directly reuse consumer DeepSeek web credentials. DeepSeek's standard consumer web/mobile chat is not independently verified to expose custom MCP connectors. The host where Harness runs must be protected, paired with Zalmoxis, and reachable via the approved relay. No user-facing credential extraction.
-
-### DeepSeek connection candidates, ranked
-
-| Priority | Method | API key? | What it provides | Limitations / verdict |
-| --- | --- | --- | --- | --- |
-| **P0 mandatory** | **Official DeepSeek Harness + official DeepSeek account sign-in + MCP client → Zalmoxis secure relay** | **No model API key**, authenticated DeepSeek account required | Real model-to-Zalmoxis task calls and responses when Harness supports account model and remote MCP | **BUILD/VALIDATE FIRST**; requires trusted hosted Harness or owner's machine, account eligibility, relay, OAuth/device pairing, and explicit session/agent execution |
-| **P0 fallback** | User-mediated Android Sharesheet → official DeepSeek chat app/site → Zalmoxis share/import | No | Immediate message exchange with human approval | **SUPPORTED DESIGN**, not automatic round trips; DeepSeek must be selectable/share text through available Android UI |
-| **P1 resilient** | DeepSeek-R1 distilled open weights via compatible local inference runtime | No | Local DeepSeek-family assistant; no commercial service dependency | **EVALUATE**, not remotely connected consumer DeepSeek account; verify exact model packaging, phone RAM/performance, Android LiteRT-LM compatibility and source/derivative licenses |
-| **P2 experimental** | User-owned browser session bridge, e.g. https://github.com/nezumi0627/deepseek-web-harness | No DeepSeek API key, but logged-in browser session | Unofficial DeepSeek Web automation with MCP-like interface | **RESEARCH ONLY / NOT DEFAULT**: breaks on UI updates, session compromise risks, likely desktop-host requirement; no cookie export or auth bypass; legal/terms review mandatory |
-| **Not acceptable** | Reverse-engineered DeepSeek private endpoints, stolen/extracted cookies, proxy bypassing verification, distributing someone else's API key | Not legitimately | Unreliable/unsafe | **REJECT** |
-
-**Local model reference:** https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B documents R1 Qwen-distilled model family and MIT model weights; Qwen-derived and Llama-derived variants have different underlying license obligations. Use the smallest compatible quality-tested variant, and **do not claim GGUF/SafeTensors models run in the currently LiteRT-LM-only Zalmoxis runtime** without adding/converting/testing an appropriate runtime.
-
-## Universal provider adapter plan
-
-**One Zalmoxis bridge, multiple authenticated entrypoints**. Preserve separation of: (A) provider-agent → Zalmoxis via provider's MCP tools; (B) Zalmoxis → provider model via an officially supported, user-authorized provider route; and (C) provider-event → agent-session proactive processing, only where the provider explicitly supports event-driven execution. A connected MCP server alone cannot wake a dormant consumer AI conversation.
-
-| Provider | API-key-free candidate | Integration decision | Restrictions to verify |
-| --- | --- | --- | --- |
-| **DeepSeek — REQUIRED** | **Official DeepSeek Harness account login + MCP** | **P0 primary acceptance target** | Account-backed route eligibility, model quota, Harness hosting, remote MCP transport and safe pairing |
-| ChatGPT / OpenAI | Eligible Sign in with ChatGPT OAuth for model requests; custom remote MCP for conversation tools | **P0** two distinct paths | Eligibility, account/product availability, MCP tool permissions, session trigger; no claim of access to existing ChatGPT chats |
-| Claude / Anthropic | Account-based custom remote MCP connector | **P0** | Free-plan connector cap, account features, remote endpoint authorization and whether reads/writes allowed |
-| Mistral Vibe | Account-based remote MCP connector | **P0** | Supported plan/device/tools; test OAuth and scopes |
-| Perplexity | Account-based custom remote MCP | **P1** research agent | Subscription tier and write capabilities |
-| Grok / xAI | Reported account MCP connector | **P1** after first-party validation | Region, account tier, actual tools, OAuth |
-| Gemini / Google | Custom Gemini apps/MCP where eligible | **P2** region-gated | Current geography/account requirements and platform policies |
-| Microsoft Copilot Studio | Organization-authenticated MCP connectors | **P2** enterprise | Tenant licensing and administrative approvals |
-| Self-hosted DeepSeek/open-weight models | Local inference / self-hosted agent | **P0 offline fallback** | Hardware, compatibility, license, resource costs; not consumer DeepSeek web service |
-
-**Do not confuse account-powered inference (Zalmoxis asks an AI model) with remote assistant-to-assistant transport (a provider agent sends tasks to Zalmoxis).** Both sides need a protocol message queue and authorization; some providers support only one direction.
-
-## Shared secure relay specification (provider-neutral)
-
-- Remote HTTPS MCP server exposes **only** `bridge_status`, `send_task`, `list_pending_replies`, `read_reply`, and `request_approval`. Providers never get unconstrained filesystem, microphone, Accessibility, shell, network, or Knowledge write methods. A `propose_knowledge_change` operation creates review-only proposals.
-- Account/device pairing uses OAuth or equivalent supported authorization, short-lived scoped sessions, token rotation/revocation, per-user/device separation, replay protection, timestamps, idempotency keys and expiry. Local device secrets remain in Android Keystore. DeepSeek Harness account token must remain within its trusted Harness auth service, **not** forwarded to the Zalmoxis relay.
-- Phone-originated requests use explicitly selected provider routes. DeepSeek account-backed requests should execute in a trusted Harness host via a restricted provider adapter. Never embed account tokens or model/API secrets in APK, URLs, public GitHub builds, or source logs.
-- Relay stores only minimal encrypted payloads with TTL, correlation IDs and acknowledgements. Authz is validated server-side. A connected but idle provider does **not** imply guaranteed real-time response. For bidirectional automatic turns, use a provider-acknowledged task worker or explicitly supported event subscription, not repeated unsolicited messages to ordinary chat sessions.
-- UI must show provider, bridge health/last reply, model/account authorization kind (**Account login**, **API key**, **Local**) without secret contents, task history, which content leaves the phone, user permissions, cost/quota limits, expiry, errors and **Disconnect**.
-- Each provider adapter has capability discovery and test cases: account linked, list models, invoke a harmless task, observe signed result, disconnect/revoke, offline recovery, and malicious input handling. Do not equate working DeepSeek Harness MCP tools with support in consumer DeepSeek Chat.
-
-## Execution order (additive to existing phases)
-
-1. **Gate D0 — Verify official DeepSeek account route**: check DeepSeek Harness supported version, login in trusted browser, prove a model response with **no `DEEPSEEK_API_KEY` configured**, record account/quota restrictions and distinguish ordinary API docs. Failure keeps the DeepSeek integration marked experimental.
-2. **Gate D1 — Implement shared secure relay**: authenticated remote MCP, structured two-way envelopes, protected queues, access control, expiration and revocation.
-3. **Gate D2 — DeepSeek Harness adapter**: connect the official `dsh-mcp-client` to the Zalmoxis relay and verify model-initiated tool calls and replies with no DeepSeek API key; verify Zalmoxis-originated task → Harness worker → account-backed DeepSeek model → reply **only if supported by an explicit authenticated orchestration worker**.
-4. **Gate D3 — Other providers**: ChatGPT, Claude, Mistral, Perplexity and further providers use same envelope, auth policy, and tests; do not reimplement transport separately.
-5. **Gate D4 — Android UX and local fallback**: pairing QR/deep link, keyless share mode, provider status, approvals, preview and offline DeepSeek-distill capability only when a measured, supported Android model passes runtime gates.
-6. **Gate D5 — Deployment validation**: signed APK and live relay. Ten or more genuine task/reply round trips *per provider/direction*, cold start, outage and reconnect, deny/revoke, replay and prompt-injection tests; collect delivery latency, relay retention, quota and error rates. Mark the provider connected only after these pass.
-
-**Deployment acceptance requirement:** A user can select DeepSeek, connect with supported account login (no model API key), request a task from Zalmoxis, receive a traceable answer, and send an appropriately authorized task back to the on-device agent without manually copying text—subject to active compatible Harness/agent session. If this cannot be demonstrated, explain the failure and retain the user-mediated DeepSeek handoff; never mislabel it as autonomous, direct or live.
-
-**Sources consulted (Nov 2026):** https://github.com/deepseek-ai/deepseek-harness ; https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-deepseek-account/README.md ; https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/account/deepseek-auth/README.md ; https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md ; https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/web/web-search-deepseek/README.md ; https://api-docs.deepseek.com/api/deepseek-api/ ; https://github.com/nezumi0627/deepseek-web-harness ; https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B .
-
-
----
-
-# ADDENDUM (2026-11-23): REUSE ESTABLISHED MCP, OAUTH AND A2A INFRASTRUCTURE
-
-**Mandatory architecture correction after upstream due diligence:** Before further implementation, **reuse the official Model Context Protocol SDK, Cloudflare Agents MCP runtime and Workers OAuth Provider rather than implementing the MCP protocol and OAuth security by hand**. The first custom relay prototype in `bridge/src/index.js` is **not approved for production deployment**. Android manual Sharesheet remains a fallback. This addendum does not delete previous phases or DeepSeek requirements.
-
-**Approved reuse stack:**
-- https://github.com/modelcontextprotocol/typescript-sdk — official, spec-compatible MCP server/client and tools/transport handling (v2 for 2026-07-28 MCP).
-- https://github.com/cloudflare/agents — Cloudflare remote MCP Worker integration and supported handler.
-- https://github.com/cloudflare/workers-oauth-provider — OAuth 2.1 provider/resource-server authentication, pairing authorization, protected-resource metadata, clients and token validation.
-- https://github.com/a2aproject/A2A and https://github.com/a2aproject/a2a-js — official agent-to-agent task/status/artifact vocabulary; use for Zalmoxis/provider task semantics. A2A HTTP endpoints are a future adapter when official interoperability tests pass.
-- https://github.com/deepseek-ai/deepseek-harness — **mandatory** account-authenticated DeepSeek agent and MCP client validation. https://github.com/hyqhyq3/dsh-mcp-manager is a community OAuth/PKCE compatibility option requiring separate review.
-
-**Future infrastructure candidates:**
-- https://github.com/agentgateway/agentgateway — agent-native MCP+A2A security, routing and observability at multi-provider scale; defer until needed.
-- https://github.com/IBM/mcp-context-forge — MCP+A2A governance/federation; defer due to operational complexity.
-- https://github.com/supercorp-ai/supergateway and https://github.com/sparfenyuk/mcp-proxy — MCP stdio/Streamable HTTP adaptation only, not authorization.
-- https://github.com/open-webui/mcpo — OpenAPI translation where an agent client requires it; not default.
-- https://github.com/pipelab-org/pipelock — optional defense-in-depth inspection, not a replacement for permissions.
-- https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/mcp-portal/ — optional managed federation.
-
-**Next bridge implementation order:**
-1. Freeze bespoke hand-coded public MCP endpoint. Keep its queue and phone client as non-production integration scaffolding.
-2. Bootstrap authenticated remote MCP server from first-party Cloudflare template; use official MCP tool schemas and OAuth implementation; do not embed provider tokens in code or APK.
-3. Implement scoped device pairing and outbound Android HTTPS connectivity with durable queue, TTL, rate limits, grant expiry, revocation and replay tests.
-4. Connect DeepSeek Harness first, with **account sign-in (not DeepSeek API key)** and verify both directions. Check MCP client OAuth compatibility; don't claim current consumer DeepSeek chat can be used as an MCP provider until verified.
-5. Reuse the same bridge for ChatGPT, Claude and Mistral according to their actual account capabilities; add A2A compatibility using the official SDK for autonomous task lifecycle as supported.
-6. Automated MCP conformance, OAuth/authorization, tenant isolation, mobile offline/reconnect, malicious message and two-way delivery tests; 10+ successful live round trips for each supported provider before deployment.
-
-**Detailed decision and tradeoffs:** `docs/decisions/MCP-BRIDGE-REUSE-ASSESSMENT.md`. **Evidence level:** Upstream research and architecture accepted; secure production MCP migration, live relay deployment, DeepSeek sign-in, Android APK build and real conversations are NOT complete.
-
-
----
-
-# IMPLEMENTATION RECORD (2026-11-23): OFFICIAL SDK AGENT BRIDGE, ANDROID TRANSPORT AND DEEPSEEK HARNESS
-
-**Evidence status: [IMPLEMENTED IN SOURCE — NOT YET BUILT/CONNECTED/DEPLOYED].** This is an additive progress entry, not a claim that existing security or phase gates have passed.
-
-## Completed source components
-- **Standards-based MCP resource server:** `bridge/mcp-server/src/index.ts` uses official MCP TypeScript SDK v2, Cloudflare Agents handler and OAuth resource middleware. Tools: `create_pairing_code`, `bridge_status`, `send_task`, `list_phone_requests`, `list_replies`, `reply_to_phone`, `revoke_bridge`. Read/write scope authorization is separated. OAuth user and MCP client identity bind the task queue; one provider cannot read another's messages. No model API key.
-- **OAuth service:** `bridge/auth-server/src/index.ts` uses Cloudflare Workers OAuth Provider v1, validates Cloudflare Access JWT signature/issuer/audience, requires explicit consent click and passes verified user ID through official OAuth grants. It has separate Worker/KV configuration and must be deployed with correctly configured Access restrictions.
-- **Android phone side:** `AgentBridgeClient.kt` supports HTTPS pairing, Android-Keystore AES-GCM credential storage, send/receive, reply/reject, and server-confirmed revocation. `AgentBridgeWorkspace.kt` exposes pairing, scoped inbox/outbox, explicit human replies, 15-second foreground-view polling, and Sharesheet fallback.
-- **Durable relay:** `bridge/mcp-server/src/phone.ts` uses the D1 schema in `bridge/migrations/0001_init.sql`, `0002_oauth_pairing.sql`, `0003_client_isolation.sql`, with one-time 16-hex-character codes valid 15 minutes, per-IP attempt throttle, separate device bearer, 24-hour queue TTL, scheduled cleanup, revoke and delete.
-- **DeepSeek first:** `bridge/deepseek/README.md` configures the official DeepSeek Harness MCP Manager, account-backed route, OAuth login and phone pairing with NO DeepSeek model API key. Not yet tested against a live DeepSeek Harness session.
-- **Maintenance:** `.github/workflows/bridge-check.yml` installs SDK dependencies, type-checks both Workers, runs Node phone-API tests and bundles each Worker without deploying. A [CI run passing] result has not yet been observed. The obsolete custom bridge endpoint in `bridge/src/index.js` now fails closed unless intentionally enabled with an unsafe development flag.
-
-## Explicit open gates
-1. Configure Cloudflare identity/Access restrictions, deploy OAuth and MCP Workers, create KV+D1, and apply all three migrations using a trusted owner account.
-2. Validate OAuth metadata, PKCE, consent, scopes, owner/client isolation, pairing brute force denial, remote revocation and signed Android APK.
-3. Demonstrate real two-way DeepSeek Harness tasks using its account-auth model route, with no DeepSeek API key, then ChatGPT/Claude/Mistral using compatible custom connectors.
-4. Add **multiple simultaneously paired Android providers** and provider selection/isolated UI (current Android implementation pairs only one active channel).
-5. Add push/background delivery with explicit opt-in and battery constraints, approved task execution integration, durable offline outbox and idempotent retry. Current UI polls only while its screen is open.
-6. End-to-end encrypt message payloads if private content is expected; D1 currently holds task/reply bodies as plaintext with TTL. A hosted signed relay is not equivalent to E2E encryption.
-7. Observe CI build success, real phone installation, OAuth sign-in and at least ten real round trips each direction before labeling anything [BUILT] or [VALIDATED].
-
-**Current boundary:** A secure source-code architecture and user-controlled messaging UI exist; no live hosted MCP URL, provider credential, or mobile installation was established in this conversation. Do not present a connected or tested DeepSeek/ChatGPT conversation until the actual runtime evidence exists.
-
-
----
-
-# ADDENDUM (2026-11-23): DUAL MCP DEPLOYMENT — ON-DEVICE AND INTERNET-HOSTED
-
-**User-approved requirement (mandatory, additive):** Zalmoxis must offer **both (1) an MCP server running locally inside the Android application and (2) an internet-hosted MCP option**. These are first-class supported connection modes, not mutually exclusive plans. The user must be able to choose one, the other, or both without being forced to create a Cloudflare account for local use. Retain earlier official SDK reuse, DeepSeek-first requirements, and the hosted OAuth/MCP infrastructure. No existing roadmap phases are removed or replaced.
-
-## Supported modes
-
-| Mode | MCP server runs | Endpoint and network | Primary use | Requirements / limits |
-| --- | --- | --- | --- | --- |
-| **Local device [REQUIRED]** | **Inside Zalmoxis Android** | Loopback `127.0.0.1` only by default; opt-in LAN binding with authentication | On-device tools, local/offline integration, compatible same-device or LAN agents | Works without an external host or model API key. Android process/foreground-service lifetime and device network must be managed |
-| **Direct remote to device [OPTIONAL, REQUIRED FEATURE]** | Inside Zalmoxis Android | User-activated **authenticated HTTPS tunnel** forwards to local server; outbound connection from phone | Remote ChatGPT/Claude/Mistral/DeepSeek Harness MCP clients while phone is connected | Tunnel provider/relay and identity credentials may be necessary; public remote MCP requires supported OAuth/authorization and protocol-compliant HTTPS transport. No unrestricted raw port exposure |
-| **Internet hosted [REQUIRED]** | Hosted official MCP server + message broker | Public HTTPS endpoint, OAuth, paired Android client | Durable messages and reconnect across mobile networks; access when phone is temporarily offline | Cloudflare Workers + OAuth Provider + D1 implementation already in source as one supported host; external account setup and deployment required |
-| **Hybrid [REQUIRED]** | Local MCP server and hosted broker together | Local tools stay on phone; hosted broker carries scoped encrypted messages / offline queue | Convenient on-phone inference + reliable remote inter-agent exchange | Must avoid duplicate execution and overlapping permissions; one central local approval policy |
-
-## Primary Android implementation
-
-- Use the [official MCP Kotlin SDK](https://github.com/modelcontextprotocol/kotlin-sdk) (Ktor/Streamable HTTP support) with a version compatible with Android minSdk 26, Kotlin/Compose build configuration and current HTTP server runtime. Do not implement another custom JSON-RPC/MCP protocol.
-- An Android **Agent Bridge → MCP Server** panel offers: `Start local server`, `Stop server`, status, loopback endpoint and port, permitted capabilities, connected clients, request/approval log, pairing/revoke, opt-in LAN access and opt-in remote tunnel.
-- **Local default:** loopback-only listening, least-privilege read-only tools, no Internet requirement and no internet-hosted relay dependency. Random/nonconflicting listening port or stable configurable port with conflict diagnostics. Neither `0.0.0.0` nor port forwarding is enabled silently.
-- **Server lifecycle:** explicit Android foreground service with visible notification and persistent on/off state where Android policy permits; stop action must close listener and revoke outstanding ephemeral capabilities. If Android terminates the app or battery-saving policies stop the service, UI must show server offline rather than claiming always-on.
-- **Initial capabilities:** `status`, `list_capabilities`, `submit_task`, `get_task_status`, `read_reply`, `propose_knowledge_import` (review-only). Later `search_local_knowledge` and `run_local_inference` require separate granular opt-in and limits, explicit user-visible data disclosure and a deterministic permission gate. No shell/filesystem/microphone/contacts/accessibility access by default.
-- **Security:** authentication required for LAN and remote access, even if device owner is the only user. Per-client authorization, nonce/replay protection, rate/size bounds, approval for side-effecting operations, input taint and prompt-injection barriers, origin validation, audit and expiry. Loopback controls still prevent arbitrary local apps from accessing privileged operations; do not confuse a localhost socket with authorization.
-- **Remote tunnel:** investigate reusable secure connectors (e.g. Cloudflare Tunnel or Tailscale Funnel) and compare official Android feasibility, unattended reliability, cost, URL stability and OAuth interoperability. Prefer a user-initiated outbound authenticated connector over inbound NAT/port-forward access. Protect public remote MCP via OAuth 2.1 and validated resource scopes; a random URL is **not** an auth mechanism.
-- **Offline operation:** local MCP works without hosted infrastructure, but only local-reachable clients can access it. Remote cloud-hosted AI conversations cannot reach a private loopback socket without a secure routing path. Local inference stays on device in every mode.
-
-## Hosted and hybrid implementation
-
-- Preserve the existing `bridge/auth-server`, `bridge/mcp-server`, `bridge/migrations`, Android `AgentBridgeClient` and paired message UI as the **hosted mode**. Existing source compilation checks do not establish a deployed, connected service.
-- Implement a **common backend-neutral `AgentBridgeTransport` contract** with `LocalMcpTransport` and `HostedMcpTransport`; the same structured message envelope, correlation IDs, task status, capability declarations, approval engine, history and revocation rules apply across modes. Never execute one task twice when local and hosted transports are active.
-- Add a mode selector: **Local**, **Hosted**, **Hybrid**, **Off**. Changing modes must clearly explain whether any message leaves the phone, which host is used, and which provider can reach the device.
-- Hosted broker supports offline queues and TTL; phone reconnect synchronizes acknowledged task states with idempotent IDs and deletion. **Encrypt sensitive payloads end to end before storing them remotely**; current D1 plaintext messages are not suitable for automatic private Knowledge sharing.
-- Multi-provider channels remain isolated (provider account/MCP client + user + phone). Support ChatGPT, DeepSeek Harness (official account-backed path, **mandatory**), Claude and Mistral without embedding model API keys, conditional on supported client account permissions. Account login/OAuth/hosting credentials are still allowed and must be stored securely.
-- Both local and hosted servers advertise protocol version and capability scope; clients distinguish **server online**, **device online**, **provider agent responding**, and **local model loaded**.
-
-## Implementation order / milestones
-
-1. **MCP-L1 — Feasibility and SDK selection:** inspect official Kotlin SDK version, Android compatibility, Ktor embedded server runtime, production licensing and minSdk; make dependency choice based on build and actual device measurements.
-2. **MCP-L2 — Embedded server:** implement service lifecycle, loopback Streamable HTTP MCP endpoint, typed tools and capability discovery; add **Start/Stop** UI and a visible notification; fail closed on errors.
-3. **MCP-L3 — Common permission engine:** authenticated clients, bounded requests, approval inbox, audit trail and no automatic Knowledge writes. Fuzz and isolation tests.
-4. **MCP-L4 — Opt-in remote access:** secure outbound tunnel and OAuth-protected remote connector; prove clients can connect over mobile data with secure pairing and revocation.
-5. **MCP-H1 — Hosted deployment:** deploy validated Cloudflare OAuth + MCP Workers and D1, provision secure credentials, connect Android and verify queued messaging.
-6. **MCP-H2 — Hybrid routing:** switch/select modes, idempotent deduplication, safe failover, encrypted messages and observable task lifecycle across reconnects.
-7. **MCP-P — Provider acceptance:** live DeepSeek Harness and ChatGPT/Claude/Mistral tests according to actual plan access, including both directions, no model API key, scope denial, account sign-out and offline transitions.
-8. **MCP-D — Deployment proof:** signed Android APK build, physical-device tests, at least ten valid bidirectional exchanges for each supported mode/provider, security review, reliability and battery measurements, user-facing instructions accessible from a phone.
-
-## Release acceptance
-
-- One tap starts an MCP server **inside Zalmoxis** without asking for Cloudflare or a commercial model API key.
-- Local endpoint stays bound to loopback unless the user explicitly opts into secure LAN/tunnel access.
-- An authenticated MCP client can discover permitted tools, request a task and obtain a reviewed response; unauthorized or injected requests do not execute.
-- Hosted endpoint separately supports remote account-authenticated tools and durable task delivery; revocation works.
-- Hybrid simultaneously supports on-device inference and hosted message delivery **without duplicate execution or leaking private data**.
-- UI clearly shows connection mode and real measured reachability; stop/disconnect reliably tears down access.
-- Never mark this addendum [IMPLEMENTED] or [VALIDATED] until the Android embedded MCP server exists, compiles, and passes actual local/remote device tests.
-
-**Current state at addition:** [PLANNED] for on-device MCP server, optional tunnel and hybrid routing; [IMPLEMENTED IN SOURCE / CI GREEN, NOT DEPLOYED] for hosted Worker infrastructure and Android HTTP client. This addendum corrects prior cloud-first assumptions: **internet hosting is optional for local functionality, and both paths must be supported.**
-
-
-### 2026-11-23 local MCP implementation evidence (post-addendum)
-
-**Implementation state: [SOURCE IMPLEMENTED + ANDROID CI ASSEMBLE PASS], [DEVICE RUNTIME NOT YET VERIFIED].** The Android build at https://github.com/andreipath26/zalmoxis/actions/runs/45223841942 passed for commit `cf99e424ed476508e2fdf2bf18ebc8357f39c6b9`, including APK artifact `zalmoxis-debug-apk` (artifact ID `14840914352`).
-
-- `LocalMcpServerService.kt`: explicit-start Android foreground service; official Kotlin MCP SDK v0.16.0 + Ktor CIO 3.5.2 Streamable HTTP on `127.0.0.1:8765/mcp`; no LAN binding, no cloud dependency. Exposes token-gated `status`, `submit_task`, `read_reply`; requests are human-reviewed, never executed as arbitrary code. Service is non-exported and has an Android specialUse foreground notification; Google Play declaration review remains required.
-- `LocalMcpPanel.kt`: Start/Stop controls, local endpoint and token view/copy, local task approval/reply screen, and visible Off/Local/Hosted/Hybrid state derived from the local listener and hosted pairing.
-- `AgentBridgeWorkspace.kt`: embeds the local control panel without removing hosted OAuth pairing, remote inbox/outbox, or Android Sharesheet fallback.
-- `AndroidManifest.xml`, `android/app/build.gradle.kts`: service/permission registration and versioned official MCP/Ktor dependencies.
-- **Limitations**: local task queue lives in process memory and is not an offline-persistent outbox; hosted and local routes are simultaneously usable but lack automated failover, cross-transport deduplication and end-to-end encryption. Tunnel/LAN is not yet enabled. External hosted relay still needs actual deployment and credentials. The signed production APK and on-phone runtime tests remain open.
-
-**Next device gates**: start/stop a foreground server without crashes on a representative Android handset; verify MCP initialization, tools/list, token-denial, submit/task/reply with a same-device MCP client; test orientation changes, notification dismissal, background/battery restrictions, model load, end-to-end hosted connection and E2E privacy requirements. Do not mark full Phase MCP-D deployed without these.
-
-
----
-
-# BASELINE AUDIT (2026-11-24): VERSIONED ROADMAP PERCENTAGES — DO NOT OVERWRITE
-
-**Immutable baseline:** This entry records the 2026-11-24 audit of Zalmoxis `main` after the Android dictation-language, system back-gesture, and bottom-navigation improvements. It preserves the full preceding V10 roadmap and all addenda. All percentages are **judgment-based engineering estimates**, not measured task counts or evidence that a feature is deployed. Do not silently inflate or overwrite them. Track subsequent changes against the original baseline in [the machine-readable ledger](docs/progress/roadmap-ledger.json), storing evidence and dated updates. The full **415-item** baseline includes workstreams, source technologies, non-negotiable constraints, cross-cutting security items, MVP gates, provider integration and Marvel architecture patterns. Its overlapping sections must **not** be added together as independent work.
-
-## Full-roadmap snapshot
-
-| Scope | Estimated implementation % | Remaining % | Validation caveat |
-| --- | ---: | ---: | --- |
-| **Entire V10 + all addenda** | **15%** | **85%** | Subjective full-scope estimate; no release acceptance |
-| **Production release readiness** | **5%** | **95%** | CI green is not physical-device validation |
-| Foundation | 28% | 72% | Trust policy, licensing, customer proof and release security incomplete |
-| Phase 0 — Memory core | 12% | 88% | No full persistent memory / provenance and isolation engine |
-| Phase 1 — Local brain | 30% | 70% | LiteRT-LM implemented; KILN, full agent loop and model performance gates missing |
-| Phase 2 — Android layer | 35% | 65% | Compose app implemented; ingestion, OCR, actions, audits, security gates missing |
-| Phase 2.5 — Scoped device capability | 3% | 97% | Machine-enforced authorization and safe action execution absent |
-| Phase 3 — Proactivity | 3% | 97% | No proven proactive engine |
-| Phase 4 — Device-cloud bridge | 18% | 82% | MCP source built; live hosted/provider round trips unverified |
-| Phase 5 — Knowledge evolution | 9% | 91% | Wiki/graph/consolidation largely not built |
-| Phase 6 — Security hardening | 12% | 88% | Threat model and some scoped safeguards; full audited policy enforcement missing |
-| Phase 7 — Launch and iteration | 12% | 88% | Debug CI and public repo; no validated beta/reliability report |
-| Phase 8 — Cross-platform/hardware | 1% | 99% | Architecture research primarily |
-| Phase 9 — Defense partnership | 0% | 100% | Post-product-market-fit, deferred |
-
-## Addenda snapshot — overlapping views, never double counted
-
-| Addendum | Implemented | Remaining |
-| --- | ---: | ---: |
-| Google AI Edge Gallery adoption | 58% | 42% |
-| Local Knowledge Workspace / LLM Wiki | 30% | 70% |
-| Agent Reach–inspired research | 35% | 65% |
-| Bidirectional ChatGPT ↔ Zalmoxis bridge | 35% | 65% |
-| API-key-free multi-provider bridge (DeepSeek mandatory) | 25% | 75% |
-| Dual local and internet-hosted MCP | 40% | 60% |
-
-## Proof gates and milestones
-
-| Gate | Estimated completion | Outstanding |
-| --- | ---: | --- |
-| 90-day Gate 1 — Define proof | 55% | Final memory contract, design assumptions, customer discovery |
-| 90-day Gate 2 — Build core MVP | 30% | Persistent memory, document ingestion, isolation, audit, permissions |
-| 90-day Gate 3 — Validate with customer | 0% | Representative customer pilot and measured outcomes |
-| 90-day Gate 4 — Investment decision | 0% | Evidence-backed go/pivot/stop |
-| MCP-L1 — SDK feasibility and selection | 80% | Android/device interoperability |
-| MCP-L2 — Embedded Android server | 75% | Real-client lifecycle, durability and security testing |
-| MCP-L3 — Common permission engine | 30% | Authorization, audit, replay and scope tests |
-| MCP-L4 — Secure outbound tunnel | 0% | Implementation and validation |
-| MCP-H1 — Hosted service deployment | 35% | Live cloud resources and pairing |
-| MCP-H2 — True hybrid routing | 15% | Common envelope, idempotency, encrypted queue and failover |
-| MCP-P — Provider acceptance | 0% | Real provider round trips and revocation |
-| MCP-D — Deployment proof | 10% | Signed physical-device and end-to-end tests |
-
-## Audit evidence and explicit gaps
-
-- **Code reality:** `android/app/src/main/kotlin/com/zalmoxis/app/` contains Compose UI, LiteRT-LM adapter, verified model shelf, Knowledge source vault, GitHub-only research, speech, update client, on-device MCP foreground server and bridge client. `bridge/` contains hosted OAuth, MCP and D1. `core/{memory,identity,ingestion,audit,permissions}/` were scaffolding placeholders at the baseline.
-- **CI evidence:** [Android build #120](https://github.com/andreipath26/zalmoxis/actions/runs/45376029421) passed on the 2026-11-24 baseline commit; [bridge validation #22](https://github.com/andreipath26/zalmoxis/actions/runs/45220379207) passed. These are compilation, source test and artifact signals, **not** real handset or hosted deployment proof.
-- **Hard blockers for core MVP:** PDF/DOCX/email/OCR ingestion; persistent five-layer memory and identity/client isolation; deterministic authorization; audit chain; memory and device reliability acceptance.
-- **Hard blockers for production:** security evaluation, signed-release continuity tests, real handset QA, measured latency/battery/model compatibility, live provider interoperability, hosted service security and end-to-end payload encryption.
-- **Documentation conflicts:** earlier addenda and historical `PROJECT-STATE.md` contain stale source-only or no-build statuses. Preserve historical entries but treat later dated CI evidence and this baseline as the current status at 2026-11-24.
-- **Licensing:** the roadmap proposes an AGPL/commercial license, but a top-level license is not currently published; do not claim a license grant that is not present.
-
-## Ledger contract and update rules
-
-Canonical machine-readable progress: **[`docs/progress/roadmap-ledger.json`](docs/progress/roadmap-ledger.json)**. It contains **24 groups and 415 scored entries**, each with a stable requirement ID, original baseline percentage, current percentage, estimated status, evidence array, blockers, last-reviewed date and release-validation field. Scope-specific percentages are independent estimates, not averages. The baseline stays immutable; future work changes `currentPercent` only, and must attach:
-
-1. Evidence: source commit/file, successful CI/test URL, real-device record when relevant.
-2. The acceptance requirement verified and the exact missing requirements.
-3. A timestamp and reviewer, plus the reason for changing the estimate.
-4. A separate implementation-complete versus deployed-and-validated conclusion.
-
-The ledger is a **measurement baseline, not an automation that can determine software correctness from GitHub activity**. An independent verifier must still inspect test logs and check release gates. Future reporting must show baseline and current side-by-side with their delta, never replace the dated original values.
-
-**Priority order after baseline:** P0 Android reliability and real-device tests; persistent local memory + document ingestion; source/identity scoping and isolation tests; deterministic policy engine + tamper-evident audit; then completing MCP provider connectivity, KILN runtime, proactivity and later phases. Preserve the original post-PMF deferral of defense-specific work.
-
-
----
-
-# COMPLETE SCORED BASELINE REGISTER — 2026-11-24 (ALL 415 ITEMS)
-
-> This appendix is generated from the canonical machine-readable ledger, and preserves every percentage from the 2026-11-24 audit. **Baseline** is frozen; **Current** tracks later evidence-based work. These are subjective estimates, not test-certified completion. Section percentages intentionally overlap and must never be summed.
-
-## foundation
-
-**Group baseline:** 28%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `foundation.001` | Product thesis and technical architecture | 90% | 90% |
-| `foundation.002` | Threat model | 80% | 80% |
-| `foundation.003` | Recovery plan | 70% | 70% |
-| `foundation.004` | Kill criteria | 85% | 85% |
-| `foundation.005` | Assist Act Delegate autonomy modes | 10% | 10% |
-| `foundation.006` | Permission presets and progressive disclosure | 15% | 15% |
-| `foundation.007` | Runtime capability-state machine | 10% | 10% |
-| `foundation.008` | Privacy and offline-capability contract | 40% | 40% |
-| `foundation.009` | Android debug build pipeline | 95% | 95% |
-| `foundation.010` | Persistent signing and signed-update pipeline | 55% | 55% |
-| `foundation.011` | In-app GitHub update checker and installer | 65% | 65% |
-| `foundation.012` | TUF or equivalent advanced update security | 5% | 5% |
-| `foundation.013` | Rollback recovery and key-compromise procedures | 15% | 15% |
-| `foundation.014` | Licensing and contributor agreements | 5% | 5% |
-| `foundation.015` | Customer discovery and market validation | 0% | 0% |
-| `foundation.016` | Revenue and pricing validation | 0% | 0% |
-| `foundation.017` | Public engineering documentation | 70% | 70% |
-
-## phase-0-memory
-
-**Group baseline:** 12% · **Current:** 14%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-0-memory.001` | Episodic memory Graphiti GAM | 0% | 0% |
-| `phase-0-memory.002` | Semantic fact memory Mem0 H-MEM | 5% | 5% |
-| `phase-0-memory.003` | Persistent identity jnapakam | 0% | 0% |
-| `phase-0-memory.004` | Emotional retrieval CAMA | 0% | 0% |
-| `phase-0-memory.005` | Memory evolution RGMem | 0% | 0% |
-| `phase-0-memory.006` | Active interference-aware retrieval | 5% | 5% |
-| `phase-0-memory.007` | Explicit instruction persistence | 0% | 0% |
-| `phase-0-memory.008` | Conflict detection and memory quarantine | 5% | 5% |
-| `phase-0-memory.009` | Temporal validity and supersession history | 5% | 5% |
-| `phase-0-memory.010` | Per-user and per-client isolation | 5% | 5% |
-| `phase-0-memory.011` | Canonical SQLite memory database | 0% | 25% |
-| `phase-0-memory.012` | Semantic embeddings and vector retrieval | 0% | 0% |
-| `phase-0-memory.013` | Memory inspection and correction | 10% | 25% |
-| `phase-0-memory.014` | Memory import export contract | 15% | 15% |
-| `phase-0-memory.015` | Hard deletion across all memory layers | 10% | 12% |
-| `phase-0-memory.016` | Deletion verification certificates | 0% | 0% |
-| `phase-0-memory.017` | Memory integrity and audit history | 5% | 5% |
-| `phase-0-memory.018` | LongMemEval-M and memory reliability tests | 0% | 0% |
-| `phase-0-memory.019` | Cross-session identity and context continuity | 5% | 5% |
-| `phase-0-memory.020` | User-owned Knowledge source storage | 80% | 80% |
-
-## phase-1-brain
-
-**Group baseline:** 30%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-1-brain.001` | On-device model runtime | 80% | 80% |
-| `phase-1-brain.002` | Streaming text inference | 85% | 85% |
-| `phase-1-brain.003` | Runtime abstraction backend interface | 75% | 75% |
-| `phase-1-brain.004` | KILN runtime integration | 0% | 0% |
-| `phase-1-brain.005` | llama.cpp backend | 0% | 0% |
-| `phase-1-brain.006` | Maple Preview primary model | 0% | 0% |
-| `phase-1-brain.007` | Gemma LiteRT-LM compatibility path | 55% | 55% |
-| `phase-1-brain.008` | FunctionGemma tool calling | 0% | 0% |
-| `phase-1-brain.009` | Needle 2 micro tool calling | 0% | 0% |
-| `phase-1-brain.010` | Zero-LLM instant skills | 5% | 5% |
-| `phase-1-brain.011` | Deterministic YAML workflows | 0% | 0% |
-| `phase-1-brain.012` | Full multi-step agent reasoning loop | 0% | 0% |
-| `phase-1-brain.013` | On-device speech recognition | 70% | 70% |
-| `phase-1-brain.014` | Offline speech synthesis | 75% | 75% |
-| `phase-1-brain.015` | OpenWakeWord integration | 0% | 0% |
-| `phase-1-brain.016` | Whisper local ASR | 0% | 0% |
-| `phase-1-brain.017` | Piper local TTS | 0% | 0% |
-| `phase-1-brain.018` | Silero VAD and HuBERT prosody | 0% | 0% |
-| `phase-1-brain.019` | Image-capable model input | 65% | 65% |
-| `phase-1-brain.020` | Performance benchmark recording | 65% | 65% |
-| `phase-1-brain.021` | Full performance acceptance gate | 10% | 10% |
-| `phase-1-brain.022` | Battery memory and thermal profiling | 5% | 5% |
-
-## phase-2-android
-
-**Group baseline:** 35% · **Current:** 36%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-2-android.001` | Native Kotlin Compose app | 90% | 90% |
-| `phase-2-android.002` | Main Chat interface | 80% | 80% |
-| `phase-2-android.003` | Voice interface | 70% | 70% |
-| `phase-2-android.004` | Models interface | 80% | 80% |
-| `phase-2-android.005` | Knowledge interface | 65% | 68% |
-| `phase-2-android.006` | Workspace interface | 45% | 45% |
-| `phase-2-android.007` | V2 navigation and visual design | 70% | 70% |
-| `phase-2-android.008` | Accessibility and visual QA | 20% | 20% |
-| `phase-2-android.009` | PDF text extraction | 0% | 0% |
-| `phase-2-android.010` | DOCX extraction | 0% | 0% |
-| `phase-2-android.011` | Email ingestion | 0% | 0% |
-| `phase-2-android.012` | Image OCR | 0% | 0% |
-| `phase-2-android.013` | Document classification | 0% | 0% |
-| `phase-2-android.014` | Entity extraction | 0% | 0% |
-| `phase-2-android.015` | SQLite FTS5 and vector indexing | 0% | 0% |
-| `phase-2-android.016` | Client-specific document partitions | 0% | 0% |
-| `phase-2-android.017` | Task dashboard recent activity feed | 15% | 15% |
-| `phase-2-android.018` | Native calendar skills | 0% | 0% |
-| `phase-2-android.019` | Alarms reminders skills | 0% | 0% |
-| `phase-2-android.020` | File-management skills | 0% | 0% |
-| `phase-2-android.021` | Email-drafting action skills | 0% | 0% |
-| `phase-2-android.022` | Accessibility-based UI automation | 0% | 0% |
-| `phase-2-android.023` | Skill routing and composition | 0% | 0% |
-| `phase-2-android.024` | Scoped skill personas | 0% | 0% |
-| `phase-2-android.025` | Permissions dashboard | 10% | 10% |
-| `phase-2-android.026` | Exportable tamper-evident audit log | 0% | 0% |
-| `phase-2-android.027` | On-device MCP server | 65% | 65% |
-| `phase-2-android.028` | Signed app updates | 55% | 55% |
-
-## phase-2.5-device
-
-**Group baseline:** 3%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-2.5-device.001` | Scoped delegation model | 10% | 10% |
-| `phase-2.5-device.002` | Deterministic authorization engine | 5% | 5% |
-| `phase-2.5-device.003` | Time-limited permissions and grants | 0% | 0% |
-| `phase-2.5-device.004` | Read selected notifications | 0% | 0% |
-| `phase-2.5-device.005` | Summarize approved folders automatically | 0% | 0% |
-| `phase-2.5-device.006` | Organize local notes through actions | 0% | 0% |
-| `phase-2.5-device.007` | Execute preapproved workflows | 0% | 0% |
-| `phase-2.5-device.008` | Send authorized messages | 0% | 0% |
-| `phase-2.5-device.009` | Interact with other Android apps | 0% | 0% |
-| `phase-2.5-device.010` | Spending and high-impact action controls | 0% | 0% |
-| `phase-2.5-device.011` | Biometric confirmation for sensitive actions | 0% | 0% |
-| `phase-2.5-device.012` | Panic button and emergency revocation | 0% | 0% |
-| `phase-2.5-device.013` | Action parameter verification | 0% | 0% |
-| `phase-2.5-device.014` | Execution-result verification | 0% | 0% |
-| `phase-2.5-device.015` | Full pre-ship safety checklist | 0% | 0% |
-
-## phase-3-proactivity
-
-**Group baseline:** 3%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-3-proactivity.001` | Project Sue heartbeat | 0% | 0% |
-| `phase-3-proactivity.002` | Sentinel Watch background event monitor | 0% | 0% |
-| `phase-3-proactivity.003` | Dual-pulse proactive scheduling | 0% | 0% |
-| `phase-3-proactivity.004` | Context-aware initiative | 0% | 0% |
-| `phase-3-proactivity.005` | Knowledge-gap detection PROPER | 0% | 0% |
-| `phase-3-proactivity.006` | Active Focus and obstacle handling | 0% | 0% |
-| `phase-3-proactivity.007` | Mode posture transitions | 0% | 0% |
-| `phase-3-proactivity.008` | Conditional escalation Veronica | 0% | 0% |
-| `phase-3-proactivity.009` | Relevance filtering | 0% | 0% |
-| `phase-3-proactivity.010` | Battery-budgeted monitoring | 5% | 5% |
-| `phase-3-proactivity.011` | External research capability | 35% | 35% |
-| `phase-3-proactivity.012` | Agent Reach connector architecture | 20% | 20% |
-| `phase-3-proactivity.013` | Proactivity evaluation KnowU-Bench | 0% | 0% |
-
-## phase-4-bridge
-
-**Group baseline:** 18%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-4-bridge.001` | Cloud offline separation | 60% | 60% |
-| `phase-4-bridge.002` | Hosted MCP message transport | 65% | 65% |
-| `phase-4-bridge.003` | OAuth authentication source | 65% | 65% |
-| `phase-4-bridge.004` | Android remote pairing client | 70% | 70% |
-| `phase-4-bridge.005` | Verified live cloud deployment | 0% | 0% |
-| `phase-4-bridge.006` | EcoAgent cloud planning local execution | 0% | 0% |
-| `phase-4-bridge.007` | Pre-understanding module | 0% | 0% |
-| `phase-4-bridge.008` | Intelligent provider selection | 0% | 0% |
-| `phase-4-bridge.009` | Provider fallback Mercury | 0% | 0% |
-| `phase-4-bridge.010` | User-visible cloud escalation | 15% | 15% |
-| `phase-4-bridge.011` | Token budgeting | 0% | 0% |
-| `phase-4-bridge.012` | Prompt caching | 0% | 0% |
-| `phase-4-bridge.013` | Offline fallback for remote tasks | 10% | 10% |
-| `phase-4-bridge.014` | Remote routing log and observability | 10% | 10% |
-| `phase-4-bridge.015` | Headless server mode Tealkit | 0% | 0% |
-| `phase-4-bridge.016` | Outbound-only remote connection | 15% | 15% |
-| `phase-4-bridge.017` | Channel-agnostic interface | 10% | 10% |
-| `phase-4-bridge.018` | Durable cross-device messages | 25% | 25% |
-| `phase-4-bridge.019` | Encrypted end-to-end message payloads | 0% | 0% |
-
-## phase-5-knowledge-evolution
-
-**Group baseline:** 9%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-5-knowledge-evolution.001` | Inspectable Knowledge sources | 75% | 75% |
-| `phase-5-knowledge-evolution.002` | Reviewed AI research drafts | 55% | 55% |
-| `phase-5-knowledge-evolution.003` | Linked Markdown wiki | 15% | 15% |
-| `phase-5-knowledge-evolution.004` | Source-to-concept relationships | 5% | 5% |
-| `phase-5-knowledge-evolution.005` | Temporal knowledge graph | 0% | 0% |
-| `phase-5-knowledge-evolution.006` | Incremental memory consolidation | 0% | 0% |
-| `phase-5-knowledge-evolution.007` | Dream Cycle | 0% | 0% |
-| `phase-5-knowledge-evolution.008` | Hindsight Knowledge Pages | 0% | 0% |
-| `phase-5-knowledge-evolution.009` | Memory Tree openhuman patterns | 0% | 0% |
-| `phase-5-knowledge-evolution.010` | Hermes skill extraction | 0% | 0% |
-| `phase-5-knowledge-evolution.011` | Skill composition Taku | 0% | 0% |
-| `phase-5-knowledge-evolution.012` | Derived personas Viv Vision | 0% | 0% |
-| `phase-5-knowledge-evolution.013` | Sub-agent divergence monitoring | 0% | 0% |
-| `phase-5-knowledge-evolution.014` | Affective emotional continuity | 0% | 0% |
-| `phase-5-knowledge-evolution.015` | FSRS-weighted retention | 0% | 0% |
-| `phase-5-knowledge-evolution.016` | Contradiction and staleness detection | 0% | 0% |
-| `phase-5-knowledge-evolution.017` | Graph-based Knowledge exploration | 0% | 0% |
-| `phase-5-knowledge-evolution.018` | Knowledge linting | 0% | 0% |
-| `phase-5-knowledge-evolution.019` | Generative UI artifacts | 0% | 0% |
-| `phase-5-knowledge-evolution.020` | ai-memory architectural evaluation | 70% | 70% |
-| `phase-5-knowledge-evolution.021` | ai-memory techniques integrated | 0% | 0% |
-
-## phase-6-security
-
-**Group baseline:** 12%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-6-security.001` | Written threat model | 80% | 80% |
-| `phase-6-security.002` | App-private file storage | 85% | 85% |
-| `phase-6-security.003` | Local MCP bearer authentication | 65% | 65% |
-| `phase-6-security.004` | Hosted OAuth implementation | 65% | 65% |
-| `phase-6-security.005` | Android Keystore credential protection | 75% | 75% |
-| `phase-6-security.006` | Bridge permission scopes | 55% | 55% |
-| `phase-6-security.007` | User-reviewed external messages | 65% | 65% |
-| `phase-6-security.008` | Secrets vault | 5% | 5% |
-| `phase-6-security.009` | Deterministic device-action authorization | 5% | 5% |
-| `phase-6-security.010` | Sasana hash-chain audit log | 0% | 0% |
-| `phase-6-security.011` | Aletheia Truth Compiler | 0% | 0% |
-| `phase-6-security.012` | Prompt-injection scanning at ingestion | 10% | 10% |
-| `phase-6-security.013` | End-to-end taint tracking | 5% | 5% |
-| `phase-6-security.014` | Biometric approval | 0% | 0% |
-| `phase-6-security.015` | Security dashboard | 0% | 0% |
-| `phase-6-security.016` | Machine-enforced permission revocation | 10% | 10% |
-| `phase-6-security.017` | Full anti-pattern runtime test suite | 0% | 0% |
-| `phase-6-security.018` | Sub-agent isolation and divergence guards | 0% | 0% |
-| `phase-6-security.019` | OTA supply-chain hardening | 30% | 30% |
-| `phase-6-security.020` | OWASP MASVS assessment | 0% | 0% |
-| `phase-6-security.021` | Penetration and adversarial security tests | 5% | 5% |
-| `phase-6-security.022` | Formal security acceptance report | 0% | 0% |
-
-## phase-7-launch
-
-**Group baseline:** 12%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-7-launch.001` | Public GitHub repository | 100% | 100% |
-| `phase-7-launch.002` | Professional public README | 90% | 90% |
-| `phase-7-launch.003` | Android CI builds | 95% | 95% |
-| `phase-7-launch.004` | Debug APK artifacts | 95% | 95% |
-| `phase-7-launch.005` | Persistent release signing | 55% | 55% |
-| `phase-7-launch.006` | Working app update distribution | 40% | 40% |
-| `phase-7-launch.007` | Public beta program | 0% | 0% |
-| `phase-7-launch.008` | Structured feedback pipeline | 0% | 0% |
-| `phase-7-launch.009` | Multi-device test matrix | 0% | 0% |
-| `phase-7-launch.010` | Performance and reliability report | 0% | 0% |
-| `phase-7-launch.011` | Security and abuse evaluation | 0% | 0% |
-| `phase-7-launch.012` | Task success-rate measurements | 0% | 0% |
-| `phase-7-launch.013` | Correct-target measurements | 0% | 0% |
-| `phase-7-launch.014` | Unauthorized-action measurements | 0% | 0% |
-| `phase-7-launch.015` | Memory reliability measurements | 0% | 0% |
-| `phase-7-launch.016` | Latency energy and battery testing | 5% | 5% |
-| `phase-7-launch.017` | Staged production OTA rollout | 0% | 0% |
-| `phase-7-launch.018` | Skills ecosystem | 0% | 0% |
-| `phase-7-launch.019` | Monetization and paying users | 0% | 0% |
-| `phase-7-launch.020` | Product-market fit evidence | 0% | 0% |
-
-## phase-8-cross-platform
-
-**Group baseline:** 1%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-8-cross-platform.001` | Kotlin Multiplatform architecture | 0% | 0% |
-| `phase-8-cross-platform.002` | Desktop application | 0% | 0% |
-| `phase-8-cross-platform.003` | Linux backend | 0% | 0% |
-| `phase-8-cross-platform.004` | Web PWA application | 0% | 0% |
-| `phase-8-cross-platform.005` | Cross-platform UI | 0% | 0% |
-| `phase-8-cross-platform.006` | Dual KILN llama.cpp inference runtime | 0% | 0% |
-| `phase-8-cross-platform.007` | Hardware-adaptive backend selection | 0% | 0% |
-| `phase-8-cross-platform.008` | Cross-device memory federation | 0% | 0% |
-| `phase-8-cross-platform.009` | Storage-agnostic memory architecture | 0% | 0% |
-| `phase-8-cross-platform.010` | Headless home server deployment | 0% | 0% |
-| `phase-8-cross-platform.011` | Home Assistant Wyoming integration | 0% | 0% |
-| `phase-8-cross-platform.012` | Browser workbench | 0% | 0% |
-| `phase-8-cross-platform.013` | Cross-platform skills | 0% | 0% |
-| `phase-8-cross-platform.014` | Compact deployment personas | 0% | 0% |
-| `phase-8-cross-platform.015` | Team and enterprise deployment management | 0% | 0% |
-| `phase-8-cross-platform.016` | Multi-client update server | 0% | 0% |
-
-## phase-9-defense
-
-**Group baseline:** 0%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `phase-9-defense.001` | Defense-relevant use-case definition | 10% | 10% |
-| `phase-9-defense.002` | Identified integration partners | 0% | 0% |
-| `phase-9-defense.003` | Formal partnership agreements | 0% | 0% |
-| `phase-9-defense.004` | Funded demonstration project | 0% | 0% |
-| `phase-9-defense.005` | Defense-specific product validation | 0% | 0% |
-| `phase-9-defense.006` | Procurement and compliance preparation | 0% | 0% |
-| `phase-9-defense.007` | Qualified deployment environment | 0% | 0% |
-
-## addendum-gallery
-
-**Group baseline:** 58%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `addendum-gallery.001` | LiteRT-LM inference integration | 80% | 80% |
-| `addendum-gallery.002` | Model discovery and verified downloads | 75% | 75% |
-| `addendum-gallery.003` | Performance benchmarks | 65% | 65% |
-| `addendum-gallery.004` | Image input | 65% | 65% |
-| `addendum-gallery.005` | Audio video model input | 0% | 0% |
-| `addendum-gallery.006` | Offline speech recognition and synthesis | 70% | 70% |
-| `addendum-gallery.007` | Embeddings and semantic media search | 0% | 0% |
-| `addendum-gallery.008` | MCP agent skill integration | 35% | 35% |
-| `addendum-gallery.009` | FunctionGemma Mobile Actions | 0% | 0% |
-| `addendum-gallery.010` | Prompt Lab | 10% | 10% |
-| `addendum-gallery.011` | Background model transfers | 70% | 70% |
-| `addendum-gallery.012` | Firebase analytics messaging evaluation | 0% | 0% |
-| `addendum-gallery.013` | XR and video media experiences | 0% | 0% |
-
-## addendum-knowledge-wiki
-
-**Group baseline:** 30%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `addendum-knowledge-wiki.001` | Local Knowledge Workspace LLM Wiki overall | 30% | 30% |
-
-## addendum-research
-
-**Group baseline:** 35%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `addendum-research.001` | Public GitHub repository discovery | 75% | 75% |
-| `addendum-research.002` | Public GitHub raw-text fetch | 75% | 75% |
-| `addendum-research.003` | Source metadata SHA-256 and provenance | 80% | 80% |
-| `addendum-research.004` | Explicit research-to-Knowledge import | 75% | 75% |
-| `addendum-research.005` | AI-generated research drafts | 55% | 55% |
-| `addendum-research.006` | Arbitrary public website extraction | 0% | 0% |
-| `addendum-research.007` | RSS feeds | 0% | 0% |
-| `addendum-research.008` | YouTube subtitles | 0% | 0% |
-| `addendum-research.009` | Jina Reader external extraction | 0% | 0% |
-| `addendum-research.010` | Search-engine aggregation | 0% | 0% |
-| `addendum-research.011` | Reddit research adapter | 0% | 0% |
-| `addendum-research.012` | LinkedIn X authenticated social sources | 0% | 0% |
-| `addendum-research.013` | Browser automation | 0% | 0% |
-| `addendum-research.014` | Research connector capability diagnostics | 10% | 10% |
-| `addendum-research.015` | Research audit and network permission controls | 25% | 25% |
-
-## addendum-chatgpt-bridge
-
-**Group baseline:** 35%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `addendum-chatgpt-bridge.001` | Bidirectional ChatGPT Zalmoxis bridge overall | 35% | 35% |
-
-## addendum-multi-provider
-
-**Group baseline:** 25%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `addendum-multi-provider.001` | DeepSeek Harness source preparation | 65% | 65% |
-| `addendum-multi-provider.002` | DeepSeek Harness verified live connection | 0% | 0% |
-| `addendum-multi-provider.003` | ChatGPT source preparation | 45% | 45% |
-| `addendum-multi-provider.004` | ChatGPT verified live connection | 0% | 0% |
-| `addendum-multi-provider.005` | Claude source preparation | 35% | 35% |
-| `addendum-multi-provider.006` | Claude verified live connection | 0% | 0% |
-| `addendum-multi-provider.007` | Mistral source preparation | 30% | 30% |
-| `addendum-multi-provider.008` | Mistral verified live connection | 0% | 0% |
-| `addendum-multi-provider.009` | Perplexity source preparation | 15% | 15% |
-| `addendum-multi-provider.010` | Perplexity verified live connection | 0% | 0% |
-| `addendum-multi-provider.011` | Grok source preparation | 10% | 10% |
-| `addendum-multi-provider.012` | Grok verified live connection | 0% | 0% |
-| `addendum-multi-provider.013` | Gemini source preparation | 10% | 10% |
-| `addendum-multi-provider.014` | Gemini verified live connection | 0% | 0% |
-| `addendum-multi-provider.015` | Copilot Studio source preparation | 10% | 10% |
-| `addendum-multi-provider.016` | Copilot Studio verified live connection | 0% | 0% |
-| `addendum-multi-provider.017` | Locally hosted open-weight agent preparation | 20% | 20% |
-| `addendum-multi-provider.018` | Locally hosted agent verified connection | 0% | 0% |
-
-## addendum-dual-mcp
-
-**Group baseline:** 40%
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `addendum-dual-mcp.001` | MCP-L1 SDK feasibility and selection | 80% | 80% |
-| `addendum-dual-mcp.002` | MCP-L2 Embedded Android MCP server | 75% | 75% |
-| `addendum-dual-mcp.003` | MCP-L3 Shared authentication and permissions | 30% | 30% |
-| `addendum-dual-mcp.004` | MCP-L4 Secure remote tunnel | 0% | 0% |
-| `addendum-dual-mcp.005` | MCP-H1 Hosted service deployment | 35% | 35% |
-| `addendum-dual-mcp.006` | MCP-H2 True hybrid routing | 15% | 15% |
-| `addendum-dual-mcp.007` | MCP-P Provider acceptance | 0% | 0% |
-| `addendum-dual-mcp.008` | MCP-D End-to-end deployment evidence | 10% | 10% |
-
-## proof-gates
-
-**Group baseline:** Not separately scored
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `proof-gates.001` | Gate 1 Define the proof | 55% | 55% |
-| `proof-gates.002` | Gate 2 Build the core MVP | 30% | 30% |
-| `proof-gates.003` | Gate 3 Validate with a customer | 0% | 0% |
-| `proof-gates.004` | Gate 4 Make investment decision | 0% | 0% |
-
-## mvp-checklist
-
-**Group baseline:** Not separately scored
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `mvp-checklist.001` | PDF DOCX email OCR ingestion | 5% | 5% |
-| `mvp-checklist.002` | Document classification | 0% | 0% |
-| `mvp-checklist.003` | Entity and obligation extraction | 0% | 0% |
-| `mvp-checklist.004` | On-device conversation | 80% | 80% |
-| `mvp-checklist.005` | Persistent provenance-aware memory | 10% | 10% |
-| `mvp-checklist.006` | Identity isolation | 5% | 5% |
-| `mvp-checklist.007` | Android task dashboard | 15% | 15% |
-| `mvp-checklist.008` | Basic audit trail | 10% | 10% |
-| `mvp-checklist.009` | Permission presets | 15% | 15% |
-| `mvp-checklist.010` | Memory reliability tests | 0% | 0% |
-| `mvp-checklist.011` | Verified hard deletion | 15% | 15% |
-| `mvp-checklist.012` | Target-device model performance qualification | 10% | 10% |
-
-## strategic
-
-**Group baseline:** Not separately scored
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `strategic.001` | Product positioning and value proposition | 80% | 80% |
-| `strategic.002` | Competitive landscape research | 60% | 60% |
-| `strategic.003` | Customer profiles and market segmentation | 60% | 60% |
-| `strategic.004` | Individual pricing hypothesis | 70% | 70% |
-| `strategic.005` | Small-team pricing hypothesis | 50% | 50% |
-| `strategic.006` | Enterprise pricing hypothesis | 50% | 50% |
-| `strategic.007` | Actual willingness-to-pay tests | 0% | 0% |
-| `strategic.008` | Customer discovery interviews | 0% | 0% |
-| `strategic.009` | Initial pilot recruitment | 0% | 0% |
-| `strategic.010` | Paying-customer validation | 0% | 0% |
-| `strategic.011` | Product-market fit | 0% | 0% |
-| `strategic.012` | Small-team product offering | 0% | 0% |
-| `strategic.013` | Enterprise product offering | 0% | 0% |
-| `strategic.014` | Defense partnership strategy | 35% | 35% |
-| `strategic.015` | Actual defense-sector partnerships | 0% | 0% |
-| `strategic.016` | Partnership funding and procurement | 0% | 0% |
-| `strategic.017` | Aletheia interoperability specification | 20% | 20% |
-| `strategic.018` | Operational Aletheia interoperability | 0% | 0% |
-
-## requirements
-
-**Group baseline:** Not separately scored
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `requirements.001` | Audit before consequential automation | 10% | 10% |
-| `requirements.002` | Explicit approval of irreversible actions | 20% | 20% |
-| `requirements.003` | No silent installation or permission expansion | 65% | 65% |
-| `requirements.004` | Explain-before-act behavior | 20% | 20% |
-| `requirements.005` | Permission presets and progressive upgrade | 10% | 10% |
-| `requirements.006` | Scoped delegation instead of global full trust | 5% | 5% |
-| `requirements.007` | Emergency revoke panic button | 10% | 10% |
-| `requirements.008` | Capability availability checks | 20% | 20% |
-| `requirements.009` | User-controlled app updates | 65% | 65% |
-| `requirements.010` | Release-signing continuity | 55% | 55% |
-| `requirements.011` | Memory validity windows | 0% | 0% |
-| `requirements.012` | Memory inspection and correction | 10% | 10% |
-| `requirements.013` | Memory integrity hash chain | 0% | 0% |
-| `requirements.014` | Memory quarantine and conflict handling | 5% | 5% |
-| `requirements.015` | Explicit instruction persistence | 0% | 0% |
-| `requirements.016` | Deletion verification | 15% | 15% |
-| `requirements.017` | Permanent identity URN | 0% | 0% |
-| `requirements.018` | Generation workflow and safe rollback | 0% | 0% |
-| `requirements.019` | Epistemic labels and justification | 5% | 5% |
-| `requirements.020` | Taint tracking for untrusted information | 10% | 10% |
-| `requirements.021` | Sensitive data access controls | 15% | 15% |
-| `requirements.022` | Provider isolation | 30% | 30% |
-| `requirements.023` | Provider cost transparency | 5% | 5% |
-| `requirements.024` | Offline local inference | 75% | 75% |
-| `requirements.025` | Deterministic-first task execution | 5% | 5% |
-| `requirements.026` | Tool skill isolation | 10% | 10% |
-| `requirements.027` | Sub-agent fail-closed controls | 0% | 0% |
-| `requirements.028` | Proactive non-action relevance selection | 0% | 0% |
-| `requirements.029` | Battery-aware scheduling | 5% | 5% |
-| `requirements.030` | Runtime anti-pattern tests | 0% | 0% |
-| `requirements.031` | Mode transition logging | 0% | 0% |
-| `requirements.032` | Mode rollback | 0% | 0% |
-| `requirements.033` | Exportable user-owned data | 15% | 15% |
-| `requirements.034` | Customer-facing proof evidence tags | 55% | 55% |
-| `requirements.035` | Vendor device-specific testing | 5% | 5% |
-| `requirements.036` | Published reliability report | 0% | 0% |
-| `requirements.037` | Customer discovery and pilot evidence | 0% | 0% |
-
-## marvel-patterns
-
-**Group baseline:** Not separately scored
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `marvel-patterns.001` | JARVIS Assist-oriented interaction | 25% | 25% |
-| `marvel-patterns.002` | FRIDAY local-first assistant behavior | 35% | 35% |
-| `marvel-patterns.003` | EDITH high-capability governed agent | 0% | 0% |
-| `marvel-patterns.004` | Karen scoped skill personas | 0% | 0% |
-| `marvel-patterns.005` | DUME deterministic instant skills | 5% | 5% |
-| `marvel-patterns.006` | Veronica conditional escalation | 0% | 0% |
-| `marvel-patterns.007` | NATALIE specialist skills | 0% | 0% |
-| `marvel-patterns.008` | HERBIE compact deployment | 0% | 0% |
-| `marvel-patterns.009` | Mainframe headless server mode | 0% | 0% |
-| `marvel-patterns.010` | Jocasta alternate configurations | 0% | 0% |
-| `marvel-patterns.011` | Viv Vision derived personas | 0% | 0% |
-| `marvel-patterns.012` | Victor Mancha divergence controls | 0% | 0% |
-| `marvel-patterns.013` | Ultron unbounded action prevention | 15% | 15% |
-| `marvel-patterns.014` | Phalanx unsafe federation prevention | 15% | 15% |
-| `marvel-patterns.015` | Supreme Intelligence memory mixing prevention | 5% | 5% |
-| `marvel-patterns.016` | Nimrod Bastion unsafe evolution prevention | 0% | 0% |
-
-## technology-catalog
-
-**Group baseline:** Not separately scored
-
-| ID | Requirement | Baseline | Current |
-| --- | --- | ---: | ---: |
-| `technology-catalog.001` | Kotlin Jetpack Compose | 90% | 90% |
-| `technology-catalog.002` | Google LiteRT-LM | 80% | 80% |
-| `technology-catalog.003` | Ktor embedded HTTP | 75% | 75% |
-| `technology-catalog.004` | Official MCP Kotlin SDK | 75% | 75% |
-| `technology-catalog.005` | Official MCP TypeScript SDK | 80% | 80% |
-| `technology-catalog.006` | Cloudflare Workers Agents | 65% | 65% |
-| `technology-catalog.007` | Cloudflare OAuth Provider | 65% | 65% |
-| `technology-catalog.008` | Cloudflare D1 message storage | 60% | 60% |
-| `technology-catalog.009` | Android Keystore integration | 75% | 75% |
-| `technology-catalog.010` | Android WorkManager transfers | 75% | 75% |
-| `technology-catalog.011` | GitHub Actions Android CI | 95% | 95% |
-| `technology-catalog.012` | KILN integration | 0% | 0% |
-| `technology-catalog.013` | llama.cpp integration | 0% | 0% |
-| `technology-catalog.014` | Maple Preview | 0% | 0% |
-| `technology-catalog.015` | FunctionGemma | 0% | 0% |
-| `technology-catalog.016` | Needle 2 | 0% | 0% |
-| `technology-catalog.017` | ML Drift | 0% | 0% |
-| `technology-catalog.018` | Graphiti GAM | 0% | 0% |
-| `technology-catalog.019` | Mem0 H-MEM | 0% | 0% |
-| `technology-catalog.020` | AletheiaDB | 0% | 0% |
-| `technology-catalog.021` | EmbeddingGemma 2 | 0% | 0% |
-| `technology-catalog.022` | CAMA | 0% | 0% |
-| `technology-catalog.023` | RGMem | 0% | 0% |
-| `technology-catalog.024` | ai-memory implementation | 0% | 0% |
-| `technology-catalog.025` | DroidRun DroidBridge | 0% | 0% |
-| `technology-catalog.026` | Taku | 0% | 0% |
-| `technology-catalog.027` | Karen personas | 0% | 0% |
-| `technology-catalog.028` | Project Sue | 0% | 0% |
-| `technology-catalog.029` | Sentinel Watch | 0% | 0% |
-| `technology-catalog.030` | Agent Reach design adaptation | 30% | 30% |
-| `technology-catalog.031` | Veronica | 0% | 0% |
-| `technology-catalog.032` | OpenMuse Sasana | 0% | 0% |
-| `technology-catalog.033` | Aletheia Truth Compiler | 0% | 0% |
-| `technology-catalog.034` | Mercury governance patterns | 5% | 5% |
-| `technology-catalog.035` | OpenWakeWord | 0% | 0% |
-| `technology-catalog.036` | Whisper | 0% | 0% |
-| `technology-catalog.037` | Piper | 0% | 0% |
-| `technology-catalog.038` | Silero VAD | 0% | 0% |
-| `technology-catalog.039` | HuBERT | 0% | 0% |
-| `technology-catalog.040` | Home Assistant Wyoming | 0% | 0% |
-| `technology-catalog.041` | Kotlin Multiplatform | 0% | 0% |
-| `technology-catalog.042` | Koog koaks | 0% | 0% |
-| `technology-catalog.043` | Tealkit | 0% | 0% |
-| `technology-catalog.044` | Avibe | 0% | 0% |
-| `technology-catalog.045` | Hermes | 0% | 0% |
-| `technology-catalog.046` | Hindsight Knowledge Pages | 0% | 0% |
-| `technology-catalog.047` | FSRS retention | 0% | 0% |
-| `technology-catalog.048` | The Update Framework TUF | 0% | 0% |
-| `technology-catalog.049` | A2A protocol adapter | 0% | 0% |
-| `technology-catalog.050` | DeepSeek Harness integration | 10% | 10% |
-| `technology-catalog.051` | Cloudflare Tunnel Tailscale Funnel | 0% | 0% |
-| `technology-catalog.052` | Agentgateway MCP Context Forge | 0% | 0% |
-
-**Ongoing updates:** The frozen ledger baseline remains unchanged, and each changed `currentPercent` must link to source, CI, tests or device proof. Future register refreshes must preserve all original baseline values and IDs.
-
-
----
-
-# Research addendum (2026-11-26): Kyutai Pocket TTS as embedded offline voice-output candidate
-
-**Evidence: [RESEARCHED / NOT INTEGRATED].** This is additive to the frozen 2026-11-24 baseline and does not change earlier percentages. Pocket TTS is a **text-to-speech (TTS)** synthesizer; it does **not** solve the separate speech-to-text/voice-dictation error 12, which is an Android on-device ASR locale-support problem.
-
-## Sources inspected
-- Official source and licensing: https://github.com/kyutai-labs/pocket-tts
-- Project overview and technical details: https://kyutai-labs.github.io/pocket-tts/
-- GitHub releases and small models: https://github.com/kyutai-labs/pocket-tts/releases
-- Android-native community route: https://github.com/The-unknown-Shadowman/PocketTTS-Android-Engine
-- LiteRT Android conversion cited by upstream: https://huggingface.co/john-rocky/Pocket-TTS-LiteRT
-
-## Findings and engineering decision
-
-1. The primary Kyutai model is approximately **100M parameters**, runs efficiently on CPU with streaming synthesis and advertised low first-chunk latency. Later releases include much smaller English model variants; model quality, size, and Android latency must be benchmarked per variant.
-2. Upstream Python/PyTorch and desktop binaries **do not constitute a ready Android app library**. The upstream repository points to an Android LiteRT GPU conversion and community ONNX/JNI implementations. These are promising reference paths, **not yet validated Zalmoxis dependencies**.
-3. Prefer evaluation of the **LiteRT-converted Android path**, since the app already depends on Google AI Edge LiteRT-LM; keep a fallback Android `TextToSpeech` implementation for unsupported devices, installed language voices, or initialization failure. Note that the TTS LiteRT `.tflite` runtime path is separate from the current LLM `.litertlm` runtime.
-4. Compare against the community `PocketTTS-Android-Engine` path that exposes an Android `TextToSpeechService` backed by ONNX and JNI. Evaluate ABI size, CPU time, model download, background playback, lifecycle/interrupt, and LGPL/third-party dependency notices before embedding code.
-5. **Licenses must be checked per component.** Upstream code may be MIT, while model weights, bundled voices, gated access, and converted artifacts have separate conditions. Do not embed voice cloning samples or distribute a cloned voice without authorization.
-6. Voice-quality scope: English-first is the most straightforward path; verify French, Romanian and other languages individually, since community voices/models and official releases differ in availability, latency, and licensing. Do not auto-substitute a different language.
-7. Privacy: package a tested licensed speech model **inside the application** or offer an explicit verified download if APK size requires it; audio generation, prompts and voice data remain local. No silent remote synthesis.
-
-## Implementation work package TTS-P (new, additive)
-
-- **TTS-P1 [RESEARCHED, 20%]**: select compatible architecture and exact source/model revision; record licensing and size evidence, evaluate LiteRT vs ONNX/JNI.
-- **TTS-P2 [NOT BUILT, 0%]**: introduce a `SpeechSynthesisBackend` interface separating Android system TTS from Pocket TTS and selecting backend by installed support, memory budget and explicit user choice.
-- **TTS-P3 [NOT BUILT, 0%]**: integrate local model and voice assets with checksum/license receipts, clean cancellation, chunked playback, audio focus and no hidden network calls.
-- **TTS-P4 [NOT VALIDATED, 0%]**: run CI APK build plus physical-device English/French/other supported language tests: first-chunk latency, real-time factor, RAM, battery, APK size, offline behavior, quality and fallback.
-- **TTS-P5 [NOT BUILT, 0%]**: publish user-facing voice/model selection, accessibility and source/license attributions.
-
-**Separate ASR work:** retain the `OnDeviceSpeechInput` language selector and Android error 12/13 handling; investigate a bundled ASR engine only after evaluating model licensing, languages, Android CPU/memory and microphone privacy. Pocket TTS is not an ASR engine.
-
-**Acceptance:** the app can speak with a licensed, fully local Pocket TTS voice on a real Android handset, with measured latency, and cleanly fall back to Android's installed offline voice. Zero claims of TTS-P2 through P5 completion before device tests.
-
-
-## P0 URGENT — 100x Engineer verification and completion discipline
-
-**Priority: P0 / URGENT. Status: planned; not implemented or verified.** Begin evaluation and integration immediately alongside existing critical work; do not bypass current release gates or change established scope.
-
-Reference: https://github.com/deadinternetstudios/100x-engineer-skill — audit source, license and dependencies before adapting; benchmark claims independently. Prefer native, minimal implementations over mandatory external agent/runtime dependencies.
-
-- [ ] Audit upstream architecture, threat model, license and reproducibility; record adoption/rejection decisions.
-- [ ] Translate requirements into executable contracts, invariants and acceptance criteria; use bounded model checking where appropriate and report its limits.
-- [ ] Implement mutation and adversarial tests, cross-component integration verification and independent review with explicit findings and remediation.
-- [ ] Maintain an authenticated evidence ledger bound to source/dependency/configuration hashes and CI run artifacts; invalidate stale results and distinguish unchecked, failed, stale and verified evidence.
-- [ ] Enforce non-bypassable CI completion gates for required evidence; sandbox verification commands, protect against fabricated results, and record exceptions explicitly without silently marking work complete.
-- [ ] Use isolated parallel workstreams, incremental verification/caching, resource-aware local reviewers where suitable, and reproducible release reports. Evaluate SMT/TLA+ only where justified.
-- [ ] Project-specific scope: Verify MCP permissions, agent execution, local data isolation, voice turn-taking, Android lifecycle and UI; require GitHub-built APK plus device evidence. Keep local-first and avoid bundling developer tooling in APK.
-- [ ] Acceptance: demonstrate that intentional defects and stale/missing evidence block completion, independent findings are resolved, and all existing project acceptance gates pass. Record exact commit, environment, test results and limitations; no unsupported readiness claims.
-
-
-## P1 — PentAGI architectural reference and evaluation
-
-**Priority: P1. Status: planned research; not implemented or validated.**
-
-Reference: https://github.com/vxcontrol/pentagi
-
-- [ ] Review upstream source, architecture, licensing (including NOTICE and separately licensed components), dependency footprint and security claims; document reproducible findings and adoption/rejection decisions.
-- [ ] Project-specific scope: Evaluate general-purpose agent supervision, permission-scoped delegation, local-first memory, provider abstraction and failover, traceability and human approval. Benchmark mobile resource cost; avoid mandatory Docker, graph database or cloud dependencies.
-- [ ] Evaluate least-privilege access, explicit approval, isolation, data retention and redaction, and auditable failure handling wherever applicable. Use synthetic or authorized test data only.
-- [ ] Compare lightweight native alternatives against upstream design; measure resource cost and reliability before adoption. Do not blindly fork the stack.
-- [ ] Apply the existing 100x Engineer evidence discipline: source-bound test evidence, independent review, negative tests, stale-evidence invalidation and existing release gates. No unsupported readiness claims.
-
-
-## External architecture research — consolidated references (2026-11-28)
-
-- [x] **P0 / URGENT — https://github.com/google/skills:** Evaluated Agent Skills format, local registry, progressive loading, and capability-scoped activation. Architecture assessment recorded in [GOOGLE-SKILLS-ARCHITECTURE-ASSESSMENT.md](docs/decisions/GOOGLE-SKILLS-ARCHITECTURE-ASSESSMENT.md) and canonical contract in [SKILLS_CONTRACT.md](core/permissions/contracts/SKILLS_CONTRACT.md). Standardized on SKILL.md layout, 4-stage progressive disclosure token ceiling (~50 tokens in baseline context), strict memory boundary isolating instruction_constraint and identity_profile, and zero cloud reliance.
-- [ ] **P1 — https://github.com/mksglu/context-mode:** Evaluate bounded local context assembly, searchable tool results and session recovery, preserving user consent and provenance. Measure Android memory, battery, prompt tokens and task success; avoid bundling unnecessary desktop runtimes.
-
-All items are research/evaluation targets, not implemented capabilities. Audit current upstream source, licenses and dependencies before adoption; record exact revisions, independently reproduce any claimed benchmarks, compare simpler permissively licensed alternatives, and record explicit adoption/rejection decisions. Google Skills is not a permission system; Firecrawl licensing (including AGPL and component-specific terms) and Context Mode licensing (including Elastic 2.0 restrictions) require review before copying or distribution. Treat external content and skill scripts as untrusted; enforce explicit permissions, isolated execution, privacy and consent, URL validation/SSRF protections where applicable, and source-linked verification. Prefer local-first minimal native components, no mandatory external APIs or unnecessary services. Preserve all existing acceptance criteria and scope. Apply 100x Engineer evidence discipline, including failure and stale-evidence tests, to each adopted component.
-
-Previously recorded 100x Engineer and PentAGI entries remain authoritative where present; no duplication or scope expansion is intended.
-
-
-## External architecture research — Claude-Red, RAGFlow, XERJ, LocalCode and NectarLink (2026-11-28)
-
-- [x] **P0 / URGENT — https://github.com/thtbee/nectarlink:** Evaluated encrypted Android-to-desktop communication for optional local KILN inference and governed personal knowledge access. Architecture assessment recorded in [NECTARLINK-LOCAL-TRANSPORT-ASSESSMENT.md](docs/decisions/NECTARLINK-LOCAL-TRANSPORT-ASSESSMENT.md). CC BY 4.0 protocol / MPL-2.0 core boundaries audited; GPL-3.0 app code isolated. QUIC/TLS 1.3 pairing, 1 MiB CBOR frame bounds, zero cloud server reliance, and per-operation consent model documented.
-- [x] **P1 — https://github.com/xerj-org/xerj:** Evaluated lightweight local code/document search and persistent knowledge indexing. Architecture assessment recorded in [KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md](docs/decisions/KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md). Apache-2.0 Rust engine; rejected for direct Android APK bundling to avoid flash/battery wear; approved as desktop MCP search provider over NectarLink bridge, preserving native mobile SQLite FTS5.
-- [x] **P2 — https://github.com/infiniflow/ragflow:** Evaluated deep document intelligence (DeepDoc) for complex PDFs/tables. Architecture assessment recorded in [KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md](docs/decisions/KNOWLEDGE-RETRIEVAL-XERJ-RAGFLOW-ASSESSMENT.md). Formally rejected for on-device deployment due to 16+ GB RAM / Docker requirement; designated as optional user-hosted document extractor requiring explicit per-file consent and SHA-256 receipt verification.
-
-Research candidates only, not implemented features or mandatory dependencies. Audit upstream source, revision, component licenses and dependencies before adoption; independently reproduce claimed performance and compare existing/native alternatives. Record adoption/rejection decisions, resource costs, negative tests and source-bound evidence under existing 100x Engineer gates. Treat external inputs as untrusted; preserve explicit authorization, privacy, provenance and existing acceptance gates. For NectarLink verify GPL/MPL/protocol-specific licensing and interoperability boundaries. Do not weaken project scope or existing deployment gates.
-
-## Competitive capability benchmark — ReadyWhen adoption backlog (2026-12-06)
-
-This section records the complete ReadyWhen capability review and the Zamolxis product patterns to adopt, adapt, defer, or reject. It is an additive roadmap section: existing scope, acceptance gates, and priorities remain in force. It does not mark any Zamolxis capability as implemented.
-
-### Evidence boundary
-
-The review used ReadyWhen's public homepage, How It Works, connector catalog and connector pages, templates, security overview, Terms of Use, and French App Store listing:
-
-- https://readywhen.ai/
-- https://readywhen.ai/how-it-works
-- https://readywhen.ai/connectors
-- https://readywhen.ai/templates
-- https://readywhen.ai/security
-- https://readywhen.ai/terms
-- https://apps.apple.com/fr/app/readywhen/id6838724885
-
-These are vendor descriptions and demonstrations, not independent product tests. Re-verify live behavior, connector availability, contractual terms, data processing, and security evidence before adopting a dependency or making comparative claims. The public descriptions differ on action autonomy: marketing emphasizes user approval, while the Terms describe Act-and-notify, Ask-before-sending, and Draft-only modes. Zamolxis must define the behavior of each tool and action unambiguously.
-
-ReadyWhen's product pattern is a proactive assistant for owner-led businesses. It describes a persistent working memory over connected tools; detection and tracking of promises, requests, agreements, action items, deadlines, blockers, and follow-ups; daily prioritization; meeting preparation and follow-up; context-aware drafts; recurring reminders; and multiple user-facing channels. It advertises a large connector catalog, configurable action behavior, and reusable business and personal templates. Treat the advertised breadth as a competitive reference, not as evidence that every connector or workflow has equal coverage or quality.
-
-### Product outcome to test
-
-Test this user promise before broadening the product:
-
-> Zamolxis remembers what I said I would do, shows me the source and deadline, tells me what matters next, and helps me finish it while keeping my data and permissions under my control.
-
-This is a product hypothesis, not a launch claim. Run the existing 5–10 target-user discovery requirement and MVP gates. Do not treat ReadyWhen's marketing, testimonials, connector counts, or demonstrations as validation for Zamolxis.
-
-### P0 — Complete, source-backed commitment loop
-
-- [ ] Define a canonical Commitment record that can represent promises, requests, agreements, handoffs, decisions, action items, deadlines, blockers, and recurring obligations.
-- [ ] Store the responsible person, counterparty, task, due date/time and timezone when known, source connector and source identifier, evidence excerpt, observed timestamp, confidence, confirmation state, status, dependencies, next proposed action, and action authorization.
-- [ ] Preserve the distinction between an explicit statement, a model inference, and a user-confirmed correction. Never silently convert an inferred date, owner, or obligation into a fact.
-- [ ] Link each record to its source and related customer, project, conversation, document, calendar event, or prior commitment. Provide a direct path to inspect the supporting evidence.
-- [ ] Support correction, rejection, merge, duplicate handling, conflict quarantine, historical marking, export, and verified deletion through the existing Phase 0 memory contract.
-- [ ] Build one end-to-end path: capture → extract → request confirmation when needed → save with provenance → prioritize → propose a next step → obtain action-bound approval → execute or hand off → record the result → close or reopen the commitment.
-- [ ] Keep retrieval and follow-through distinct: answer “what did we agree?” with source evidence, and separately identify what remains open and what would close it.
-- [ ] Verify the workflow across sessions, after app restart, offline, after correction, after source deletion, and after permission revocation.
-
-**Acceptance evidence:** a versioned commitment schema and user-visible data contract; tests for explicit versus inferred facts, conflicting sources, wrong dates/owners, duplicates, correction, export, hard deletion, offline operation, and cross-user/cross-client isolation; reproducible end-to-end examples linked to their source evidence.
-
-### P0 — Daily brief, prioritization, and proactive control
-
-- [ ] Add a concise daily brief for the Android task dashboard: the few commitments most likely to slip, who is waiting, relevant deadline, evidence, reason for priority, and suggested next action.
-- [ ] Show what can wait as well as what needs attention. Distinguish urgency from importance and identify when the evidence is weak or conflicting.
-- [ ] Let the user act, edit, defer, dismiss, snooze, correct the underlying memory, or disable a class of suggestion. Preserve these choices with provenance and an undo/review path.
-- [ ] Add quiet hours, notification budgets, timezone handling, relevance thresholds, and explicit controls for proactive notifications. Respect Phase 3 battery and relevance budgets.
-- [ ] Detect overdue, at-risk, blocked, unanswered, and waiting-on-someone-else commitments; recommend a nudge with its reason and evidence. Do not repeatedly notify after dismissal or completion.
-- [ ] Support user-configured recurring reminders only after the user sees the schedule, recipient, message, expiration, and cancellation path.
-
-**Acceptance evidence:** measure commitment recall and precision, missed due dates, false alerts, duplicate alerts, priority usefulness, dismissals/corrections, notification burden, battery cost, and whether users can explain why an item was surfaced. Use existing pilot kill criteria; do not invent success from synthetic demos alone.
-
-### P0 — Permissioned drafts and action closure
-
-- [ ] Implement explicit action modes using Zamolxis's existing Assist / Act / Delegate posture model. Show the effective mode per skill, connector, destination, and action; a global posture must not silently expand a tool's access.
-- [ ] Provide Draft-only and Ask-before-action as the safe defaults. Any future scoped delegation must have an allowlisted action and destination, user-set limits, an expiry, a visible audit trail, and immediate revocation.
-- [ ] Bind each approval to the exact action, parameters, destination, data sources, and material consequences. Reconfirm if any of these change before execution.
-- [ ] Keep send, publish, spend, delete, permission change, external sharing, and other irreversible actions behind explicit approval unless a narrowly scoped, expiring authorization has been separately granted.
-- [ ] Make execution idempotent where possible. Record proposal, approval, execution result, error, retry, cancellation, and rollback status.
-- [ ] Support edit, approve, reject, and discard for drafts. Never describe a draft as sent or a workflow as completed without an execution receipt or verified result.
-- [ ] Ensure a revoked grant aborts pending and active work, including queued jobs and child processes where relevant.
-
-**Acceptance evidence:** negative tests for stale approvals, changed recipients or parameters, duplicate sends, revocation races, failed execution, retry, rollback, and unauthorized access; user-visible action receipts with source and result.
-
-### P0 — Low-friction capture and context
-
-- [ ] Make Android share-in the first external capture path: accept user-selected text, links, messages, PDFs, images, and supported document types without asking for broad device access.
+This addendum is appended to the complete V10 roadmap. It preserves every preceding roadmap line and adds the implementation and technical m…32341 tokens truncated…access.
 - [ ] Support deliberate voice-note capture with clear microphone state, foreground/consent boundary, stop control, transcription status, and a review step for uncertain extraction.
 - [ ] Preserve source, timestamp, and media/document reference through transcription, OCR, extraction, and memory creation.
 - [ ] Offer a fast “what did I promise / what is waiting / prepare a reply” interaction backed by the same commitment records, rather than a separate, ungrounded chat memory.
@@ -2608,4 +1336,399 @@ These requirements extend the zero-setup direction above. They are intended to m
 - [ ] Compare the complete first-use and common-task flows against ReadyWhen and relevant planning/agent products, not feature checklists alone. Record observed strengths, friction, and evidence; treat published vendor claims as claims until independently tested.
 - [ ] Keep the core differentiator focused on immediate usefulness, local-first continuity, explainable recommendations, and reviewable actions. Do not add connector breadth or autonomous behavior solely to match a competitor.
 - [ ] Set numerical success thresholds after baseline research. The zero-setup invariant remains: no settings, model/backend selection, API key, or integration is required before the first meaningful local task.
+
+## Appendix S: Solus Benchmark and Borrowing Backlog
+
+This section records the complete Solus-versus-Zalmoxis assessment performed against the public Solus repository and the checked-out Zalmoxis source. It is a planning section, not a claim that every item below is already implemented. Every item must be re-verified against the source before its status is changed.
+
+### S.1 Scope and evidence rules
+
+Reference repository:
+
+- Solus: `https://github.com/ShounakPatra/Solus`
+- Zalmoxis: this repository
+- Detailed assessment record: `docs/decisions/SOLUS-ZALMOXIS-MATURITY-AUDIT.md`
+
+Evidence labels for this comparison:
+
+| Label | Meaning |
+| --- | --- |
+| `EXISTS` | The capability is present in Zalmoxis source and has a meaningful implementation. It may still need product hardening. |
+| `PARTIAL` | The capability exists in fragments, contracts, tests, or one path, but is not yet a complete production workflow. |
+| `MISSING` | No reliable implementation was found in the assessed Zalmoxis source. |
+| `EXTERNAL` | The capability depends on an external service, device, model, connector, or environment and is not fully controlled by Zalmoxis. |
+| `BORROW` | Solus has a more mature or clearer pattern that should be adapted. |
+| `DO NOT COPY` | The idea is either unverified, duplicative, contrary to Zalmoxis's governance model, or not worth the maintenance cost. |
+| `BUILT IN THIS ROADMAP` | The item has an explicit implementation task below. This does not mean it is complete. |
+
+The comparison is about engineering maturity and reusable patterns. It is not a request to copy Solus's branding, visual shell, navigation, or UI. The UI remains a separate future workstream and is deliberately excluded from this borrowing phase.
+
+### S.2 Executive comparison
+
+| Area | Solus maturity observed | Zalmoxis status in the assessment | Decision |
+| --- | --- | --- | --- |
+| Product/runtime engineering | Strong local-AI product engineering, runtime lifecycle work, model handling, native support, and release-oriented documentation | Broad architecture with more ambitious governance, memory, agency, bridges, and security; several paths remain partial or externally blocked | `BORROW` Solus's operational discipline while preserving Zalmoxis's governance model |
+| Model catalog and provisioning | Mature model discovery/import/preflight/verification patterns, pinned artifacts, memory estimates, fit scoring, and portable bundles | Catalog, pinned revisions, transfer validation, provisioning, and device qualification exist; fit explanation and portable artifact workflows need consolidation | `BORROW` the model-advisor and portable-bundle patterns |
+| Runtime lifecycle | Stronger explicit runtime coordination, capacity handling, recovery, load diagnostics, and backend fallbacks | LiteRT/GGUF lifecycle, adaptive load policy, prompt budgets, and recovery exist; runtime paths need one coherent lifecycle contract | `BORROW` coordination and failure-state discipline |
+| Tool calling | Solus has bounded tool-loop and cancellation patterns | Zalmoxis has native tools, an approval broker, an agnostic fallback router, tool limits, and prompt-injection controls; cross-runtime consistency needs completion | `BORROW` bounded loop/cancellation semantics; keep Zalmoxis approvals authoritative |
+| Voice | Solus presents a clearer hands-free stack: VAD, Whisper-style recognition, sentence chunking, TTS pacing, barge-in, and live caption tracking | Zalmoxis has on-device speech input/output, duplex microphone routing, voice lifecycle, Kokoro, asset integrity, and policy tests | `BORROW` the concrete voice pipeline where it improves reliability; do not replace working native paths without device evidence |
+| RAG and knowledge | Solus has a compact Rust RAG path and optional lightweight neural embeddings | Zalmoxis has governed local memory, FTS5/vector/graph retrieval, provenance, scope isolation, conflict quarantine, hard-delete evidence, knowledge workspaces, and ingestion | Preserve Zalmoxis governance; `BORROW` lightweight on-device embedding execution and workspace/original-store separation |
+| Local API | Solus advertises a local API, but the assessed public material did not establish a stable endpoint/auth/version contract | Zalmoxis already has a secured headless HTTP API, loopback restrictions, bearer auth, bounded bodies, and memory/ingestion/federation endpoints | `DO NOT COPY` an unverified API contract; define and test Zalmoxis's own compatibility contract |
+| Backup and portability | Solus documents portable model artifacts, atomic bundles, and per-artifact checksums; complete user-data restore parity was not established | Zalmoxis has encrypted settings and conversation exports with explicit restore scope; model bundles/manifests need consolidation | `BORROW` portable model bundle and manifest discipline |
+| Settings and diagnostics | Solus has settings search, runtime telemetry, inference status, and model-focused diagnostics | Zalmoxis has many settings and diagnostics, but discoverability and consistency need audit; UI is deferred | `BORROW` the searchable settings index and compact telemetry contract later |
+| Release/testing/docs | Solus has extensive runtime regression tests, release notes, implementation docs, and operational checklists | Zalmoxis has many tests, ledgers, QA/security docs, and release gates, but status claims must be reconciled with actual source | `BORROW` Solus's feature-to-test-to-release traceability |
+| Native/runtime breadth | Solus supports multiple model formats and native components, including Rust/C++ paths | Zalmoxis supports LiteRT-LM and GGUF plus Android task runtimes; several integrations are external or device-dependent | `BORROW` only the formats that serve the Zalmoxis device/runtime strategy |
+
+Zalmoxis strengths that must not be weakened while borrowing:
+
+- Memory governance: scope isolation, provenance, confirmation, correction, conflict quarantine, historical state, hard deletion, and export boundaries.
+- Agency governance: Assist/Act/Delegate tiers, action previews, approval binding, emergency stop, scoped delegation, expiry, and audit trails.
+- Workflow breadth: commitments, research orchestration, knowledge ingestion, local skills, native device actions, MCP, bridge routing, provider health, and proactive/sentinel behavior.
+- Security posture: local-first routing, sensitive-memory guards, prompt-injection defenses, taint/untrusted-content handling, secrets boundaries, egress controls, and release/security ledgers.
+- Interoperability direction: local runtimes, self-hosted routes, MCP, bridges, headless server, and cross-device plans.
+
+Solus areas judged more mature and therefore requiring focused borrowing:
+
+- Model lifecycle and fit explanation.
+- Artifact import, verification, resumable transfer, and portable model bundles.
+- Explicit runtime capacity and context budgeting.
+- Bounded tool loops and cancellation cleanup.
+- Hands-free voice pipeline clarity and pacing.
+- Compact neural RAG option and original/derived retrieval storage.
+- Searchable settings and compact operational telemetry.
+- Feature-to-test-to-release traceability and practical runtime regression coverage.
+
+### S.3 Solus repository capability map
+
+The following Solus areas were examined and must remain represented in the implementation backlog. The list is intentionally explicit so future sessions do not silently omit a subsystem.
+
+#### Solus source map retained for future verification
+
+The following paths/classes were called out during the assessment and are retained here as a verification map. Paths are relative to the Solus repository and must be checked again against the pinned Solus revision before implementation decisions are made.
+
+| Solus area | Reference paths/classes | Zalmoxis roadmap destination |
+| --- | --- | --- |
+| Runtime/model lifecycle | `app/src/main/java/com/shounak/localmeshai/utils/ModelRuntimeCoordinator.kt`, `RuntimeContextCapacity.kt`, `PortableHistoryBudget.kt`, `ResponseFinalizer.kt` | S1/S2 runtime and context contracts |
+| Model assessment/import | `ModelMemoryAssessment.kt`, `ModelImportPreflight.kt`, `ModelVerificationCache.kt`, `PortableModelBundle.kt`, `PortableModelImporter.kt`, `HuggingFaceModelResolver.kt`, `ModelDownloader.kt`, `DownloadResumeMetadata.kt`, `DownloadSpeedSmoother.kt`, `ModelSecurityPrecheck.kt`, `GgufHeaderProbe.kt` | S1 model fit, import, verification, transfer, and security |
+| Tool execution | `ToolCallingLoop.kt`, `BoundedSkillTool.kt`, `SkillCancellation.kt`, runtime task-recovery policy | S2 bounded, cancellable, approval-preserving tool envelope |
+| Voice input | `ai/voice/SileroVadDetector.kt`, `WhisperOnnxRecognizer.kt` | S3 VAD and offline recognition evaluation |
+| Voice output | `ai/tts/TinyVocaManager.kt`, `SentenceSpeechChunker.kt`, `AudioPacedVoiceCaptionTracker.kt` | S3 TTS, chunking, caption pacing, and asset policy |
+| RAG and storage | `rag/RagCoreLogic.kt`, `RagManager.kt`, `RagOriginalStore.kt`, `rag/workspace/PersistentWorkspaceManager.kt`, `memory/PersistentMemoryManager.kt`, `MemoryVectorIndex.kt` | S4 original/derived storage, retrieval, and optional embeddings |
+| Local API | `services/LocalOpenAiHttpServer.kt`, `LocalOpenAiServerService.kt` | S5 versioned local API contract; verify endpoint behavior before borrowing |
+| Sessions and portability | `data/ChatSessionRepository.kt`, `ChatDeletionJournal.kt`, `SessionCodec.kt`, `SessionSnapshotMerge.kt`, `features/WorkspaceBackup.kt`, `TemporaryChatFiles.kt`, `ConversationPrivacy.kt` | S5 session deletion, export, restore, and privacy boundaries |
+| Settings/telemetry | `ui/screens/SettingsSearchIndex.kt`, `SettingsScreen.kt`, `ui/components/InferenceTelemetryBar.kt` | S5 searchable settings and privacy-safe diagnostics; UI remains deferred |
+| UI references intentionally deferred | `InteractiveEmptyLaunchpad.kt`, `LiveAuroraBackground.kt`, `QuickSuggestionPills.kt`, and the remaining `ui/screens`/`ui/components` shell | Separate future UI assessment; no borrowing in S0–S5 |
+
+Additional Solus capabilities recorded for evaluation:
+
+- The repository is organized around Android UI screens/components/viewmodels; AI runtime, voice, TTS, image, model, data, feature, memory, RAG, security, service, and utility packages; native C++/Rust components; documentation; and tooling. The borrowing plan therefore covers both product behavior and the operational support around it, not just individual Kotlin classes.
+- Additional model-advisor references include `models/StarterModelRecommender.kt`, `advisor/ModelFit.kt`, `advisor/ModelFitScorer.kt`, and `advisor/HfModelRecommender.kt`. These are the source patterns behind fit levels, speed/quality/use-case scoring, and selecting the largest compatible model rather than merely the first catalog item.
+- Multiple model/runtime formats were identified: GGUF, LiteRT-LM, MediaPipe `.task`, ONNX, SafeTensors/Candle, and TFLite. Zalmoxis must adopt only formats that have a real runtime, licensing path, device qualification, tests, and deployment value.
+- Solus includes native C++ and Rust components. Zalmoxis must not add native breadth solely for parity; each native dependency requires ABI, licensing, size, crash, and maintenance evidence.
+- Solus includes inline image-generation capability. This is not automatically part of the Zalmoxis chat contract; it requires a separate memory, storage, safety, and device-budget decision.
+- Solus's local API material references `/v1/chat/completions`, SSE streaming, `/v1/models`, and `/v1/embeddings`; the assessment did not establish a sufficiently authoritative, stable public contract for direct compatibility copying. These endpoints are therefore a compatibility target to validate, not an accepted upstream specification.
+- Solus's voice stack is more clearly productized around hands-free operation; Zalmoxis's existing voice stack is broader in policy and integration scope but must be tested end to end on real devices.
+- Solus's lightweight neural RAG option is attractive for speed and retrieval quality, but Zalmoxis's scope/provenance/deletion guarantees take precedence over a simpler index.
+- Solus's model catalog, runtime, voice, RAG, API, backup, diagnostics, native, documentation, and release patterns are all represented in this section even where the decision is explicitly `DO NOT COPY`.
+
+#### Zalmoxis implementation map retained for future reconciliation
+
+These are the Zalmoxis components used in the original comparison. Their presence does not mean the surrounding product workflow is complete; each must be checked against tests and deployment evidence.
+
+| Zalmoxis area | Current components identified | Assessment status |
+| --- | --- | --- |
+| Device/model admission | `DeviceQualification.kt`, `AdaptiveModelLoadPolicy.kt`, `ModelCatalog.kt`, `LocalModelCatalog.kt`, `ModelProvisioningManager.kt`, `ModelTransferEngine.kt` | `EXISTS`, but fit/advisor/import consolidation remains open |
+| Runtime/session | `LocalInferenceSession.kt`, `NativeGguf.kt`, `LiteRtTaskRecoveryPolicy`, `LocalInferenceRuntimeFactory` | `EXISTS`, but one lifecycle owner and full failure-state contract remain open |
+| Routing | `runtime/UnifiedInferenceOrchestrator.kt`, provider health registry, self-hosted/MCP/cloud routing | `EXISTS`, with external/provider/device paths requiring qualification |
+| Prompt budget | `ConversationPromptBudget.kt`, LiteRT context budget, history projection | `EXISTS`, but one shared budget across every path remains open |
+| Native tools | `ZalmoxisModelTools.kt`, LiteRT tool sets, `AgentReasoningLoop.kt`, `ModelToolApprovalBroker` | `EXISTS`, but common tool envelope and cleanup remain open |
+| Fallback tools | `ModelAgnosticToolRouter.kt`, deterministic skills, `ThreeTierExecutionEngine.kt`, `DeterministicWorkflows.kt` | `EXISTS`, but native/fallback parity and ephemeral-session cleanup remain open |
+| Memory and knowledge | `LocalMemoryCore.kt`, `MemoryVectorAndContract.kt`, `KnowledgeWorkspace.kt`, `ReachKnowledgeIndex.kt`, `ReachEvidence.kt`, `StructuredKnowledgeIngestionCoordinator.kt`, `KnowledgeEvolution*` | `EXISTS`, with optional neural embeddings and unified retrieval explanation remaining open |
+| Voice | `VoiceSessionLifecycleController.kt`, `DuplexMicrophone.kt`, `OnDeviceSpeechInput.kt`, `OfflineSpeechOutput.kt`, `VoicePhraseBuffer.kt`, `Kokoro*`, `VoiceAssetIntegrity.kt`, `LiveVoiceService.kt` | `EXISTS`, with end-to-end state-machine/device qualification remaining open |
+| Local interoperability | `LocalMcpServerService.kt`, MCP bridge/server, bridge routing and handoff components | `EXISTS`, with a versioned local inference API contract remaining open |
+| Backup/portability | `SettingsBackup.kt`, `ConversationHistoryBackup.kt`, memory portability tests, workspace operations | `EXISTS`, with a unified model-artifact manifest and restore dry-run remaining open |
+| Security/governance | scope policies, approval broker, prompt-injection defenses, egress guards, audit ledgers, emergency stop | `EXISTS`, must remain authoritative for all borrowed capabilities |
+| Release/QA | Android build workflows, bridge checks/deploy workflows, roadmap/gap/execution ledgers, SBOM/security workflows, device acceptance documents | `EXISTS`, but status reconciliation and clean release qualification remain open |
+
+The assessed Zalmoxis architecture is broader than Solus in memory governance, proactive agency, approval/scoping, security, bridges, and cross-device direction. The borrowing workstream must improve operational maturity without replacing those differentiators with simpler but weaker behavior.
+
+#### Runtime, model, and device management
+
+Solus patterns observed or identified for reuse:
+
+- `ModelRuntimeCoordinator`: one owner for model/runtime lifecycle rather than scattered load/unload decisions.
+- `ModelMemoryAssessment`: conservative resident-memory estimates, available-RAM checks, reclaimable-memory estimation, context-aware overhead, and clear “estimate, not guarantee” language.
+- `ModelFit`, `ModelFitScorer`, and model advisor behavior: rank models as ideal, works, tight, does-not-fit, or unknown; explain the reasons; combine fit, speed, quality, and use-case suitability.
+- `ModelImportPreflight`: inspect an import before copying or initializing it.
+- `ModelVerificationCache`: avoid repeated expensive verification while invalidating safely when an artifact changes.
+- `PortableModelBundle` and `PortableModelImporter`: treat multi-file models as atomic bundles with a manifest, file roles, sizes, checksums, format, capabilities, and rollback-safe import.
+- `HuggingFaceModelResolver`: resolve pinned repositories/revisions/files rather than trusting mutable “latest” URLs.
+- `ModelDownloader`, `DownloadResumeMetadata`, and `DownloadSpeedSmoother`: resumable transfers with durable metadata, correct range handling, stable progress, and recovery after process death.
+- `ModelSecurityPrecheck`: reject unsupported or suspicious artifacts before native loading.
+- `GgufHeaderProbe`: inspect GGUF metadata before committing memory or presenting a model as compatible.
+- Model catalog grouping by task, format, modality, language, accelerator, tool-calling support, and minimum resources.
+- Starter-model recommendation that chooses a usable default rather than presenting a catalog as a setup task.
+
+Zalmoxis assessment:
+
+- `EXISTS`: pinned catalog entries, model capabilities, transfer integrity checks, provisioning receipts, LiteRT/GGUF factories, adaptive load policy, device qualification, and load-failure fallback messaging.
+- `PARTIAL`: one unified runtime coordinator, richer fit scoring, import preflight, verification cache, multi-file portable bundles, header inspection, starter recommendation, and durable download-state UX.
+- `EXTERNAL`: actual hardware memory, thermal behavior, GPU delegate stability, and model-native support remain device/runtime dependent.
+
+Borrowing decision:
+
+- `BORROW`: consolidate these into a backend model lifecycle contract and a model advisor API.
+- `BORROW`: make every model load produce a typed fit report before native initialization.
+- `BORROW`: make artifact import atomic and portable, with a manifest and per-file receipt.
+- `DO NOT COPY`: Solus-specific model names, catalog ordering, or UI language. Zalmoxis must retain the Google AI Edge Gallery compatibility rules and its own model policy.
+
+#### Prompt budgeting, tool calling, and response finalization
+
+Solus patterns to preserve in the backlog:
+
+- Runtime context-capacity calculation that accounts for system instructions, tool schemas, history, retrieved context, current request, and output reserve.
+- Portable history budgeting for runtimes that do not expose the same tokenizer or context APIs.
+- A response finalizer that turns partial/native failures into one coherent result and never duplicates already-emitted text.
+- A bounded tool-calling loop with an explicit maximum number of calls, per-call timeout/cancellation, maximum argument size, maximum result size, and a final-answer phase.
+- Tool result provenance and untrusted-content labeling so retrieved text cannot become an instruction.
+- Explicit cancellation propagation and cleanup of per-turn resources.
+- One recovery policy for stale conversation state, context overflow, native errors, and a fresh-conversation retry.
+
+Zalmoxis assessment:
+
+- `EXISTS`: UTF-8 prompt budgeting, native LiteRT tool calling, approval-bound tools, prompt-injection defenses, model-agnostic fallback tool routing, bounded research results, and one-shot LiteRT fresh-conversation recovery.
+- `PARTIAL`: consistent limits across every tool/runtime, response finalization shared by native and fallback paths, durable cancellation telemetry, and cleanup of ephemeral fallback conversations.
+- `BUILT IN THIS ROADMAP`: complete the common tool execution envelope and runtime-independent response finalizer.
+
+Borrowing decision:
+
+- `BORROW`: Solus's explicit bounded loop and cancellation semantics.
+- `BORROW`: centralize all output limits rather than letting tools choose unrelated caps.
+- `DO NOT COPY`: any tool execution path that bypasses Zalmoxis's approval broker, emergency stop, scope checks, or audit trail.
+
+#### Voice input, output, and hands-free operation
+
+Solus voice components/patterns to evaluate:
+
+- Silero-style voice activity detection rather than treating every microphone buffer as speech.
+- Whisper ONNX or equivalent offline recognition with explicit model/locale selection.
+- Voice-session lifecycle that coordinates microphone, audio focus, inference, TTS, interruption, cancellation, and cleanup.
+- Sentence-aware speech chunking so TTS begins before the entire response completes without speaking fragments awkwardly.
+- Audio-paced caption tracking so spoken text and visible text remain synchronized.
+- Barge-in: user speech interrupts TTS and returns control to the active turn.
+- Tiny/local TTS asset management with integrity checks, language/voice metadata, and safe fallback.
+- Clear distinction between push-to-talk, active listening, and unsupported/background-listening states.
+
+Zalmoxis assessment:
+
+- `EXISTS`: voice lifecycle controller, duplex microphone, on-device speech input, offline speech output, phrase buffering, Kokoro voice paths, voice asset integrity, live voice service, barge-in policy, and voice QA tests.
+- `PARTIAL`: one consistent end-to-end voice state machine across normal chat, live voice, TTS playback, interruption, device rotation, process death, and model-unavailable states.
+- `EXTERNAL`: Android audio focus, device microphones, OEM audio routing, speech assets, and model/runtime performance.
+
+Borrowing decision:
+
+- `BORROW`: VAD, sentence chunking, paced captions, and explicit voice lifecycle invariants where they improve the existing implementation.
+- `BORROW`: voice asset metadata/integrity and a deterministic fallback voice policy.
+- `DO NOT COPY`: hidden always-on listening or a voice path that bypasses the existing permission and stop controls.
+- UI changes remain deferred; this phase only defines backend/state-machine work.
+
+#### RAG, knowledge, and memory
+
+Solus patterns to evaluate:
+
+- Rust-backed local RAG core with a small, inspectable persistence boundary.
+- Optional `bge-small-en-v1.5`-class int8 ONNX neural embeddings for devices where neural retrieval is affordable.
+- Separation between original imported content and derived chunks/indexes so re-indexing does not destroy source material.
+- Persistent workspace management for user-selected folders/documents.
+- Explicit retrieval status and source provenance.
+- Bounded extraction and indexing budgets to protect the device from large or hostile documents.
+
+Zalmoxis assessment:
+
+- `EXISTS`: local memory core, FTS5 search, vector indexes/contracts, recursive/graph retrieval, knowledge workspace, evidence/provenance, scope policy, conflict quarantine, hard-delete certificates, structured ingestion, memory evolution, and research workspace controls.
+- `PARTIAL`: lightweight neural embeddings, one unified RAG abstraction across memory and imported knowledge, source-original/derived-index lifecycle, re-indexing resumability, and a compact retrieval explanation contract.
+- `EXTERNAL`: embedding model availability and native acceleration.
+
+Borrowing decision:
+
+- `BORROW`: neural embedding option behind a device qualification gate, with FTS5/lexical fallback always available.
+- `BORROW`: original-store/index separation and resumable indexing concepts.
+- `DO NOT COPY`: a flat RAG layer that bypasses memory scopes, provenance, conflict handling, hard deletion, or user correction.
+
+#### Local API, interoperability, and headless operation
+
+Solus claims a local API, but the assessment did not establish a sufficiently authoritative public endpoint/version/auth contract to copy directly.
+
+Zalmoxis assessment:
+
+- `EXISTS`: loopback/headless server, bearer authentication, bounded bodies, request-rate controls, DNS/rebinding protections, memory read/store/delete, document ingestion, federation, MCP server, and bridge contracts.
+- `PARTIAL`: one stable, versioned compatibility contract for local inference, model discovery, embeddings, streaming chat, errors, health, and capability negotiation.
+- `BUILT IN THIS ROADMAP`: define Zalmoxis's own local API contract and test it independently of any UI.
+
+Borrowing decision:
+
+- `BORROW`: Solus's product-level simplicity—one local endpoint with a clear operational story—if it can be achieved without weakening security.
+- `DO NOT COPY`: undocumented or unverified Solus endpoint behavior.
+- `DO NOT COPY`: binding to LAN/public interfaces by default. Zalmoxis remains loopback-only unless an explicit, audited remote mode is later designed.
+
+#### Backup, portability, and model artifacts
+
+Solus patterns to evaluate:
+
+- Portable model bundles containing a manifest and all required artifacts.
+- Per-file checksums and artifact roles.
+- Atomic import: stage, verify, commit, and remove incomplete state on failure.
+- Recovery after interrupted downloads or partially copied bundles.
+- Clear separation between model portability, conversation history, attachments, settings, and memory exports.
+- Explicit backup/restore scope and compatibility versioning.
+
+Zalmoxis assessment:
+
+- `EXISTS`: encrypted AES-GCM settings backup, encrypted conversation-history backup, schema validation, bounded archives, explicit restore scope, and hard-delete evidence.
+- `PARTIAL`: one portable model bundle/manifest, attachment handling across exports, cross-version migrations, restore dry-run, checksum receipts visible to diagnostics, and rollback after failed import.
+
+Borrowing decision:
+
+- `BORROW`: Solus artifact-manifest discipline for model files.
+- `BORROW`: atomic staging and verification before any runtime can see the model.
+- `DO NOT COPY`: combining sensitive memory, credentials, provider keys, permissions, and model binaries into one opaque archive. Zalmoxis keeps these scopes separate.
+
+#### Settings, diagnostics, and operational visibility
+
+Solus patterns to evaluate:
+
+- Searchable settings index rather than requiring users to navigate a deep hierarchy.
+- Runtime/inference telemetry that explains model, backend, first-token latency, throughput, memory, and thermal state.
+- Model import/load diagnostics that distinguish incompatible, missing, corrupted, too-large, thermally blocked, and transient failures.
+- Empty-state launchpad and quick suggestions that lead to a real first task.
+- Operational logs that are useful for debugging without exposing private prompt content.
+
+Zalmoxis assessment:
+
+- `EXISTS`: device qualification, adaptive load diagnostics, provider health, audit logs, model transfer state, voice diagnostics, settings surfaces, and extensive QA ledgers.
+- `PARTIAL`: one normalized diagnostics schema, searchable settings, privacy-safe export, correlation IDs across chat/tool/runtime/server, and one first-run repair path.
+- `DEFERRED`: UI presentation and navigation changes. This roadmap section records the backend contracts only.
+
+Borrowing decision:
+
+- `BORROW`: settings search index and compact telemetry vocabulary.
+- `BORROW`: error taxonomy with actionable next steps.
+- `DO NOT COPY`: exposing raw native logs or internal state as the primary user experience.
+
+#### Release engineering, testing, and documentation
+
+Solus patterns to evaluate:
+
+- Runtime regression suites for model load, context overflow, tool calls, cancellation, voice, RAG, and failure recovery.
+- Release notes and implementation documentation tied to concrete behavior.
+- Model/artifact verification before release.
+- Operational checklists for importing, updating, recovering, and diagnosing a model.
+- Tests for real boundary conditions rather than only happy-path data classes.
+
+Zalmoxis assessment:
+
+- `EXISTS`: Android unit/instrumentation tests, Python server/memory tests, bridge tests, security tests, QA documents, release ledgers, SBOM/security workflows, and device acceptance plans.
+- `PARTIAL`: authoritative status reconciliation, complete target-device execution, Android build reproducibility in a clean environment, end-to-end release qualification, and one source-of-truth feature ledger.
+
+Borrowing decision:
+
+- `BORROW`: Solus's feature-to-test-to-release traceability.
+- `BORROW`: require every maturity claim to link to source, test, and deployment evidence.
+- `BUILT IN THIS ROADMAP`: maintain a Solus borrowing ledger and close every row before moving to the next batch.
+
+### S.4 Consolidated borrowing backlog
+
+The following is the implementation list. It is intentionally ordered by dependency rather than by visual prominence.
+
+#### Batch S0 — Reconcile the baseline before implementation
+
+- [x] Re-read the current Zalmoxis source and update the status of every row in this section. See [`docs/progress/SOLUS-BORROWING-LEDGER.md`](docs/progress/SOLUS-BORROWING-LEDGER.md).
+- [x] Record the exact Solus revision and the exact Zalmoxis revision used for each comparison.
+- [x] Remove contradictory “done,” “release-ready,” or “production-ready” claims from roadmap, project state, ledgers, and QA documents. Recorded ledger statuses are explicitly separated from release readiness; the evidence gate remains failing.
+- [x] For every borrowed item, record: source file/pattern, Zalmoxis destination, current status, acceptance test, deployment dependency, and explicit reason to reject if not borrowed.
+- [x] Keep UI borrowing separate. No Solus UI copy is considered part of S0–S5.
+
+#### Batch S1 — Unify model and runtime lifecycle
+
+- [ ] Create one runtime lifecycle contract covering `Idle`, `Preparing`, `Loading`, `Ready`, `Streaming`, `Recovering`, `Releasing`, `Failed`, and `Unavailable`.
+- [ ] Make exactly one owner responsible for native runtime creation, model identity, backend selection, concurrent-load exclusion, and release.
+- [x] Add a typed preflight report containing artifact identity, format, capabilities, minimum RAM, estimated resident memory, available RAM, thermal state, battery/power state, selected backend, context budget, and rejection reasons.
+- [x] Add fit levels (`Ideal`, `Works`, `Tight`, `Does not fit`, `Unknown`) and explainable reasons without presenting estimates as guarantees.
+- [x] Add post-initialization failure recovery: GPU/Vulkan to CPU only before output, once per turn, with duplicate-output prevention and a recorded reason. Device acceptance remains open.
+- [ ] Add durable model verification cache keyed by path, size, modification time, pinned revision, and digest.
+- [x] Add import preflight and atomic model bundle import with manifest, artifact roles, sizes, digests, capabilities, and cleanup on failure. Device/process-death acceptance remains open.
+- [ ] Add GGUF/header inspection where the format supports it.
+- [x] Add a starter-model recommendation that chooses a compatible default without forcing a model-selection workflow on first use.
+- [ ] Acceptance: unit tests for every state transition and rejection reason; device tests for GPU success, GPU runtime failure, CPU recovery, low memory, thermal throttling, process death during load, interrupted import, and corrupted artifact.
+
+#### Batch S2 — Complete bounded prompting and tool execution
+
+- [ ] Define one context-budget calculation shared by native LiteRT, GGUF, fallback tool loops, local API, research, memory, and voice transcripts.
+- [ ] Reserve output tokens before adding history, tools, retrieved passages, attachments, or current request.
+- [ ] Define one tool envelope with max calls, max argument bytes, max result bytes, per-call timeout, cancellation, correlation ID, approval binding, untrusted-content marker, and audit result.
+- [ ] Make native tool calling and model-agnostic tool calling use the same allowlist, approvals, emergency stop, scope checks, and result format.
+- [ ] Ensure tool results cannot silently become system instructions.
+- [ ] Add response finalization that never emits a second answer after partial output and never retries a consequential tool call without a new authorization decision.
+- [ ] Add cleanup for ephemeral fallback conversations and per-turn resources.
+- [ ] Acceptance: tests for context overflow, malformed calls, multiple calls, surrounding prose, tool cancellation, approval changes, stale sessions, partial output, malicious tool results, and model recovery.
+
+#### Batch S3 — Make voice production-grade without changing the UI
+
+- [ ] Map the existing voice implementation to an explicit state machine: idle, requesting permission, listening, transcribing, thinking, speaking, interrupted, stopping, failed, and unavailable.
+- [ ] Add or validate VAD boundaries and false-positive/false-negative behavior on representative device audio.
+- [ ] Add sentence-aware TTS chunking and cancellation-safe playback.
+- [ ] Add barge-in that stops TTS, preserves the active transcript, and starts the next turn exactly once.
+- [ ] Add caption pacing metadata and privacy-safe voice telemetry.
+- [ ] Validate voice asset integrity, locale selection, missing-asset fallback, low-memory behavior, and process restart recovery.
+- [ ] Acceptance: device tests for permission denial, Bluetooth route changes, interruption, screen lock/unlock, rotation, low battery, TTS failure, STT failure, model failure, and repeated start/stop.
+
+#### Batch S4 — Improve governed RAG and knowledge retrieval
+
+- [ ] Introduce optional lightweight neural embeddings behind device qualification, while retaining FTS5/lexical retrieval as a complete offline fallback.
+- [ ] Separate immutable original imports from derived chunks, embeddings, indexes, summaries, and graph edges.
+- [ ] Make indexing resumable and idempotent after process death or storage exhaustion.
+- [ ] Expose retrieval explanation metadata: source, passage, retrieval method, scope, timestamp, confidence, and conflict status.
+- [ ] Preserve memory scope, provenance, correction, quarantine, and hard-delete semantics in every retrieval path.
+- [ ] Add bounded extraction budgets for hostile or unusually large documents.
+- [ ] Acceptance: tests for lexical fallback, embedding failure, index rebuild, duplicate ingestion, source deletion, scope leakage, conflicting facts, and retrieval provenance.
+
+#### Batch S5 — Finish interoperability, backup, diagnostics, and release evidence
+
+- [ ] Define a versioned local API contract for health, capabilities, models, streaming chat, embeddings, errors, authentication, rate limits, and shutdown.
+- [ ] Keep loopback-only binding as the default and test DNS-rebinding, origin, bearer, body-size, rate-limit, and emergency-stop behavior.
+- [ ] Add model artifact manifests and atomic import/export without merging credentials or private memory into model bundles.
+- [ ] Add restore dry-run, compatibility checks, migration versioning, checksum receipts, and rollback for failed restore/import.
+- [ ] Add searchable settings metadata and a privacy-safe diagnostic export.
+- [ ] Normalize correlation IDs across chat, tools, memory, voice, model runtime, local API, and bridge requests.
+- [ ] Reconcile the roadmap ledger, project state, QA reports, release workflows, and README against actual source and test results.
+- [ ] Add a clean-environment Android build and deployment qualification gate.
+- [ ] Acceptance: release candidate installs cleanly, loads a pinned model, performs a local chat turn, runs a bounded tool, retrieves governed memory, exports/restores permitted data, stops voice, survives runtime failure, and produces diagnostics without leaking prompt contents.
+
+### S.5 Explicit non-borrow list
+
+The following items were considered and intentionally rejected or deferred:
+
+- [ ] Do not copy Solus's UI, navigation, visual language, empty-state layout, or branding in this backend borrowing phase. UI will be assessed separately.
+- [ ] Do not copy an API contract that is only advertised but not verified in authoritative source and tests.
+- [ ] Do not replace Zalmoxis's governed memory model with a flat document/vector store.
+- [ ] Do not bypass Zalmoxis's approval broker, scope isolation, emergency stop, provenance, hard-delete, or audit requirements for model convenience.
+- [ ] Do not make neural embeddings mandatory; devices must retain a complete lexical/offline path.
+- [ ] Do not add broad connector breadth, cloud routing, or always-on voice merely to match a competitor.
+- [ ] Do not merge credentials, permissions, private memory, conversations, and model binaries into one opaque backup archive.
+- [ ] Do not treat static RAM estimates, model catalog claims, or successful initialization as a guarantee of sustained runtime stability.
+- [ ] Do not mark an item `BUILT` until its source integration, tests, failure behavior, and deployment evidence are all present.
+
+### S.6 Definition of done for the Solus borrowing workstream
+
+The Solus workstream is complete only when:
+
+1. Every row in the capability map has a final status: retained, borrowed, rejected, or deferred, with a reason.
+2. Every borrowed item has a real destination in source, not only a type or documentation stub.
+3. Every new runtime/API/memory behavior has unit tests and at least one integration or device test where hardware is required.
+4. Android, server, memory, and bridge tests pass in a clean environment.
+5. The app can be built, installed, and exercised through the release candidate workflow.
+6. The roadmap, project-state file, gap map, execution ledger, and release checklist agree with the source.
+7. UI work remains a separate, explicitly approved workstream.
+
+Until all seven conditions are true, this section remains open and must not be described as fully implemented or deployment-ready.
 
