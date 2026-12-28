@@ -1,4 +1,4 @@
-Warning: truncated output (original token count: 62341)
+Warning: truncated output (original token count: 62366)
 Total output lines: 3006
 
 # ZALMOXIS: The Complete Roadmap (V10 — Refined by Full Independent Assessment)
@@ -1149,8 +1149,7 @@ File status: V10 complete. Every finding from the full independent assessment in
 
 ## Addendum — Google AI Edge Gallery integration record (2026-11-23)
 
-This addendum is appended to the complete V10 roadmap. It preserves every preceding roadmap line and adds the implementation and technical m…32341 tokens truncated…access.
-- [ ] Support deliberate voice-note capture with clear microphone state, foreground/consent boundary, stop control, transcription status, and a review step for uncertain extraction.
+This addendum is appended to the complete V10 roadmap. It preserves every preceding roadmap line and adds the implementation and technical m…32366 tokens truncated… boundary, stop control, transcription status, and a review step for uncertain extraction.
 - [ ] Preserve source, timestamp, and media/document reference through transcription, OCR, extraction, and memory creation.
 - [ ] Offer a fast “what did I promise / what is waiting / prepare a reply” interaction backed by the same commitment records, rather than a separate, ungrounded chat memory.
 - [ ] Keep accessibility automation, notification reading, background microphone use, and other broad capture sources disabled until each has a documented threat model, capability-state check, least-privilege consent, revocation, and separate acceptance tests.
@@ -1655,9 +1654,9 @@ The following is the implementation list. It is intentionally ordered by depende
 - [x] Add a typed preflight report containing artifact identity, format, capabilities, minimum RAM, estimated resident memory, available RAM, thermal state, battery/power state, selected backend, context budget, and rejection reasons.
 - [x] Add fit levels (`Ideal`, `Works`, `Tight`, `Does not fit`, `Unknown`) and explainable reasons without presenting estimates as guarantees.
 - [x] Add post-initialization failure recovery: GPU/Vulkan to CPU only before output, once per turn, with duplicate-output prevention and a recorded reason. Device acceptance remains open.
-- [ ] Add durable model verification cache keyed by path, size, modification time, pinned revision, and digest.
+- [x] Add durable model verification cache keyed by path, size, modification time, pinned revision, and digest. Device/process-death acceptance remains open.
 - [x] Add import preflight and atomic model bundle import with manifest, artifact roles, sizes, digests, capabilities, and cleanup on failure. Device/process-death acceptance remains open.
-- [ ] Add GGUF/header inspection where the format supports it.
+- [x] Add GGUF/header inspection where the format supports it. Native/device compatibility acceptance remains open.
 - [x] Add a starter-model recommendation that chooses a compatible default without forcing a model-selection workflow on first use.
 - [ ] Acceptance: unit tests for every state transition and rejection reason; device tests for GPU success, GPU runtime failure, CPU recovery, low memory, thermal throttling, process death during load, interrupted import, and corrupted artifact.
 
