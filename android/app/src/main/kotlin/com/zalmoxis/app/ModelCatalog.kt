@@ -196,4 +196,26 @@ object ModelCatalog {
     }
 
     fun find(id: String): ModelCatalogEntry? = entries.firstOrNull { it.id == id }
+
+    fun artifactManifest(entry: ModelCatalogEntry, digest: String = entry.sha256): ModelArtifactManifest {
+        val normalizedDigest = digest.lowercase()
+        require(normalizedDigest.matches(Regex("[a-f0-9]{64}"))) {
+            "A model artifact manifest requires a SHA-256 digest."
+        }
+        return ModelArtifactManifest(
+            artifactId = entry.id,
+            format = entry.fileName.substringAfterLast('.').lowercase(),
+            files = listOf(ModelArtifactFile(
+                path = entry.fileName,
+                role = ModelArtifactManifestCodec.PRIMARY_ROLE,
+                sizeBytes = entry.sizeBytes,
+                sha256 = normalizedDigest,
+            )),
+            capabilities = entry.modalities,
+            catalogId = entry.id,
+            sourceRepository = entry.repoId,
+            sourceRevision = entry.revision,
+            minimumMemoryGb = entry.minimumMemoryGb,
+        )
+    }
 }
