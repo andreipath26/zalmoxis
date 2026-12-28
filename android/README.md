@@ -32,9 +32,18 @@ Zalmoxis's on-device runtime interface. LiteRT-LM is the first runtime adapter.
 - Zalmoxis's separate public-web research, MCP, memory, and workspace
   capabilities remain governed by their existing settings and approval paths;
   they are not executed by the LiteRT chat adapter.
+- `ModelImportPreflight` is the shared typed admission boundary for LiteRT-LM
+  and GGUF. It records artifact identity, format, capabilities, catalog RAM
+  requirements, conservative resident-memory estimate, device memory/thermal/
+  battery state, selected backend, context budget, fit level, and typed
+  rejection reasons before native initialization. `ModelFitAdvisor` uses the
+  same report to rank compatible catalog models by fit, speed, quality, and
+  chat suitability.
 
-LiteRT-LM model selection follows Gallery's minimum-RAM metadata and catalog
-order. Zalmoxis's separate resource policy remains limited to GGUF inference.
+The report is an estimate, not a guarantee of successful allocation or speed.
+LiteRT-LM and GGUF both run through the same admission policy; LiteRT-LM then
+uses the selected backend/context plan for initialization. Native failures are
+still handled by each runtime's existing recovery and circuit-breaker logic.
 
 ## Build
 
