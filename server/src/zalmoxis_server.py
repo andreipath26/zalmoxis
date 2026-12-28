@@ -21,6 +21,7 @@ from ingestion_engine import DocumentIngestionEngine
 from federated_aggregator import FederatedAggregator
 
 MAX_REQUEST_BODY_BYTES = 2 * 1024 * 1024
+MAX_READ_LIMIT = 50
 ALLOWED_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
 
 
@@ -40,6 +41,20 @@ def _encapsulate_untrusted_clip(title: str, url: str, excerpt: str) -> str:
     ).strip()
     body = f"Title: {title.strip()}\nURL: {url.strip()}\n\n{clean_excerpt}".strip()
     return f"<untrusted_content source='browser_clipper' tainted='true'>\n{body}\n</untrusted_content>"
+
+
+def _read_query_ints(query: dict, *, limit_default: int, offset_default: int = 0) -> tuple[int, int]:
+    """Parse bounded read pagination once, so every read endpoint fails consistently."""
+    try:
+        limit = int(query.get("limit", [str(limit_default)])[0])
+        offset = int(query.get("offset", [str(offset_default)])[0])
+    except (TypeError, ValueError):
+        raise ValueError("limit and offset must be integers")
+    if not 1 <= limit <= MAX_READ_LIMIT:
+        raise ValueError(f"limit must be between 1 and {MAX_READ_LIMIT}")
+    if offset < 0:
+        raise ValueError("offset must be non-negative")
+    return limit, offset
 
 
 class ZalmoxisServerHandler(http.server.BaseHTTPRequestHandler):
@@ -89,33 +104,60 @@ class ZalmoxisServerHandler(http.server.BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/memory/nodes":
+            try:
+                limit, offset = _read_query_ints(
+                    urllib.parse.parse_qs(parsed.query), limit_default=50
+                )
+            except ValueError as e:
+                self._send_json(400, {"error": str(e)})
+                return
             nodes = self.server.memory_engine.list_nodes(
                 scope_user="server-owner",
                 scope_client="desktop-sync",
-                limit=50,
+                limit=limit,
+                offset=offset,
             )
-            self._send_json(200, {"count": len(nodes), "nodes": [n.__dict__ for n in nodes]})
+            self._send_json(200, {
+                "count": len(nodes),
+                "limit": limit,
+                "offset": offset,
+                "has_more": len(nodes) == limit,
+                "nodes": [n.__dict__ for n in nodes],
+            })
         elif parsed.path == "/memory/search":
             qs = urllib.parse.parse_qs(parsed.query)
             query = qs.get("q", [""])[0].strip()
             if not query:
                 self._send_json(400, {"error": "Missing query parameter 'q'"})
                 return
+            try:
+                limit, offset = _read_query_ints(qs, limit_default=10)
+            except ValueError as e:
+                self._send_json(400, {"error": str(e)})
+                return
             hits = []
             for node, score in self.server.memory_engine.search_semantic(
-                query, scope_user="server-owner", scope_client="desktop-sync", top_k=10
+                query, scope_user="server-owner", scope_client="desktop-sync", top_k=limit, offset=offset
             ):
                 d = dict(node.__dict__)
                 d["score"] = round(float(score), 4)
                 hits.append(d)
             if not hits:
                 q_lower = query.lower()
-                for node in self.server.memory_engine.list_nodes("server-owner", "desktop-sync", limit=50):
+                for node in self.server.memory_engine.list_nodes(
+                    "server-owner", "desktop-sync", limit=limit, offset=offset
+                ):
                     if q_lower in node.content.lower():
                         d = dict(node.__dict__)
                         d["score"] = 1.0
                         hits.append(d)
-            self._send_json(200, {"count": len(hits), "matches": hits})
+            self._send_json(200, {
+                "count": len(hits),
+                "limit": limit,
+                "offset": offset,
+                "has_more": len(hits) == limit,
+                "matches": hits,
+            })
         else:
             self._send_json(404, {"error": "Endpoint not found"})
 
