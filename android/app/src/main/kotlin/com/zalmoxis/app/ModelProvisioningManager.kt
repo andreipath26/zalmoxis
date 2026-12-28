@@ -42,10 +42,14 @@ object ModelProvisioningManager {
      */
     fun isVerifiedInstall(entry: ModelCatalogEntry, model: LocalModel): Boolean =
         model.provenanceValid &&
+            model.manifestValid &&
             model.name == entry.fileName &&
             model.sizeBytes == entry.sizeBytes &&
+            (model.catalogId == null || model.catalogId == entry.id) &&
             if (entry.sha256.isNotBlank()) {
                 model.sha256.equals(entry.sha256, ignoreCase = true)
+            } else if (model.catalogId == entry.id) {
+                true
             } else {
                 model.sourceDescription == (entry.sourceUrlOverride?.let { "Gallery 1.0.24: $it" }
                     ?: "Hugging Face: ${entry.repoId} @ ${entry.revision}")
@@ -96,13 +100,5 @@ object ModelProvisioningManager {
     fun recommendedEntryFor(
         snapshot: DeviceSnapshot,
         catalogEntries: List<ModelCatalogEntry> = ModelCatalog.chatModels,
-    ): ModelCatalogEntry? {
-        val compatible = catalogEntries.filter { DeviceQualificationPolicy.isModelCompatible(it, snapshot) }
-        if (compatible.isEmpty()) return null
-        val budget = DeviceQualificationPolicy.evaluateBudget(snapshot, compatible)
-        budget.recommendedCatalogEntryId?.let { recId ->
-            compatible.firstOrNull { it.id == recId }?.let { return it }
-        }
-        return compatible.firstOrNull()
-    }
+    ): ModelCatalogEntry? = ModelFitAdvisor.recommend(snapshot, catalogEntries)
 }
